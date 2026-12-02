@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "run_id": "01a237f0-47ba-7d36-b7b0-a8e4a42136cf",
+  "refreshed_at": "2026-12-02T18:09:33.702422477Z",
+  "period": "25 November – 2 December 2026",
+  "window": {
+    "from": "2026-11-25",
+    "to": "2026-12-02",
+    "visits": 35
+  },
+  "reports": [
+    "reports/User behaviour 2026-12-02.html"
+  ],
+  "steps": [
+    {
+      "id": "driver-loads-load-again",
+      "title": "Make drivers' loads show up after the next publish",
+      "status": "open",
+      "problem": "Drivers can't see their saved loads in the version waiting to publish",
+      "cause": "The loads screens now ask the database for a lookup it doesn't have yet, so drivers would see \"Loads could not be refreshed\" and empty pages.",
+      "kind": "change",
+      "cta": "Fix drivers' loads screens",
+      "change": "Add the missing database step before publishing, so dashboard, loads, reports and pay screens fill in again.",
+      "message": "Drivers' loads screens (dashboard, loads list, reports, settlements) now depend on a database lookup that only exists in an unapplied draft change, so after the next publish drivers would see \"Loads could not be refreshed\" and empty pages. Please apply that database change properly (or make the screens work without it) and check that a driver's saved loads appear again. This is step driver-loads-load-again in .lovable/north-star/next-steps.json.",
+      "finding_id": "89df5d44-a325-589a-b8b1-b5e1e59e5d4c",
+      "context": "QA finding 89df5d44 (high): driver load reads go through driver_loads_page, which is defined only in supabase/migration-candidates/20261108225739_company_driver_dispatch_workflow.sql and in no applied migration. The project has unpublished changes waiting; last publish 2026-11-14. Without the fix, no driver can see or close out loads, which is the whole goal."
+    },
+    {
+      "id": "pasted-load-fills-route",
+      "title": "Fill pickup and drop-off from a pasted load again",
+      "status": "open",
+      "problem": "Drivers pasting a load have to type the pickup and drop-off cities themselves",
+      "cause": "When a pasted load has more lines after the Pickup and Delivery lines, the form leaves both cities blank, so drivers retype the route.",
+      "kind": "change",
+      "cta": "Fill the route from a paste",
+      "change": "Read Pickup and Delivery lines even when rate, miles or dates follow, so the route fills in.",
+      "message": "When I paste a load like \"Pickup: Dallas, TX\" and \"Delivery: Atlanta, GA\" followed by any other line (rate, miles, a date), the add-load form leaves pickup and drop-off blank. Please make pasted loads fill in both cities again, and check it with a few real load texts. This is step pasted-load-fills-route in .lovable/north-star/next-steps.json.",
+      "finding_id": "80b889c0-d318-58b4-b38d-001b562bb3f6",
+      "context": "QA finding 80b889c0 (high) in src/lib/parseLoadText.ts: bare Pickup:/Delivery: labels followed by any later line now yield empty pickup and drop-off. Saving a load with its route and pay is the step before it can be closed out as completed."
+    },
+    {
+      "id": "home-track-loads-button",
+      "title": "Put a load-tracking button at the top of the home page",
+      "status": "open",
+      "why": "33 of 35 visits started on the home page.",
+      "problem": "Drivers who want to track load pay can't start it from the top of the home page",
+      "cause": "The top of the home page offers only Find Work and Explore the platform; Track My Trucking sits lower down as a second button.",
+      "kind": "change",
+      "cta": "Add a Track My Loads button",
+      "change": "Place it beside Find Work, opening driver sign-up, so drivers can start logging loads right away.",
+      "message": "Add a clear button at the top of my home page, beside Find Work, that takes drivers straight to sign-up for tracking their loads and what each one earned. Right now that path is only a second button lower on the page, and 33 of 35 visits this week started on the home page. This is step home-track-loads-button in .lovable/north-star/next-steps.json.",
+      "reports": [
+        "reports/User behaviour 2026-12-02.html"
+      ],
+      "context": "35 visits by people in 7 days (70 recorded; 35 judged automated: computers, no referrer, no time on page). 33 of 35 started on /. The hero in src/pages/Landing.tsx has Find Work and Explore the platform; Track My Trucking (to /auth?intent=driver) is in the audiences section. Too few visits to claim where visits stop; this rests on the page layout."
+    },
+    {
+      "id": "invite-drivers-log-loads",
+      "title": "Invite a few drivers you know to log last week's loads",
+      "status": "open",
+      "why": "30 of 35 visits came with no link to trace, and 2 of 35 from Google.",
+      "problem": "Few truck drivers reach the app yet",
+      "cause": "Only a handful of people visit each week, so few drivers get to save a load and see what it earned.",
+      "kind": "change",
+      "target": {
+        "metric": "Loads saved as completed with recorded pay each week",
+        "window_days": 14
+      },
+      "cta": "Invite five drivers to try it",
+      "change": "Ask each to log last week's loads with their pay, so you see where real drivers get stuck.",
+      "message": "Help me invite five truck drivers or owner-operators I know to try the app by logging last week's loads with their pay. Write a short personal message I can send them and a few questions to ask afterwards about what was hard. Ask me who they are and how I usually reach them. This is step invite-drivers-log-loads in .lovable/north-star/next-steps.json.",
+      "reports": [
+        "reports/User behaviour 2026-12-02.html"
+      ],
+      "context": "35 visits by people in 7 days: 30 with no referrer, 2 from Google, 2 from the site's own pages, 1 other. No marketing plan saved yet. Follow the marketing skill's do-things-that-don't-scale approach; the builder does the outreach outside the app."
+    }
+  ]
+}
