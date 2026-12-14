@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
+import { seoPrerenderPlugin } from "./vite/seoPrerenderPlugin";
 import { htpBuildShaPlugin } from "./vite/htpBuildShaPlugin";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
 
@@ -78,7 +79,7 @@ export default defineConfig(({ mode }) => ({
       devOptions: { enabled: false },
       injectRegister: false,
     }),
-    htpBuildShaPlugin(),
+    htpBuildShaPlugin(), seoPrerenderPlugin(),
     mcpPlugin(),
   ].filter(Boolean),
 
