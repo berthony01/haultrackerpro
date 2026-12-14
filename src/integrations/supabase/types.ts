@@ -3148,6 +3148,7 @@ export type Database = {
           typical_lanes: string | null
           updated_at: string
           view_count: number
+          opportunity_publication_blockers: string[] | null
         }
         Insert: {
           actual_benefits?: string | null

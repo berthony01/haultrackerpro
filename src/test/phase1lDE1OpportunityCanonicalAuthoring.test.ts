@@ -35,6 +35,7 @@ function makeOpportunityRow(overrides: Partial<OpportunityRow> = {}): Opportunit
     required_cdl_class: null,
     required_endorsements: [],
     actual_benefits: null,
+    opportunity_publication_blockers: [],
     admin_review_status: 'pending',
     benefits: null,
     canonical_version: null,
