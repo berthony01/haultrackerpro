@@ -2516,6 +2516,8 @@ export type Database = {
           date: string
           gallons: number
           id: string
+          jurisdiction_country: string | null
+          jurisdiction_state: string | null
           linked_load_id: string | null
           notes: string | null
           odometer: number | null
@@ -2537,6 +2539,8 @@ export type Database = {
           linked_load_id?: string | null
           notes?: string | null
           odometer?: number | null
+          jurisdiction_country?: string | null
+          jurisdiction_state?: string | null
           price_per_gallon: number
           station?: string | null
           total_cost: number
@@ -2554,6 +2558,8 @@ export type Database = {
           linked_load_id?: string | null
           notes?: string | null
           odometer?: number | null
+          jurisdiction_country?: string | null
+          jurisdiction_state?: string | null
           price_per_gallon?: number
           station?: string | null
           total_cost?: number
@@ -2848,8 +2854,10 @@ export type Database = {
           estimated_pay: number | null
           flat_rate_amount: number | null
           gross_revenue: number | null
+          hourly_rate: number | null
           id: string
           invoice_submitted_date: string | null
+          linehaul_amount: number | null
           load_date: string
           load_reference: string | null
           loaded_miles: number
@@ -2870,10 +2878,18 @@ export type Database = {
           updated_at: string
           updated_by_user_id: string | null
           user_id: string
+          accessorials_amount: number | null
+          fuel_surcharge_amount: number | null
+          overtime_hours: number | null
+          paid_stop_count: number | null
+          pay_percentage: number | null
+          per_stop_amount: number | null
+          regular_hours: number | null
           wait_fee: number
         }
         ComputedFields: never
         Insert: {
+          accessorials_amount?: number | null
           actual_pay_received?: number | null
           assistant_delegate_id?: string | null
           broker_id?: string | null
@@ -2891,6 +2907,7 @@ export type Database = {
           estimated_pay?: number | null
           flat_rate_amount?: number | null
           gross_revenue?: number | null
+          hourly_rate?: number | null
           id?: string
           invoice_submitted_date?: string | null
           load_date: string
@@ -2913,9 +2930,17 @@ export type Database = {
           updated_at?: string
           updated_by_user_id?: string | null
           user_id: string
+          fuel_surcharge_amount?: number | null
+          linehaul_amount?: number | null
+          overtime_hours?: number | null
+          paid_stop_count?: number | null
+          pay_percentage?: number | null
+          per_stop_amount?: number | null
+          regular_hours?: number | null
           wait_fee?: number
         }
         Update: {
+          accessorials_amount?: number | null
           actual_pay_received?: number | null
           assistant_delegate_id?: string | null
           broker_id?: string | null
@@ -2933,6 +2958,7 @@ export type Database = {
           estimated_pay?: number | null
           flat_rate_amount?: number | null
           gross_revenue?: number | null
+          hourly_rate?: number | null
           id?: string
           invoice_submitted_date?: string | null
           load_date?: string
@@ -2955,6 +2981,13 @@ export type Database = {
           updated_at?: string
           updated_by_user_id?: string | null
           user_id?: string
+          fuel_surcharge_amount?: number | null
+          linehaul_amount?: number | null
+          overtime_hours?: number | null
+          paid_stop_count?: number | null
+          pay_percentage?: number | null
+          per_stop_amount?: number | null
+          regular_hours?: number | null
           wait_fee?: number
         }
         Relationships: [

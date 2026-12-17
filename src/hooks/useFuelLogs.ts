@@ -15,6 +15,8 @@ export interface FuelLog {
   odometer: number | null;
   linked_load_id: string | null;
   notes: string | null;
+  jurisdiction_state?: string | null;
+  jurisdiction_country?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -28,6 +30,8 @@ export interface FuelLogInsert {
   odometer?: number | null;
   linked_load_id?: string | null;
   notes?: string | null;
+  jurisdiction_state?: string | null;
+  jurisdiction_country?: string | null;
 }
 
 export interface FuelLogUpdate extends Partial<FuelLogInsert> {}

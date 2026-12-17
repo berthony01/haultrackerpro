@@ -26,6 +26,8 @@ export function FuelLogForm({ onSubmit, onCancel, loading, loads = [], initialDa
   const [odometer, setOdometer] = useState(initialData?.odometer?.toString() ?? '');
   const [linkedLoadId, setLinkedLoadId] = useState(initialData?.linked_load_id ?? '');
   const [notes, setNotes] = useState(initialData?.notes ?? '');
+  const [jurisdictionState, setJurisdictionState] = useState((initialData as any)?.jurisdiction_state ?? '');
+  const [jurisdictionCountry, setJurisdictionCountry] = useState((initialData as any)?.jurisdiction_country ?? 'US');
 
   // Auto-calculate total cost
   const totalCost = (parseFloat(gallons) || 0) * (parseFloat(pricePerGallon) || 0);
@@ -43,7 +45,9 @@ export function FuelLogForm({ onSubmit, onCancel, loading, loads = [], initialDa
       odometer: odometer ? parseFloat(odometer) : null,
       linked_load_id: linkedLoadId || null,
       notes: notes.trim() || null,
-    });
+      jurisdiction_state: jurisdictionState.trim().toUpperCase() || null,
+      jurisdiction_country: jurisdictionState.trim() ? jurisdictionCountry : null,
+    } as any);
   };
 
   // Recent loads for linking
@@ -138,6 +142,25 @@ export function FuelLogForm({ onSubmit, onCancel, loading, loads = [], initialDa
               <span className="text-2xl font-mono font-black text-primary tracking-tight">
                 ${totalCost.toFixed(2)}
               </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">State / Province (IFTA)</Label>
+              <Input data-testid="fuel-jurisdiction-state" placeholder="e.g., TX" maxLength={3} value={jurisdictionState} onChange={(e) => setJurisdictionState(e.target.value.toUpperCase())} className="h-11 rounded-xl uppercase" />
+              <p className="text-[10px] text-muted-foreground">Where you bought this fuel. Used for your IFTA quarterly fuel summary estimate.</p>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">Country</Label>
+              <Select value={jurisdictionCountry} onValueChange={setJurisdictionCountry}>
+                <SelectTrigger className="h-11 rounded-xl"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="US">United States</SelectItem>
+                  <SelectItem value="CA">Canada</SelectItem>
+                  <SelectItem value="MX">Mexico</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
 

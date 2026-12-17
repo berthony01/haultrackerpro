@@ -8,6 +8,8 @@ export type PayModel =
   | 'total_miles'
   | 'loaded_plus_deadhead'
   | 'flat_rate'
+  | 'percentage'
+  | 'hourly'
   | 'manual';
 
 export const PAY_MODEL_VALUES: PayModel[] = [
@@ -15,6 +17,8 @@ export const PAY_MODEL_VALUES: PayModel[] = [
   'total_miles',
   'loaded_plus_deadhead',
   'flat_rate',
+  'percentage',
+  'hourly',
   'manual',
 ];
 
@@ -23,6 +27,8 @@ export const PAY_MODEL_LABELS: Record<PayModel, string> = {
   total_miles: 'Total Miles Paid',
   loaded_plus_deadhead: 'Loaded + Deadhead Pay',
   flat_rate: 'Flat Rate',
+  percentage: 'Percentage of Linehaul',
+  hourly: 'Hourly',
   manual: 'Manual',
 };
 
@@ -31,6 +37,8 @@ export const PAY_MODEL_DESCRIPTIONS: Record<PayModel, string> = {
   total_miles: 'Driver paid for every mile, loaded and empty (typical 1099 contractor).',
   loaded_plus_deadhead: 'Loaded miles at one rate, deadhead miles at a separate rate (lease-purchase).',
   flat_rate: 'Fixed dollar amount for the whole load, regardless of miles.',
+  percentage: 'Your percent of the linehaul amount. Fuel surcharge is tracked as its own line, not folded into linehaul.',
+  hourly: 'Regular hours at your hourly rate plus overtime hours at 1.5 times that rate.',
   manual: 'Enter the expected gross pay yourself.',
 };
 
@@ -46,4 +54,14 @@ export function resolvePayModel(
   if (isPayModel(loadValue)) return loadValue;
   if (isPayModel(userDefault)) return userDefault;
   return 'loaded_miles_only';
+}
+
+/** Settlement line pay method that matches a load pay model. Hourly maps to
+ * manual because the live settlement check constraint has no hourly value yet;
+ * percentage maps directly so settlement reconciliation keeps the audit trail. */
+export function settlementPayMethodForLoad(model: string | null | undefined): 'per_mile' | 'percentage' | 'flat_rate' | 'manual' {
+  if (model === 'percentage') return 'percentage';
+  if (model === 'flat_rate') return 'flat_rate';
+  if (model === 'manual' || model === 'hourly') return 'manual';
+  return 'per_mile';
 }
