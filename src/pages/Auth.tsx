@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Truck, Mail, Lock, User, Briefcase, Users, Building2, Check, ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
-import { lovable } from '@/integrations/lovable';
+import { buildGoogleOAuthRedirectUrl, startGoogleSignIn } from '@/lib/googleOAuth';
 import { toast } from 'sonner';
 import SEOHead from '@/components/SEOHead';
 import { trackSignUp, trackLogin } from '@/lib/analytics';
@@ -141,19 +141,25 @@ export default function Auth() {
       // Build a redirect URL that the PublicRoute will honor after OAuth.
       // Recruiter keeps the legacy intent param; assistant/agency/driver
       // ride on the canonical `next` parameter.
-      const params = new URLSearchParams();
-      if (isRecruiter) params.set('intent', 'recruiter');
-      if (effectiveNext) params.set('next', effectiveNext);
-      const qs = params.toString();
-      const redirect_uri = window.location.origin + '/' + (qs ? `?${qs}` : '');
-      const result = await lovable.auth.signInWithOAuth('google', { redirect_uri });
-      if (result?.error) {
-        toast.error("Couldn't start Google sign-in. Please try again.");
+      // Direct Supabase Google OAuth on the current origin (Gate A).
+      // Works on haultrackerpro.com and haultrackerpro.pages.dev once
+      // the Google provider and redirect allowlist are configured in
+      // Supabase Auth. Until then this shows a plain message and email
+      // sign-in is unaffected.
+      const redirectTo = buildGoogleOAuthRedirectUrl(window.location.origin, {
+        isRecruiter,
+        effectiveNext,
+      });
+      const errorMessage = await startGoogleSignIn(supabase, redirectTo);
+      if (errorMessage) {
+        toast.error(errorMessage);
         setGoogleLoading(false);
         return;
       }
+      // Success: browser is navigating to Google. Keep the loading
+      // state so the button cannot be double-tapped mid-redirect.
     } catch {
-      toast.error("Couldn't start Google sign-in. Please try again.");
+      toast.error("Couldn't start Google sign-in. Please try again, or sign in with your email and password.");
       setGoogleLoading(false);
     }
   };
