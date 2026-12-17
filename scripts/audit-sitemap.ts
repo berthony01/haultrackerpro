@@ -9,6 +9,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+import { SEO_PUBLIC_ROUTES } from "../vite/seoPublicRoutes";
+
 const BASE_URL = 'https://haultrackerpro.com';
 
 // Routes that MUST appear in the sitemap (public, indexable).
@@ -22,7 +24,6 @@ const EXPECTED_PUBLIC_ROUTES: string[] = [
   '/starter-kit',
   '/terms',
   '/privacy',
-  '/how-to-use-haultrackerpro',
   '/truck-driver-tax-deductions',
   '/owner-operator-expense-tracker',
   '/trucking-profit-calculator',
@@ -46,6 +47,7 @@ const EXPECTED_PUBLIC_ROUTES: string[] = [
   '/truck-driver-operating-expenses',
   '/trucking-cost-per-mile-calculator',
   '/trucking-load-profit-calculator',
+  '/how-to-use-haultrackerpro',
   '/tools/load-profit-calculator',
   '/tools/fuel-cost-per-mile',
   '/trucking-contract-review',
@@ -54,6 +56,24 @@ const EXPECTED_PUBLIC_ROUTES: string[] = [
   '/trucking-escrow-agreement-review',
   '/1099-truck-driver-contract-protection',
   '/ai-contract-review-for-truckers',
+  '/resources',
+  '/resources/truck-driver-profit-tracking',
+  '/resources/load-profit-calculator',
+  '/resources/real-rpm-trucking',
+  '/resources/1099-truck-driver-expenses',
+  '/resources/trucking-contract-clarity',
+  '/resources/truck-parking-tracker',
+  '/resources/driver-referral-tracking',
+  '/resources/trucking-recruiter-tools',
+  '/about',
+  '/assistants-agencies',
+  '/recruiter/features',
+  '/recruiter/faq',
+  '/recruiter/guide',
+  '/recruiter/updates',
+  '/haultrackerpro-vs-spreadsheets',
+  '/haultrackerpro-vs-quickbooks',
+  '/best-truck-driver-profit-tracker',
 ];
 
 // Routes that MUST NOT appear in the sitemap.
@@ -106,7 +126,20 @@ function main() {
     if (!expected.has(route) && !forbidden.has(route)) stale.push(route);
   }
 
-  console.log(`\nSEO sitemap audit — ${BASE_URL}`);
+  
+// Phase 1: manifest must match sitemap + allowlist exactly.
+const manifestPaths = SEO_PUBLIC_ROUTES.map((r) => r.path);
+const manifestSet = new Set(manifestPaths);
+const manifestMissing = EXPECTED_PUBLIC_ROUTES.filter((r) => !manifestSet.has(r));
+const manifestExtra = manifestPaths.filter((r) => !expected.has(r));
+const dupTitles = SEO_PUBLIC_ROUTES.length - new Set(SEO_PUBLIC_ROUTES.map((r) => r.title)).size;
+const dupDescriptions = SEO_PUBLIC_ROUTES.length - new Set(SEO_PUBLIC_ROUTES.map((r) => r.description)).size;
+const blankMeta = SEO_PUBLIC_ROUTES.filter((r) => !r.title.trim() || !r.description.trim());
+if (manifestMissing.length || manifestExtra.length || dupTitles || dupDescriptions || blankMeta.length) {
+  console.error("SEO manifest audit FAILED.", { manifestMissing, manifestExtra, dupTitles, dupDescriptions, blankMeta: blankMeta.map((r) => r.path) });
+  process.exit(1);
+}
+console.log(`\nSEO sitemap audit — ${BASE_URL}`);
   console.log(`  Sitemap entries: ${sitemapPaths.size}`);
   console.log(`  Expected public routes: ${expected.size}`);
 

@@ -102,6 +102,7 @@ function makeOpportunity(overrides: Partial<Opportunity> = {}): Opportunity {
     required_cdl_class: null,
     required_endorsements: [],
     actual_benefits: null,
+    opportunity_publication_blockers: [],
     admin_review_status: 'approved',
     benefits: null,
     canonical_version: 1,
