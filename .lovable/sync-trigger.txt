@@ -1,1 +1,1 @@
-sync 2026-12-17T20:41:05Z batch2a
+sync 2026-12-17 gate-a auth fixes PR68 merge 9c75d72
