@@ -688,6 +688,8 @@ function prettyPayModel(model?: string): string {
     case 'total_miles': return 'Total Miles';
     case 'loaded_plus_deadhead': return 'Loaded + DH';
     case 'flat_rate': return 'Flat Rate';
+    case 'percentage': return 'Percentage';
+    case 'hourly': return 'Hourly';
     case 'manual': return 'Manual';
     default: return model ?? 'Loaded Miles';
   }

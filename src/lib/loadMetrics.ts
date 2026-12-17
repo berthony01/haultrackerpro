@@ -89,6 +89,8 @@ export function getLoadPaidMiles(load: Load): number {
     case 'total_miles':       return total;
     case 'loaded_plus_deadhead': return loaded + dh;
     case 'flat_rate':         return total;
+    case 'percentage':        return total;
+    case 'hourly':            return total;
     case 'manual':            return total;
   }
 }
@@ -118,8 +120,17 @@ export function getLoadExpectedPay(load: Load): number {
     loadedRpm: num(load.rate_per_mile),
     dhRpm: num((load as any).deadhead_rate_per_mile),
     flatRate: num((load as any).flat_rate_amount),
-    manualGross: 0,
+    manualGross: num((load as any).gross_revenue),
     fees: fees(load),
+    linehaulAmount: num((load as any).linehaul_amount ?? (load as any).gross_revenue),
+    payPercentage: num((load as any).pay_percentage),
+    fuelSurcharge: num((load as any).fuel_surcharge_amount),
+    accessorials: num((load as any).accessorials_amount),
+    perStopAmount: num((load as any).per_stop_amount),
+    paidStopCount: num((load as any).paid_stop_count),
+    hourlyRate: num((load as any).hourly_rate),
+    regularHours: num((load as any).regular_hours),
+    overtimeHours: num((load as any).overtime_hours),
   });
   let base = r.expectedGrossPay;
   // Phase 6C: when estimated_pay is null, honor structured/legacy deadhead pay

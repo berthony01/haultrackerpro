@@ -11,6 +11,15 @@ export interface ComputeLoadPayInput {
   flatRate?: number | null;
   manualGross?: number | null;
   fees?: number;                         // wait + detention + other (already summed)
+  linehaulAmount?: number | null;        // percentage basis, excludes fuel surcharge
+  payPercentage?: number | null;         // 0 to 100, for percentage model
+  fuelSurcharge?: number | null;         // separate line, added on every model
+  accessorials?: number | null;          // layover, tarp and similar, separate line
+  perStopAmount?: number | null;         // dollars per paid stop
+  paidStopCount?: number | null;
+  hourlyRate?: number | null;
+  regularHours?: number | null;
+  overtimeHours?: number | null;         // paid at 1.5x hourlyRate
   /** For 'loaded_miles_only', adds DH revenue layer when paid same/custom (legacy behaviour). */
   legacyDhPayMode?: 'unpaid' | 'same' | 'custom';
   legacyDhPayRate?: number | null;
@@ -24,6 +33,7 @@ export interface ComputeLoadPayResult {
   paidRpm: number;                // gross / paid miles (==effective for total_miles)
   deadheadPct: number;            // deadhead / total_operating_miles * 100
   warnings: string[];
+  breakdown: { basePay: number; fuelSurcharge: number; accessorials: number; perStopPay: number; fees: number };
 }
 
 const num = (v: unknown): number => {
@@ -70,6 +80,10 @@ export function computeLoadPay(input: ComputeLoadPayInput): ComputeLoadPayResult
 
   let expectedGrossPay = 0;
   let paidMiles = 0;
+  const fuelSurcharge = num(input.fuelSurcharge);
+  const accessorials = num(input.accessorials);
+  const perStopPay = num(input.perStopAmount) * num(input.paidStopCount);
+  const extraLines = fuelSurcharge + accessorials + perStopPay;
 
   switch (input.payModel) {
     case 'loaded_miles_only': {
@@ -114,6 +128,25 @@ export function computeLoadPay(input: ComputeLoadPayInput): ComputeLoadPayResult
       expectedGrossPay = flat + fees;
       break;
     }
+    case 'percentage': {
+      const linehaul = num(input.linehaulAmount);
+      const pct = num(input.payPercentage);
+      if (linehaul === 0) warnings.push('Percentage of Linehaul: enter the linehaul amount (fuel surcharge stays separate).');
+      if (pct === 0 || pct > 100) warnings.push('Percentage of Linehaul: enter your pay percentage between 0 and 100.');
+      paidMiles = totalOperatingMiles;
+      expectedGrossPay = linehaul * Math.min(pct, 100) / 100 + fees;
+      break;
+    }
+    case 'hourly': {
+      const rate = num(input.hourlyRate);
+      const regular = num(input.regularHours);
+      const overtime = num(input.overtimeHours);
+      if (rate === 0) warnings.push('Hourly: enter your hourly rate.');
+      if (regular === 0 && overtime === 0) warnings.push('Hourly: enter regular and/or overtime hours.');
+      paidMiles = totalOperatingMiles;
+      expectedGrossPay = regular * rate + overtime * rate * 1.5 + fees;
+      break;
+    }
     case 'manual': {
       const m = num(input.manualGross);
       paidMiles = totalOperatingMiles;
@@ -121,6 +154,8 @@ export function computeLoadPay(input: ComputeLoadPayInput): ComputeLoadPayResult
       break;
     }
   }
+  const basePay = Math.max(0, expectedGrossPay - fees);
+  expectedGrossPay += extraLines;
 
   const effectiveRpm = totalOperatingMiles > 0 ? expectedGrossPay / totalOperatingMiles : 0;
   const paidRpm = paidMiles > 0 ? expectedGrossPay / paidMiles : 0;
@@ -134,5 +169,6 @@ export function computeLoadPay(input: ComputeLoadPayInput): ComputeLoadPayResult
     paidRpm,
     deadheadPct,
     warnings,
+    breakdown: { basePay, fuelSurcharge, accessorials, perStopPay, fees },
   };
 }

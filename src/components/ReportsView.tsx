@@ -5,6 +5,7 @@ import { Expense } from '@/hooks/useExpenses';
 import { useLoadStops } from '@/hooks/useLoadStops';
 import { useUserSettings } from '@/hooks/useUserSettings';
 import { useFuelLogs } from '@/hooks/useFuelLogs';
+import { IftaPerDiemCard } from '@/components/IftaPerDiemCard';
 import { useAuth } from '@/hooks/useAuth';
 import { getWeekSummaries, formatCurrency, formatNumber, exportToCSV, getCurrentMonthLoads, getEffectiveDate, weekStartDayToNumber } from '@/lib/loadUtils';
 import { summarizeFinancialPeriod, onlyCancelled, FINANCIAL_TOOLTIPS } from '@/lib/financialCalculations';
@@ -267,6 +268,8 @@ export function ReportsView({
 
         <p className="text-[10px] text-muted-foreground/70">{TAX_DISCLAIMER}</p>
       </div>
+
+      <IftaPerDiemCard fuelLogs={fuelLogs as any[]} loads={filteredLoads as any[]} />
 
       {/* Financial KPI Strip */}
       <section id="financial-summary" aria-labelledby="financial-summary-heading" className="space-y-3 scroll-mt-24">

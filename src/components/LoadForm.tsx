@@ -155,6 +155,15 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
     flat_rate_amount: initialData?.flat_rate_amount?.toString() ?? '',
     dh_rate_per_mile: (initialData as any)?.deadhead_rate_per_mile?.toString() ?? '',
     load_reference: (initialData as any)?.load_reference ?? '',
+    linehaul_amount: (initialData as any)?.linehaul_amount?.toString() ?? '',
+    pay_percentage: (initialData as any)?.pay_percentage?.toString() ?? (settings?.pay_percentage?.toString() ?? ''),
+    fuel_surcharge_amount: (initialData as any)?.fuel_surcharge_amount?.toString() ?? '',
+    accessorials_amount: (initialData as any)?.accessorials_amount?.toString() ?? '',
+    per_stop_amount: (initialData as any)?.per_stop_amount?.toString() ?? '',
+    paid_stop_count: (initialData as any)?.paid_stop_count?.toString() ?? '',
+    hourly_rate: (initialData as any)?.hourly_rate?.toString() ?? '',
+    regular_hours: (initialData as any)?.regular_hours?.toString() ?? '',
+    overtime_hours: (initialData as any)?.overtime_hours?.toString() ?? '',
   });
   // Legacy value as loaded; edit mode only sends load_reference when the driver changed it.
   const initialLoadReference = ((initialData as any)?.load_reference ?? '') as string;
@@ -273,13 +282,22 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
       fees: (parseFloat(form.wait_fee) || 0) + (parseFloat(form.detention_fee) || 0) + (parseFloat(form.other_fees) || 0),
       legacyDhPayMode: form.dh_pay_status,
       legacyDhPayRate: parseFloat(form.dh_pay_rate) || 0,
+      linehaulAmount: parseFloat(form.linehaul_amount) || parseFloat(form.gross_revenue) || 0,
+      payPercentage: parseFloat(form.pay_percentage) || 0,
+      fuelSurcharge: parseFloat(form.fuel_surcharge_amount) || 0,
+      accessorials: parseFloat(form.accessorials_amount) || 0,
+      perStopAmount: parseFloat(form.per_stop_amount) || 0,
+      paidStopCount: parseFloat(form.paid_stop_count) || 0,
+      hourlyRate: parseFloat(form.hourly_rate) || 0,
+      regularHours: parseFloat(form.regular_hours) || 0,
+      overtimeHours: parseFloat(form.overtime_hours) || 0,
     });
-  }, [form.pay_model, form.loaded_miles, form.deadhead_miles, form.total_miles, form.rate_per_mile, form.dh_rate_per_mile, form.flat_rate_amount, form.gross_revenue, form.wait_fee, form.detention_fee, form.other_fees, form.dh_pay_status, form.dh_pay_rate]);
+  }, [form]);
 
   const estimated = useMemo(() => {
     if (isCancelled) return 0;
     // Percentage-based pay: gross × percentage + fees (handled separately from pay_model)
-    if (isPercentagePay && form.gross_revenue && settings?.pay_percentage) {
+    if (isPercentagePay && form.pay_model !== 'percentage' && form.gross_revenue && settings?.pay_percentage) {
       const grossRev = parseFloat(form.gross_revenue) || 0;
       const pct = Number(settings.pay_percentage) / 100;
       return grossRev * pct + (parseFloat(form.wait_fee) || 0) + (parseFloat(form.detention_fee) || 0) + (parseFloat(form.other_fees) || 0);
@@ -356,6 +374,19 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
     if (form.pay_model === 'loaded_plus_deadhead' && form.dh_rate_per_mile) {
       const dhr = parseFloat(form.dh_rate_per_mile);
       if (isNaN(dhr) || dhr < 0) errs.dh_rate_per_mile = 'Must be 0 or positive';
+    }
+    if (form.pay_model === 'percentage') {
+      const lh = parseFloat(form.linehaul_amount) || parseFloat(form.gross_revenue);
+      if (!lh || lh <= 0) errs.linehaul_amount = 'Linehaul amount is required';
+      const pct = parseFloat(form.pay_percentage);
+      if (!pct || pct <= 0 || pct > 100) errs.pay_percentage = 'Enter a percentage between 0 and 100';
+    }
+    if (form.pay_model === 'hourly') {
+      if (!(parseFloat(form.hourly_rate) > 0)) errs.hourly_rate = 'Hourly rate is required';
+      if (!((parseFloat(form.regular_hours) || 0) + (parseFloat(form.overtime_hours) || 0) > 0)) errs.regular_hours = 'Enter regular and/or overtime hours';
+    }
+    for (const k of ['fuel_surcharge_amount','accessorials_amount','per_stop_amount','paid_stop_count'] as const) {
+      if (form[k] && parseFloat(form[k]) < 0) errs[k] = 'Cannot be negative';
     }
     if (form.wait_fee && parseFloat(form.wait_fee) < 0) errs.wait_fee = 'Cannot be negative';
     if (form.detention_fee && parseFloat(form.detention_fee) < 0) errs.detention_fee = 'Cannot be negative';
@@ -481,6 +512,15 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
       total_miles: form.total_miles ? parseFloat(form.total_miles) : null,
       flat_rate_amount: form.pay_model === 'flat_rate' && form.flat_rate_amount ? parseFloat(form.flat_rate_amount) : null,
       deadhead_rate_per_mile: form.pay_model === 'loaded_plus_deadhead' && form.dh_rate_per_mile ? parseFloat(form.dh_rate_per_mile) : null,
+      linehaul_amount: form.pay_model === 'percentage' && form.linehaul_amount ? parseFloat(form.linehaul_amount) : null,
+      pay_percentage: form.pay_model === 'percentage' && form.pay_percentage ? parseFloat(form.pay_percentage) : null,
+      fuel_surcharge_amount: form.fuel_surcharge_amount ? parseFloat(form.fuel_surcharge_amount) : null,
+      accessorials_amount: form.accessorials_amount ? parseFloat(form.accessorials_amount) : null,
+      per_stop_amount: form.per_stop_amount ? parseFloat(form.per_stop_amount) : null,
+      paid_stop_count: form.paid_stop_count ? parseFloat(form.paid_stop_count) : null,
+      hourly_rate: form.pay_model === 'hourly' && form.hourly_rate ? parseFloat(form.hourly_rate) : null,
+      regular_hours: form.pay_model === 'hourly' && form.regular_hours ? parseFloat(form.regular_hours) : null,
+      overtime_hours: form.pay_model === 'hourly' && form.overtime_hours ? parseFloat(form.overtime_hours) : null,
       ...(!initialData || form.load_reference.trim() !== initialLoadReference.trim()
         ? { load_reference: form.load_reference.trim().slice(0, 200) || null }
         : {}),
@@ -548,6 +588,15 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
       total_miles: lastLoad.total_miles?.toString() ?? '',
       flat_rate_amount: lastLoad.flat_rate_amount?.toString() ?? '',
       dh_rate_per_mile: (lastLoad as any).deadhead_rate_per_mile?.toString() ?? '',
+      linehaul_amount: (lastLoad as any).linehaul_amount?.toString() ?? '',
+      pay_percentage: (lastLoad as any).pay_percentage?.toString() ?? '',
+      fuel_surcharge_amount: (lastLoad as any).fuel_surcharge_amount?.toString() ?? '',
+      accessorials_amount: (lastLoad as any).accessorials_amount?.toString() ?? '',
+      per_stop_amount: (lastLoad as any).per_stop_amount?.toString() ?? '',
+      paid_stop_count: (lastLoad as any).paid_stop_count?.toString() ?? '',
+      hourly_rate: (lastLoad as any).hourly_rate?.toString() ?? '',
+      regular_hours: (lastLoad as any).regular_hours?.toString() ?? '',
+      overtime_hours: (lastLoad as any).overtime_hours?.toString() ?? '',
     });
     // Phase 29B: copying a previous load is treated as a fresh single-stop load —
     // clear any lingering multi-stop state from a prior paste/scan/edit session.
@@ -1080,6 +1129,69 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
             </div>
           )}
 
+          {form.pay_model === 'percentage' && (
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label htmlFor="linehaul_amount">Linehaul Amount ($)</Label>
+                <Input id="linehaul_amount" type="number" step="0.01" {...numericProps} placeholder="0.00" value={form.linehaul_amount} onChange={e => update('linehaul_amount', e.target.value)} />
+                <FieldError field="linehaul_amount" />
+                <p className="text-[10px] text-muted-foreground mt-0.5">Linehaul only. Put fuel surcharge on its own line below.</p>
+              </div>
+              <div>
+                <Label htmlFor="pay_percentage">Your Percentage (%)</Label>
+                <Input id="pay_percentage" type="number" step="0.01" {...numericProps} placeholder="75" value={form.pay_percentage} onChange={e => update('pay_percentage', e.target.value)} />
+                <FieldError field="pay_percentage" />
+              </div>
+            </div>
+          )}
+          {form.pay_model === 'hourly' && (
+            <div className="grid grid-cols-3 gap-3">
+              <div>
+                <Label htmlFor="hourly_rate">Hourly Rate ($)</Label>
+                <Input id="hourly_rate" type="number" step="0.01" {...numericProps} placeholder="0.00" value={form.hourly_rate} onChange={e => update('hourly_rate', e.target.value)} />
+                <FieldError field="hourly_rate" />
+              </div>
+              <div>
+                <Label htmlFor="regular_hours">Regular Hours</Label>
+                <Input id="regular_hours" type="number" step="0.25" {...numericProps} placeholder="0" value={form.regular_hours} onChange={e => update('regular_hours', e.target.value)} />
+                <FieldError field="regular_hours" />
+              </div>
+              <div>
+                <Label htmlFor="overtime_hours">Overtime Hours (1.5x)</Label>
+                <Input id="overtime_hours" type="number" step="0.25" {...numericProps} placeholder="0" value={form.overtime_hours} onChange={e => update('overtime_hours', e.target.value)} />
+              </div>
+            </div>
+          )}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label htmlFor="fuel_surcharge_amount">Fuel Surcharge ($, separate line)</Label>
+              <Input id="fuel_surcharge_amount" type="number" step="0.01" {...numericProps} placeholder="0.00" value={form.fuel_surcharge_amount} onChange={e => update('fuel_surcharge_amount', e.target.value)} />
+              <FieldError field="fuel_surcharge_amount" />
+            </div>
+            <div>
+              <Label htmlFor="accessorials_amount">Accessorials ($ layover, tarp, other)</Label>
+              <Input id="accessorials_amount" type="number" step="0.01" {...numericProps} placeholder="0.00" value={form.accessorials_amount} onChange={e => update('accessorials_amount', e.target.value)} />
+              <FieldError field="accessorials_amount" />
+            </div>
+            <div>
+              <Label htmlFor="per_stop_amount">Per-Stop Pay ($ each)</Label>
+              <Input id="per_stop_amount" type="number" step="0.01" {...numericProps} placeholder="0.00" value={form.per_stop_amount} onChange={e => update('per_stop_amount', e.target.value)} />
+            </div>
+            <div>
+              <Label htmlFor="paid_stop_count">Paid Stops</Label>
+              <Input id="paid_stop_count" type="number" step="1" {...numericProps} placeholder="0" value={form.paid_stop_count} onChange={e => update('paid_stop_count', e.target.value)} />
+            </div>
+          </div>
+          {(payCalc.breakdown.fuelSurcharge > 0 || payCalc.breakdown.accessorials > 0 || payCalc.breakdown.perStopPay > 0) && (
+            <p className="text-[11px] text-muted-foreground">
+              Pay lines: base {formatCurrency(payCalc.breakdown.basePay)}
+              {payCalc.breakdown.fuelSurcharge > 0 ? ` + fuel surcharge ${formatCurrency(payCalc.breakdown.fuelSurcharge)}` : ''}
+              {payCalc.breakdown.accessorials > 0 ? ` + accessorials ${formatCurrency(payCalc.breakdown.accessorials)}` : ''}
+              {payCalc.breakdown.perStopPay > 0 ? ` + per-stop ${formatCurrency(payCalc.breakdown.perStopPay)}` : ''}
+              {payCalc.breakdown.fees > 0 ? ` + fees ${formatCurrency(payCalc.breakdown.fees)}` : ''}
+            </p>
+          )}
+
           {/* Deadhead rate input for loaded_plus_deadhead model */}
           {form.pay_model === 'loaded_plus_deadhead' && (
             <div>
@@ -1132,7 +1244,7 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
             </div>
           )}
 
-          {form.pay_model !== 'flat_rate' && form.pay_model !== 'manual' && (
+          {form.pay_model !== 'flat_rate' && form.pay_model !== 'manual' && form.pay_model !== 'percentage' && form.pay_model !== 'hourly' && (
             <div>
               <Label htmlFor="rate_per_mile" className="flex items-center gap-1">
                 <DollarSign className="h-3 w-3 text-primary" /> Rate Per Mile
