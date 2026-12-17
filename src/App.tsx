@@ -150,7 +150,15 @@ const ResParking = lazy(() => import("./pages/resources/ParkingTrackerGuide"));
 const ResDriverReferral = lazy(() => import("./pages/resources/DriverReferralGuide"));
 const ResRecruiterTools = lazy(() => import("./pages/resources/RecruiterToolsGuide"));
 
-const queryClient = new QueryClient();
+// Gate D item 20: one documented default policy. Money screens should not
+// refetch on every focus or flash stale then fresh numbers on mobile data.
+// Hooks that need fresher data override staleTime per query.
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { staleTime: 60_000, gcTime: 5 * 60_000, retry: 1, refetchOnWindowFocus: false },
+    mutations: { retry: 0 },
+  },
+});
 
 function PageFallback() {
   return <BrandedLoading />;
