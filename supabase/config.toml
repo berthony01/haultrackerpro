@@ -59,3 +59,19 @@ project_id = "pngptztxwbtozwxrtbwo"
     verify_jwt = false
   [functions.telegram-poll]
     verify_jwt = false
+  # Gate D item 19: explicit verify_jwt intent for the six functions that
+  # had no config entry. Each verifies its caller inside the handler
+  # (user JWT via auth.getUser, internal secret, or platform API key),
+  # so platform JWT verification stays off by design, not by omission.
+  [functions.assistant-chat]
+    verify_jwt = false
+  [functions.generate-resource-article-draft]
+    verify_jwt = false
+  [functions.mcp]
+    verify_jwt = false
+  [functions.preview-transactional-email]
+    verify_jwt = false
+  [functions.rewrite-contract-clause]
+    verify_jwt = false
+  [functions.send-lifecycle-emails]
+    verify_jwt = false
