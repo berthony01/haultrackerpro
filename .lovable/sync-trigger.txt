@@ -1,1 +1,1 @@
-sync 2026-12-17 gate-d pay-ifta PR71 merge ede12a1
+sync 2026-12-17 gate-d architecture PR72 merge 4062ea2
