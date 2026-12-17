@@ -1,1 +1,1 @@
-sync 2026-12-17 gate-a auth fixes PR68 merge 9c75d72
+sync 2026-12-17 gate-b premium trust PR69 merge 5b6b588
