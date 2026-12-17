@@ -1,1 +1,1 @@
-sync 2026-12-17 gate-b premium trust PR69 merge 5b6b588
+sync 2026-12-17 gate-c connectedness PR70 merge 37baa1a
