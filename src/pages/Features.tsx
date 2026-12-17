@@ -5,9 +5,26 @@ import { featureList, downloadFeatureSheet } from '@/lib/featureList';
 import SEOHead from '@/components/SEOHead';
 import { buildBreadcrumbSchema } from '@/lib/breadcrumbSchema';
 import MarketingHeader from '@/components/marketing/MarketingHeader';
+import MarketingFooter from '@/components/marketing/MarketingFooter';
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+
+const CATEGORY_ANCHORS: Record<string, string> = {
+  'Tax Planning': 'tax-planning',
+  'Reports & Exports': 'reports-exports',
+  'Team & Agency Workflow': 'team-agency',
+};
 
 export default function Features() {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // SPA fragment links do not scroll natively after client-side navigation.
+  useEffect(() => {
+    if (!location.hash) return;
+    const el = document.getElementById(location.hash.slice(1));
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [location.hash]);
 
   return (
     <div className="min-h-screen" style={{ background: 'hsl(220, 20%, 8%)' }}>
@@ -38,7 +55,7 @@ export default function Features() {
       {/* Feature Categories */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-20 space-y-14">
         {featureList.map((cat) => (
-          <div key={cat.category} id={cat.category === 'Team & Agency Workflow' ? 'team-agency' : undefined}>
+          <div key={cat.category} id={CATEGORY_ANCHORS[cat.category]} className="scroll-mt-24">
             <h2 className="text-xl sm:text-2xl font-black tracking-tight mb-2" style={{ color: 'hsl(0, 0%, 100%)' }}>
               {cat.category}
             </h2>
@@ -130,19 +147,7 @@ export default function Features() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t py-8" style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 6%)' }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <span className="text-xs" style={{ color: 'hsl(220, 10%, 40%)' }}>© {new Date().getFullYear()} HaulTrackerPro. All rights reserved.</span>
-          <div className="flex items-center gap-5 flex-wrap justify-center">
-            {[{ label: 'Features', href: '/features' }, { label: 'Pricing', href: '/pricing' }, { label: 'Resources', href: '/resources' }, { label: 'About', href: '/about' }, { label: 'Terms', href: '/terms' }, { label: 'Privacy', href: '/privacy' }, { label: 'FAQ', href: '/faq' }].map(link => (
-              <a key={link.href} href={link.href} className="text-xs font-medium hover:underline" style={{ color: 'hsl(220, 10%, 50%)' }}>
-                {link.label}
-              </a>
-            ))}
-          </div>
-        </div>
-      </footer>
+      <MarketingFooter />
     </div>
   );
 }

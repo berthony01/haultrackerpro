@@ -2,6 +2,8 @@ import { ArrowRight, Truck, Shield, TrendingUp, Users, Briefcase, FileSignature,
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import SEOHead from '@/components/SEOHead';
+import MarketingHeader from '@/components/marketing/MarketingHeader';
+import MarketingFooter from '@/components/marketing/MarketingFooter';
 
 export default function About() {
   const navigate = useNavigate();
@@ -39,22 +41,7 @@ export default function About() {
         ]}
       />
 
-      {/* Nav */}
-      <nav className="sticky top-0 z-50 border-b" style={{ background: 'hsl(220, 20%, 8%)', borderColor: 'hsl(220, 16%, 16%)' }}>
-        <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 h-16">
-          <button onClick={() => navigate('/')} className="flex items-center gap-2">
-            <Truck className="h-6 w-6" style={{ color: 'hsl(25, 95%, 53%)' }} />
-            <span className="text-lg font-black tracking-tight" style={{ color: 'hsl(0, 0%, 100%)' }}>HaulTrackerPro</span>
-          </button>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Button variant="ghost" onClick={() => navigate('/resources')} className="text-sm hidden sm:inline-flex" style={{ color: 'hsl(220, 10%, 70%)' }}>Resources</Button>
-            <Button variant="ghost" onClick={() => navigate('/pricing')} className="text-sm hidden sm:inline-flex" style={{ color: 'hsl(220, 10%, 70%)' }}>Pricing</Button>
-            <Button onClick={() => navigate('/auth')} className="text-xs sm:text-sm font-bold rounded-xl px-3 sm:px-5" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(0, 0%, 100%)' }}>
-              Start Tracking Free
-            </Button>
-          </div>
-        </div>
-      </nav>
+      <MarketingHeader />
 
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-20 space-y-16">
         {/* Hero */}
@@ -179,23 +166,7 @@ export default function About() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t py-8" style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 6%)' }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <span className="text-xs" style={{ color: 'hsl(220, 10%, 40%)' }}>© {new Date().getFullYear()} HaulTrackerPro. All rights reserved.</span>
-          <div className="flex items-center gap-5">
-            {[
-              { label: 'Resources', href: '/resources' },
-              { label: 'Pricing', href: '/pricing' },
-              { label: 'Terms', href: '/terms' },
-              { label: 'Privacy', href: '/privacy' },
-            ].map((link) => (
-              <a key={link.href} href={link.href} className="text-xs font-medium hover:underline" style={{ color: 'hsl(220, 10%, 50%)' }}>
-                {link.label}
-              </a>
-            ))}
-          </div>
-        </div>
-      </footer>
+      <MarketingFooter />
     </div>
   );
 }

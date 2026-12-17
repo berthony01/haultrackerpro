@@ -24,6 +24,7 @@ import {
   trackStarterKitCTAClicked,
 } from '@/lib/analytics';
 import MarketingHeader from '@/components/marketing/MarketingHeader';
+import MarketingFooter from '@/components/marketing/MarketingFooter';
 import {
   ASSISTANT_AGENCY_PLANS,
   ALL_AGENCY_PLAN_KEYS,
@@ -448,39 +449,7 @@ export default function Pricing() {
       </section>
 
       {/* Footer */}
-      <footer
-        className="border-t py-8"
-        style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 6%)' }}
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <Shield className="h-4 w-4" style={{ color: 'hsl(220, 10%, 40%)' }} />
-            <span className="text-xs" style={{ color: 'hsl(220, 10%, 40%)' }}>
-              © {new Date().getFullYear()} HaulTrackerPro. All rights reserved.
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-5">
-            {[
-              { label: 'Features', href: '/features' },
-              { label: 'Pricing', href: '/pricing' },
-              { label: 'Resources', href: '/resources' },
-              { label: 'About', href: '/about' },
-              { label: 'Terms', href: '/terms' },
-              { label: 'Privacy', href: '/privacy' },
-              { label: 'FAQ', href: '/faq' },
-            ].map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-xs font-medium hover:underline"
-                style={{ color: 'hsl(220, 10%, 50%)' }}
-              >
-                {link.label}
-              </a>
-            ))}
-          </div>
-        </div>
-      </footer>
+      <MarketingFooter />
     </div>
   );
 }
