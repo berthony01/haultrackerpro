@@ -1,1 +1,1 @@
-sync 2026-12-17 gate-d architecture PR72 merge 4062ea2
+sync 2026-12-17 gate-e reaudit PR73 merge d9bea2a
