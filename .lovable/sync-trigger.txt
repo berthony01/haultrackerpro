@@ -1,1 +1,2 @@
-Sync trigger 2026-12-17: pull GitHub main (batch 1 merge eb59976) into Lovable for preview QA and publish. No app behavior change.
+2026-12-17T16:36:26Z
+pr65-merged-898bebe
