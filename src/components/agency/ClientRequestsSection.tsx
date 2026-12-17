@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Inbox } from 'lucide-react';
+import { Inbox, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAgencyMembers } from '@/hooks/useAgency';
 import { useAgencyWorkspacePermissions } from '@/hooks/useAgencyWorkspacePermissions';
@@ -104,7 +104,7 @@ export function ClientRequestsSection({ agencyId }: { agencyId: string }) {
             You don't have access to view this agency's client requests.
           </p>
         ) : isLoading ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />Loading…</p>
         ) : filtered.length === 0 ? (
           <p className="text-sm text-muted-foreground">No requests match this filter.</p>
         ) : (

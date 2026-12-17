@@ -22,7 +22,7 @@ import {
   type AssistantPermissionKey,
   type AssistantPermissions,
 } from '@/lib/assistantPermissions';
-import { Shield, Users, Building2 } from 'lucide-react';
+import { Shield, Users, Building2, Loader2 } from 'lucide-react';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useAssistantsWithSource, type AssistantWithSourceRow } from '@/hooks/useAssistantsWithSource';
 import { useToast } from '@/hooks/use-toast';
@@ -208,7 +208,7 @@ export function AssistantsPanel() {
       )}
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />Loading…</p>
       ) : assistants.length === 0 ? (
         <p className="text-sm text-muted-foreground">No assistants yet.</p>
       ) : (

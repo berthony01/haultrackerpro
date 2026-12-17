@@ -208,7 +208,7 @@ export function RecurringExpensesView({ isPro, onBack }: RecurringExpensesViewPr
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" className="rounded-xl" onClick={onBack}>
+          <Button variant="ghost" size="icon" className="rounded-xl" onClick={onBack} aria-label="Go back">
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div>
@@ -600,7 +600,7 @@ function RecurringExpenseForm({ initialData, onSubmit, onCancel, loading }: Recu
             <RefreshCcw className="h-5 w-5 text-primary" />
             {isEdit ? 'Edit Template' : 'New Recurring Expense'}
           </CardTitle>
-          <Button variant="ghost" size="icon" onClick={onCancel}>
+          <Button variant="ghost" size="icon" onClick={onCancel} aria-label="Close">
             <X className="h-4 w-4" />
           </Button>
         </div>

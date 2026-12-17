@@ -199,7 +199,7 @@ export function ExpenseForm({ onSubmit, onCancel, loading, loads = [], initialDa
               {isEdit ? 'Edit Expense' : 'Log Expense'}
             </CardTitle>
             {onCancel && (
-              <Button variant="ghost" size="icon" onClick={onCancel}>
+              <Button variant="ghost" size="icon" onClick={onCancel} aria-label="Close">
                 <X className="h-4 w-4" />
               </Button>
             )}

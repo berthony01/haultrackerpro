@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { History } from 'lucide-react';
+import { History, Loader2 } from 'lucide-react';
 import { useAgencyAudit, formatAgencyAuditAction } from '@/hooks/useAgencyWorkflow';
 
 export function AgencyAuditSection({ agencyId }: { agencyId: string }) {
@@ -14,7 +14,7 @@ export function AgencyAuditSection({ agencyId }: { agencyId: string }) {
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />Loading…</p>
         ) : !rows || rows.length === 0 ? (
           <p className="text-sm text-muted-foreground">No activity yet.</p>
         ) : (

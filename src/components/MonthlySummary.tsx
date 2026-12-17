@@ -69,7 +69,7 @@ export function MonthlySummary({
   return (
     <div className="space-y-5 animate-fade-in">
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" className="rounded-xl" onClick={onBack}>
+        <Button variant="ghost" size="icon" className="rounded-xl" onClick={onBack} aria-label="Go back">
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>

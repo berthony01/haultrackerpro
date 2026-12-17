@@ -87,7 +87,7 @@ function ExpensesTableImpl({ expenses, loadsMap, onEdit, onDelete }: ExpensesTab
                     <span className="text-xs text-muted-foreground truncate block">{e.notes || '—'}</span>
                   </td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
-                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => onEdit(e)}>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => onEdit(e)} aria-label="Edit">
                       <Pencil className="h-3.5 w-3.5" />
                     </Button>
                     <Button
@@ -95,7 +95,7 @@ function ExpensesTableImpl({ expenses, loadsMap, onEdit, onDelete }: ExpensesTab
                       size="icon"
                       className="h-8 w-8 rounded-lg text-destructive hover:text-destructive"
                       onClick={() => onDelete(e.id)}
-                    >
+                     aria-label="Delete">
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                   </td>

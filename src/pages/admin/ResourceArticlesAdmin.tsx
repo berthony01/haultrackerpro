@@ -543,7 +543,7 @@ export default function ResourceArticlesAdmin() {
 
       <header className="sticky top-0 z-40 bg-background border-b border-border">
         <div className="flex items-center gap-3 px-4 py-3 max-w-6xl mx-auto">
-          <Button variant="ghost" size="icon" className="rounded-xl" onClick={() => navigate('/admin')}>
+          <Button variant="ghost" size="icon" className="rounded-xl" onClick={() => navigate('/admin')} aria-label="Go back">
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <h1 className="text-lg font-bold font-heading flex-1">Resource Articles</h1>

@@ -121,7 +121,7 @@ export function MultiStopEditor({ stops, onChange, errors = {} }: MultiStopEdito
                 <p className="text-xs text-destructive">{errors[i]}</p>
               )}
             </div>
-            <Button type="button" variant="ghost" size="icon" className="h-9 w-9 shrink-0 text-destructive hover:text-destructive" onClick={() => removeStop(i)}>
+            <Button type="button" variant="ghost" size="icon" className="h-9 w-9 shrink-0 text-destructive hover:text-destructive" onClick={() => removeStop(i)} aria-label="Delete">
               <Trash2 className="h-3.5 w-3.5" />
             </Button>
           </div>

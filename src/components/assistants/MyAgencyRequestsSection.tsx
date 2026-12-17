@@ -1,6 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import { useMyAgencyRequests } from '@/hooks/useAgencyWorkflow';
-import { Building2 } from 'lucide-react';
+import { Building2, Loader2 } from 'lucide-react';
 
 /**
  * Driver-facing list of agency service requests the signed-in driver has
@@ -23,7 +23,7 @@ export function MyAgencyRequestsSection() {
       </p>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />Loading…</p>
       ) : !data || data.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           You haven't submitted any agency requests yet.

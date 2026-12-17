@@ -44,7 +44,7 @@ export function AdminShell({ value, onChange, role, email, children, mobileNav }
                 size="icon"
                 onClick={() => navigate('/')}
                 className="h-9 w-9 text-white/70 hover:bg-white/5 hover:text-white"
-              >
+               aria-label="Go back">
                 <ArrowLeft className="h-4 w-4" />
               </Button>
               <div className="min-w-0 flex-1">

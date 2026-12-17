@@ -202,7 +202,7 @@ export function LoadDetailSheet({ load, expenses = [], stops = [], open, onOpenC
                     className="h-8 w-28 text-sm font-mono text-right rounded-lg"
                     autoFocus
                   />
-                  <Button size="icon" variant="ghost" className="h-8 w-8" onClick={handleSaveActualPay}>
+                  <Button size="icon" variant="ghost" className="h-8 w-8" onClick={handleSaveActualPay} aria-label="Save">
                     <Check className="h-4 w-4 text-success" />
                   </Button>
                 </div>

@@ -44,7 +44,7 @@ export function FuelLogsListView({ fuelLogs, loads, onEdit, onDelete, isLoading,
     <div className="space-y-5 animate-fade-in">
       {/* Premium Header */}
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" className="rounded-xl h-10 w-10 shrink-0" onClick={onBack}>
+        <Button variant="ghost" size="icon" className="rounded-xl h-10 w-10 shrink-0" onClick={onBack} aria-label="Go back">
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div className="flex-1 min-w-0">
@@ -174,7 +174,7 @@ const FuelLogRowCard = memo(function FuelLogRowCard({
                 )}
               </div>
               <div className="flex flex-col gap-1 shrink-0">
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={onEdit}>
+                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={onEdit} aria-label="Edit">
                   <Pencil className="h-3.5 w-3.5" />
                 </Button>
                 <Button
@@ -182,7 +182,7 @@ const FuelLogRowCard = memo(function FuelLogRowCard({
                   size="icon"
                   className="h-8 w-8 rounded-lg text-destructive hover:text-destructive"
                   onClick={onDelete}
-                >
+                 aria-label="Delete">
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
               </div>

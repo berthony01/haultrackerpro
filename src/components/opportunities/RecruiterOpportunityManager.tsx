@@ -259,7 +259,7 @@ export function RecruiterOpportunityManager({ onBack, initialAction, onCreationF
     <div className="space-y-6 animate-fade-in">
       <Card className="p-6 border-border/60 bg-gradient-to-br from-card via-card to-primary/5">
         <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap">
-          <Button variant="ghost" size="icon" onClick={onBack} className="shrink-0">
+          <Button variant="ghost" size="icon" onClick={onBack} className="shrink-0" aria-label="Go back">
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="hidden shrink-0 rounded-2xl bg-primary p-3 shadow-primary sm:block">
@@ -529,7 +529,7 @@ function Gate({
     <div className="space-y-6 animate-fade-in">
       <Card className="p-6 border-border/60 bg-gradient-to-br from-card via-card to-primary/5">
         <div className="flex items-start gap-4">
-          <Button variant="ghost" size="icon" onClick={onBack} className="shrink-0">
+          <Button variant="ghost" size="icon" onClick={onBack} className="shrink-0" aria-label="Go back">
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="rounded-2xl bg-primary p-3 shadow-primary shrink-0">
@@ -661,7 +661,7 @@ export function RecruiterStaffOpportunityManager({
     <div className="space-y-6 animate-fade-in" data-testid="recruiter-staff-opportunity-manager">
       <Card className="p-6 border-border/60 bg-gradient-to-br from-card via-card to-primary/5">
         <div className="flex items-start gap-4">
-          <Button variant="ghost" size="icon" onClick={onBack} className="shrink-0">
+          <Button variant="ghost" size="icon" onClick={onBack} className="shrink-0" aria-label="Go back">
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="rounded-2xl bg-primary p-3 shadow-primary shrink-0">
