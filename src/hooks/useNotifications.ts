@@ -59,7 +59,7 @@ export function useNotificationUnreadCount() {
   });
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || typeof supabase.channel !== 'function') return;
     const channel = supabase
       .channel(`notifications:${user.id}`)
       .on(

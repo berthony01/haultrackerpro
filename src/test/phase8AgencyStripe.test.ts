@@ -469,11 +469,11 @@ describe('Phase 1R-D1 — safe agency checkout client messages', () => {
 describe('Phase 8B — Pricing page CTA routes', () => {
   const src = read('src/pages/Pricing.tsx');
 
-  it('routes the agency plan CTA through /auth?next=/agency?plan= (sanitized server-side)', () => {
+  it('routes the agency plan CTA through /auth?mode=signup&next=/agency?plan= (sanitized server-side)', () => {
     // Source uses a template literal `${encodeURIComponent(`/agency?plan=${p.key}`)}`
     // so we assert the pattern, not the encoded value.
     expect(src).toMatch(
-      /\/auth\?next=\$\{encodeURIComponent\(`\/agency\?plan=\$\{p\.key\}`\)\}/,
+      /\/auth\?mode=signup&next=\$\{encodeURIComponent\(`\/agency\?plan=\$\{p\.key\}`\)\}/,
     );
     // Plan keys themselves come from the centralized agencyPlans module the
     // page iterates over, so we only assert the routing pattern here.
