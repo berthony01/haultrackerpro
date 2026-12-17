@@ -1,1 +1,1 @@
-sync 2026-12-17 gate-c connectedness PR70 merge 37baa1a
+sync 2026-12-17 gate-d pay-ifta PR71 merge ede12a1
