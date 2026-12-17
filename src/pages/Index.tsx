@@ -77,6 +77,7 @@ import {
   isAssistantPageAllowed,
   firstAllowedAssistantPage,
   hasPerm,
+  isLoadsViewOnly,
 } from '@/lib/assistantPermissions';
 
 import { trackPurchase, trackLoadLogged, trackExpenseLogged } from '@/lib/analytics';
@@ -1345,6 +1346,7 @@ const Index = () => {
                 currentDateRange={dateRange}
                 isLoading={allLoadsQuery.isLoading}
                 initialPayFilter={loadsPayFilter}
+                readOnly={isActingAsAssistant && isLoadsViewOnly(actingPermissions)}
               />
             )}
             {page === 'reports' && (

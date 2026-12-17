@@ -44,6 +44,7 @@ import { MapPin, DollarSign, Route, Clock, X, FileText, AlertCircle, Info, Camer
 import { PayModel, PAY_MODEL_LABELS, PAY_MODEL_DESCRIPTIONS, PAY_MODEL_VALUES, isPayModel, resolvePayModel } from '@/lib/payModels';
 import { computeLoadPay } from '@/lib/computeLoadPay';
 import { hasMileageContradiction } from '@/lib/mileageMath';
+import { formatRpm } from '@/lib/financialMoney';
 import { useCostProfile, computeCostProfileCPM } from '@/hooks/useCostProfile';
 import { toast } from 'sonner';
 import { SmartChips } from '@/components/SmartChips';
@@ -1348,17 +1349,17 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
                       {/* Broker rate */}
                       <div>
                         <div className="flex justify-between">
-                          <span className="text-muted-foreground">Broker Rate (per loaded mile)</span>
-                          <span className="font-mono font-semibold">${contractRate.toFixed(2)}/mi</span>
+                          <span className="text-muted-foreground">{contractRate > 0 ? 'Broker Rate (per loaded mile)' : 'Flat Rate (effective per mile)'}</span>
+                          <span className="font-mono font-semibold">{formatRpm(contractRate > 0 ? contractRate : effRPM)}/mi</span>
                         </div>
-                        <p className="text-[10px] text-muted-foreground/80 leading-tight mt-0.5">What the broker pays you per loaded mile.</p>
+                        <p className="text-[10px] text-muted-foreground/80 leading-tight mt-0.5">{contractRate > 0 ? 'What the broker pays you per loaded mile.' : 'Your flat pay spread across all miles on this load.'}</p>
                       </div>
 
                       {/* Real pay per mile */}
                       <div>
                         <div className="flex justify-between">
                           <LabelWithTip label="Your Real Pay Per Mile" tip="Technical term: Effective RPM" />
-                          <span className="font-mono font-semibold text-primary">${effRPM.toFixed(2)}/mi</span>
+                          <span className="font-mono font-semibold text-primary">{formatRpm(effRPM)}/mi</span>
                         </div>
                         <p className="text-[10px] text-muted-foreground/80 leading-tight mt-0.5">Includes your empty/deadhead miles. This is what your truck actually earns per mile rolling.</p>
                       </div>
@@ -1377,7 +1378,7 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
                         <div className="flex justify-between">
                           <LabelWithTip label="Take-Home Per Mile" tip="Technical term: Net RPM" />
                           <span className={`font-mono font-semibold ${cpm > 0 ? (netRPM >= 0 ? 'text-success' : 'text-destructive') : ''}`}>
-                            {cpm > 0 ? `$${netRPM.toFixed(2)}/mi` : '—'}
+                            {cpm > 0 ? `${formatRpm(netRPM)}/mi` : '—'}
                           </span>
                         </div>
                         <div className="flex justify-between">

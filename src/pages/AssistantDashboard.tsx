@@ -259,6 +259,20 @@ export default function AssistantDashboard() {
                         />
                       )}
                     </fieldset>
+                    {!canEnterDriver && !workspaceLoading && (
+                      <p className="text-xs text-muted-foreground">
+                        To open this driver's records, first enable Driver tools on your own
+                        account. Go to{' '}
+                        <button
+                          type="button"
+                          className="font-medium text-primary underline underline-offset-2"
+                          onClick={() => navigate('/start')}
+                        >
+                          Switch Workspace
+                        </button>{' '}
+                        and choose Enable Driver tools. It is free and takes one tap.
+                      </p>
+                    )}
                   </CardContent>
                 </Card>
               );

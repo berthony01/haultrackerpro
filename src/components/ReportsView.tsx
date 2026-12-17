@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { formatRpm } from '@/lib/financialMoney';
 import { Load } from '@/hooks/useLoads';
 import { Expense } from '@/hooks/useExpenses';
 import { useLoadStops } from '@/hooks/useLoadStops';
@@ -352,7 +353,7 @@ export function ReportsView({
           </div>
           <div>
             <p className="text-muted-foreground" title={FINANCIAL_TOOLTIPS.effectiveRPM}>Effective RPM</p>
-            <p className="font-mono font-bold text-primary">${summary.effectiveRPM.toFixed(2)}/mi</p>
+            <p className="font-mono font-bold text-primary">{formatRpm(summary.effectiveRPM)}/mi</p>
           </div>
           <div>
             <p className="text-muted-foreground" title={FINANCIAL_TOOLTIPS.netRPM}>Net RPM</p>

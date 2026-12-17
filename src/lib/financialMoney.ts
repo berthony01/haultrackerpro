@@ -43,6 +43,16 @@ export function centsToDollars(cents: number): number {
   return cents / 100;
 }
 
+/** Format a per-mile rate as $X.XX using decimal half-away-from-zero
+ * rounding, so every surface agrees (float toFixed(2) rounds 2.565 down
+ * to 2.56 while Intl currency formatting rounds it up to $2.57). */
+export function formatRpm(value: unknown): string {
+  const cents = toCents(value);
+  const sign = cents < 0 ? '-' : '';
+  const abs = Math.abs(cents);
+  return `${sign}$${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, '0')}`;
+}
+
 /** Sum integer cents with a safe-integer guard. */
 export function sumCents(values: Iterable<number>): number {
   let total = 0;

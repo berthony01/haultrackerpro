@@ -115,11 +115,15 @@ export function generateRecruiterFeatureMarkdown(): string {
 
 export function downloadRecruiterFeatureSheet() {
   const md = generateRecruiterFeatureMarkdown();
-  const blob = new Blob([md], { type: 'text/markdown' });
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = 'HaulTrackerPro-Recruiter-Features.md';
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  // Revoking synchronously can cancel the download before the browser
+  // starts it; give the click time to take effect first.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

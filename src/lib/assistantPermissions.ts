@@ -8,6 +8,7 @@
  * assistant context.
  */
 export const ASSISTANT_PERMISSION_KEYS = [
+  'view_loads',
   'manage_loads',
   'manage_expenses',
   'manage_fuel',
@@ -25,6 +26,7 @@ export type AssistantPermissionKey = (typeof ASSISTANT_PERMISSION_KEYS)[number];
 export type AssistantPermissions = Partial<Record<AssistantPermissionKey, boolean>>;
 
 export const PERMISSION_LABELS: Record<AssistantPermissionKey, string> = {
+  view_loads: 'Loads — view only',
   manage_loads: 'Loads — view, add, edit',
   manage_expenses: 'Expenses — view, add, edit',
   manage_fuel: 'Fuel logs — view, add, edit',
@@ -38,11 +40,13 @@ export const PERMISSION_LABELS: Record<AssistantPermissionKey, string> = {
 };
 
 export const PERMISSION_DEFAULTS: AssistantPermissions = {
+  // Safer defaults: only Loads is pre-checked. The driver opts in to
+  // expenses, fuel, reports, and dashboard access explicitly.
   manage_loads: true,
-  manage_expenses: true,
-  manage_fuel: true,
-  view_reports: true,
-  view_dashboard: true,
+  manage_expenses: false,
+  manage_fuel: false,
+  view_reports: false,
+  view_dashboard: false,
   settlements_view: false,
   settlements_manage: false,
   settlements_finalize: false,
@@ -108,7 +112,7 @@ export function firstAllowedAssistantPage(
   perms: AssistantPermissions | null | undefined,
 ): string {
   if (hasPerm(perms, 'view_dashboard')) return 'dashboard';
-  if (hasPerm(perms, 'manage_loads')) return 'loads';
+  if (hasPerm(perms, 'manage_loads') || hasPerm(perms, 'view_loads')) return 'loads';
   if (hasPerm(perms, 'settlements_view')) return 'settlements';
   if (hasPerm(perms, 'view_reports')) return 'reports';
   if (hasPerm(perms, 'manage_expenses')) return 'expenses';
@@ -123,5 +127,12 @@ export function isAssistantPageAllowed(
   const gate = assistantPageGate(page);
   if (gate === 'BLOCKED') return false;
   if (gate === null) return true;
+  // View-only loads access opens the loads list, never the add form.
+  if (page === 'loads') return hasPerm(perms, 'manage_loads') || hasPerm(perms, 'view_loads');
   return hasPerm(perms, gate);
+}
+
+/** True when the assistant may see loads but not add, edit, or delete them. */
+export function isLoadsViewOnly(perms: AssistantPermissions | null | undefined): boolean {
+  return hasPerm(perms, 'view_loads') && !hasPerm(perms, 'manage_loads');
 }
