@@ -232,6 +232,7 @@ export const AGENCY_ALLOWED_ORIGINS: readonly string[] = [
   "https://haultrackerpro.com",
   "https://www.haultrackerpro.com",
   "https://haultrackerpro.lovable.app",
+  "https://haultrackerpro.pages.dev",
 ];
 
 export function isAllowedAgencyOrigin(origin: unknown): origin is string {

@@ -260,6 +260,7 @@ export const RECRUITER_ALLOWED_ORIGINS: readonly string[] = [
   "https://haultrackerpro.com",
   "https://www.haultrackerpro.com",
   "https://haultrackerpro.lovable.app",
+  "https://haultrackerpro.pages.dev",
   // Phase 1R-D2-B6-B1 — exact trusted Lovable project preview origin. Exact
   // string match only: no wildcard preview hosts, no arbitrary id-preview--*,
   // no localhost, no lovable.dev editor origins, no suffix matching.

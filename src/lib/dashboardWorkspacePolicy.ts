@@ -174,10 +174,18 @@ export function resolveDashboardNavigation(
     return UNRESOLVED;
   }
 
-  const isRecruiterTarget = isRecruiterPageId(requestedPage);
+  // 'upgrade' is a call to action, not a page. It maps to Settings, where
+  // the driver Upgrade to Pro button lives (Settings then links to
+  // /pricing). Without this map the Reports Upgrade button rendered a
+  // blank main area. Recruiter setup/suspended still collapse Settings
+  // to the hub below, and acting assistants are blocked earlier in
+  // handleNavigate, so this never widens access.
+  const normalizedPage = requestedPage === 'upgrade' ? 'settings' : requestedPage;
+
+  const isRecruiterTarget = isRecruiterPageId(normalizedPage);
   const requestedSub =
     input.requestedRecruiterSubview ??
-    parseRecruiterSubviewFromPage(requestedPage);
+    parseRecruiterSubviewFromPage(normalizedPage);
 
   // B. Driver workspace: recruiter targets collapse to driver dashboard.
   //    Driver-only pages remain allowed. Shared pages resolve to their
@@ -186,7 +194,7 @@ export function resolveDashboardNavigation(
     if (isRecruiterTarget) {
       return { page: 'dashboard', recruiterSubview: null, unresolved: false };
     }
-    return { page: requestedPage, recruiterSubview: null, unresolved: false };
+    return { page: normalizedPage, recruiterSubview: null, unresolved: false };
   }
 
   // C–G. Recruiter workspace guardrails. Any inconsistency between the
@@ -203,12 +211,12 @@ export function resolveDashboardNavigation(
   const status = recruiterCapabilityStatus;
 
   // Driver-only pages inside recruiter workspace collapse to hub.
-  if (DRIVER_ONLY_PAGES.has(requestedPage)) {
+  if (DRIVER_ONLY_PAGES.has(normalizedPage)) {
     return { page: 'recruiter-access', recruiterSubview: 'hub', unresolved: false };
   }
 
-  const isContracts = requestedPage === 'contracts';
-  const isSettings = requestedPage === 'settings';
+  const isContracts = normalizedPage === 'contracts';
+  const isSettings = normalizedPage === 'settings';
 
   // F. Suspended: hub only. Every recruiter subview, contracts, and
   //    settings collapse to the hub suspension surface.

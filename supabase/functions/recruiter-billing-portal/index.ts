@@ -61,6 +61,7 @@ serve(async (req) => {
       "https://haultrackerpro.com",
       "https://www.haultrackerpro.com",
       "https://haultrackerpro.lovable.app",
+      "https://haultrackerpro.pages.dev",
     ]);
     const reqOrigin = req.headers.get("origin") ?? "";
     const origin = ALLOWED.has(reqOrigin) ? reqOrigin : "https://haultrackerpro.com";
