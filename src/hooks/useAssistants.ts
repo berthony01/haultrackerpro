@@ -52,7 +52,10 @@ export function useAssistants() {
       if (error) throw error;
       return data as InviteResult;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['my-assistants'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['my-assistants'] });
+      qc.invalidateQueries({ queryKey: ['my-assistants-with-source'] });
+    },
   });
 
   const updatePermissions = useMutation({
@@ -63,7 +66,10 @@ export function useAssistants() {
       });
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['my-assistants'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['my-assistants'] });
+      qc.invalidateQueries({ queryKey: ['my-assistants-with-source'] });
+    },
   });
 
   const revoke = useMutation({
@@ -71,7 +77,10 @@ export function useAssistants() {
       const { error } = await (supabase as any).rpc('revoke_assistant', { _id: id });
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['my-assistants'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['my-assistants'] });
+      qc.invalidateQueries({ queryKey: ['my-assistants-with-source'] });
+    },
   });
 
   return {

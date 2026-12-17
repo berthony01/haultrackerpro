@@ -23,6 +23,7 @@ interface LoadDetailSheetProps {
   onDelete: (id: string) => void;
   onUpdate: (id: string, data: LoadUpdate) => void;
   onDuplicate: (load: Load) => void;
+  readOnly?: boolean;
 }
 
 const statusStyles: Record<string, string> = {
@@ -31,7 +32,7 @@ const statusStyles: Record<string, string> = {
   cancelled: 'bg-destructive/15 text-destructive border-destructive/30',
 };
 
-export function LoadDetailSheet({ load, expenses = [], stops = [], open, onOpenChange, onEdit, onDelete, onUpdate, onDuplicate }: LoadDetailSheetProps) {
+export function LoadDetailSheet({ load, expenses = [], stops = [], open, onOpenChange, onEdit, onDelete, onUpdate, onDuplicate, readOnly = false }: LoadDetailSheetProps) {
   const [actualPayInput, setActualPayInput] = useState('');
   const [editingPay, setEditingPay] = useState(false);
 
@@ -205,7 +206,9 @@ export function LoadDetailSheet({ load, expenses = [], stops = [], open, onOpenC
                     <Check className="h-4 w-4 text-success" />
                   </Button>
                 </div>
-              ) : (
+              ) : readOnly ? (
+                  <span className="text-lg font-bold font-mono">{actual != null ? formatCurrency(actual) : <span className="text-xs text-muted-foreground italic">Not recorded</span>}</span>
+                ) : (
                 <button onClick={startEditPay} className="text-lg font-bold font-mono hover:underline cursor-pointer">
                   {actual != null ? formatCurrency(actual) : <span className="text-xs text-muted-foreground italic">Tap to enter</span>}
                 </button>
@@ -226,7 +229,7 @@ export function LoadDetailSheet({ load, expenses = [], stops = [], open, onOpenC
           </div>
 
           {/* Record Payment CTA */}
-          {actual == null && load.status !== 'cancelled' && !editingPay && (
+          {!readOnly && actual == null && load.status !== 'cancelled' && !editingPay && (
             <Button
               className="w-full gap-2 rounded-xl shadow-primary active:scale-95 transition-all duration-200 h-11 text-sm font-bold"
               onClick={startEditPay}
@@ -336,6 +339,7 @@ export function LoadDetailSheet({ load, expenses = [], stops = [], open, onOpenC
           )}
 
           {/* Actions */}
+          {!readOnly && (
           <div className="space-y-2 pt-2 pb-4">
             <div className="flex gap-2">
               <Button className="flex-1 rounded-xl" onClick={() => { onOpenChange(false); onEdit(load); }}>
@@ -374,6 +378,7 @@ export function LoadDetailSheet({ load, expenses = [], stops = [], open, onOpenC
               </AlertDialog>
             </div>
           </div>
+          )}
         </div>
       </SheetContent>
     </Sheet>

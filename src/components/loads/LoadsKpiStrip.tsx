@@ -2,6 +2,7 @@ import { Hash, DollarSign, Route, TrendingUp, Info } from 'lucide-react';
 import { Load } from '@/hooks/useLoads';
 import { summarizeLoads, FINANCIAL_TOOLTIPS } from '@/lib/financialCalculations';
 import { formatCurrency, formatNumber } from '@/lib/loadUtils';
+import { formatRpm } from '@/lib/financialMoney';
 import { useMemo } from 'react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -16,7 +17,7 @@ export function LoadsKpiStrip({ loads }: LoadsKpiStripProps) {
     { label: 'Loads', value: String(summary.loadCount), icon: Hash, tip: 'Active loads in this view (cancelled excluded).', excludesCancelled: true },
     { label: 'Gross Revenue', value: formatCurrency(summary.grossRevenue), icon: DollarSign, tip: FINANCIAL_TOOLTIPS.grossRevenue },
     { label: 'Total Miles', value: formatNumber(summary.totalMiles), icon: Route, tip: 'Loaded + deadhead miles across all active loads.' },
-    { label: 'Effective RPM', value: `$${summary.effectiveRPM.toFixed(2)}`, icon: TrendingUp, tip: FINANCIAL_TOOLTIPS.effectiveRPM },
+    { label: 'Effective RPM', value: formatRpm(summary.effectiveRPM), icon: TrendingUp, tip: FINANCIAL_TOOLTIPS.effectiveRPM },
   ];
 
   return (

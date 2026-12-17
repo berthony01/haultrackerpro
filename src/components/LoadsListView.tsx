@@ -26,9 +26,11 @@ interface LoadsListViewProps {
   currentDateRange?: { from?: string; to?: string };
   isLoading?: boolean;
   initialPayFilter?: string;
+  /** View-only assistant access: hide add/edit/delete affordances. */
+  readOnly?: boolean;
 }
 
-export function LoadsListView({ loads, expenses = [], onEdit, onDelete, onUpdate, onDuplicate, onDateRangeChange, currentDateRange, isLoading, initialPayFilter }: LoadsListViewProps) {
+export function LoadsListView({ loads, expenses = [], onEdit, onDelete, onUpdate, onDuplicate, onDateRangeChange, currentDateRange, isLoading, initialPayFilter, readOnly = false }: LoadsListViewProps) {
   const [statusFilter, setStatusFilter] = useState('all');
   const [payFilter, setPayFilter] = useState(initialPayFilter || 'all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -174,6 +176,7 @@ export function LoadsListView({ loads, expenses = [], onEdit, onDelete, onUpdate
                 onEdit={onEdit}
                 onDelete={onDelete}
                 onUpdate={onUpdate}
+                readOnly={readOnly}
                 onTap={() => setSelectedLoadId(load.id)}
               />
             ))}
@@ -185,6 +188,7 @@ export function LoadsListView({ loads, expenses = [], onEdit, onDelete, onUpdate
               stops={stops}
               onEdit={onEdit}
               onDelete={onDelete}
+              readOnly={readOnly}
               onSelect={load => setSelectedLoadId(load.id)}
             />
           </div>
@@ -234,6 +238,7 @@ export function LoadsListView({ loads, expenses = [], onEdit, onDelete, onUpdate
         onDelete={onDelete}
         onUpdate={onUpdate}
         onDuplicate={onDuplicate}
+        readOnly={readOnly}
       />
     </div>
   );

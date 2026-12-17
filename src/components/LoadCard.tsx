@@ -3,6 +3,7 @@ import { Load, LoadUpdate } from '@/hooks/useLoads';
 import { formatCurrency, formatLocation, getEffectiveDate } from '@/lib/loadUtils';
 import { getLoadEffectiveRPM } from '@/lib/loadMetrics';
 import { derivePaymentDisplayStatus, getPaymentDifference, getLoadExpectedPay } from '@/lib/financialCalculations';
+import { formatRpm } from '@/lib/financialMoney';
 import { LoadStop } from '@/hooks/useLoadStops';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -11,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Pencil, Trash2, ChevronRight, DollarSign, Check, X, ArrowRight } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { toast } from 'sonner';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
 interface LoadCardProps {
   load: Load;
@@ -19,6 +21,7 @@ interface LoadCardProps {
   onDelete: (id: string) => void;
   onUpdate?: (id: string, data: LoadUpdate) => void;
   onTap?: () => void;
+  readOnly?: boolean;
 }
 
 const statusStyles: Record<string, string> = {
@@ -43,7 +46,7 @@ const paymentBadgeLabel: Record<string, string> = {
   cancelled: 'Cancelled',
 };
 
-function LoadCardImpl({ load, stops = [], onEdit, onDelete, onUpdate, onTap }: LoadCardProps) {
+function LoadCardImpl({ load, stops = [], onEdit, onDelete, onUpdate, onTap, readOnly = false }: LoadCardProps) {
   const [showPayInput, setShowPayInput] = useState(false);
   const [payValue, setPayValue] = useState('');
 
@@ -53,7 +56,7 @@ function LoadCardImpl({ load, stops = [], onEdit, onDelete, onUpdate, onTap }: L
   const paymentStatus = derivePaymentDisplayStatus(load);
   const paymentDiff = getPaymentDifference(load); // actual - gross, or null
   const isCancelled = load.status === 'cancelled';
-  const showAddPay = actual == null && !isCancelled;
+  const showAddPay = !readOnly && actual == null && !isCancelled;
   const stopsCount = stops.length;
   const rpm = getLoadEffectiveRPM(load);
   const payShown = isCancelled ? 0 : (actual ?? estimated);
@@ -122,14 +125,32 @@ function LoadCardImpl({ load, stops = [], onEdit, onDelete, onUpdate, onTap }: L
               </Badge>
             )}
           </div>
+          {!readOnly && (
           <div className="flex gap-0.5 shrink-0">
             <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={(e) => { e.stopPropagation(); onEdit(load); }} aria-label="Edit load">
               <Pencil className="h-3.5 w-3.5" />
             </Button>
-            <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg text-destructive hover:text-destructive" onClick={(e) => { e.stopPropagation(); onDelete(load.id); }} aria-label="Delete load">
-              <Trash2 className="h-3.5 w-3.5" />
-            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg text-destructive hover:text-destructive" onClick={(e) => e.stopPropagation()} aria-label="Delete load">
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete this load?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This will permanently remove the load from {load.pickup_location} to {load.dropoff_location}. This action cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={() => onDelete(load.id)}>Delete</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
+          )}
         </div>
 
         {/* Route — primary scan target */}
@@ -176,8 +197,8 @@ function LoadCardImpl({ load, stops = [], onEdit, onDelete, onUpdate, onTap }: L
           </div>
           <div className="text-right shrink-0">
             <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold" title="Effective RPM = gross ÷ all miles, including deadhead.">Eff. RPM</p>
-            <p className="font-mono font-black text-primary text-lg leading-tight">${rpm.toFixed(2)}</p>
-            <p className="text-[10px] text-muted-foreground font-mono mt-0.5">Contract ${Number(load.rate_per_mile).toFixed(2)}/mi</p>
+            <p className="font-mono font-black text-primary text-lg leading-tight">{formatRpm(rpm)}</p>
+            <p className="text-[10px] text-muted-foreground font-mono mt-0.5">{Number(load.rate_per_mile) > 0 ? `Contract ${formatRpm(Number(load.rate_per_mile))}/mi` : `Flat rate ${formatCurrency(estimated)}`}</p>
           </div>
         </div>
 

@@ -269,9 +269,14 @@ export function summarizeLoads(allLoads: Load[], expenses: Expense[] = []): Load
   const actualPay = centsToDollars(actualPayCents);
   const grossRevenue = centsToDollars(grossCents);
 
-  const loadedMiles = sumLoadedMiles(completed);
   const deadheadMiles = sumDeadheadMiles(completed);
   const totalMiles = sumOperatingMiles(completed);
+  // Reconcile the split with the total: loads recorded with only a total
+  // (no loaded/deadhead components) count toward operating miles, so the
+  // unitemized remainder is attributed to loaded miles. This keeps
+  // loaded + deadhead === total on every surface instead of showing a
+  // split that does not add up. Stored data is never changed.
+  const loadedMiles = Math.max(0, totalMiles - deadheadMiles);
 
   const expensesTotal = centsToDollars(expensesCents);
   const netProfit = centsToDollars(grossCents - expensesCents);

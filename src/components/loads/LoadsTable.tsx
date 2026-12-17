@@ -7,6 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Pencil, Trash2 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
+import { formatRpm } from '@/lib/financialMoney';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
 const statusStyles: Record<string, string> = {
   completed: 'bg-success/15 text-success border-success/30',
@@ -20,11 +22,13 @@ interface LoadsTableProps {
   onEdit: (load: Load) => void;
   onDelete: (id: string) => void;
   onSelect: (load: Load) => void;
+  readOnly?: boolean;
 }
 
-function Row({ load, stopCount, onEdit, onDelete, onSelect }: {
+function Row({ load, stopCount, onEdit, onDelete, onSelect, readOnly = false }: {
   load: Load; stopCount: number;
   onEdit: (l: Load) => void; onDelete: (id: string) => void; onSelect: (l: Load) => void;
+  readOnly?: boolean;
 }) {
   const estimated = Number(load.estimated_pay ?? 0);
   const actual = load.actual_pay_received != null ? Number(load.actual_pay_received) : null;
@@ -51,7 +55,7 @@ function Row({ load, stopCount, onEdit, onDelete, onSelect }: {
         {Number(load.deadhead_miles) > 0 && <span className="text-muted-foreground"> +{load.deadhead_miles}</span>}
       </td>
       <td className="px-3 py-3 text-right font-mono text-sm font-bold text-primary whitespace-nowrap">
-        ${rpm.toFixed(2)}
+        {formatRpm(rpm)}
       </td>
       <td className="px-3 py-3 text-right font-mono text-sm whitespace-nowrap">
         {formatCurrency(estimated)}
@@ -76,14 +80,32 @@ function Row({ load, stopCount, onEdit, onDelete, onSelect }: {
         </Badge>
       </td>
       <td className="px-3 py-3 text-right whitespace-nowrap" onClick={e => e.stopPropagation()}>
+        {!readOnly && (
         <div className="flex justify-end gap-0.5">
           <Button variant="ghost" size="icon" className="h-7 w-7 rounded-md" onClick={() => onEdit(load)} aria-label="Edit">
             <Pencil className="h-3.5 w-3.5" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-7 w-7 rounded-md text-destructive hover:text-destructive" onClick={() => onDelete(load.id)} aria-label="Delete">
-            <Trash2 className="h-3.5 w-3.5" />
-          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-7 w-7 rounded-md text-destructive hover:text-destructive" aria-label="Delete">
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete this load?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This will permanently remove the load from {load.pickup_location} to {load.dropoff_location}. This action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={() => onDelete(load.id)}>Delete</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
+        )}
       </td>
     </tr>
   );
@@ -91,7 +113,7 @@ function Row({ load, stopCount, onEdit, onDelete, onSelect }: {
 
 const MemoRow = memo(Row);
 
-export function LoadsTable({ loads, stops, onEdit, onDelete, onSelect }: LoadsTableProps) {
+export function LoadsTable({ loads, stops, onEdit, onDelete, onSelect, readOnly = false }: LoadsTableProps) {
   return (
     <div className="premium-card overflow-hidden">
       <div className="overflow-x-auto">
@@ -117,6 +139,7 @@ export function LoadsTable({ loads, stops, onEdit, onDelete, onSelect }: LoadsTa
                 stopCount={stops.filter(s => s.load_id === load.id).length}
                 onEdit={onEdit}
                 onDelete={onDelete}
+                readOnly={readOnly}
                 onSelect={onSelect}
               />
             ))}
