@@ -18,7 +18,7 @@ describe('Phase 4 cleanup — assistant/agency showcase wiring', () => {
   const sitemap = read('public/sitemap.xml');
 
   it('Landing positions all three trucking-business audiences professionally', () => {
-    expect(landing).toContain('The business platform behind every truck.');
+    expect(landing).toContain('Gross pay is not profit.');
     expect(landing).toMatch(/Drivers/);
     expect(landing).toMatch(/Recruiters/);
     expect(landing).toMatch(/Assistants & Agencies/);
@@ -46,7 +46,7 @@ describe('Phase 4 cleanup — assistant/agency showcase wiring', () => {
     expect(landing).toContain('/assistants-agencies');
     expect(aaPage).toMatch(/revoke/i);
     expect(aaPage).toMatch(/audit-logged|audit records|audit visibility/i);
-    expect(landing).toMatch(/outside HaulTracker Pro|does not process service payments/i);
+    expect(landing).toMatch(/outside HaulTrackerPro|does not process service payments/i);
     expect(landing).not.toMatch(/side hustle/i);
   });
 
@@ -89,7 +89,7 @@ describe('Phase 4 cleanup — assistant/agency showcase wiring', () => {
     expect(aaPage).toMatch(/Driver Assistant/);
     expect(aaPage).toMatch(/Back-Office Agency/);
     expect(aaPage).toMatch(/Driver Control/);
-    expect(aaPage).toMatch(/outside HaulTracker Pro/);
+    expect(aaPage).toMatch(/outside HaulTrackerPro/);
     expect(aaPage).not.toMatch(/guaranteed income/i);
   });
 

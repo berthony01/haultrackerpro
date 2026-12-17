@@ -84,7 +84,11 @@ import { trackPurchase, trackLoadLogged, trackExpenseLogged } from '@/lib/analyt
 
 // Tiny inline fallback — avoids whole-app skeleton flicker for view swaps.
 const ViewFallback = () => (
-  <div className="py-12 text-center text-sm text-muted-foreground">Loading…</div>
+  <div role="status" aria-label="Loading workspace" data-testid="view-loading" className="space-y-3 py-6">
+    <div className="skeleton-shimmer h-24 rounded-2xl" />
+    <div className="skeleton-shimmer h-24 rounded-2xl" />
+    <p className="text-center text-sm text-muted-foreground">Loading your workspace…</p>
+  </div>
 );
 
 /** `?page=reports` hint: honored only for an authorized self-driver; anyone else stays on the default page. */

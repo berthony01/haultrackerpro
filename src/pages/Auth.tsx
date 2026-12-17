@@ -12,17 +12,19 @@ import SEOHead from '@/components/SEOHead';
 import { trackSignUp, trackLogin } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 import { isInternalTestEmail } from '@/lib/internalTestAccounts';
-import { sanitizeNextPath, getCapabilityFromNext, type Capability } from '@/lib/authNavigation';
+import { sanitizeNextPath, getCapabilityFromNext, resolveInitialAuthMode, type Capability } from '@/lib/authNavigation';
+import { MARKETING } from '@/lib/marketingTokens';
 
 type AuthRole = 'driver' | 'recruiter';
 
-const AMBER = 'hsl(25, 95%, 53%)';
-const NAVY_BG = 'hsl(220, 20%, 8%)';
-const NAVY_SURFACE = 'hsl(220, 20%, 10%)';
-const NAVY_CARD = 'hsl(220, 22%, 12%)';
-const NAVY_BORDER = 'hsl(220, 16%, 18%)';
-const TEXT_MUTED = 'hsl(220, 10%, 65%)';
-const TEXT_DIM = 'hsl(220, 10%, 50%)';
+const AMBER = MARKETING.amber;
+const CTA_INK = MARKETING.ctaInk;
+const NAVY_BG = MARKETING.bg;
+const NAVY_SURFACE = MARKETING.surface;
+const NAVY_CARD = MARKETING.card;
+const NAVY_BORDER = MARKETING.borderStrong;
+const TEXT_MUTED = MARKETING.textMuted;
+const TEXT_DIM = MARKETING.textDim;
 
 const CAPABILITIES: Array<{
   id: Capability;
@@ -65,7 +67,10 @@ export default function Auth() {
   const { signIn, signUp } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [mode, setMode] = useState<'login' | 'signup'>(() => resolveInitialAuthMode(location.search));
+  const [confirmationEmail, setConfirmationEmail] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
+  const [resent, setResent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [form, setForm] = useState({ email: '', password: '', name: '' });
@@ -219,6 +224,8 @@ export default function Auth() {
             })
             .catch(() => {});
         }
+        setConfirmationEmail(form.email.trim());
+        setResent(false);
         toast.success('Check your email to confirm your account!');
       } else {
         const { error } = await signIn(form.email, form.password);
@@ -238,6 +245,38 @@ export default function Auth() {
     }
   };
 
+
+  const handleResendConfirmation = async () => {
+    const email = (confirmationEmail ?? form.email).trim();
+    if (!email || resending) return;
+    setResending(true);
+    try {
+      const emailRedirectTo = effectiveNext
+        ? `${window.location.origin}/auth?next=${encodeURIComponent(effectiveNext)}`
+        : window.location.origin;
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email,
+        options: { emailRedirectTo },
+      });
+      if (error) throw error;
+      setResent(true);
+      toast.success('Confirmation email sent again. Check your inbox and spam folder.');
+    } catch (err: any) {
+      toast.error(err.message || 'Could not resend the confirmation email. Try again in a minute.');
+    } finally {
+      setResending(false);
+    }
+  };
+
+  const destinationLabel = (() => {
+    if (!effectiveNext) return null;
+    if (capability === 'assistant') return 'your Assistant workspace';
+    if (capability === 'agency') return 'your Agency workspace';
+    if (capability === 'recruiter') return 'your Recruiter workspace';
+    if (effectiveNext.startsWith('/find-work') || effectiveNext.includes('opportunit')) return 'Find Work';
+    return 'your dashboard';
+  })();
 
   const titles: Record<Capability, { login: string; signup: string }> = {
     driver: { login: 'Welcome back, driver', signup: 'Create your driver account' },
@@ -269,13 +308,13 @@ export default function Auth() {
 
         <div className="grid md:grid-cols-[1fr_minmax(0,440px)] gap-8 items-start">
           {/* Side panel */}
-          <aside className="space-y-6">
+          <aside className="order-2 space-y-6 md:order-1">
             <div className="flex items-center gap-2">
               <div
                 className="inline-flex items-center justify-center rounded-2xl p-3"
                 style={{ background: AMBER }}
               >
-                <Truck className="h-7 w-7 text-white" />
+                <Truck className="h-7 w-7" style={{ color: CTA_INK }} />
               </div>
               <span className="text-2xl font-black tracking-tight text-white">HaulTrackerPro</span>
             </div>
@@ -340,17 +379,14 @@ export default function Auth() {
                 style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER, color: TEXT_MUTED }}
               >
                 <Check className="h-3.5 w-3.5 mt-0.5 shrink-0" style={{ color: AMBER }} />
-                <span>
-                  After sign-in you'll continue to{' '}
-                  <span className="font-mono text-white">{effectiveNext}</span>
-                </span>
+                <span>After sign-in you will continue to {destinationLabel}.</span>
               </div>
             )}
           </aside>
 
           {/* Auth card */}
           <div
-            className="w-full rounded-2xl border p-6 sm:p-8 shadow-2xl backdrop-blur"
+            className="order-1 w-full rounded-2xl border p-6 sm:p-8 shadow-2xl backdrop-blur md:order-2"
             style={{
               background: NAVY_CARD,
               borderColor: NAVY_BORDER,
@@ -362,7 +398,45 @@ export default function Auth() {
               <p className="text-xs text-center" style={{ color: TEXT_MUTED }}>
                 {helper}
               </p>
+              <p className="pt-1 text-center text-xs font-semibold text-white">
+                {mode === 'signup' ? 'Free to start. No credit card required.' : 'Welcome back. Your records stay private to your account.'}
+              </p>
             </div>
+
+            {confirmationEmail && (
+              <div
+                role="status"
+                data-testid="confirmation-panel"
+                className="mb-5 space-y-3 rounded-xl border p-4 text-sm"
+                style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER, color: TEXT_MUTED }}
+              >
+                <p className="font-bold text-white">Check your email to confirm your account</p>
+                <p>
+                  We sent a confirmation link to <span className="font-semibold text-white">{confirmationEmail}</span>.
+                  Open it to finish creating your account. Check spam or promotions if it does not arrive in a few minutes.
+                </p>
+                {resent && <p className="font-semibold text-white">A new confirmation email is on its way.</p>}
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    onClick={handleResendConfirmation}
+                    disabled={resending}
+                    className="min-h-[44px] rounded-xl font-bold"
+                    style={{ background: AMBER, color: CTA_INK }}
+                  >
+                    {resending ? 'Sending…' : 'Resend confirmation email'}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="min-h-[44px] rounded-xl border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                    onClick={() => { setConfirmationEmail(null); setResent(false); }}
+                  >
+                    Use a different email
+                  </Button>
+                </div>
+              </div>
+            )}
 
             <Button
               type="button"
@@ -403,7 +477,7 @@ export default function Auth() {
                     value={form.name}
                     onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
                     required
-                    className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
+                    className="bg-white/5 border-white/10 text-white placeholder:text-white/50"
                   />
                 </div>
               )}
@@ -418,7 +492,7 @@ export default function Auth() {
                   value={form.email}
                   onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
                   required
-                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
+                  className="bg-white/5 border-white/10 text-white placeholder:text-white/50"
                 />
               </div>
               <div>
@@ -433,14 +507,19 @@ export default function Auth() {
                   onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
                   required
                   minLength={6}
-                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
+                  className="bg-white/5 border-white/10 text-white placeholder:text-white/50"
                 />
+                {mode === 'signup' && (
+                  <p className="mt-1.5 text-xs" style={{ color: TEXT_MUTED }}>
+                    Use at least 6 characters. A longer password with a mix of letters, numbers, and symbols is stronger.
+                  </p>
+                )}
               </div>
               <Button
                 type="submit"
-                className="w-full h-12 text-base font-bold"
+                className="w-full h-12 rounded-xl text-base font-bold"
                 disabled={loading}
-                style={{ background: AMBER, color: 'white' }}
+                style={{ background: AMBER, color: CTA_INK }}
               >
                 {loading ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
               </Button>
@@ -476,13 +555,20 @@ export default function Auth() {
             <div className="mt-3 text-center">
               <button
                 type="button"
-                onClick={() => setMode((m) => (m === 'login' ? 'signup' : 'login'))}
+                onClick={() => { setConfirmationEmail(null); setMode((m) => (m === 'login' ? 'signup' : 'login')); }}
                 className="text-sm font-semibold hover:underline"
                 style={{ color: AMBER }}
               >
                 {mode === 'login' ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
               </button>
             </div>
+            <p className="mt-4 text-center text-xs leading-relaxed" style={{ color: TEXT_MUTED }}>
+              By continuing you agree to our{' '}
+              <a href="/terms" className="font-semibold text-white underline underline-offset-2">Terms</a>
+              {' '}and{' '}
+              <a href="/privacy" className="font-semibold text-white underline underline-offset-2">Privacy Policy</a>.
+              We do not sell your data.
+            </p>
           </div>
         </div>
       </div>

@@ -143,7 +143,7 @@ export const featureList: FeatureCategory[] = [
   {
     category: 'Company Dispatch & Telegram',
     features: [
-      { icon: Users, title: 'Driver-Approved Company Connections', description: 'A company owner can invite a driver by HaulTracker Pro account email. The verified driver must accept the company connection before company Dispatch can assign that driver a load. This relationship is separate from a job application or assistant delegation.' },
+      { icon: Users, title: 'Driver-Approved Company Connections', description: 'A company owner can invite a driver by HaulTrackerPro account email. The verified driver must accept the company connection before company Dispatch can assign that driver a load. This relationship is separate from a job application or assistant delegation.' },
       { icon: Truck, title: 'One Website and Telegram Dispatch Load Ledger', description: 'Authorized company owners and staff can manage connected-driver loads from website Dispatch and the signed Telegram Mini App. New assignments start Pending. Delivery and cancellation require confirmation, and delivery in the Dispatch board requires an actual delivery date. Drivers see assigned loads and status changes in their own account.' },
       { icon: ShieldCheck, title: 'Permissioned Telegram Group Review', description: 'A recruiter workspace can link a Telegram group after personal account linking, bot setup and a one-time expiring group command. Supported status messages are routed through authorized review rather than granting any group participant Dispatch access. Completed legacy group updates without an actual delivery date are labeled unconfirmed.' },
     ],
@@ -169,8 +169,8 @@ export function generateFeatureMarkdown(): string {
   const now = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   let md = `# HaulTrackerPro — Feature Overview\n`;
   md += `Generated: ${now}\n\n`;
-  md += `For drivers, recruiters, driver assistants, and back-office agencies. Driver Assistants and Agencies can use HaulTracker Pro as a side-hustle / agency workflow to manage approved driver clients. Access is always driver-approved and permission-based. HaulTracker Pro does not currently process payments between drivers and assistants or agencies, and does not guarantee income or clients.\n\n`;
-  md += `Settlement statements in HaulTracker Pro are recordkeeping and reconciliation records only. HaulTracker Pro does not process payroll, pay drivers, send ACH or direct deposit, calculate or remit employer payroll taxes, issue or file employer tax forms, determine worker classification, or determine whether a deduction is lawful.\n\n`;
+  md += `For drivers, recruiters, driver assistants, and back-office agencies. Driver Assistants and Agencies can use HaulTrackerPro as a side-hustle / agency workflow to manage approved driver clients. Access is always driver-approved and permission-based. HaulTrackerPro does not currently process payments between drivers and assistants or agencies, and does not guarantee income or clients.\n\n`;
+  md += `Settlement statements in HaulTrackerPro are recordkeeping and reconciliation records only. HaulTrackerPro does not process payroll, pay drivers, send ACH or direct deposit, calculate or remit employer payroll taxes, issue or file employer tax forms, determine worker classification, or determine whether a deduction is lawful.\n\n`;
 
   md += `---\n\n`;
 

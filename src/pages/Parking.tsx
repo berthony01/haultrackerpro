@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SEOHead from '@/components/SEOHead';
 import { Button } from '@/components/ui/button';
@@ -7,6 +7,7 @@ import { ParkingFinder } from '@/components/parking/ParkingFinder';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useParkingLocations, useRecentParkingReports } from '@/hooks/useParkingLocations';
 import { useDriverPoints } from '@/hooks/useDriverPoints';
+import { AppShell } from '@/components/layout/AppShell';
 
 export default function Parking() {
   const navigate = useNavigate();
@@ -16,13 +17,6 @@ export default function Parking() {
   const { data: recentReports = [] } = useRecentParkingReports();
   const { data: points } = useDriverPoints();
 
-  // Bring Parking under the premium authenticated app theme so Radix portals
-  // (sheets, popovers, selects) inherit dark tokens.
-  useEffect(() => {
-    document.body.classList.add('app-shell-active');
-    return () => document.body.classList.remove('app-shell-active');
-  }, []);
-
   const reportsToday = useMemo(() => {
     const start = new Date();
     start.setHours(0, 0, 0, 0);
@@ -31,7 +25,7 @@ export default function Parking() {
   }, [recentReports]);
 
   return (
-    <div className="app-shell min-h-screen bg-background pb-24">
+    <AppShell className="pb-24">
       <SEOHead
         title="Truck Parking Finder | HaulTrackerPro"
         description="Find safe truck parking in real time. Drivers helping drivers with verified availability reports."
@@ -90,6 +84,6 @@ export default function Parking() {
 
         <ParkingFinder hasAccess={hasAccess} subscriptionLoading={subLoading} />
       </div>
-    </div>
+    </AppShell>
   );
 }

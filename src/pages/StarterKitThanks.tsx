@@ -200,8 +200,8 @@ export default function StarterKitThanks() {
             </div>
           </div>
           <div className="flex items-center justify-center sm:justify-start gap-2 pt-4 border-t" style={{ borderColor: 'hsl(220, 16%, 14%)' }}>
-            <Shield className="h-4 w-4" style={{ color: 'hsl(220, 10%, 40%)' }} />
-            <span className="text-xs" style={{ color: 'hsl(220, 10%, 40%)' }}>© {new Date().getFullYear()} HaulTrackerPro. All rights reserved.</span>
+            <Shield className="h-4 w-4" style={{ color: 'hsl(220, 10%, 62%)' }} />
+            <span className="text-xs" style={{ color: 'hsl(220, 10%, 62%)' }}>© {new Date().getFullYear()} HaulTrackerPro. All rights reserved.</span>
           </div>
         </div>
       </footer>

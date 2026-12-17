@@ -40,11 +40,11 @@ export interface PlannedArticle {
 // Curated set of internal link paths (existing public pages only)
 const L = {
   resources: { label: 'Trucking resources hub', path: '/resources' },
-  features: { label: 'Haul Tracker Pro features', path: '/features' },
+  features: { label: 'HaulTrackerPro features', path: '/features' },
   pricing: { label: 'Pricing', path: '/pricing' },
-  about: { label: 'About Haul Tracker Pro', path: '/about' },
-  vsSheets: { label: 'Haul Tracker Pro vs spreadsheets', path: '/haultrackerpro-vs-spreadsheets' },
-  vsQb: { label: 'Haul Tracker Pro vs QuickBooks', path: '/haultrackerpro-vs-quickbooks' },
+  about: { label: 'About HaulTrackerPro', path: '/about' },
+  vsSheets: { label: 'HaulTrackerPro vs spreadsheets', path: '/haultrackerpro-vs-spreadsheets' },
+  vsQb: { label: 'HaulTrackerPro vs QuickBooks', path: '/haultrackerpro-vs-quickbooks' },
   bestTracker: { label: 'Best truck driver profit tracker', path: '/best-truck-driver-profit-tracker' },
   profitCalc: { label: 'Trucking profit calculator', path: '/trucking-profit-calculator' },
   expenseTracker: { label: 'Owner-operator expense tracker', path: '/owner-operator-expense-tracker' },
@@ -115,7 +115,7 @@ export const CONTENT_CALENDAR: PlannedArticle[] = [
       'How do I track net pay simply?',
     ],
     suggested_internal_links: [L.profitGuide, L.vsSheets, L.features],
-    recommended_cta: 'Try Haul Tracker Pro Free',
+    recommended_cta: 'Try HaulTrackerPro Free',
     disclaimer_required: false,
     priority: 'high',
     status_label: 'planned',
@@ -206,7 +206,7 @@ export const CONTENT_CALENDAR: PlannedArticle[] = [
       'Do brokers ever pay for deadhead?',
     ],
     suggested_internal_links: [L.realRpm, L.profitCalc, L.features],
-    recommended_cta: 'Track deadhead miles in Haul Tracker Pro',
+    recommended_cta: 'Track deadhead miles in HaulTrackerPro',
     disclaimer_required: false,
     priority: 'medium',
     status_label: 'planned',
@@ -412,7 +412,7 @@ export const CONTENT_CALENDAR: PlannedArticle[] = [
     suggested_faqs: [
       'Are these deductions guaranteed?',
       'What counts as a business expense?',
-      'Does Haul Tracker Pro file taxes?',
+      'Does HaulTrackerPro file taxes?',
     ],
     suggested_internal_links: [L.taxDeductions, L.tenNineNine, L.expenseTracker],
     recommended_cta: 'Track expenses for tax organization',
@@ -443,10 +443,10 @@ export const CONTENT_CALENDAR: PlannedArticle[] = [
     suggested_faqs: [
       'How quickly can I evaluate a load?',
       'What numbers really matter?',
-      'How does Haul Tracker Pro help?',
+      'How does HaulTrackerPro help?',
     ],
     suggested_internal_links: [L.loadCalc, L.profitCalc, L.features],
-    recommended_cta: 'Use Haul Tracker Pro before accepting loads',
+    recommended_cta: 'Use HaulTrackerPro before accepting loads',
     disclaimer_required: false,
     priority: 'high',
     status_label: 'planned',
@@ -506,7 +506,7 @@ export const CONTENT_CALENDAR: PlannedArticle[] = [
       'Can I migrate my data?',
     ],
     suggested_internal_links: [L.vsSheets, L.features, L.profitGuide],
-    recommended_cta: 'Compare Haul Tracker Pro vs spreadsheets',
+    recommended_cta: 'Compare HaulTrackerPro vs spreadsheets',
     disclaimer_required: false,
     priority: 'medium',
     status_label: 'planned',
@@ -532,10 +532,10 @@ export const CONTENT_CALENDAR: PlannedArticle[] = [
     suggested_faqs: [
       'Is a spreadsheet ever enough?',
       'What do I lose with a spreadsheet?',
-      'Does Haul Tracker Pro replace Excel?',
+      'Does HaulTrackerPro replace Excel?',
     ],
     suggested_internal_links: [L.vsSheets, L.bestTracker, L.features],
-    recommended_cta: 'Read Haul Tracker Pro vs spreadsheets',
+    recommended_cta: 'Read HaulTrackerPro vs spreadsheets',
     disclaimer_required: false,
     priority: 'medium',
     status_label: 'planned',
@@ -563,10 +563,10 @@ export const CONTENT_CALENDAR: PlannedArticle[] = [
     suggested_faqs: [
       'Is QuickBooks worth it for one truck?',
       'Can I use both?',
-      'Does Haul Tracker Pro replace QuickBooks?',
+      'Does HaulTrackerPro replace QuickBooks?',
     ],
     suggested_internal_links: [L.vsQb, L.bookkeeping, L.features],
-    recommended_cta: 'Compare Haul Tracker Pro vs QuickBooks',
+    recommended_cta: 'Compare HaulTrackerPro vs QuickBooks',
     disclaimer_required: true,
     priority: 'high',
     status_label: 'planned',
@@ -592,7 +592,7 @@ export const CONTENT_CALENDAR: PlannedArticle[] = [
     suggested_faqs: [
       'Is bookkeeping the same as profit tracking?',
       'Do I need both?',
-      'Where does Haul Tracker Pro fit?',
+      'Where does HaulTrackerPro fit?',
     ],
     suggested_internal_links: [L.bookkeeping, L.vsQb, L.profitGuide],
     recommended_cta: 'Read the trucker bookkeeping guide',
@@ -683,10 +683,10 @@ export const CONTENT_CALENDAR: PlannedArticle[] = [
     suggested_faqs: [
       'When should I do a weekly review?',
       'What if I missed a week?',
-      'How does Haul Tracker Pro help?',
+      'How does HaulTrackerPro help?',
     ],
     suggested_internal_links: [L.features, L.profitGuide, L.bestTracker],
-    recommended_cta: 'Start a weekly closeout with Haul Tracker Pro',
+    recommended_cta: 'Start a weekly closeout with HaulTrackerPro',
     disclaimer_required: false,
     priority: 'medium',
     status_label: 'planned',
@@ -743,7 +743,7 @@ export const CONTENT_CALENDAR: PlannedArticle[] = [
     suggested_faqs: [
       'What features matter most?',
       'Should I pay for a profit tracker?',
-      'How does Haul Tracker Pro compare?',
+      'How does HaulTrackerPro compare?',
     ],
     suggested_internal_links: [L.bestTracker, L.features, L.pricing],
     recommended_cta: 'Read Best Truck Driver Profit Tracker',
@@ -756,13 +756,13 @@ export const CONTENT_CALENDAR: PlannedArticle[] = [
     week: 12,
     recommended_publish_day: 'Thursday',
     topic_cluster: 'profit',
-    title: 'How Haul Tracker Pro Helps Truck Drivers See Real Profit',
+    title: 'How HaulTrackerPro Helps Truck Drivers See Real Profit',
     slug: 'how-haul-tracker-pro-helps-truck-drivers-see-real-profit',
     primary_keyword: 'haul tracker pro real profit',
     secondary_keywords: ['haul tracker pro features', 'haul tracker pro overview'],
     target_audience: ['brand-aware visitors'],
     search_intent: 'brand-conversion',
-    content_angle: 'A grounded overview of how Haul Tracker Pro turns raw load data into clear profit numbers.',
+    content_angle: 'A grounded overview of how HaulTrackerPro turns raw load data into clear profit numbers.',
     outline_sections: [
       'The driver problem',
       'How the app captures load data',
@@ -826,7 +826,7 @@ export function buildDraftPrompt(a: PlannedArticle): string {
   lines.push('## Disclaimer requirements');
   lines.push(
     a.disclaimer_required
-      ? 'Include a clear disclaimer: Haul Tracker Pro is not a CPA, attorney, or financial advisor. This article is educational only.'
+      ? 'Include a clear disclaimer: HaulTrackerPro is not a CPA, attorney, or financial advisor. This article is educational only.'
       : 'No specific legal/tax disclaimer required, but never imply guaranteed financial outcomes.',
   );
   lines.push('');
@@ -846,8 +846,8 @@ export function buildDraftPrompt(a: PlannedArticle): string {
   lines.push('- Do not guarantee profit, savings, tax deductions, legal protection, or higher earnings.');
   lines.push('- Do not claim IRS, FMCSA, accounting, legal, or tax expertise.');
   lines.push('- Use safe wording: "may help", "designed to help", "can support organization".');
-  lines.push('- Make the article useful even if the reader never signs up for Haul Tracker Pro.');
-  lines.push('- Mention Haul Tracker Pro naturally, not as a sales pitch.');
+  lines.push('- Make the article useful even if the reader never signs up for HaulTrackerPro.');
+  lines.push('- Mention HaulTrackerPro naturally, not as a sales pitch.');
   lines.push('- Do not copy any specific competitor\'s content.');
   return lines.join('\n');
 }

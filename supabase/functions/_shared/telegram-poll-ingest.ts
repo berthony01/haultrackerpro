@@ -131,10 +131,10 @@ export const TELEGRAM_CONVERSATION_REPLY_ANSWERS: Record<
   TelegramConversationReplyResultCode,
   string
 > = {
-  conversation_reply_sent: "Sent to the driver in HaulTracker Pro.",
+  conversation_reply_sent: "Sent to the driver in HaulTrackerPro.",
   conversation_reply_denied: "You can't message this conversation.",
   conversation_reply_unavailable:
-    "This conversation isn't open for messages. Accept it in HaulTracker Pro first.",
+    "This conversation isn't open for messages. Accept it in HaulTrackerPro first.",
   conversation_reply_invalid: "That message couldn't be sent. Keep it to plain text under 4000 characters.",
   conversation_reply_unroutable:
     "To message a driver, reply directly to that conversation alert.",
@@ -193,14 +193,14 @@ export const TELEGRAM_QUICK_POST_ANSWERS: Record<
     "Paste the full job post as one plain-text message and I'll turn it into a draft opportunity for your review.",
   quick_post_denied: "Quick Post isn't available for this chat.",
   quick_post_unavailable:
-    "No single recruiter workspace with posting access was found for your account. Post from HaulTracker Pro instead.",
+    "No single recruiter workspace with posting access was found for your account. Post from HaulTrackerPro instead.",
   quick_post_source_reserved: "Reading that job post…",
   quick_post_source_rejected:
     "That couldn't be used. Send the full job post as one plain-text message between 30 and 8000 characters.",
-  quick_post_created: "Draft opportunity created in HaulTracker Pro.",
+  quick_post_created: "Draft opportunity created in HaulTrackerPro.",
   quick_post_already_completed: "That draft was already posted.",
   quick_post_create_blocked:
-    "That couldn't be created. Open HaulTracker Pro to finish this opportunity.",
+    "That couldn't be created. Open HaulTrackerPro to finish this opportunity.",
   quick_post_cancelled: "Quick Post cancelled. Nothing was created.",
   quick_post_restarted: "Starting over. Paste the job post as one plain-text message.",
   // RB-3B-B. Read-only re-render of the current draft after a web edit.
@@ -555,16 +555,16 @@ export const TELEGRAM_GET_UPDATES_TIMEOUT_SECONDS = 20;
 export const TELEGRAM_ALLOWED_UPDATES = ["message", "callback_query"] as const;
 
 export const TELEGRAM_LINK_SUCCESS_MESSAGE =
-  "Your Telegram account is now linked to HaulTracker Pro. Send /menu to see your available tools.";
+  "Your Telegram account is now linked to HaulTrackerPro. Send /menu to see your available tools.";
 export const TELEGRAM_LINK_FAILURE_MESSAGE =
-  "That link is invalid or expired. Generate a new Telegram link in HaulTracker Pro and try again.";
+  "That link is invalid or expired. Generate a new Telegram link in HaulTrackerPro and try again.";
 
 // TG-2F-C. Deliberately generic: no workspace name, no recruiter id, no
 // reason, no username, no echo of the submitted command.
 export const TELEGRAM_BIND_SUCCESS_MESSAGE =
-  "Connected · load updates off\nThis group is connected to HaulTracker Pro. Use /help@HaulTrackerBot for its current status.";
+  "Connected · load updates off\nThis group is connected to HaulTrackerPro. Use /help@HaulTrackerBot for its current status.";
 export const TELEGRAM_BIND_FAILURE_MESSAGE =
-  "That connection code could not be accepted. Generate a new code in HaulTracker Pro and check that your Telegram account is connected there.";
+  "That connection code could not be accepted. Generate a new code in HaulTrackerPro and check that your Telegram account is connected there.";
 
 const START_COMMAND_PATTERN = /^\/start ([0-9a-f]{64})$/;
 
@@ -574,7 +574,7 @@ export const TELEGRAM_BOT_USERNAME = "HaulTrackerBot";
 // Independently authorized read-only guidance. Never enables dispatch processing or AI.
 export const TELEGRAM_DISPATCH_GUIDANCE_ENABLED = true as const;
 export const TELEGRAM_DISPATCH_GUIDANCE_TEXT =
-  "Dispatch access\nOpen HaulTracker Pro to use your dispatch tools. To set up a group, ask your workspace admin to connect it from Recruiter Settings. General Telegram load updates are off. Use /help@HaulTrackerBot in the group to check its connection.";
+  "Dispatch access\nOpen HaulTrackerPro to use your dispatch tools. To set up a group, ask your workspace admin to connect it from Recruiter Settings. General Telegram load updates are off. Use /help@HaulTrackerBot in the group to check its connection.";
 
 /** Read-only guidance only. Exact transport command, never ordinary group text.
  * Missing/uninstalled RPC, denial, malformed output or errors all fail closed. */
@@ -616,10 +616,10 @@ async function getDispatchGroupFeedback(
     const connected = await getConnection(telegramChatId, chatType);
     if (connected === true) return connectedDispatchGroupText(TGG1B_DISPATCH_GROUP_REVIEW_ENABLED);
     if (connected === false) {
-      return "Setup required\nA workspace admin can connect this group from Recruiter Settings in HaulTracker Pro. Use the connection command shown there, then send /help@HaulTrackerBot here.";
+      return "Setup required\nA workspace admin can connect this group from Recruiter Settings in HaulTrackerPro. Use the connection command shown there, then send /help@HaulTrackerBot here.";
     }
   } catch { /* Connection lookup failure is never treated as a disconnected group. */ }
-  return "Open HaulTracker Pro to check this group's connection. Use /help@HaulTrackerBot to try again.";
+  return "Open HaulTrackerPro to check this group's connection. Use /help@HaulTrackerBot to try again.";
 }
 
 const BIND_COMMAND_PATTERN = new RegExp(
@@ -1538,7 +1538,7 @@ export async function runTelegramPoll(
           const sent = await gateway.sendMessage({
             chatId: identity.telegramChatId,
             text: terminal.resultCode === "dispatch_review_accepted"
-              ? "✅ Dispatch review confirmed. The approved load status was updated in HaulTracker Pro."
+              ? "✅ Dispatch review confirmed. The approved load status was updated in HaulTrackerPro."
               : "❌ Dispatch review rejected. No load was changed.",
           });
           if (!sent.ok) log("dispatch_review_ack_failed", {
@@ -1632,7 +1632,7 @@ export async function runTelegramPoll(
             text: identity.chatType !== "private"
               ? connectedDispatchGroupText(TGG1B_DISPATCH_GROUP_REVIEW_ENABLED)
               : TGG1B_DISPATCH_GROUP_REVIEW_ENABLED
-              ? "Dispatch access\nOpen HaulTracker Pro to use your dispatch tools. Use /help@HaulTrackerBot in your connected dispatch group for report commands."
+              ? "Dispatch access\nOpen HaulTrackerPro to use your dispatch tools. Use /help@HaulTrackerBot in your connected dispatch group for report commands."
               : TELEGRAM_DISPATCH_GUIDANCE_TEXT,
             buttons: identity.chatType === "private"
               ? deps.dispatchGuidanceButtons?.private
@@ -1723,7 +1723,7 @@ export async function runTelegramPoll(
 // ───────────────── RB-2A — outbound conversation alert drain ─────────────────
 //
 // A recruiter-facing notification companion for conversations that ALREADY
-// exist in HaulTracker Pro. Contract:
+// exist in HaulTrackerPro. Contract:
 //   * the database owns eligibility, recruiter authorization, tenant scoping
 //     and recipient resolution — this code only renders and sends;
 //   * private linked recruiter chats only; RB-2B adds Accept / Pass callback
@@ -1777,9 +1777,9 @@ export interface TelegramAlertDrainResult {
 
 export const TELEGRAM_ALERT_DRAIN_LIMIT = 10;
 
-export const TELEGRAM_ALERT_HEADER = "HaulTracker Pro — new driver conversation";
+export const TELEGRAM_ALERT_HEADER = "HaulTrackerPro — new driver conversation";
 export const TELEGRAM_ALERT_GENERIC_BODY =
-  "A driver started a conversation with your workspace. Open HaulTracker Pro to read it and reply.";
+  "A driver started a conversation with your workspace. Open HaulTrackerPro to read it and reply.";
 /** RB-2C. Explains the ONLY supported routing: an explicit Telegram reply to
  *  this exact alert. Makes no availability or employment promise. */
 export const TELEGRAM_ALERT_REPLY_HINT =

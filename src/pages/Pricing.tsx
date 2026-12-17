@@ -289,7 +289,7 @@ export default function Pricing() {
 
   const handleUpgrade = async () => {
     if (!user) {
-      navigate('/auth');
+      navigate('/auth?mode=signup');
       return;
     }
     setLoading(true);
@@ -386,7 +386,7 @@ export default function Pricing() {
                 className="flex-1 rounded-xl px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
                 style={{
                   background: active ? 'hsl(25, 95%, 53%)' : 'transparent',
-                  color: active ? 'hsl(0, 0%, 100%)' : 'hsl(220, 10%, 75%)',
+                  color: active ? 'hsl(220, 20%, 10%)' : 'hsl(220, 10%, 75%)',
                 }}
               >
                 <div className="flex items-center gap-2 text-sm font-bold">
@@ -396,7 +396,7 @@ export default function Pricing() {
                 <div
                   className="text-xs mt-1 leading-snug"
                   style={{
-                    color: active ? 'hsl(0, 0%, 100%, 0.85)' : 'hsl(220, 10%, 55%)',
+                    color: active ? 'hsl(220, 20%, 10%, 0.85)' : 'hsl(220, 10%, 60%)',
                   }}
                 >
                   {AUDIENCE_DESCRIPTION[a]}
@@ -413,7 +413,7 @@ export default function Pricing() {
           setAnnual={setAnnual}
           loading={loading}
           onUpgrade={handleUpgrade}
-          onAuth={() => navigate('/auth')}
+          onAuth={() => navigate('/auth?mode=signup')}
           onStarterKit={() => {
             trackStarterKitCTAClicked('pricing');
             navigate('/starter-kit');
@@ -424,7 +424,7 @@ export default function Pricing() {
       {audience === 'recruiter' && (
         <RecruiterView
           onWorkspace={() =>
-            navigate(user ? '/dashboard?page=recruiter-access' : '/auth?intent=recruiter')
+            navigate(user ? '/dashboard?page=recruiter-access' : '/auth?mode=signup&intent=recruiter')
           }
           workspaceLabel={user ? 'Open Recruiter Workspace' : 'Add Recruiter Workspace'}
         />
@@ -488,7 +488,7 @@ function DriverView({
             className="px-4 py-2 rounded-lg text-sm font-bold transition-all"
             style={{
               background: !annual ? 'hsl(25, 95%, 53%)' : 'transparent',
-              color: !annual ? 'hsl(0, 0%, 100%)' : 'hsl(220, 10%, 55%)',
+              color: !annual ? 'hsl(220, 20%, 10%)' : 'hsl(220, 10%, 60%)',
             }}
           >
             Monthly
@@ -499,7 +499,7 @@ function DriverView({
             className="px-4 py-2 rounded-lg text-sm font-bold transition-all"
             style={{
               background: annual ? 'hsl(25, 95%, 53%)' : 'transparent',
-              color: annual ? 'hsl(0, 0%, 100%)' : 'hsl(220, 10%, 55%)',
+              color: annual ? 'hsl(220, 20%, 10%)' : 'hsl(220, 10%, 60%)',
             }}
           >
             Annual <span className="ml-1 text-xs opacity-80">Save $60/yr</span>
@@ -567,7 +567,7 @@ function DriverView({
           >
             <div
               className="absolute -top-3 right-6 px-3 py-1 rounded-full text-xs font-bold"
-              style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(0, 0%, 100%)' }}
+              style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)' }}
             >
               MOST POPULAR
             </div>
@@ -596,7 +596,7 @@ function DriverView({
               className="w-full rounded-xl font-bold mb-6 gap-2"
               style={{
                 background: 'hsl(25, 95%, 53%)',
-                color: 'hsl(0, 0%, 100%)',
+                color: 'hsl(220, 20%, 10%)',
                 boxShadow: '0 4px 20px -4px hsl(25, 95%, 53%, 0.5)',
               }}
             >
@@ -818,7 +818,7 @@ function DriverView({
             className="text-base font-bold rounded-xl h-13 px-10 gap-2"
             style={{
               background: 'hsl(25, 95%, 53%)',
-              color: 'hsl(0, 0%, 100%)',
+              color: 'hsl(220, 20%, 10%)',
               boxShadow: '0 4px 24px -4px hsl(25, 95%, 53%, 0.5)',
             }}
           >
@@ -963,7 +963,7 @@ function RecruiterView({
               {p.highlight && (
                 <div
                   className="absolute -top-3 right-6 px-3 py-1 rounded-full text-[10px] font-bold"
-                  style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(0, 0%, 100%)' }}
+                  style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)' }}
                 >
                   MOST POPULAR
                 </div>
@@ -1031,7 +1031,7 @@ function RecruiterView({
                       >
                         <Check
                           className="h-3.5 w-3.5 mt-0.5 shrink-0"
-                          style={{ color: 'hsl(220, 10%, 40%)' }}
+                          style={{ color: 'hsl(220, 10%, 62%)' }}
                         />
                         {b}
                       </li>
@@ -1048,7 +1048,7 @@ function RecruiterView({
             onClick={onWorkspace}
             size="lg"
             className="text-sm font-bold rounded-xl h-12 px-6 gap-2"
-            style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(0, 0%, 100%)' }}
+            style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)' }}
           >
             {workspaceLabel} <ArrowRight className="h-4 w-4" />
           </Button>
@@ -1060,7 +1060,7 @@ function RecruiterView({
 
         <p
           className="text-[11px] text-center mt-6 max-w-2xl mx-auto"
-          style={{ color: 'hsl(220, 10%, 40%)' }}
+          style={{ color: 'hsl(220, 10%, 62%)' }}
         >
           Pay figures and Profit Intelligence shown to drivers are estimates based on
           recruiter-provided data — never guaranteed earnings or guaranteed jobs. HaulTrackerPro
@@ -1100,7 +1100,7 @@ function RecruiterView({
             className="w-full sm:w-auto max-w-full min-w-0 whitespace-normal text-center text-sm sm:text-base font-bold rounded-xl min-h-12 h-auto px-3 sm:px-8 py-3 gap-2"
             style={{
               background: 'hsl(25, 95%, 53%)',
-              color: 'hsl(0, 0%, 100%)',
+              color: 'hsl(220, 20%, 10%)',
               boxShadow: '0 4px 24px -4px hsl(25, 95%, 53%, 0.5)',
             }}
           >
@@ -1191,7 +1191,7 @@ function AgencyView({ navigate }: { navigate: (path: string) => void }) {
             {assistant.limitationsCopy}
           </p>
           <Button
-            onClick={() => navigate('/auth?next=%2Fassistant')}
+            onClick={() => navigate('/auth?mode=signup&next=%2Fassistant')}
             variant="outline"
             className="rounded-xl font-bold gap-2"
             style={{
@@ -1214,7 +1214,7 @@ function AgencyView({ navigate }: { navigate: (path: string) => void }) {
           </h3>
           <p className="text-sm mt-2" style={{ color: 'hsl(220, 10%, 60%)' }}>
             Multi-client back-office plans. Agency subscriptions are live and billed through Stripe —
-            that subscription pays HaulTracker Pro for software access only. HaulTracker Pro does not
+            that subscription pays HaulTrackerPro for software access only. HaulTrackerPro does not
             process service payments between an agency and its driver clients.
           </p>
           <p className="text-sm mt-2" style={{ color: 'hsl(220, 10%, 60%)' }}>
@@ -1243,7 +1243,7 @@ function AgencyView({ navigate }: { navigate: (path: string) => void }) {
                 {highlight && (
                   <div
                     className="absolute -top-3 right-6 px-3 py-1 rounded-full text-[10px] font-bold"
-                    style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(0, 0%, 100%)' }}
+                    style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)' }}
                   >
                     MOST POPULAR
                   </div>
@@ -1292,7 +1292,7 @@ function AgencyView({ navigate }: { navigate: (path: string) => void }) {
                 {/* Phase 8B: route to /auth then /agency with sanitized ?plan=. */}
                 <Button
                   onClick={() =>
-                    navigate(`/auth?next=${encodeURIComponent(`/agency?plan=${p.key}`)}`)
+                    navigate(`/auth?mode=signup&next=${encodeURIComponent(`/agency?plan=${p.key}`)}`)
                   }
                   variant="outline"
                   className="w-full rounded-xl font-bold gap-2 mt-auto"
@@ -1306,7 +1306,7 @@ function AgencyView({ navigate }: { navigate: (path: string) => void }) {
                 </Button>
                 <p
                   className="text-[11px] text-center mt-2"
-                  style={{ color: 'hsl(220, 10%, 40%)' }}
+                  style={{ color: 'hsl(220, 10%, 62%)' }}
                 >
                   You&rsquo;ll sign in, then Start Agency Billing from your agency dashboard.
                 </p>
@@ -1329,17 +1329,17 @@ function AgencyView({ navigate }: { navigate: (path: string) => void }) {
             Payments for assistant &amp; agency services
           </h3>
           <p className="text-sm" style={{ color: 'hsl(220, 10%, 75%)' }}>
-            HaulTracker Pro agency subscriptions are live and billed through Stripe for software
-            access. HaulTracker Pro does <b>not</b> currently process payments between drivers and
+            HaulTrackerPro agency subscriptions are live and billed through Stripe for software
+            access. HaulTrackerPro does <b>not</b> currently process payments between drivers and
             assistants or agencies. Service agreements and payments happen outside the platform for now.
-            HaulTracker Pro does not guarantee clients, customers, or income for assistants or agencies.
+            HaulTrackerPro does not guarantee clients, customers, or income for assistants or agencies.
 
           </p>
           <p className="text-sm mt-2" style={{ color: 'hsl(220, 10%, 75%)' }}>
             {AGENCY_SETTLEMENT_RECORDKEEPING_DISCLAIMER} Settlement statements prepared in an Agency
             Workspace are records shared with an approved driver client — payment still happens
-            outside HaulTracker Pro. Preparation requires delegated settlement-management permission
-            and finalization requires settlement-finalize permission; HaulTracker Pro does not process
+            outside HaulTrackerPro. Preparation requires delegated settlement-management permission
+            and finalization requires settlement-finalize permission; HaulTrackerPro does not process
             payroll, send ACH or direct deposit, or issue employer tax forms.
           </p>
           <p className="sr-only">{OUTSIDE_PAYMENTS_DISCLAIMER}</p>
@@ -1370,7 +1370,7 @@ function AgencyView({ navigate }: { navigate: (path: string) => void }) {
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button
-              onClick={() => navigate('/auth?next=%2Fassistant')}
+              onClick={() => navigate('/auth?mode=signup&next=%2Fassistant')}
               variant="outline"
               className="rounded-xl font-bold gap-2"
               style={{
@@ -1386,7 +1386,7 @@ function AgencyView({ navigate }: { navigate: (path: string) => void }) {
               className="rounded-xl font-bold gap-2"
               style={{
                 background: 'hsl(25, 95%, 53%)',
-                color: 'hsl(0, 0%, 100%)',
+                color: 'hsl(220, 20%, 10%)',
                 boxShadow: '0 4px 24px -4px hsl(25, 95%, 53%, 0.5)',
               }}
             >

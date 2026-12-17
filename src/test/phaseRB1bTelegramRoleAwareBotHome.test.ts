@@ -360,7 +360,7 @@ function buildDeps(options: {
         options.menu?.(command) ?? {
           isNew: true,
           resultCode: "menu_driver",
-          menuText: "HaulTracker Pro — menu",
+          menuText: "HaulTrackerPro — menu",
           menuButtons: [[{ text: "🔎 Find Work", url: "https://haultrackerpro.com/find-work" }]],
         }
       );
@@ -408,7 +408,7 @@ describe("RB-1B C — orchestration carries the command and the buttons", () => 
       menu: () => ({
         isNew: true,
         resultCode: "menu_multi_role",
-        menuText: "HaulTracker Pro — menu",
+        menuText: "HaulTrackerPro — menu",
         menuButtons: [
           [{ text: "🔎 Find Work", url: "https://haultrackerpro.com/find-work" }],
           [{ text: "📋 My Opportunities", url: "https://haultrackerpro.com/dashboard" }],
@@ -433,7 +433,7 @@ describe("RB-1B C — orchestration carries the command and the buttons", () => 
       menu: () => ({
         isNew: true,
         resultCode: "menu_linked_unsupported",
-        menuText: "Your HaulTracker Pro account is connected.",
+        menuText: "Your HaulTrackerPro account is connected.",
         menuButtons: null,
       }),
     });
@@ -447,7 +447,7 @@ describe("RB-1B C — orchestration carries the command and the buttons", () => 
       menu: () => ({
         isNew: false,
         resultCode: "menu_driver",
-        menuText: "HaulTracker Pro — menu",
+        menuText: "HaulTrackerPro — menu",
         menuButtons: [[{ text: "🔎 Find Work", url: "https://haultrackerpro.com/find-work" }]],
       }),
     });

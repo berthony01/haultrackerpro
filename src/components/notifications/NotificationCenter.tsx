@@ -8,68 +8,11 @@ import {
   useNotificationActions,
   type NotificationRow,
 } from '@/hooks/useNotifications';
+import { routeForNotification } from '@/lib/notificationRoutes';
 
 interface Props {
   onClose?: () => void;
   onNavigate?: (page: string) => void;
-}
-
-function routeForNotification(n: NotificationRow): string | null {
-  switch (n.type) {
-    // Recruiter inbox
-    case 'application_submitted':
-    case 'contact_request_approved':
-    case 'contact_request_declined':
-      return 'recruiter-access:applications';
-    // Driver-facing
-    case 'contact_request_created':
-    case 'application_status_updated':
-      return 'opportunities';
-    // Recruiter profile review
-    case 'recruiter_profile_approved':
-    case 'recruiter_profile_rejected':
-      return 'recruiter-access';
-    // Opportunity admin review (recruiter)
-    case 'opportunity_reviewed':
-      return 'recruiter-access:manager';
-    // Referrals — recruiter-side notifications go to recruiter manager;
-    // driver-side referral notifications go to opportunities.
-    case 'referral_created':
-      return 'recruiter-access:manager';
-    case 'referral_status_updated':
-    case 'referral_paid_externally_marked':
-    case 'referred_driver_linked':
-      return 'opportunities';
-    default:
-      if (n.type.startsWith('contract_')) return 'contracts';
-      // Phase 4B: assistant + agency notifications use absolute routes
-      // (prefixed with '/') so the handler in NotificationCenter routes
-      // them with react-router instead of the in-page page key.
-      if (n.type === 'assistant_invited' || n.type === 'assistant_revoked') {
-        return '/driver/assistant-control';
-      }
-      if (n.type === 'assistant_accepted') return 'settings';
-      if (
-        n.type === 'agency_client_request_approved' ||
-        n.type === 'agency_client_request_declined' ||
-        n.type === 'agency_client_request_cancelled' ||
-        n.type === 'agency_client_request_converted_to_client' ||
-        n.type === 'agency_delegation_pending'
-      ) {
-        return '/driver/assistant-control';
-      }
-      // Phase 4C — work item deep links
-      if (n.type === 'agency_work_item_waiting_on_driver') {
-        const wid = (n.payload as any)?.work_item_id;
-        return wid ? `/driver/work-items/${wid}` : '/driver/work-items';
-      }
-      if (n.type === 'agency_work_item_driver_responded') {
-        const wid = (n.payload as any)?.work_item_id;
-        return wid ? `/agency?workItem=${wid}` : '/agency';
-      }
-      if (n.type.startsWith('agency_')) return '/agency';
-      return null;
-    }
 }
 
 export function NotificationCenter({ onClose, onNavigate }: Props) {
@@ -88,6 +31,11 @@ export function NotificationCenter({ onClose, onNavigate }: Props) {
       } else if (onNavigate) {
         onNavigate(route);
         onClose?.();
+      } else {
+        // Bell in AppShell (outside the dashboard): page ids ride as
+        // dashboard hints, which the shell policy re-validates.
+        navigate(`/dashboard?page=${encodeURIComponent(route)}`);
+        onClose?.();
       }
     }
   };
@@ -98,7 +46,7 @@ export function NotificationCenter({ onClose, onNavigate }: Props) {
         <div className="flex items-center gap-2">
           <h3 className="text-sm font-bold text-foreground">Notifications</h3>
           {unreadCount > 0 && (
-            <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
+            <span className="text-[10px] font-bold uppercase tracking-wider nav-active-label">
               {unreadCount} new
             </span>
           )}

@@ -19,7 +19,7 @@ const TIMEFRAMES: { value: AdminTimeframe; label: string }[] = [
 ];
 
 const DISCLAIMER =
-  'Referral oversight is for platform monitoring only. Referral bonuses, if offered, are paid externally by recruiters. Haul Tracker Pro does not process, verify, guarantee, or enforce referral payments.';
+  'Referral oversight is for platform monitoring only. Referral bonuses, if offered, are paid externally by recruiters. HaulTrackerPro does not process, verify, guarantee, or enforce referral payments.';
 
 export function AdminReferralOversightPanel() {
   const [timeframe, setTimeframe] = useState<AdminTimeframe>('all');
@@ -257,7 +257,7 @@ export function AdminReferralOversightPanel() {
                   </p>
                   {r.status === 'marked_paid_externally' && (
                     <p className="text-[11px] text-muted-foreground italic mt-0.5">
-                      The recruiter marked this referral as paid externally. Haul Tracker Pro does
+                      The recruiter marked this referral as paid externally. HaulTrackerPro does
                       not process or verify payment.
                     </p>
                   )}

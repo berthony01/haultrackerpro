@@ -1,3 +1,4 @@
+import { MARKETING } from '@/lib/marketingTokens';
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Menu, Truck, X } from 'lucide-react';
@@ -11,9 +12,10 @@ import { Button } from '@/components/ui/button';
  * audience-specific CTAs above the fold; everything else should
  * use this so links, CTA, and mobile menu stay consistent.
  */
-const NAVY_BG = 'hsl(220, 20%, 8%)';
-const NAVY_BORDER = 'hsl(220, 16%, 16%)';
-const AMBER = 'hsl(25, 95%, 53%)';
+const NAVY_BG = MARKETING.bg;
+const NAVY_BORDER = MARKETING.border;
+const AMBER = MARKETING.amber;
+const CTA_INK = MARKETING.ctaInk;
 const TEXT_MUTED = 'hsl(220, 10%, 70%)';
 
 const NAV_LINKS: { label: string; href: string }[] = [
@@ -39,7 +41,7 @@ export function MarketingHeader({ primaryCta }: MarketingHeaderProps) {
   const cta = primaryCta ?? {
     label: 'Start Tracking Free',
     mobileLabel: 'Start Free',
-    onClick: () => navigate('/auth'),
+    onClick: () => navigate('/auth?mode=signup'),
   };
 
   return (
@@ -59,7 +61,7 @@ export function MarketingHeader({ primaryCta }: MarketingHeaderProps) {
         </button>
 
         {/* Desktop links */}
-        <div className="hidden md:flex items-center gap-1">
+        <div className="hidden lg:flex items-center gap-1">
           {NAV_LINKS.map((item) => {
             const active = location.pathname === item.href;
             return (
@@ -67,7 +69,7 @@ export function MarketingHeader({ primaryCta }: MarketingHeaderProps) {
                 key={item.href}
                 variant="ghost"
                 onClick={() => navigate(item.href)}
-                className="text-sm px-3"
+                className="min-h-[44px] text-sm px-3"
                 style={{ color: active ? 'white' : TEXT_MUTED }}
               >
                 {item.label}
@@ -76,33 +78,33 @@ export function MarketingHeader({ primaryCta }: MarketingHeaderProps) {
           })}
           <Button
             variant="ghost"
-            onClick={() => navigate('/auth')}
-            className="text-sm px-3"
+            onClick={() => navigate('/auth?mode=login')}
+            className="min-h-[44px] text-sm px-3"
             style={{ color: TEXT_MUTED }}
           >
             Sign In
           </Button>
           <Button
             onClick={cta.onClick}
-            className="text-sm font-bold rounded-xl px-5 ml-1 whitespace-nowrap"
-            style={{ background: AMBER, color: 'white' }}
+            className="min-h-[44px] text-sm font-bold rounded-xl px-5 ml-1 whitespace-nowrap"
+            style={{ background: AMBER, color: CTA_INK }}
           >
             {cta.label}
           </Button>
         </div>
 
         {/* Mobile right side */}
-        <div className="flex md:hidden items-center gap-2">
+        <div className="flex lg:hidden items-center gap-2">
           <Button
             onClick={cta.onClick}
-            className="text-xs font-bold rounded-xl px-3 whitespace-nowrap"
-            style={{ background: AMBER, color: 'white' }}
+            className="min-h-[44px] text-xs font-bold rounded-xl px-3 whitespace-nowrap"
+            style={{ background: AMBER, color: CTA_INK }}
           >
             {cta.mobileLabel ?? cta.label}
           </Button>
           <button
             onClick={() => setOpen((v) => !v)}
-            className="p-2 rounded-lg"
+            className="flex h-11 w-11 items-center justify-center rounded-lg"
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             style={{ color: TEXT_MUTED }}
@@ -114,11 +116,11 @@ export function MarketingHeader({ primaryCta }: MarketingHeaderProps) {
 
       {open && (
         <div
-          className="md:hidden border-t"
+          className="lg:hidden border-t"
           style={{ background: 'hsl(220, 20%, 10%)', borderColor: NAVY_BORDER }}
         >
           <div className="flex flex-col px-4 py-3 space-y-1">
-            {[...NAV_LINKS, { label: 'FAQ', href: '/faq' }, { label: 'Sign In', href: '/auth' }].map((item) => (
+            {[...NAV_LINKS, { label: 'FAQ', href: '/faq' }, { label: 'Sign In', href: '/auth?mode=login' }].map((item) => (
               <button
                 key={item.href}
                 onClick={() => {

@@ -190,7 +190,7 @@ export default function ProfitIntelDemo() {
           className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold transition-all hover:translate-y-[-1px]"
           style={{
             background: 'hsl(25, 95%, 53%)',
-            color: 'hsl(0, 0%, 100%)',
+            color: 'hsl(220, 20%, 10%)',
             boxShadow: '0 4px 20px -4px hsl(25, 95%, 53%, 0.5)',
           }}
         >

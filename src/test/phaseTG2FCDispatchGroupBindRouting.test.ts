@@ -382,10 +382,10 @@ describe("TG-2F-C D — bot feedback discloses nothing", () => {
 
   it("tells newly linked users where to find their tools", () => {
     expect(TELEGRAM_LINK_SUCCESS_MESSAGE).toBe(
-      "Your Telegram account is now linked to HaulTracker Pro. Send /menu to see your available tools.",
+      "Your Telegram account is now linked to HaulTrackerPro. Send /menu to see your available tools.",
     );
     expect(TELEGRAM_LINK_FAILURE_MESSAGE).toBe(
-      "That link is invalid or expired. Generate a new Telegram link in HaulTracker Pro and try again.",
+      "That link is invalid or expired. Generate a new Telegram link in HaulTrackerPro and try again.",
     );
   });
 });

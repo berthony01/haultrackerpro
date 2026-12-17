@@ -57,15 +57,15 @@ const driverNav = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'loads', label: 'Loads', icon: Truck },
   { id: 'add', label: 'Add', icon: Plus },
-  { id: 'opportunities', label: 'Opps', icon: BriefcaseBusiness },
+  { id: 'opportunities', label: 'Find Work', icon: BriefcaseBusiness },
   { id: 'more', label: 'More', icon: MoreHorizontal },
 ];
 
 const recruiterActiveNav = [
   { id: 'recruiter-access', label: 'Home', icon: Handshake },
   { id: 'nav:dispatch', label: 'Dispatch', icon: Truck },
-  { id: 'recruiter-access:manager', label: 'Opps', icon: ClipboardList },
-  { id: 'recruiter-access:applications', label: 'Apps', icon: Users },
+  { id: 'recruiter-access:manager', label: 'Postings', icon: ClipboardList },
+  { id: 'recruiter-access:applications', label: 'Applicants', icon: Users },
   { id: 'more', label: 'More', icon: MoreHorizontal },
 ];
 
@@ -252,7 +252,7 @@ export function BottomNav(props: BottomNavProps) {
                 <div className="rounded-2xl bg-primary text-primary-foreground w-[56px] h-[56px] flex items-center justify-center shadow-primary animate-pulse-glow active:scale-90 transition-transform duration-150">
                   <Plus className="h-7 w-7" strokeWidth={2.5} />
                 </div>
-                <span className="text-[10px] font-bold text-primary mt-1.5">Add</span>
+                <span className="text-[11px] font-bold nav-active-label mt-1.5">Add</span>
               </button>
             );
           }
@@ -264,11 +264,11 @@ export function BottomNav(props: BottomNavProps) {
                   <button
                     aria-label="More"
                     className={`flex flex-col items-center gap-1 min-w-[48px] sm:min-w-[64px] min-h-[48px] justify-center rounded-xl px-1 py-2 sm:px-3 transition-all duration-200 active:scale-90 ${
-                      moreOpen ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+                      moreOpen ? 'nav-active-label' : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
                     <item.icon className={`h-5 w-5 transition-transform duration-200 ${moreOpen ? 'scale-110' : ''}`} />
-                    <span className={`text-[10px] font-semibold ${moreOpen ? 'text-primary' : ''}`}>
+                    <span className={`text-[11px] font-semibold ${moreOpen ? 'nav-active-label' : ''}`}>
                       {item.label}
                     </span>
                   </button>
@@ -306,16 +306,16 @@ export function BottomNav(props: BottomNavProps) {
               aria-label={item.label}
               className={`flex flex-col items-center gap-1 min-w-[48px] sm:min-w-[64px] min-h-[48px] justify-center rounded-xl px-1 py-2 sm:px-3 transition-all duration-200 active:scale-90 ${
                 isActive
-                  ? 'text-primary'
+                  ? 'nav-active-label'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               <item.icon className={`h-5 w-5 transition-transform duration-200 ${isActive ? 'scale-110' : ''}`} />
-              <span className={`text-[10px] font-semibold transition-colors duration-200 ${isActive ? 'text-primary' : ''}`}>
+              <span className={`text-[11px] font-semibold transition-colors duration-200 ${isActive ? 'nav-active-label' : ''}`}>
                 {item.label}
               </span>
               {isActive && (
-                <div className="h-0.5 w-5 rounded-full bg-primary -mt-0.5 animate-scale-in" />
+                <div className="h-0.5 w-5 rounded-full bg-[hsl(var(--primary-glow))] -mt-0.5 animate-scale-in" />
               )}
             </button>
           );

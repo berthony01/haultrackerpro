@@ -358,7 +358,7 @@ describe('Phase 1U-A-R2 — G. Driver how-to settlement guidance', () => {
 describe('Phase 1U-A-R2 — H. Assistants & agencies page', () => {
   it('states agency software subscriptions are live and only service payments are outside', () => {
     expect(ASSISTANTS).toContain('Agency software subscriptions are already live and billed through Stripe.');
-    expect(ASSISTANTS).toContain('Only service payments between drivers and assistants or agencies remain outside HaulTracker Pro.');
+    expect(ASSISTANTS).toContain('Only service payments between drivers and assistants or agencies remain outside HaulTrackerPro.');
     expect(ASSISTANTS).not.toContain('Future agency billing features may come later');
     expect(ASSISTANTS).not.toContain('does NOT do yet');
   });

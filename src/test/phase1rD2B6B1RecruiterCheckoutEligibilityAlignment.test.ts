@@ -292,7 +292,8 @@ describe('recruiter checkout origin allowlist', () => {
     expect(isAllowedRecruiterOrigin('http://haultrackerpro.com')).toBe(false);
     expect(isAllowedRecruiterOrigin('')).toBe(false);
 
-    expect(RECRUITER_ALLOWED_ORIGINS).toHaveLength(4);
+    expect(isAllowedRecruiterOrigin('https://haultrackerpro.pages.dev')).toBe(true);
+    expect(RECRUITER_ALLOWED_ORIGINS).toHaveLength(5);
   });
 
   it('uses exact-match membership, never suffix or wildcard matching', () => {

@@ -93,4 +93,4 @@ export function computeTaxEstimate(
 }
 
 export const TAX_DISCLAIMER =
-  'Estimated tax reserve is based on your current HaulTracker Pro settings and is not tax advice.';
+  'Estimated tax reserve is based on your current HaulTrackerPro settings and is not tax advice.';

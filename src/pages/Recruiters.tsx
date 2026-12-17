@@ -84,14 +84,14 @@ export default function Recruiters() {
             HaulTrackerPro helps complete, active recruiter workspaces post structured opportunities and manage driver requests. Authorized company workspaces can also connect drivers with consent and manage real loads through website Dispatch and the Telegram Mini App.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Button onClick={goRecruiterAccess} size="lg" className="text-base font-bold rounded-xl h-13 px-8 gap-2" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(0, 0%, 100%)', boxShadow: '0 4px 20px -4px hsl(25, 95%, 53%, 0.5)' }}>
+            <Button onClick={goRecruiterAccess} size="lg" className="text-base font-bold rounded-xl h-13 px-8 gap-2" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)', boxShadow: '0 4px 20px -4px hsl(25, 95%, 53%, 0.5)' }}>
               {ctaLabel} <ArrowRight className="h-5 w-5" />
             </Button>
             <Button onClick={() => navigate('/pricing#for-recruiters')} variant="outline" size="lg" className="text-base font-semibold rounded-xl h-13 px-8" style={{ borderColor: 'hsl(220, 16%, 22%)', color: 'hsl(220, 10%, 70%)', background: 'transparent' }}>
               View Recruiter Plans
             </Button>
           </div>
-          <p className="text-[11px] mt-6 max-w-xl mx-auto" style={{ color: 'hsl(220, 10%, 40%)' }}>
+          <p className="text-[11px] mt-6 max-w-xl mx-auto" style={{ color: 'hsl(220, 10%, 62%)' }}>
             Profile completion and posting terms are required to unlock standard posting. Verified Recruiter badge review is separate. Pay and match details shown to drivers are estimates based on recruiter-provided data — no job or income is guaranteed.
           </p>
         </div>
@@ -162,7 +162,7 @@ export default function Recruiters() {
                 boxShadow: p.highlight ? '0 0 30px -8px hsl(25, 95%, 53%, 0.2), 0 0 0 1px hsl(25, 95%, 53%, 0.15)' : undefined,
               }}>
                 {p.highlight && (
-                  <div className="absolute -top-3 right-6 px-3 py-1 rounded-full text-[10px] font-bold" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(0, 0%, 100%)' }}>
+                  <div className="absolute -top-3 right-6 px-3 py-1 rounded-full text-[10px] font-bold" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)' }}>
                     MOST POPULAR
                   </div>
                 )}
@@ -205,7 +205,7 @@ export default function Recruiters() {
               </div>
             ))}
           </div>
-          <p className="text-[11px] text-center mt-6 max-w-xl mx-auto" style={{ color: 'hsl(220, 10%, 40%)' }}>
+          <p className="text-[11px] text-center mt-6 max-w-xl mx-auto" style={{ color: 'hsl(220, 10%, 62%)' }}>
             Pay and match details are estimates based on recruiter-provided data. No job or income is guaranteed.
           </p>
         </div>
@@ -244,7 +244,7 @@ export default function Recruiters() {
             Ready to recruit through a profit-first platform?
           </h2>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Button onClick={goRecruiterAccess} size="lg" className="text-base font-bold rounded-xl h-13 px-8 gap-2" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(0, 0%, 100%)' }}>
+            <Button onClick={goRecruiterAccess} size="lg" className="text-base font-bold rounded-xl h-13 px-8 gap-2" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)' }}>
               {ctaLabel} <ArrowRight className="h-5 w-5" />
             </Button>
             <Button onClick={() => navigate('/pricing#for-recruiters')} variant="outline" size="lg" className="text-base font-semibold rounded-xl h-13 px-8" style={{ borderColor: 'hsl(220, 16%, 22%)', color: 'hsl(220, 10%, 70%)', background: 'transparent' }}>

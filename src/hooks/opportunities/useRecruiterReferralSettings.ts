@@ -27,7 +27,7 @@ export const PAYMENT_TRIGGER_LABELS: Record<PaymentTrigger, string> = {
 };
 
 export const DEFAULT_EXTERNAL_PAYMENT_DISCLAIMER =
-  'Referral bonuses, if offered, are paid externally by the recruiter. Haul Tracker Pro tracks referral progress only and does not process or guarantee payments.';
+  'Referral bonuses, if offered, are paid externally by the recruiter. HaulTrackerPro tracks referral progress only and does not process or guarantee payments.';
 
 export interface ReferralSettingsInput {
   referral_bonus_enabled: boolean;

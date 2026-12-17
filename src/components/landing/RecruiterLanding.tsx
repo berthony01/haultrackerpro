@@ -124,7 +124,7 @@ const trustPoints = [
   { icon: CheckCircle2, title: 'Verified Recruiter badge review (separate)', desc: 'HaulTrackerPro reviews eligible recruiter profiles for the Verified Recruiter badge on driver listings. Pending or rejected badge review does not by itself disable standard posting.' },
   { icon: ClipboardList, title: 'Structured opportunity posts', desc: 'Required fields for pay, lanes, equipment, and home-time keep listings clear and comparable. Platform opportunity moderation still applies.' },
   { icon: Handshake, title: 'Driver contact permission workflow', desc: 'Drivers opt in to share contact info — no scraping, no off-platform solicitation.' },
-  { icon: Share2, title: 'Referral progress tracking', desc: 'Track driver-to-driver referrals end to end. Referral bonuses, if offered, are paid externally by recruiters — Haul Tracker Pro tracks progress only and does not process, verify, or guarantee payments.' },
+  { icon: Share2, title: 'Referral progress tracking', desc: 'Track driver-to-driver referrals end to end. Referral bonuses, if offered, are paid externally by recruiters — HaulTrackerPro tracks progress only and does not process, verify, or guarantee payments.' },
 ];
 
 const faqs = [
@@ -368,7 +368,7 @@ export default function RecruiterLanding() {
                     <ul className="space-y-2 text-sm mb-4 flex-1" style={{ color: 'hsl(220, 10%, 50%)' }}>
                       {p.comingSoonBullets.map((feat) => (
                         <li key={feat} className="flex items-start gap-2">
-                          <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0" style={{ color: 'hsl(220, 10%, 40%)' }} />
+                          <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0" style={{ color: 'hsl(220, 10%, 62%)' }} />
                           {feat}
                         </li>
                       ))}

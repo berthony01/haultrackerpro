@@ -36,16 +36,17 @@ function renderLanding() {
  * their dedicated routes — they are simply no longer competing with the hero.
  */
 describe('Phase 1M-B — Homepage information architecture', () => {
-  it('renders the asymmetric hero headline and keeps the platform tagline', () => {
+  it('renders the problem-first hero headline and labeled sample visual', () => {
     renderLanding();
     const hero = screen.getByTestId('landing-hero');
     expect(
       within(hero).getByRole('heading', {
         level: 1,
-        name: 'Find work. Run your business. Support the people who move it.',
+        name: 'Gross pay is not profit. Know what every load really makes.',
       }),
     ).toBeInTheDocument();
-    expect(hero).toHaveTextContent('The business platform behind every truck.');
+    expect(hero).toHaveTextContent('Drivers start free, no credit card.');
+    expect(within(hero).getByTestId('hero-product-visual')).toHaveTextContent('Sample numbers');
     expect(hero).toHaveTextContent('One platform. Three connected workspaces.');
   });
 
@@ -74,7 +75,7 @@ describe('Phase 1M-B — Homepage information architecture', () => {
     expect(navigateSpy).not.toHaveBeenCalled();
 
     fireEvent.click(myTrucking);
-    expect(navigateSpy).toHaveBeenLastCalledWith('/auth?intent=driver');
+    expect(navigateSpy).toHaveBeenLastCalledWith('/auth?mode=signup&intent=driver');
     fireEvent.click(hire);
     expect(navigateSpy).toHaveBeenLastCalledWith('/recruiters');
     fireEvent.click(support);
@@ -86,10 +87,11 @@ describe('Phase 1M-B — Homepage information architecture', () => {
     const order = [
       'landing-header',
       'landing-hero',
-      'hero-audience-paths',
       'how-it-works-section',
+      'hero-audience-paths',
       'secondary-tools-section',
       'trust-section',
+      'closing-cta',
     ].map((id) => screen.getByTestId(id));
 
     for (let i = 1; i < order.length; i += 1) {
@@ -115,7 +117,7 @@ describe('Phase 1M-B — Homepage information architecture', () => {
     expect(within(section).queryByRole('img')).not.toBeInTheDocument();
     expect(section).toHaveTextContent('Find your next opportunity. Keep your numbers in view.');
     fireEvent.click(within(within(section).getByTestId('my-trucking-cta')).getByRole('button'));
-    expect(navigateSpy).toHaveBeenLastCalledWith('/auth?intent=driver');
+    expect(navigateSpy).toHaveBeenLastCalledWith('/auth?mode=signup&intent=driver');
   });
 
   it('removes the workspace walkthrough, role sales cards, pricing preview, FAQ, founder story, and duplicate CTAs from the homepage', () => {
@@ -150,7 +152,7 @@ describe('Phase 1M-B — Homepage information architecture', () => {
     expect(trust).toHaveTextContent(/access requires driver approval/i);
     expect(trust).toHaveTextContent(/limited to granted permissions/i);
     expect(/does not process (service )?payments/i.test(text)).toBe(true);
-    expect(trust).toHaveTextContent(/service payments.*arranged outside HaulTracker Pro/i);
+    expect(trust).toHaveTextContent(/service payments.*arranged outside HaulTrackerPro/i);
     expect(/Verified recruiters post/i.test(text)).toBe(false);
     expect(/every action is audit[-\s]logged/i.test(text)).toBe(false);
     expect(/revoked instantly/i.test(text)).toBe(false);

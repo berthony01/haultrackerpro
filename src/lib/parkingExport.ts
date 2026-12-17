@@ -65,7 +65,7 @@ export async function exportParkingCSV(
   const rows = buildRows(expenses, loads, range);
   const total = rows.reduce((s, r) => s + r.amount, 0);
 
-  // Route through the premium HaulTracker Pro CSV builder so parking exports
+  // Route through the premium HaulTrackerPro CSV builder so parking exports
   // share the same branded header + executive summary as every other report.
 
   const parkingExpenses = expenses.filter(
@@ -95,7 +95,7 @@ export async function exportParkingPDF(
   const rows = buildRows(expenses, loads, range);
   const total = rows.reduce((s, r) => s + r.amount, 0);
 
-  // Route through the premium HaulTracker Pro PDF builder so parking exports
+  // Route through the premium HaulTrackerPro PDF builder so parking exports
   // share the same navy/orange branded shell as every other report.
 
   const parkingExpenses = expenses.filter(

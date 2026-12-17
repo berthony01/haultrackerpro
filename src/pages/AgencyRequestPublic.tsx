@@ -50,7 +50,7 @@ export default function AgencyRequestPublic() {
       <div className="container mx-auto max-w-md px-4 py-8 space-y-4">
         <h1 className="text-xl font-semibold">Sign in to request help</h1>
         <p className="text-sm text-muted-foreground">
-          You need a HaulTracker Pro driver account to send a request.
+          You need a HaulTrackerPro driver account to send a request.
         </p>
         <Button onClick={() => navigate(`/auth?next=${encodeURIComponent(`/agency/request/${agencyId}`)}`)}>
           Sign in
@@ -87,7 +87,7 @@ export default function AgencyRequestPublic() {
             </p>
           )}
           <p className="text-xs text-muted-foreground pt-2">
-            Payment for agency services is handled outside HaulTracker Pro for now.
+            Payment for agency services is handled outside HaulTrackerPro for now.
           </p>
         </CardContent>
       </Card>

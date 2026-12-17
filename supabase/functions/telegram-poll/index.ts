@@ -822,7 +822,7 @@ function buildLedger(supabase: RpcClient, pilotOnly = false): TelegramPollLedger
 // defaulted. No raw source text is echoed back.
 
 const QUICK_POST_EXTRACTION_FAILED_TEXT =
-  "That job post couldn't be read. Send /post to try again with the full text, or create the opportunity in HaulTracker Pro.";
+  "That job post couldn't be read. Send /post to try again with the full text, or create the opportunity in HaulTrackerPro.";
 
 const QUICK_POST_NOT_PROVIDED = "Not provided";
 
@@ -878,7 +878,7 @@ function composeQuickPostReview(payload: unknown): string {
     "",
     ...lines,
     "",
-    "Check pay, route, home time, equipment and qualifications above. Save Draft stores it in HaulTracker Pro. Review and publish it on the website.",
+    "Check pay, route, home time, equipment and qualifications above. Save Draft stores it in HaulTrackerPro. Review and publish it on the website.",
   ].join("\n");
 }
 
@@ -944,7 +944,7 @@ function buildQuickPostExtractor(
 
 
 const QUICK_POST_GUIDANCE_TEXT =
-  "Ready to draft an opportunity.\n\nPaste the full job description as one message. I'll show you the details to review. Use Save Draft to keep it, then open HaulTracker Pro to publish.";
+  "Ready to draft an opportunity.\n\nPaste the full job description as one message. I'll show you the details to review. Use Save Draft to keep it, then open HaulTrackerPro to publish.";
 
 function composeQuickPostActionFollowUp(
   resultCode: TelegramResultCode,
@@ -953,10 +953,10 @@ function composeQuickPostActionFollowUp(
     return QUICK_POST_GUIDANCE_TEXT;
   }
   if (resultCode === "quick_post_created") {
-    return "Draft opportunity created in HaulTracker Pro. Open it to review the details and publish when you're ready.";
+    return "Draft opportunity created in HaulTrackerPro. Open it to review the details and publish when you're ready.";
   }
   if (resultCode === "quick_post_create_blocked") {
-    return "That couldn't be created from here. Open HaulTracker Pro to finish this opportunity.";
+    return "That couldn't be created from here. Open HaulTrackerPro to finish this opportunity.";
   }
   return null;
 }
@@ -1101,7 +1101,7 @@ const URL_CONVERSATIONS = `${APP_BASE_URL}/conversations?workspace=recruiter`;
 const URL_RESULTS = `${APP_BASE_URL}/dashboard?page=recruiter-access:reports`;
 
 const OPEN_APP_BUTTONS: TelegramInlineUrlButton[][] = [
-  [{ text: "Open HaulTracker Pro", url: URL_OPEN_APP }],
+  [{ text: "Open HaulTrackerPro", url: URL_OPEN_APP }],
 ];
 const ONBOARDING_BUTTONS: TelegramInlineUrlButton[][] = [
   [{ text: "Create account / Sign in", url: APP_BASE_URL }],
@@ -1119,10 +1119,10 @@ const OPPORTUNITIES_BUTTONS: TelegramInlineButton[][] = [
 ];
 
 const MENU_UNLINKED_TEXT =
-  "Welcome to HaulTracker Pro.\n\nTap Create account / Sign in to open HaulTracker Pro inside Telegram. Sign in with your existing account or create a recruiter account. Follow the account setup steps, then tap Connect this Telegram account. Tools follow your company and team permissions.\n\nYou can also connect from haultrackerpro.com: Settings > Connect Telegram. After connecting, send /menu here.";
+  "Welcome to HaulTrackerPro.\n\nTap Create account / Sign in to open HaulTrackerPro inside Telegram. Sign in with your existing account or create a recruiter account. Follow the account setup steps, then tap Connect this Telegram account. Tools follow your company and team permissions.\n\nYou can also connect from haultrackerpro.com: Settings > Connect Telegram. After connecting, send /menu here.";
 const MENU_NO_WORKSPACE_TEXT =
-  "Your HaulTracker Pro account is connected. Available bot tools follow your workspace permissions. Open HaulTracker Pro to manage your account or check your workspace access.";
-const MENU_HEADER_TEXT = "HaulTracker Pro recruiter status";
+  "Your HaulTrackerPro account is connected. Available bot tools follow your workspace permissions. Open HaulTrackerPro to manage your account or check your workspace access.";
+const MENU_HEADER_TEXT = "HaulTrackerPro recruiter status";
 
 interface MenuWorkspaceDescriptor {
   workspace_name?: unknown;
@@ -1197,7 +1197,7 @@ function composeMenuText(
   if (menuWorkspaces(workspaces).length === 0) return MENU_NO_WORKSPACE_TEXT;
   if (command === "status") return composeWorkspaceSummary(workspaces);
 
-  const heading = command === "start" ? "Welcome to HaulTracker Pro" : "HaulTracker Pro";
+  const heading = command === "start" ? "Welcome to HaulTrackerPro" : "HaulTrackerPro";
   const posting = canQuickPost(workspaces)
     ? "\nPost Opportunity opens a form inside Telegram. Review the details, then save a draft or publish. Use /post for the chat-based draft workflow."
     : "";
@@ -1229,7 +1229,7 @@ Deno.serve(async (req: Request) => {
   const lovableApiKey = Deno.env.get("LOVABLE_API_KEY");
   const telegramConnectionKey = Deno.env.get("TELEGRAM_API_KEY");
   if (!lovableApiKey || !telegramConnectionKey) {
-    // Fail closed with zero network activity until a dedicated HaulTracker Pro
+    // Fail closed with zero network activity until a dedicated HaulTrackerPro
     // Telegram connection is linked to this project.
     log("connection_not_configured");
     return json({ error: "telegram_connection_not_configured" }, 503);
@@ -1292,10 +1292,10 @@ Deno.serve(async (req: Request) => {
         return !error && typeof data === "boolean" ? data : null;
       },
       dispatchGuidanceButtons: {
-        private: [[{ text: "Open Dispatch", url: `${APP_BASE_URL}/telegram?view=dispatch` }], [{ text: "Open HaulTracker Pro", url: URL_DISPATCH_WORKSPACE }]],
+        private: [[{ text: "Open Dispatch", url: `${APP_BASE_URL}/telegram?view=dispatch` }], [{ text: "Open HaulTrackerPro", url: URL_DISPATCH_WORKSPACE }]],
         group: [
           [{ text: "Open Dispatch", url: "https://t.me/HaulTrackerBot?start=dispatch" }],
-          [{ text: "Open HaulTracker Pro", url: URL_OPEN_APP }],
+          [{ text: "Open HaulTrackerPro", url: URL_OPEN_APP }],
         ],
       },
       // Independent read-only UX gate. Missing candidate RPC is a silent

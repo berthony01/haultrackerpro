@@ -106,7 +106,7 @@ export function RecruiterReferralSettingsCard({ recruiterId }: Props) {
                 Offer external referral bonus
               </Label>
               <p className="text-xs text-muted-foreground mt-0.5">
-                This tells drivers you may offer a referral bonus outside Haul Tracker Pro.
+                This tells drivers you may offer a referral bonus outside HaulTrackerPro.
               </p>
             </div>
             <Switch id="bonus-enabled" checked={enabled} onCheckedChange={setEnabled} />
@@ -150,7 +150,7 @@ export function RecruiterReferralSettingsCard({ recruiterId }: Props) {
                 </SelectContent>
               </Select>
               <p className="text-[11px] text-muted-foreground mt-1">
-                Informational only. Does not create a payment obligation inside Haul Tracker Pro.
+                Informational only. Does not create a payment obligation inside HaulTrackerPro.
               </p>
             </div>
 

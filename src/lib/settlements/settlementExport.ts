@@ -49,10 +49,10 @@ export interface SettlementExportItem {
   expectedAmount?: number | null;
 }
 
-export const SETTLEMENT_EXPORT_TITLE = 'HaulTracker Pro — Settlement Record';
+export const SETTLEMENT_EXPORT_TITLE = 'HaulTrackerPro — Settlement Record';
 
 export const SETTLEMENT_EXPORT_DISCLAIMER =
-  'Recordkeeping and reconciliation copy only. HaulTracker Pro does not issue payroll, transfer funds, or file tax forms.';
+  'Recordkeeping and reconciliation copy only. HaulTrackerPro does not issue payroll, transfer funds, or file tax forms.';
 
 const ITEM_COLUMNS = [
   'Line Type',

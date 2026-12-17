@@ -25,11 +25,11 @@ const ROWS: Array<[string, string, string]> = [
 ];
 
 const FAQS = [
-  { q: 'Is Haul Tracker Pro better than a trucking spreadsheet?', a: 'It depends on the driver. Spreadsheets can work for simple manual tracking. Haul Tracker Pro may be a better fit for drivers who want a trucking-specific mobile workflow for loads, fuel, expenses, RPM, payment status, and reports.' },
-  { q: 'Can I still export my data?', a: 'Yes. Haul Tracker Pro supports CSV export, and Pro plans include PDF reports.' },
+  { q: 'Is HaulTrackerPro better than a trucking spreadsheet?', a: 'It depends on the driver. Spreadsheets can work for simple manual tracking. HaulTrackerPro may be a better fit for drivers who want a trucking-specific mobile workflow for loads, fuel, expenses, RPM, payment status, and reports.' },
+  { q: 'Can I still export my data?', a: 'Yes. HaulTrackerPro supports CSV export, and Pro plans include PDF reports.' },
   { q: 'Can I track fuel and expenses?', a: 'Yes. Fuel logs and expenses can be tied to loads and categorized using trucking-specific categories.' },
   { q: 'Can I track deadhead miles?', a: 'Yes. Loaded and deadhead miles are tracked per load and used to calculate effective and net RPM.' },
-  { q: 'Does Haul Tracker Pro replace a CPA?', a: 'No. Haul Tracker Pro is not a CPA, accountant, or tax advisor. It helps organize records that a driver can share with a qualified professional.' },
+  { q: 'Does HaulTrackerPro replace a CPA?', a: 'No. HaulTrackerPro is not a CPA, accountant, or tax advisor. It helps organize records that a driver can share with a qualified professional.' },
   { q: 'Is there a free plan?', a: 'Yes. A free plan is available. See the Pricing page for the current free and Pro feature limits.' },
   { q: 'Who is this best for?', a: 'Owner-operators, lease drivers, and 1099 truck drivers who want a trucking-specific way to see real profit per load and per week.' },
 ];
@@ -41,16 +41,16 @@ export default function HaulTrackerProVsSpreadsheets() {
   return (
     <ComparisonShell>
       <SEOHead
-        title="Haul Tracker Pro vs Spreadsheets — Truck Driver Profit Tracking Comparison"
-        description="Compare Haul Tracker Pro and spreadsheets for tracking trucking loads, fuel, expenses, deadhead miles, RPM, net profit, payment status, and reports."
+        title="HaulTrackerPro vs Spreadsheets — Truck Driver Profit Tracking Comparison"
+        description="Compare HaulTrackerPro and spreadsheets for tracking trucking loads, fuel, expenses, deadhead miles, RPM, net profit, payment status, and reports."
         path={path}
         jsonLd={[
           {
             '@context': 'https://schema.org',
             '@type': 'WebPage',
-            name: 'Haul Tracker Pro vs Spreadsheets',
+            name: 'HaulTrackerPro vs Spreadsheets',
             url: `https://haultrackerpro.com${path}`,
-            description: 'Comparison of Haul Tracker Pro and spreadsheets for trucking profit tracking.',
+            description: 'Comparison of HaulTrackerPro and spreadsheets for trucking profit tracking.',
           },
           buildBreadcrumbSchema([
             { name: 'Home', path: '/' },
@@ -62,13 +62,13 @@ export default function HaulTrackerProVsSpreadsheets() {
 
       <section className="text-center space-y-5">
         <h1 className="text-3xl sm:text-5xl font-black tracking-tight" style={{ color: 'hsl(0, 0%, 100%)' }}>
-          Haul Tracker Pro vs Spreadsheets: Which Is Better for Tracking Real Trucking Profit?
+          HaulTrackerPro vs Spreadsheets: Which Is Better for Tracking Real Trucking Profit?
         </h1>
         <p className="text-base sm:text-lg max-w-2xl mx-auto leading-relaxed" style={{ color: 'hsl(220, 10%, 60%)' }}>
           Spreadsheets can work when you are starting out, but trucking profit tracking gets harder when you need to track fuel, deadhead miles, RPM, payment status, deductions, reports, and load-by-load profit in one place.
         </p>
         <div className="flex flex-wrap justify-center gap-3 pt-2">
-          <Button onClick={() => navigate('/auth')} className="rounded-xl gap-2 font-bold" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(0, 0%, 100%)' }}>Start Tracking Free <ArrowRight className="h-4 w-4" /></Button>
+          <Button onClick={() => navigate('/auth')} className="rounded-xl gap-2 font-bold" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)' }}>Start Tracking Free <ArrowRight className="h-4 w-4" /></Button>
           <Button variant="outline" onClick={() => navigate('/pricing')} className="rounded-xl" style={{ borderColor: 'hsl(220, 16%, 22%)', color: 'hsl(220, 10%, 70%)', background: 'transparent' }}>View Pricing</Button>
           <Button variant="outline" onClick={() => navigate('/resources')} className="rounded-xl" style={{ borderColor: 'hsl(220, 16%, 22%)', color: 'hsl(220, 10%, 70%)', background: 'transparent' }}>Explore Resources</Button>
         </div>
@@ -77,13 +77,13 @@ export default function HaulTrackerProVsSpreadsheets() {
       <section className="rounded-2xl border p-6" style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(220, 16%, 16%)' }}>
         <h2 className="text-xl font-black mb-2" style={{ color: 'hsl(0, 0%, 100%)' }}>Quick verdict</h2>
         <p className="text-sm leading-relaxed" style={{ color: 'hsl(220, 10%, 65%)' }}>
-          Spreadsheets may be enough if a driver only tracks a few simple numbers manually. Haul Tracker Pro is designed for drivers who want a trucking-specific system for loads, fuel, expenses, mileage, RPM, payment tracking, and reports.
+          Spreadsheets may be enough if a driver only tracks a few simple numbers manually. HaulTrackerPro is designed for drivers who want a trucking-specific system for loads, fuel, expenses, mileage, RPM, payment tracking, and reports.
         </p>
       </section>
 
       <section className="space-y-4">
         <h2 className="text-2xl font-black" style={{ color: 'hsl(0, 0%, 100%)' }}>Feature comparison</h2>
-        <CompareTable headers={['Feature', 'Spreadsheets', 'Haul Tracker Pro']} rows={ROWS} />
+        <CompareTable headers={['Feature', 'Spreadsheets', 'HaulTrackerPro']} rows={ROWS} />
       </section>
 
       <section className="grid sm:grid-cols-2 gap-4">
@@ -98,7 +98,7 @@ export default function HaulTrackerProVsSpreadsheets() {
           </ul>
         </div>
         <div className="rounded-xl border p-5" style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(25, 95%, 53%, 0.3)' }}>
-          <h3 className="font-black mb-3" style={{ color: 'hsl(0, 0%, 100%)' }}>When Haul Tracker Pro may be a better fit</h3>
+          <h3 className="font-black mb-3" style={{ color: 'hsl(0, 0%, 100%)' }}>When HaulTrackerPro may be a better fit</h3>
           <ul className="space-y-1.5 text-sm" style={{ color: 'hsl(220, 10%, 65%)' }}>
             <li>• You want to track load profit faster</li>
             <li>• You want deadhead miles included</li>

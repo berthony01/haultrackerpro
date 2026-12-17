@@ -7,6 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import SEOHead from '@/components/SEOHead';
+import { MarketingHeader } from '@/components/marketing/MarketingHeader';
+import { MarketingFooter } from '@/components/marketing/MarketingFooter';
 import { buildBreadcrumbSchema } from '@/lib/breadcrumbSchema';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type KeyboardEvent } from 'react';
 import { CSV_HEADERS_LOADS, CSV_HEADERS_PROFIT, CSV_HEADERS_SCHEDULE_C } from '@/lib/loadUtils';
@@ -840,7 +842,7 @@ export default function FAQ() {
   }, [query, bestMatchId]);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="marketing-shell min-h-screen">
       <SEOHead
         title="FAQ — Truck Driver Profit Tracking & Recruiter Platform | HaulTrackerPro"
         description="Answers about tracking load profit, fuel and expenses, RPM, reports, recruiter opportunities, and driver referral tracking on HaulTrackerPro."
@@ -866,9 +868,10 @@ export default function FAQ() {
           buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'FAQ', path: '/faq' }]),
         ]}
       />
-      <header className="sticky top-0 z-40 bg-background border-b border-border">
+      <MarketingHeader />
+      <header className="border-b border-border">
         <div className="flex items-center gap-3 px-4 py-3 max-w-2xl mx-auto">
-          <Button variant="ghost" size="icon" className="rounded-xl h-10 w-10 shrink-0" onClick={() => navigate(-1)}>
+          <Button variant="ghost" size="icon" aria-label="Go back" className="rounded-xl h-11 w-11 shrink-0" onClick={() => navigate(-1)}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <h1 className="text-lg font-bold font-heading">Frequently Asked Questions</h1>
@@ -882,7 +885,7 @@ export default function FAQ() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
           <Input
             type="search"
-            placeholder='Try "CSV columns", "PDF mock", or "Profit Intelligence link"…'
+            placeholder='Try "CSV columns", "real RPM", or "free plan"…'
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="pl-9 h-11 rounded-xl"
@@ -945,16 +948,16 @@ export default function FAQ() {
         <div className="mt-8 rounded-2xl border border-primary/20 bg-primary/5 p-6 text-center space-y-3">
           <h3 className="text-lg font-black font-heading">Want a deeper breakdown?</h3>
           <p className="text-sm text-muted-foreground">
-            Visit the Haul Tracker Pro resource hub for guides on profit tracking, 1099 expenses, real RPM, contracts, referrals, and recruiter tools — or learn more about why we built it.
+            Visit the HaulTrackerPro resource hub for guides on profit tracking, 1099 expenses, real RPM, contracts, referrals, and recruiter tools — or learn more about why we built it.
           </p>
           <div className="flex flex-wrap justify-center gap-2 pt-1">
             <Button size="sm" onClick={() => navigate('/resources')} className="rounded-xl gap-1">
               Explore Resources <ArrowRight className="h-3.5 w-3.5" />
             </Button>
             <Button size="sm" variant="outline" onClick={() => navigate('/about')} className="rounded-xl">
-              Learn About Haul Tracker Pro
+              Learn About HaulTrackerPro
             </Button>
-            <Button size="sm" variant="outline" onClick={() => navigate('/auth')} className="rounded-xl">
+            <Button size="sm" variant="outline" onClick={() => navigate('/auth?mode=signup')} className="rounded-xl">
               Start Tracking Free
             </Button>
             <Button size="sm" variant="outline" onClick={() => navigate('/pricing')} className="rounded-xl">
@@ -963,6 +966,7 @@ export default function FAQ() {
           </div>
         </div>
       </main>
+      <MarketingFooter />
     </div>
   );
 }

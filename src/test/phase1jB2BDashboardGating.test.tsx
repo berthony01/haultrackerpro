@@ -431,34 +431,34 @@ function renderBottom(props: any) {
 }
 
 describe('BottomNav — capability tier gating', () => {
-  it('recruiter workspace + active+ops: shows Home/Opps/Apps + More', () => {
+  it('recruiter workspace + active+ops: shows Home/Postings/Applicants + More', () => {
     renderBottom({
       role: 'recruiter', recruiterCapabilityStatus: 'active', recruiterOperationsAllowed: true,
     });
     expect(screen.getByLabelText('Home')).toBeTruthy();
-    expect(screen.getByLabelText('Opps')).toBeTruthy();
-    expect(screen.getByLabelText('Apps')).toBeTruthy();
+    expect(screen.getByLabelText('Postings')).toBeTruthy();
+    expect(screen.getByLabelText('Applicants')).toBeTruthy();
   });
   it('recruiter workspace + setup: only Home + More', () => {
     renderBottom({ role: 'recruiter', recruiterCapabilityStatus: 'setup' });
     expect(screen.getByLabelText('Home')).toBeTruthy();
-    expect(screen.queryByLabelText('Opps')).toBeNull();
-    expect(screen.queryByLabelText('Apps')).toBeNull();
+    expect(screen.queryByLabelText('Postings')).toBeNull();
+    expect(screen.queryByLabelText('Applicants')).toBeNull();
   });
   it('recruiter workspace + suspended: only Home + More', () => {
     renderBottom({ role: 'recruiter', recruiterCapabilityStatus: 'suspended' });
     expect(screen.getByLabelText('Home')).toBeTruthy();
-    expect(screen.queryByLabelText('Opps')).toBeNull();
+    expect(screen.queryByLabelText('Postings')).toBeNull();
   });
   it('recruiter workspace + revoked: no recruiter workspace link', () => {
     renderBottom({ role: 'recruiter', recruiterCapabilityStatus: 'revoked' });
     expect(screen.queryByLabelText('Home')).toBeNull();
-    expect(screen.queryByLabelText('Opps')).toBeNull();
+    expect(screen.queryByLabelText('Postings')).toBeNull();
   });
   it('recruiter workspace + explicit null: no recruiter workspace link', () => {
     renderBottom({ role: 'recruiter', recruiterCapabilityStatus: null });
     expect(screen.queryByLabelText('Home')).toBeNull();
-    expect(screen.queryByLabelText('Opps')).toBeNull();
+    expect(screen.queryByLabelText('Postings')).toBeNull();
   });
   it('driver workspace + recruiter active: driver nav remains', () => {
     renderBottom({
@@ -474,8 +474,8 @@ describe('BottomNav — capability tier gating', () => {
     expect(screen.queryByLabelText('Add new load or expense')).toBeNull();
     expect(screen.queryByLabelText('Dashboard')).toBeNull();
     expect(screen.queryByLabelText('Home')).toBeNull();
-    expect(screen.queryByLabelText('Opps')).toBeNull();
-    expect(screen.queryByLabelText('Apps')).toBeNull();
+    expect(screen.queryByLabelText('Postings')).toBeNull();
+    expect(screen.queryByLabelText('Applicants')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
   });
 });

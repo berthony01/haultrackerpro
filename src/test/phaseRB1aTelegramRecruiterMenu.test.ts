@@ -397,7 +397,7 @@ function buildDeps(options: {
       return {
         isNew: true,
         resultCode: "menu_recruiter",
-        menuText: "HaulTracker Pro — recruiter status\n\nAcme Freight\nRole: owner",
+        menuText: "HaulTrackerPro — recruiter status\n\nAcme Freight\nRole: owner",
       };
     },
   };
@@ -465,14 +465,14 @@ describe("RB-1A orchestration — receipt before cursor, bounded reply", () => {
       menu: async () => ({
         isNew: true,
         resultCode: "menu_unlinked",
-        menuText: "Your Telegram account is not connected to HaulTracker Pro.",
+        menuText: "Your Telegram account is not connected to HaulTrackerPro.",
       }),
     });
     await runTelegramPoll({ ...deps, sha256 });
     expect(deps.sent).toEqual([
       {
         chatId: 777,
-        text: "Your Telegram account is not connected to HaulTracker Pro.",
+        text: "Your Telegram account is not connected to HaulTrackerPro.",
       },
     ]);
   });

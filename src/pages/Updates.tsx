@@ -6,6 +6,7 @@ import { ArrowLeft, Sparkles, Check, ArrowRight } from 'lucide-react';
 import { BottomNav } from '@/components/BottomNav';
 import { useUserRole } from '@/hooks/useUserRole';
 import { RELEASE_NOTES } from '@/lib/releaseNotes';
+import { AppShell } from '@/components/layout/AppShell';
 
 function formatDate(iso: string): string {
   try {
@@ -24,7 +25,7 @@ export default function Updates() {
   const { role, isAdmin } = useUserRole();
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <AppShell className="pb-24">
       <SEOHead
         title="What's New | HaulTrackerPro"
         description="Recent updates and improvements to HaulTrackerPro."
@@ -60,7 +61,7 @@ export default function Updates() {
           <Card key={release.id} className="shadow-card">
             <CardContent className="p-5 space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center rounded-full bg-primary/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
+                <span className="inline-flex items-center rounded-full bg-primary/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider nav-active-label">
                   {release.version}
                 </span>
                 <span className="text-xs text-muted-foreground">{formatDate(release.date)}</span>
@@ -99,6 +100,6 @@ export default function Updates() {
       </div>
 
       <BottomNav active="dashboard" onNavigate={() => navigate('/dashboard')} role={role} />
-    </div>
+    </AppShell>
   );
 }

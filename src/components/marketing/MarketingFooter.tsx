@@ -1,3 +1,4 @@
+import { MARKETING } from '@/lib/marketingTokens';
 import { Shield, TrendingUp } from 'lucide-react';
 
 /**
@@ -16,7 +17,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   {
     title: 'Drivers',
     links: [
-      { label: 'Start Free', href: '/auth' },
+      { label: 'Start Free', href: '/auth?mode=signup' },
       { label: 'Find Work', href: '/find-work' },
       { label: 'Profit Calculator', href: '/trucking-profit-calculator' },
       { label: 'Cost Per Mile', href: '/trucking-cost-per-mile' },
@@ -52,7 +53,7 @@ export function MarketingFooter() {
   return (
     <footer
       className="border-t py-10"
-      style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 6%)' }}
+      style={{ borderColor: MARKETING.border, background: 'hsl(220, 20%, 6%)' }}
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-8">
@@ -60,7 +61,7 @@ export function MarketingFooter() {
             <div key={col.title}>
               <p
                 className="text-xs font-bold uppercase tracking-wider mb-3"
-                style={{ color: 'hsl(220, 10%, 40%)' }}
+                style={{ color: MARKETING.footerDim }}
               >
                 {col.title}
               </p>
@@ -69,7 +70,7 @@ export function MarketingFooter() {
                   <a
                     key={link.href}
                     href={link.href}
-                    className="flex min-h-[40px] items-center rounded text-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="flex min-h-[44px] items-center rounded text-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     style={{ color: 'hsl(220, 10%, 65%)' }}
                   >
                     {link.label}
@@ -81,15 +82,15 @@ export function MarketingFooter() {
         </div>
         <div
           className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t"
-          style={{ borderColor: 'hsl(220, 16%, 14%)' }}
+          style={{ borderColor: MARKETING.border }}
         >
           <div className="flex items-center gap-2">
-            <Shield className="h-4 w-4" style={{ color: 'hsl(220, 10%, 40%)' }} />
-            <span className="text-xs" style={{ color: 'hsl(220, 10%, 40%)' }}>
+            <Shield className="h-4 w-4" style={{ color: MARKETING.footerDim }} />
+            <span className="text-xs" style={{ color: MARKETING.footerDim }}>
               © {new Date().getFullYear()} HaulTrackerPro. All rights reserved.
             </span>
           </div>
-          <div className="flex items-center gap-1.5 text-[11px]" style={{ color: 'hsl(220, 10%, 40%)' }}>
+          <div className="flex items-center gap-1.5 text-xs" style={{ color: MARKETING.footerDim }}>
             <TrendingUp className="h-3 w-3" /> Tracking tools only, always verify financial and tax information.
           </div>
         </div>

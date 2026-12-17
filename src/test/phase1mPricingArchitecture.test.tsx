@@ -251,7 +251,7 @@ describe('Phase 1M-A — back-office separation + exact paid grid', () => {
 
     // Outside-platform payment truth.
     expect(
-      screen.getAllByText(/HaulTracker Pro does not/i).length,
+      screen.getAllByText(/HaulTrackerPro does not/i).length,
     ).toBeGreaterThanOrEqual(1);
   });
 });

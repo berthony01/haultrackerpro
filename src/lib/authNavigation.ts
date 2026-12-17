@@ -47,8 +47,26 @@ export function sanitizeNextPath(path: string | null | undefined): string | null
 
 export function buildAuthUrl(nextPath?: string | null): string {
   const safe = sanitizeNextPath(nextPath ?? null);
-  if (!safe) return '/auth';
-  return `/auth?next=${encodeURIComponent(safe)}`;
+  if (!safe) return '/auth?mode=login';
+  return `/auth?mode=login&next=${encodeURIComponent(safe)}`;
+}
+
+/**
+ * Gate B: which form /auth opens with.
+ * Explicit mode wins. Acquisition intent (driver/recruiter, the Start
+ * Free doors) opens signup. A next-only arrival (protected page, invite,
+ * confirmation link) opens login for the returning user. Bare /auth is
+ * the Start Free destination across marketing pages, so it opens signup.
+ */
+export function resolveInitialAuthMode(search: string | URLSearchParams): 'login' | 'signup' {
+  const params = typeof search === 'string'
+    ? new URLSearchParams(search.startsWith('?') ? search.slice(1) : search)
+    : search;
+  const mode = params.get('mode');
+  if (mode === 'signup' || mode === 'login') return mode;
+  if (params.get('intent') === 'driver' || params.get('intent') === 'recruiter') return 'signup';
+  if (sanitizeNextPath(params.get('next'))) return 'login';
+  return 'signup';
 }
 
 export type Capability = 'driver' | 'recruiter' | 'assistant' | 'agency';

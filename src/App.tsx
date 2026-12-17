@@ -18,6 +18,7 @@ import { HaulTrackerAssistantLauncher } from "@/components/assistant/HaulTracker
 import { isMiniAppLocation } from '@/lib/telegramMiniApp';
 
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { BrandedLoading } from "./components/layout/BrandedLoading";
 
 // Critical path — eagerly loaded
 import Landing from "./pages/Landing";
@@ -152,11 +153,7 @@ const ResRecruiterTools = lazy(() => import("./pages/resources/RecruiterToolsGui
 const queryClient = new QueryClient();
 
 function PageFallback() {
-  return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
-      <p className="text-muted-foreground">Loading...</p>
-    </div>
-  );
+  return <BrandedLoading />;
 }
 
 import { resolvePostAuthDestination, buildAuthUrl } from '@/lib/authNavigation';

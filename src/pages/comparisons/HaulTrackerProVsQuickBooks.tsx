@@ -22,13 +22,13 @@ const ROWS: Array<[string, string, string]> = [
 ];
 
 const FAQS = [
-  { q: 'Does Haul Tracker Pro replace QuickBooks?', a: 'No. QuickBooks is a broad bookkeeping platform. Haul Tracker Pro is focused on trucking-specific load, fuel, expense, RPM, and profit tracking. Many drivers use a trucking-specific tracker alongside a bookkeeping tool or a CPA.' },
+  { q: 'Does HaulTrackerPro replace QuickBooks?', a: 'No. QuickBooks is a broad bookkeeping platform. HaulTrackerPro is focused on trucking-specific load, fuel, expense, RPM, and profit tracking. Many drivers use a trucking-specific tracker alongside a bookkeeping tool or a CPA.' },
   { q: 'Is QuickBooks good for truck drivers?', a: 'It can be a good fit for general bookkeeping, especially when an accountant is involved. Drivers who want trucking-specific load profit visibility may want a trucking-focused tool too.' },
-  { q: 'Why would a truck driver use Haul Tracker Pro instead of a general bookkeeping app?', a: 'Because it is built around trucking-specific fields: loaded vs deadhead miles, fuel per load, effective and net RPM, payment status, and driver-focused reports.' },
-  { q: 'Can I export reports from Haul Tracker Pro?', a: 'Yes. CSV export is available, and Pro plans include PDF reports.' },
-  { q: 'Can Haul Tracker Pro help organize tax-related records?', a: 'It helps organize trucking income, expenses, fuel, and mileage records. It is not tax advice, and drivers should work with a qualified tax professional.' },
-  { q: 'Is Haul Tracker Pro for owner-operators and lease drivers?', a: 'Yes. Owner-operators, lease drivers, and 1099 truck drivers are the primary audience.' },
-  { q: 'Can I use Haul Tracker Pro with my accountant?', a: 'Yes. Drivers can export CSV or Pro PDF reports to share with their accountant.' },
+  { q: 'Why would a truck driver use HaulTrackerPro instead of a general bookkeeping app?', a: 'Because it is built around trucking-specific fields: loaded vs deadhead miles, fuel per load, effective and net RPM, payment status, and driver-focused reports.' },
+  { q: 'Can I export reports from HaulTrackerPro?', a: 'Yes. CSV export is available, and Pro plans include PDF reports.' },
+  { q: 'Can HaulTrackerPro help organize tax-related records?', a: 'It helps organize trucking income, expenses, fuel, and mileage records. It is not tax advice, and drivers should work with a qualified tax professional.' },
+  { q: 'Is HaulTrackerPro for owner-operators and lease drivers?', a: 'Yes. Owner-operators, lease drivers, and 1099 truck drivers are the primary audience.' },
+  { q: 'Can I use HaulTrackerPro with my accountant?', a: 'Yes. Drivers can export CSV or Pro PDF reports to share with their accountant.' },
 ];
 
 export default function HaulTrackerProVsQuickBooks() {
@@ -38,16 +38,16 @@ export default function HaulTrackerProVsQuickBooks() {
   return (
     <ComparisonShell>
       <SEOHead
-        title="Haul Tracker Pro vs QuickBooks — Trucking Profit Tracker vs General Bookkeeping"
-        description="Compare Haul Tracker Pro and QuickBooks for owner-operators, lease drivers, and 1099 truck drivers who need trucking-specific load, fuel, expense, RPM, and profit tracking."
+        title="HaulTrackerPro vs QuickBooks — Trucking Profit Tracker vs General Bookkeeping"
+        description="Compare HaulTrackerPro and QuickBooks for owner-operators, lease drivers, and 1099 truck drivers who need trucking-specific load, fuel, expense, RPM, and profit tracking."
         path={path}
         jsonLd={[
           {
             '@context': 'https://schema.org',
             '@type': 'WebPage',
-            name: 'Haul Tracker Pro vs QuickBooks',
+            name: 'HaulTrackerPro vs QuickBooks',
             url: `https://haultrackerpro.com${path}`,
-            description: 'Comparison of Haul Tracker Pro and QuickBooks for trucking profit tracking vs general bookkeeping.',
+            description: 'Comparison of HaulTrackerPro and QuickBooks for trucking profit tracking vs general bookkeeping.',
           },
           buildBreadcrumbSchema([
             { name: 'Home', path: '/' },
@@ -59,13 +59,13 @@ export default function HaulTrackerProVsQuickBooks() {
 
       <section className="text-center space-y-5">
         <h1 className="text-3xl sm:text-5xl font-black tracking-tight" style={{ color: 'hsl(0, 0%, 100%)' }}>
-          Haul Tracker Pro vs QuickBooks: Trucking Profit Tracking vs General Bookkeeping
+          HaulTrackerPro vs QuickBooks: Trucking Profit Tracking vs General Bookkeeping
         </h1>
         <p className="text-base sm:text-lg max-w-2xl mx-auto leading-relaxed" style={{ color: 'hsl(220, 10%, 60%)' }}>
           QuickBooks can be useful for general bookkeeping, but truck drivers often need a simpler trucking-specific way to track loads, deadhead miles, fuel, expenses, RPM, payment status, and real profit.
         </p>
         <div className="flex flex-wrap justify-center gap-3 pt-2">
-          <Button onClick={() => navigate('/auth')} className="rounded-xl gap-2 font-bold" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(0, 0%, 100%)' }}>Start Tracking Free <ArrowRight className="h-4 w-4" /></Button>
+          <Button onClick={() => navigate('/auth')} className="rounded-xl gap-2 font-bold" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)' }}>Start Tracking Free <ArrowRight className="h-4 w-4" /></Button>
           <Button variant="outline" onClick={() => navigate('/pricing')} className="rounded-xl" style={{ borderColor: 'hsl(220, 16%, 22%)', color: 'hsl(220, 10%, 70%)', background: 'transparent' }}>View Pricing</Button>
           <Button variant="outline" onClick={() => navigate('/resources')} className="rounded-xl" style={{ borderColor: 'hsl(220, 16%, 22%)', color: 'hsl(220, 10%, 70%)', background: 'transparent' }}>Explore Resources</Button>
         </div>
@@ -74,13 +74,13 @@ export default function HaulTrackerProVsQuickBooks() {
       <section className="rounded-2xl border p-6" style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(220, 16%, 16%)' }}>
         <h2 className="text-xl font-black mb-2" style={{ color: 'hsl(0, 0%, 100%)' }}>Quick verdict</h2>
         <p className="text-sm leading-relaxed" style={{ color: 'hsl(220, 10%, 65%)' }}>
-          QuickBooks may be a good fit for full bookkeeping, accountant workflows, and broader business accounting. Haul Tracker Pro may be a better fit for truck drivers who want a mobile-first, trucking-specific way to track load profit and understand real numbers before reports or tax time.
+          QuickBooks may be a good fit for full bookkeeping, accountant workflows, and broader business accounting. HaulTrackerPro may be a better fit for truck drivers who want a mobile-first, trucking-specific way to track load profit and understand real numbers before reports or tax time.
         </p>
       </section>
 
       <section className="space-y-4">
         <h2 className="text-2xl font-black" style={{ color: 'hsl(0, 0%, 100%)' }}>Category comparison</h2>
-        <CompareTable headers={['Category', 'QuickBooks', 'Haul Tracker Pro']} rows={ROWS} />
+        <CompareTable headers={['Category', 'QuickBooks', 'HaulTrackerPro']} rows={ROWS} />
       </section>
 
       <section className="grid sm:grid-cols-2 gap-4">
@@ -94,7 +94,7 @@ export default function HaulTrackerProVsQuickBooks() {
           </ul>
         </div>
         <div className="rounded-xl border p-5" style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(25, 95%, 53%, 0.3)' }}>
-          <h3 className="font-black mb-3" style={{ color: 'hsl(0, 0%, 100%)' }}>When Haul Tracker Pro may be better</h3>
+          <h3 className="font-black mb-3" style={{ color: 'hsl(0, 0%, 100%)' }}>When HaulTrackerPro may be better</h3>
           <ul className="space-y-1.5 text-sm" style={{ color: 'hsl(220, 10%, 65%)' }}>
             <li>• You want trucking-specific load profit tracking</li>
             <li>• You need deadhead miles and real RPM</li>
@@ -108,7 +108,7 @@ export default function HaulTrackerProVsQuickBooks() {
       <section className="rounded-2xl border p-6" style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(220, 16%, 16%)' }}>
         <h2 className="text-xl font-black mb-2" style={{ color: 'hsl(0, 0%, 100%)' }}>Can they work together?</h2>
         <p className="text-sm leading-relaxed" style={{ color: 'hsl(220, 10%, 65%)' }}>
-          Many drivers use Haul Tracker Pro to track trucking-specific load and profit details, and a separate bookkeeping tool or CPA for tax filing and broader accounting. Haul Tracker Pro does not advertise a direct integration with QuickBooks; CSV and Pro PDF exports can be shared with an accountant.
+          Many drivers use HaulTrackerPro to track trucking-specific load and profit details, and a separate bookkeeping tool or CPA for tax filing and broader accounting. HaulTrackerPro does not advertise a direct integration with QuickBooks; CSV and Pro PDF exports can be shared with an accountant.
         </p>
       </section>
 

@@ -29,19 +29,23 @@ import type { PublicTeaserRow } from '@/lib/home/publicTeaserPresentation';
 import { saveIntakeSnapshot, type IntakeAnswers } from '@/lib/home/conversationIntake';
 import SEOHead from '@/components/SEOHead';
 import { trackStarterKitCTAClicked } from '@/lib/analytics';
+import { MARKETING } from '@/lib/marketingTokens';
 
-const NAVY_BG = 'hsl(220, 20%, 8%)';
+const NAVY_BG = MARKETING.bg;
 const NAVY_SURFACE = 'hsl(220, 20%, 11%)';
-const NAVY_BORDER = 'hsl(220, 16%, 18%)';
-const AMBER = 'hsl(25, 95%, 53%)';
-const AMBER_BRIGHT = 'hsl(25, 95%, 60%)';
-const TEXT_MUTED = 'hsl(220, 10%, 65%)';
-const TEXT_DIM = 'hsl(220, 10%, 50%)';
+const NAVY_BORDER = MARKETING.borderStrong;
+const AMBER = MARKETING.amber;
+const AMBER_BRIGHT = MARKETING.amberBright;
+const CTA_INK = MARKETING.ctaInk;
+const TEXT_MUTED = MARKETING.textMuted;
+const TEXT_DIM = MARKETING.textDim;
 const OFFWHITE = 'hsl(42, 33%, 96%)';
 const OFFWHITE_ALT = 'hsl(42, 25%, 92%)';
 const INK = 'hsl(220, 25%, 14%)';
 const INK_MUTED = 'hsl(220, 12%, 38%)';
 const TEAL = 'hsl(185, 65%, 38%)';
+const TEAL_ON_LIGHT = 'hsl(185, 65%, 28%)';
+const AMBER_ON_LIGHT = 'hsl(25, 100%, 33%)';
 
 export default function Landing() {
   const navigate = useNavigate();
@@ -60,7 +64,7 @@ export default function Landing() {
     ? buildTargetedOpeningNote(targetedJob.title, targetedJob.company_name)
     : undefined;
 
-  const goToDriver = () => navigate('/auth?intent=driver');
+  const goToDriver = () => navigate('/auth?mode=signup&intent=driver');
 
   const focusConversation = useCallback(() => {
     const el = document.getElementById('home-conversation-input');
@@ -86,7 +90,7 @@ export default function Landing() {
   const continueToOpportunities = useCallback(
     (answers: IntakeAnswers) => {
       saveIntakeSnapshot(answers);
-      navigate(`/auth?intent=driver&next=${encodeURIComponent(HOME_CONVERSATION_NEXT_PATH)}`);
+      navigate(`/auth?mode=signup&intent=driver&next=${encodeURIComponent(HOME_CONVERSATION_NEXT_PATH)}`);
     },
     [navigate],
   );
@@ -122,7 +126,7 @@ export default function Landing() {
     { label: 'For Recruiters', kind: 'link', href: '/recruiters' },
     { label: 'Assistants & Agencies', kind: 'link', href: '/assistants-agencies' },
     { label: 'Find Work', kind: 'link', href: '/find-work' },
-    { label: 'Log In', kind: 'link', href: '/auth' },
+    { label: 'Sign In', kind: 'link', href: '/auth?mode=login' },
   ];
 
   const audiences = [
@@ -239,30 +243,30 @@ export default function Landing() {
             ))}
             <Button
               variant="ghost"
-              onClick={() => navigate('/auth')}
+              onClick={() => navigate('/auth?mode=login')}
               className="min-h-[44px] text-sm px-2"
               style={{ color: TEXT_MUTED }}
             >
-              Log In
+              Sign In
             </Button>
             <Button
-              data-testid="landing-header-start-talking"
-              onClick={focusConversation}
-              className="min-h-[44px] text-sm font-bold rounded-lg px-4 ml-1"
-              style={{ background: AMBER, color: 'white' }}
+              data-testid="landing-header-start-free"
+              onClick={goToDriver}
+              className="min-h-[44px] text-sm font-bold rounded-xl px-4 ml-1"
+              style={{ background: AMBER, color: CTA_INK }}
             >
-              Find Work
+              Start Free
             </Button>
           </div>
 
           <div className="flex lg:hidden items-center gap-2">
             <Button
-              data-testid="landing-header-start-talking-mobile"
-              onClick={focusConversation}
-              className="min-h-[44px] text-xs font-bold rounded-lg px-3"
-              style={{ background: AMBER, color: 'white' }}
+              data-testid="landing-header-start-free-mobile"
+              onClick={goToDriver}
+              className="min-h-[44px] text-xs font-bold rounded-xl px-3"
+              style={{ background: AMBER, color: CTA_INK }}
             >
-              Find Work
+              Start Free
             </Button>
             <Button
               variant="ghost"
@@ -325,175 +329,98 @@ export default function Landing() {
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-4"
                 style={{ background: 'hsl(25, 95%, 53%, 0.12)', color: AMBER_BRIGHT }}
               >
-                <Sparkles className="h-3.5 w-3.5" /> For the people behind every haul
+                <Sparkles className="h-3.5 w-3.5" /> Built by a working truck driver
               </div>
               <h1 className="text-4xl leading-[1.05] sm:text-6xl font-black tracking-tight text-white">
-                Find work. Run your business. Support the people who move it.
+                Gross pay is not profit. Know what every load really makes.
               </h1>
               <p
                 className="mt-4 text-base sm:text-lg leading-relaxed max-w-xl"
                 style={{ color: TEXT_MUTED }}
               >
-                HaulTracker Pro connects drivers, recruiters, and approved support teams in one
-                place: find trucking opportunities, keep your numbers organized, and manage the
-                work around every load.
+                HaulTrackerPro shows drivers the real numbers after deadhead, fuel, and expenses,
+                and helps you find work that fits. Recruiters and approved support teams work in
+                the same platform, with driver approval in between.
               </p>
               <div className="mt-7 flex flex-col sm:flex-row gap-3">
                 <Button
                   onClick={focusConversation}
-                  className="min-h-[44px] h-auto whitespace-normal rounded-lg font-bold gap-2 px-6"
-                  style={{ background: AMBER, color: 'white' }}
+                  className="min-h-[44px] h-auto whitespace-normal rounded-xl font-bold gap-2 px-6"
+                  style={{ background: AMBER, color: CTA_INK }}
                 >
                   Find Work <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Button>
                 <Button
                   variant="secondary"
-                  onClick={scrollToAudiences}
-                  className="min-h-[44px] h-auto whitespace-normal rounded-lg border border-sidebar-border"
+                  onClick={goToDriver}
+                  className="min-h-[44px] h-auto whitespace-normal rounded-xl border border-sidebar-border font-bold"
                 >
-                  Explore the platform
+                  Start Free
                 </Button>
               </div>
               <p className="mt-5 text-xs sm:text-sm" style={{ color: TEXT_DIM }}>
-                The business platform behind every truck. Drivers start free, no credit card.
+                Drivers start free, no credit card. Pro is optional at $19.99/month.
               </p>
             </div>
 
             <div
-              className="rounded-xl border p-5 sm:p-7 text-left"
+              className="rounded-2xl border p-5 sm:p-6 text-left shadow-2xl"
               style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}
-              aria-label="One platform. Three connected workspaces."
+              aria-label="Sample HaulTrackerPro dashboard with sample numbers"
+              data-testid="hero-product-visual"
             >
-              <p
-                className="text-xs font-bold uppercase tracking-widest"
-                style={{ color: TEAL }}
-              >
-                One platform. Three connected workspaces.
-              </p>
-              <div className="mt-5 space-y-3">
-                {[
-                  { icon: Truck, label: 'Drivers', note: 'Find work and track the business', inset: 'ml-0', accent: AMBER_BRIGHT },
-                  { icon: Users, label: 'Carriers & Recruiters', note: 'Recruiting and permissioned company Dispatch', inset: 'ml-4 sm:ml-8', accent: TEAL },
-                  { icon: Briefcase, label: 'Assistants & Agencies', note: 'Support drivers with granted access', inset: 'ml-8 sm:ml-16', accent: AMBER_BRIGHT },
-                ].map((row) => (
-                  <div
-                    key={row.label}
-                    className={`flex items-center gap-3 rounded-lg border px-4 py-3 ${row.inset}`}
-                    style={{ background: 'hsl(220, 20%, 9%)', borderColor: NAVY_BORDER }}
-                  >
-                    <span
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
-                      style={{ background: 'hsl(220, 16%, 16%)', color: row.accent }}
-                    >
-                      <row.icon className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <span>
-                      <span className="block text-sm font-bold text-white">{row.label}</span>
-                      <span className="block text-xs" style={{ color: TEXT_MUTED }}>{row.note}</span>
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 2 — Equal audience showcase: three substantial alternating rows */}
-        <section
-          id="audiences"
-          data-testid="hero-audience-paths"
-          style={{ background: OFFWHITE }}
-        >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-            <h2 className="text-2xl sm:text-4xl font-black tracking-tight" style={{ color: INK }}>
-              Built around the work you do.
-            </h2>
-            <div className="mt-8 space-y-6">
-              {audiences.map((a, i) => (
-                <article
-                  key={a.key}
-                  data-testid={a.sectionTestId}
-                  className="grid gap-6 md:grid-cols-2 md:items-center rounded-xl border px-5 py-7 sm:px-8 sm:py-9"
-                  style={{
-                    background: i % 2 === 0 ? 'hsl(0, 0%, 100%)' : OFFWHITE_ALT,
-                    borderColor: 'hsl(42, 15%, 85%)',
-                  }}
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>
+                  Your load, in real numbers
+                </p>
+                <span
+                  className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold"
+                  style={{ background: 'hsl(25, 95%, 53%, 0.15)', color: AMBER_BRIGHT }}
                 >
-                  <div className={i % 2 === 1 ? 'md:order-2' : ''}>
-                    <p
-                      className="text-xs font-bold uppercase tracking-widest"
-                      style={{ color: TEAL }}
-                    >
-                      {a.eyebrow}
-                    </p>
-                    <h2 className="mt-2 text-xl sm:text-2xl font-black" style={{ color: INK }}>
-                      {a.heading}
-                    </h2>
-                    <ul className="mt-4 space-y-2">
-                      {a.capabilities.map((c) => (
-                        <li key={c} className="flex gap-2 text-sm leading-relaxed" style={{ color: INK_MUTED }}>
-                          <span aria-hidden="true" style={{ color: AMBER }}>•</span>
-                          <span>{c}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="mt-6 flex flex-col sm:flex-row gap-3">
-                      {a.actions.map((action) => {
-                        const button = (
-                          <Button
-                            data-testid={action.testid}
-                            onClick={action.onClick}
-                            variant={action.primary ? 'default' : 'secondary'}
-                            className="min-h-[44px] h-auto whitespace-normal rounded-lg font-bold gap-2"
-                            style={action.primary ? { background: AMBER, color: 'white' } : undefined}
-                          >
-                            {action.label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                          </Button>
-                        );
-                        return action.testid === 'hero-path-my-trucking' ? (
-                          <span key={action.testid} data-testid="my-trucking-cta" className="inline-flex">
-                            {button}
-                          </span>
-                        ) : (
-                          <span key={action.testid} className="inline-flex">{button}</span>
-                        );
-                      })}
-                    </div>
+                  Sample numbers
+                </span>
+              </div>
+              <div className="mt-4 rounded-xl border p-4" style={{ background: 'hsl(220, 20%, 9%)', borderColor: NAVY_BORDER }}>
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="text-sm font-bold text-white">Sample load: Atlanta to Miami</p>
+                  <p className="font-mono text-sm font-bold" style={{ color: AMBER_BRIGHT }}>$2.57 / all miles</p>
+                </div>
+                <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <dt style={{ color: TEXT_MUTED }}>Gross pay</dt>
+                    <dd className="font-mono text-lg font-black text-white">$2,565.00</dd>
                   </div>
-                  <div
-                    className={`rounded-lg border px-5 py-6 ${i % 2 === 1 ? 'md:order-1' : ''}`}
-                    style={{ background: OFFWHITE, borderColor: 'hsl(42, 15%, 85%)' }}
-                  >
-                    <p
-                      className="text-xs font-bold uppercase tracking-widest"
-                      style={{ color: INK_MUTED }}
-                    >
-                      Example workflow
-                    </p>
-                    <ol className="mt-4 space-y-3">
-                      {a.workflow.map((step, si) => (
-                        <li key={step} className="flex items-center gap-3">
-                          <span
-                            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black"
-                            style={{ background: 'hsl(25, 95%, 53%, 0.15)', color: AMBER }}
-                          >
-                            {si + 1}
-                          </span>
-                          <span className="text-sm font-semibold" style={{ color: INK }}>{step}</span>
-                          {si < a.workflow.length - 1 && (
-                            <ArrowRight className="h-3.5 w-3.5" style={{ color: TEAL }} aria-hidden="true" />
-                          )}
-                        </li>
-                      ))}
-                    </ol>
+                  <div>
+                    <dt style={{ color: TEXT_MUTED }}>Miles</dt>
+                    <dd className="font-mono text-lg font-black text-white">900 loaded + 100 empty</dd>
                   </div>
-                </article>
-              ))}
+                  <div>
+                    <dt style={{ color: TEXT_MUTED }}>Sample expenses</dt>
+                    <dd className="font-mono text-lg font-black text-white">-$612.00</dd>
+                  </div>
+                  <div>
+                    <dt style={{ color: TEXT_MUTED }}>Sample net</dt>
+                    <dd className="font-mono text-lg font-black text-white">$1,953.00</dd>
+                  </div>
+                </dl>
+                <p className="mt-3 text-xs leading-relaxed" style={{ color: TEXT_MUTED }}>
+                  Sample only, not a real account and not a promise of earnings. Your dashboard
+                  uses the loads, miles, and expenses you enter.
+                </p>
+              </div>
+              <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs font-bold text-white">
+                <span className="rounded-lg border px-2 py-2.5" style={{ borderColor: NAVY_BORDER }}>Drivers</span>
+                <span className="rounded-lg border px-2 py-2.5" style={{ borderColor: NAVY_BORDER }}>Recruiters</span>
+                <span className="rounded-lg border px-2 py-2.5" style={{ borderColor: NAVY_BORDER }}>Assistants</span>
+              </div>
+              <p className="mt-3 text-xs" style={{ color: TEXT_MUTED }}>
+                One platform. Three connected workspaces. Driver approval controls access.
+              </p>
             </div>
           </div>
         </section>
 
-        {/* 3 — Driver guided conversation, below the equal audience showcase */}
+        {/* 2 — Driver guided conversation, right after the hero so Find Work lands here fast */}
         <section
           className="border-t"
           style={{ borderColor: 'hsl(220, 16%, 14%)' }}
@@ -566,6 +493,101 @@ export default function Landing() {
                 textDim={TEXT_DIM}
                 openingNote={openingNote}
               />
+            </div>
+          </div>
+        </section>
+
+        {/* 3 — Equal audience showcase: three substantial alternating rows */}
+        <section
+          id="audiences"
+          data-testid="hero-audience-paths"
+          style={{ background: OFFWHITE }}
+        >
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+            <h2 className="text-2xl sm:text-4xl font-black tracking-tight" style={{ color: INK }}>
+              Built around the work you do.
+            </h2>
+            <div className="mt-8 space-y-6">
+              {audiences.map((a, i) => (
+                <article
+                  key={a.key}
+                  data-testid={a.sectionTestId}
+                  className="grid gap-6 md:grid-cols-2 md:items-center rounded-xl border px-5 py-7 sm:px-8 sm:py-9"
+                  style={{
+                    background: i % 2 === 0 ? 'hsl(0, 0%, 100%)' : OFFWHITE_ALT,
+                    borderColor: 'hsl(42, 15%, 85%)',
+                  }}
+                >
+                  <div className={i % 2 === 1 ? 'md:order-2' : ''}>
+                    <p
+                      className="text-xs font-bold uppercase tracking-widest"
+                      style={{ color: TEAL_ON_LIGHT }}
+                    >
+                      {a.eyebrow}
+                    </p>
+                    <h2 className="mt-2 text-xl sm:text-2xl font-black" style={{ color: INK }}>
+                      {a.heading}
+                    </h2>
+                    <ul className="mt-4 space-y-2">
+                      {a.capabilities.map((c) => (
+                        <li key={c} className="flex gap-2 text-sm leading-relaxed" style={{ color: INK_MUTED }}>
+                          <span aria-hidden="true" style={{ color: AMBER_ON_LIGHT }}>•</span>
+                          <span>{c}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-6 flex flex-col sm:flex-row gap-3">
+                      {a.actions.map((action) => {
+                        const button = (
+                          <Button
+                            data-testid={action.testid}
+                            onClick={action.onClick}
+                            variant={action.primary ? 'default' : 'secondary'}
+                            className="min-h-[44px] h-auto whitespace-normal rounded-xl font-bold gap-2"
+                            style={action.primary ? { background: AMBER, color: CTA_INK } : undefined}
+                          >
+                            {action.label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                          </Button>
+                        );
+                        return action.testid === 'hero-path-my-trucking' ? (
+                          <span key={action.testid} data-testid="my-trucking-cta" className="inline-flex">
+                            {button}
+                          </span>
+                        ) : (
+                          <span key={action.testid} className="inline-flex">{button}</span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div
+                    className={`rounded-lg border px-5 py-6 ${i % 2 === 1 ? 'md:order-1' : ''}`}
+                    style={{ background: OFFWHITE, borderColor: 'hsl(42, 15%, 85%)' }}
+                  >
+                    <p
+                      className="text-xs font-bold uppercase tracking-widest"
+                      style={{ color: INK_MUTED }}
+                    >
+                      How it works
+                    </p>
+                    <ol className="mt-4 space-y-3">
+                      {a.workflow.map((step, si) => (
+                        <li key={step} className="flex items-center gap-3">
+                          <span
+                            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black"
+                            style={{ background: 'hsl(25, 95%, 53%, 0.15)', color: AMBER_ON_LIGHT }}
+                          >
+                            {si + 1}
+                          </span>
+                          <span className="text-sm font-semibold" style={{ color: INK }}>{step}</span>
+                          {si < a.workflow.length - 1 && (
+                            <ArrowRight className="h-3.5 w-3.5" style={{ color: TEAL }} aria-hidden="true" />
+                          )}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
         </section>
@@ -644,7 +666,7 @@ export default function Landing() {
         >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
             <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEXT_DIM }}>
-              Also inside HaulTracker Pro
+              Also inside HaulTrackerPro
             </p>
             <h2 className="mt-2 text-2xl sm:text-3xl font-black tracking-tight text-white">
               More tools for your work
@@ -726,8 +748,49 @@ export default function Landing() {
             </div>
             <p className="mt-6 text-xs" style={{ color: TEXT_DIM }}>
               Service payments between drivers and assistants or agencies are arranged outside
-              HaulTracker Pro. HaulTracker Pro does not process service payments.
+              HaulTrackerPro. HaulTrackerPro does not process service payments.
             </p>
+          </div>
+        </section>
+        {/* 7 — Closing call to action */}
+        <section className="border-t" style={{ borderColor: 'hsl(220, 16%, 14%)' }} data-testid="closing-cta">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 text-center">
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>
+              Built by a working Class A truck driver
+            </p>
+            <h2 className="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-white">
+              See what your next load really makes.
+            </h2>
+            <p className="mx-auto mt-3 max-w-2xl text-sm sm:text-base leading-relaxed" style={{ color: TEXT_MUTED }}>
+              HaulTrackerPro was built from real trucking pain: gross pay that looks good on
+              paper, deadhead miles that get ignored, and expenses that eat the week. Start
+              free, log a load, and see your real numbers. No credit card required. Pro is
+              optional at $19.99/month.
+            </p>
+            <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+              <Button
+                onClick={goToDriver}
+                className="min-h-[44px] h-auto whitespace-normal rounded-xl font-bold gap-2 px-6"
+                style={{ background: AMBER, color: CTA_INK }}
+              >
+                Start Free <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={focusConversation}
+                className="min-h-[44px] h-auto whitespace-normal rounded-xl border border-sidebar-border font-bold"
+              >
+                Find Work
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => navigate('/about')}
+                className="min-h-[44px] h-auto whitespace-normal rounded-xl font-bold"
+                style={{ color: TEXT_MUTED }}
+              >
+                Why it was built
+              </Button>
+            </div>
           </div>
         </section>
       </main>
@@ -752,7 +815,7 @@ export default function Landing() {
               {
                 title: 'Drivers',
                 links: [
-                  { label: 'Start Free', href: '/auth' },
+                  { label: 'Start Free', href: '/auth?mode=signup' },
                   { label: 'Find Work', href: '/find-work' },
                   { label: 'Profit Calculator', href: '/trucking-profit-calculator' },
                   { label: 'Cost Per Mile', href: '/trucking-cost-per-mile' },

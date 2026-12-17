@@ -26,7 +26,7 @@ const TIMEFRAMES: { value: Timeframe; label: string }[] = [
 ];
 
 const ANALYTICS_DISCLAIMER =
-  'Referral analytics are for tracking progress only. Referral bonuses, if offered, are paid externally by the recruiter. Haul Tracker Pro does not process, verify, or guarantee payments.';
+  'Referral analytics are for tracking progress only. Referral bonuses, if offered, are paid externally by the recruiter. HaulTrackerPro does not process, verify, or guarantee payments.';
 
 function safeDateLabel(iso: string | null | undefined): string {
   if (!iso) return 'Date unavailable';
@@ -179,7 +179,7 @@ export function RecruiterReferralAnalyticsCard({ recruiterId }: Props) {
                       </p>
                       {r.status === 'marked_paid_externally' && (
                         <p className="text-[11px] text-muted-foreground italic mt-0.5">
-                          The recruiter marked this referral as paid externally. Haul Tracker Pro
+                          The recruiter marked this referral as paid externally. HaulTrackerPro
                           does not process or verify payment.
                         </p>
                       )}

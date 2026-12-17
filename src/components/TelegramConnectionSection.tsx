@@ -96,7 +96,7 @@ export function TelegramConnectionSection() {
       </div>
 
       <p className="text-xs text-muted-foreground leading-relaxed">
-        Connecting lets HaulTracker Pro securely recognize this account inside the HaulTracker Pro
+        Connecting lets HaulTrackerPro securely recognize this account inside the HaulTrackerPro
         bot (@{TELEGRAM_BOT_USERNAME}) on Telegram.
       </p>
 
@@ -169,8 +169,8 @@ export function TelegramConnectionSection() {
           <AlertDialogHeader>
             <AlertDialogTitle>Disconnect Telegram?</AlertDialogTitle>
             <AlertDialogDescription>
-              Telegram will stop recognizing this HaulTracker Pro account. This does not delete any
-              of your HaulTracker Pro data. You can reconnect at any time.
+              Telegram will stop recognizing this HaulTrackerPro account. This does not delete any
+              of your HaulTrackerPro data. You can reconnect at any time.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

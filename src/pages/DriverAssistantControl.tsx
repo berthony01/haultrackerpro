@@ -121,7 +121,7 @@ export default function DriverAssistantControl() {
             immediately.
           </p>
           <p className="pt-2 border-t border-primary/20 mt-2">
-            HaulTracker Pro does <b>not</b> process payments between drivers and assistants or
+            HaulTrackerPro does <b>not</b> process payments between drivers and assistants or
             agencies. Any service payment or agreement is handled outside the platform for now. You
             control account access and can revoke it anytime.
           </p>

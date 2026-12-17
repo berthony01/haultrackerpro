@@ -143,8 +143,8 @@ export default function ResourcesHub() {
           <h3 className="font-black font-heading text-lg text-center">Compare trucking profit tracking options</h3>
           <div className="grid gap-3 sm:grid-cols-3">
             {[
-              { to: '/haultrackerpro-vs-spreadsheets', title: 'Haul Tracker Pro vs Spreadsheets', desc: 'Trucking profit tracker compared to spreadsheets.' },
-              { to: '/haultrackerpro-vs-quickbooks', title: 'Haul Tracker Pro vs QuickBooks', desc: 'Trucking-specific tracker vs general bookkeeping.' },
+              { to: '/haultrackerpro-vs-spreadsheets', title: 'HaulTrackerPro vs Spreadsheets', desc: 'Trucking profit tracker compared to spreadsheets.' },
+              { to: '/haultrackerpro-vs-quickbooks', title: 'HaulTrackerPro vs QuickBooks', desc: 'Trucking-specific tracker vs general bookkeeping.' },
               { to: '/best-truck-driver-profit-tracker', title: 'Best Truck Driver Profit Tracker', desc: 'What owner-operators should look for.' },
             ].map((c) => (
               <Link key={c.to} to={c.to} className="block p-4 rounded-xl border border-border bg-card hover:border-primary/40 transition-colors">

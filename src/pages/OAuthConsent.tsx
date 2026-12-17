@@ -14,7 +14,7 @@ type ConsentDetails = {
 /**
  * OAuth 2.1 consent screen for MCP clients (ChatGPT, Claude, Cursor…).
  * Supabase Auth redirects here with `authorization_id` so the signed-in user
- * can approve or deny a client connecting to Haul Tracker Pro as them.
+ * can approve or deny a client connecting to HaulTrackerPro as them.
  */
 export default function OAuthConsent() {
   const [params] = useSearchParams();
@@ -103,7 +103,7 @@ export default function OAuthConsent() {
             <>
               <h1 className="text-xl font-bold">Connect {clientName} to your account</h1>
               <p className="mt-2 text-sm text-muted-foreground">
-                {clientName} will be able to read your Haul Tracker Pro loads, expenses, and profit
+                {clientName} will be able to read your HaulTrackerPro loads, expenses, and profit
                 summaries as you. It cannot see billing details or change your account. You can
                 revoke this access at any time.
               </p>

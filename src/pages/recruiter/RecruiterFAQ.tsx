@@ -45,7 +45,7 @@ const faqs = [
   },
   {
     q: 'How do the Telegram bot, group and Mini App work with Dispatch?',
-    a: 'First link your personal Telegram account to HaulTracker Pro. The private @HaulTrackerBot command /start dispatch opens the signed Mini App, where the linked, authorized owner or staff member can use the same Dispatch records as the website. Connecting a Telegram group is a separate step: add the bot, generate a one-time group connection command in your recruiter workspace, and send it from the linked Telegram identity before the 15-minute expiry. Group load-status updates use an authorized review process. Adding the bot alone does not give group members Dispatch permissions. Drivers do not need the bot to receive assigned loads in their Driver account.',
+    a: 'First link your personal Telegram account to HaulTrackerPro. The private @HaulTrackerBot command /start dispatch opens the signed Mini App, where the linked, authorized owner or staff member can use the same Dispatch records as the website. Connecting a Telegram group is a separate step: add the bot, generate a one-time group connection command in your recruiter workspace, and send it from the linked Telegram identity before the 15-minute expiry. Group load-status updates use an authorized review process. Adding the bot alone does not give group members Dispatch permissions. Drivers do not need the bot to receive assigned loads in their Driver account.',
   },
   {
     q: 'Can I issue settlement statements to drivers?',

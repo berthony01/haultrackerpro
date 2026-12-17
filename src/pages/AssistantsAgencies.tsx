@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight, Truck, Users, Building2, Shield, CheckCircle2, Briefcase } from 'lucide-react';
+import { MARKETING } from '@/lib/marketingTokens';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import SEOHead from '@/components/SEOHead';
@@ -8,30 +9,30 @@ import MarketingHeader from '@/components/marketing/MarketingHeader';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
 
 
-const AMBER = 'hsl(25, 95%, 53%)';
-const AMBER_BRIGHT = 'hsl(25, 95%, 60%)';
-const NAVY_BG = 'hsl(220, 20%, 8%)';
-const NAVY_SURFACE = 'hsl(220, 20%, 10%)';
-const NAVY_BORDER = 'hsl(220, 16%, 16%)';
-const TEXT_MUTED = 'hsl(220, 10%, 65%)';
-const TEXT_DIM = 'hsl(220, 10%, 50%)';
+const AMBER = MARKETING.amber;
+const AMBER_BRIGHT = MARKETING.amberBright;
+const NAVY_BG = MARKETING.bg;
+const NAVY_SURFACE = MARKETING.surface;
+const NAVY_BORDER = MARKETING.border;
+const TEXT_MUTED = MARKETING.textMuted;
+const TEXT_DIM = MARKETING.textDim;
 const GREEN = 'hsl(152, 60%, 45%)';
 
 const faqs = [
   {
-    q: 'Can I use HaulTracker Pro to help other drivers manage paperwork?',
+    q: 'Can I use HaulTrackerPro to help other drivers manage paperwork?',
     a: 'Yes. Driver Assistants can help one or more drivers with load entry, expenses, fuel logs, reports, and basic account organization — but only after the driver explicitly approves their access and chooses which permissions to grant.',
   },
   {
     q: 'Who pays for direct Driver Assistant access?',
-    a: 'The invited assistant pays no HaulTracker Pro assistant fee. Direct assistant access requires the inviting driver to have an active Driver Pro plan and approve the specific permissions. Paid agency delegation follows separate agency billing and driver-approved permissions.',
+    a: 'The invited assistant pays no HaulTrackerPro assistant fee. Direct assistant access requires the inviting driver to have an active Driver Pro plan and approve the specific permissions. Paid agency delegation follows separate agency billing and driver-approved permissions.',
   },
   {
     q: 'Can an agency subscription dispatch loads for another carrier automatically?',
     a: 'No. An Agency Workspace subscription does not automatically grant access to another carrier\'s Dispatch workspace. Company dispatching requires separate authorized company access, appropriate staff permissions, and accepted carrier-driver connections. The Agency Console focuses on driver-approved back-office services.',
   },
   {
-    q: 'Can I start a back-office agency with HaulTracker Pro?',
+    q: 'Can I start a back-office agency with HaulTrackerPro?',
     a: 'Yes. Create an Agency Workspace, publish service packages, share your private agency request link with drivers, and manage approved driver clients from a shared work queue. This is an opportunity to build a back-office side hustle — it is not a guarantee of clients or income.',
   },
   {
@@ -39,8 +40,8 @@ const faqs = [
     a: 'No. Submitting an agency request never grants any account access. A driver must explicitly approve a specific assistant or agency delegation, and they choose exactly which permissions are granted (loads, expenses, fuel, reports, limited settings).',
   },
   {
-    q: 'Does HaulTracker Pro handle payments between drivers and assistants?',
-    a: 'Agency software subscriptions are already live and billed through Stripe. What remains outside HaulTracker Pro is service payments between a driver and an assistant or agency for back-office work — those are arranged directly between them.',
+    q: 'Does HaulTrackerPro handle payments between drivers and assistants?',
+    a: 'Agency software subscriptions are already live and billed through Stripe. What remains outside HaulTrackerPro is service payments between a driver and an assistant or agency for back-office work — those are arranged directly between them.',
   },
   {
     q: 'Can a direct assistant work on settlement statements?',
@@ -56,7 +57,7 @@ const faqs = [
   },
   {
     q: 'What can assistants and agencies NOT do?',
-    a: 'They cannot bypass driver approval, they cannot grant themselves new permissions, and they cannot access drivers who have not approved them. HaulTracker Pro does not process service payments, does not guarantee income, and does not operate as a public marketplace.',
+    a: 'They cannot bypass driver approval, they cannot grant themselves new permissions, and they cannot access drivers who have not approved them. HaulTrackerPro does not process service payments, does not guarantee income, and does not operate as a public marketplace.',
   },
 ];
 
@@ -89,7 +90,7 @@ export default function AssistantsAgencies() {
     <div className="min-h-screen" style={{ background: NAVY_BG }}>
       <SEOHead
         title="Assistants & Agencies — Trucking Back-Office Side Hustle | HaulTrackerPro"
-        description="Use HaulTracker Pro to help truckers manage loads, expenses, fuel logs, and reports. Build a back-office side hustle or run a multi-driver trucking agency, with driver-approved access and full audit logs."
+        description="Use HaulTrackerPro to help truckers manage loads, expenses, fuel logs, and reports. Build a back-office side hustle or run a multi-driver trucking agency, with driver-approved access and full audit logs."
         path="/assistants-agencies"
         jsonLd={[
           buildBreadcrumbSchema([
@@ -118,10 +119,10 @@ export default function AssistantsAgencies() {
               Turn trucking paperwork into a <span style={{ color: AMBER }}>service business</span>.
             </h1>
             <p className="mt-6 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto" style={{ color: TEXT_MUTED }}>
-              Many drivers don't want to enter loads, expenses, fuel logs, and paperwork themselves. Use HaulTracker Pro to offer bookkeeping-style support to truckers — as a Driver Assistant helping one driver, or as an Agency managing multiple approved driver clients. Drivers stay in full control of who can access their account.
+              Many drivers don't want to enter loads, expenses, fuel logs, and paperwork themselves. Use HaulTrackerPro to offer bookkeeping-style support to truckers — as a Driver Assistant helping one driver, or as an Agency managing multiple approved driver clients. Drivers stay in full control of who can access their account.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-              <Button onClick={handleAgencyCTA} size="lg" className="text-base font-bold rounded-xl h-13 px-7 gap-2" style={{ background: AMBER, color: 'white' }}>
+              <Button onClick={handleAgencyCTA} size="lg" className="text-base font-bold rounded-xl h-13 px-7 gap-2" style={{ background: AMBER, color: 'hsl(220, 20%, 10%)' }}>
                 <Building2 className="h-5 w-5" /> Create Agency Workspace
               </Button>
               <Button onClick={handleAssistantCTA} size="lg" variant="outline" className="text-base font-bold rounded-xl h-13 px-7 gap-2 hover:bg-transparent" style={{ borderColor: AMBER, color: AMBER_BRIGHT, background: 'transparent', borderWidth: 2 }}>
@@ -129,7 +130,7 @@ export default function AssistantsAgencies() {
               </Button>
             </div>
             <p className="mt-5 text-xs" style={{ color: TEXT_DIM }}>
-              This is an opportunity to build a back-office side hustle — HaulTracker Pro does not guarantee clients, customers, or income.
+              This is an opportunity to build a back-office side hustle — HaulTrackerPro does not guarantee clients, customers, or income.
             </p>
           </div>
         </section>
@@ -222,7 +223,7 @@ export default function AssistantsAgencies() {
               </ul>
             </div>
             <div className="rounded-2xl border p-6" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
-              <h3 className="text-lg font-black text-white mb-3">What HaulTracker Pro does NOT do</h3>
+              <h3 className="text-lg font-black text-white mb-3">What HaulTrackerPro does NOT do</h3>
               <ul className="space-y-2 text-sm" style={{ color: TEXT_MUTED }}>
                 {[
                   'Process service payments between drivers and assistants or agencies',
@@ -236,7 +237,7 @@ export default function AssistantsAgencies() {
                 ))}
               </ul>
               <p className="mt-4 text-xs" style={{ color: TEXT_DIM }}>
-                Agency software subscriptions are already live and billed through Stripe. Only service payments between drivers and assistants or agencies remain outside HaulTracker Pro.
+                Agency software subscriptions are already live and billed through Stripe. Only service payments between drivers and assistants or agencies remain outside HaulTrackerPro.
               </p>
             </div>
 
@@ -262,7 +263,7 @@ export default function AssistantsAgencies() {
                 Build a back-office service business around real trucking paperwork.
               </p>
               <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
-                <Button onClick={handleAgencyCTA} className="rounded-xl font-bold gap-2" style={{ background: AMBER, color: 'white' }}>
+                <Button onClick={handleAgencyCTA} className="rounded-xl font-bold gap-2" style={{ background: AMBER, color: 'hsl(220, 20%, 10%)' }}>
                   <Building2 className="h-4 w-4" /> Create Agency Workspace
                 </Button>
                 <Button onClick={handleAssistantCTA} variant="outline" className="rounded-xl font-bold gap-2 hover:bg-transparent" style={{ borderColor: AMBER, color: AMBER_BRIGHT, borderWidth: 2, background: 'transparent' }}>

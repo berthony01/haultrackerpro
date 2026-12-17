@@ -55,4 +55,4 @@ export const RECRUITER_SELECTABLE_STATUSES: ReferralStatus[] = [
 ];
 
 export const EXTERNAL_PAYMENT_DISCLAIMER =
-  'Referral bonuses, if offered, are paid externally by the recruiter. Haul Tracker Pro tracks referral progress only and does not process or guarantee payments.';
+  'Referral bonuses, if offered, are paid externally by the recruiter. HaulTrackerPro tracks referral progress only and does not process or guarantee payments.';

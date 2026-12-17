@@ -2025,7 +2025,7 @@ function EmailReadinessSection({
       )}
 
       <p className="mt-3 text-[10px] text-white/40">
-        This only copies a draft. {`Haul Tracker Pro`} does not send emails from this panel.
+        This only copies a draft. {`HaulTrackerPro`} does not send emails from this panel.
       </p>
     </Section>
   );

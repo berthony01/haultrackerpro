@@ -36,7 +36,7 @@ describe("General dispatch staged feedback", () => {
     const f = fixture(action === "accept" ? "dispatch_review_accepted" : "dispatch_review_rejected", action);
     expect(await f.poll()).toMatchObject({ kind: "ok", advancedTo: 1 });
     expect(f.send.mock.calls).toEqual([[{ chatId: GROUP, text: action === "accept"
-      ? "✅ Dispatch review confirmed. The approved load status was updated in HaulTracker Pro."
+      ? "✅ Dispatch review confirmed. The approved load status was updated in HaulTrackerPro."
       : "❌ Dispatch review rejected. No load was changed." }]]);
     await f.poll(); expect(f.send).toHaveBeenCalledTimes(1);
     expect(f.qaReview).not.toHaveBeenCalled();
