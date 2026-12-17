@@ -1,4 +1,8 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { useToast } from '@/hooks/use-toast';
+import { acceptPendingAssistantInvite, enableDriverTools, ASSISTANT_ACCEPT_CONSENT } from '@/lib/assistantAccept';
 import { AppShell } from '@/components/layout/AppShell';
 import { PageNav } from '@/components/layout/PageNav';
 import { useActingContext } from '@/hooks/useActingContext';
@@ -43,6 +47,39 @@ export default function AssistantDashboard() {
   const { data: invites } = useMyPendingAssistantInvites();
   const { data: activity } = useMyAssistantAudit(20);
   const { data: agency } = useMyAgency();
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const [acceptingId, setAcceptingId] = useState<string | null>(null);
+  const [enablingTools, setEnablingTools] = useState(false);
+
+  async function acceptPending(id: string) {
+    setAcceptingId(id);
+    try {
+      await acceptPendingAssistantInvite(id);
+      await qc.invalidateQueries({ queryKey: ['managed-drivers'] });
+      await qc.invalidateQueries({ queryKey: ['my-pending-assistant-invites'] });
+      await qc.invalidateQueries({ queryKey: ['user-capabilities'] });
+      toast({ title: 'Invitation accepted', description: 'Driver tools are on. You can start managing right away.' });
+    } catch (e: any) {
+      toast({
+        title: 'Could not accept here',
+        description: e?.message ?? 'Open the invite link from your email instead.',
+        variant: 'destructive',
+      });
+    } finally {
+      setAcceptingId(null);
+    }
+  }
+
+  async function turnOnDriverTools() {
+    setEnablingTools(true);
+    const ok = await enableDriverTools();
+    await qc.invalidateQueries({ queryKey: ['user-capabilities'] });
+    setEnablingTools(false);
+    toast(ok
+      ? { title: 'Driver tools are on', description: 'Start managing is unlocked.' }
+      : { title: 'Could not turn on Driver tools', description: 'Try Switch Workspace and choose Enable Driver tools.', variant: 'destructive' });
+  }
 
   const canEnterDriver = !workspaceLoading && driverWorkspaceAllowed;
 
@@ -121,15 +158,14 @@ export default function AssistantDashboard() {
                     Sent {new Date(inv.invited_at).toLocaleString()}
                   </p>
                 </div>
-                <span className="text-xs text-muted-foreground shrink-0">
-                  Use the invite link the driver sent you
-                </span>
+                <Button size="sm" disabled={acceptingId === inv.id} onClick={() => void acceptPending(inv.id)}>
+                  {acceptingId === inv.id ? 'Accepting…' : 'Accept'}
+                </Button>
               </div>
             ))}
           </div>
           <p className="text-xs text-muted-foreground">
-            For your safety we never auto-accept invitations from this screen. Open the
-            secure link the driver shared with you to accept.
+            Nothing is accepted until you tap Accept. {ASSISTANT_ACCEPT_CONSENT}
           </p>
         </section>
       )}
@@ -260,18 +296,15 @@ export default function AssistantDashboard() {
                       )}
                     </fieldset>
                     {!canEnterDriver && !workspaceLoading && (
-                      <p className="text-xs text-muted-foreground">
-                        To open this driver's records, first enable Driver tools on your own
-                        account. Go to{' '}
-                        <button
-                          type="button"
-                          className="font-medium text-primary underline underline-offset-2"
-                          onClick={() => navigate('/start')}
-                        >
-                          Switch Workspace
-                        </button>{' '}
-                        and choose Enable Driver tools. It is free and takes one tap.
-                      </p>
+                      <div className="space-y-2">
+                        <p className="text-xs text-muted-foreground">
+                          One free step left: turn on Driver tools on your own account so the
+                          managing workspace can open. No plan or charge.
+                        </p>
+                        <Button size="sm" variant="outline" disabled={enablingTools} onClick={() => void turnOnDriverTools()}>
+                          {enablingTools ? 'Turning on…' : 'Turn on Driver tools (free)'}
+                        </Button>
+                      </div>
                     )}
                   </CardContent>
                 </Card>

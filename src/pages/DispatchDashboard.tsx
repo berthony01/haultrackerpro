@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useViewMode } from '@/hooks/useViewMode';
@@ -14,7 +14,10 @@ import { BrandedLoading } from '@/components/layout/BrandedLoading';
 
 function ScopedDispatch({ recruiterId, companyName, owner }: { recruiterId: string; companyName: string; owner: boolean }) {
   const perms = useRecruiterStaffPermissions(recruiterId);
-  const [connectionsOpen, setConnectionsOpen] = useState(false);
+  const [searchParams] = useSearchParams();
+  // Gate C post-hire handoff: /dispatch?connectEmail=<driver email>
+  const connectEmail = searchParams.get('connectEmail') ?? '';
+  const [connectionsOpen, setConnectionsOpen] = useState(!!connectEmail);
   if (perms.isLoading) return <p role="status" className="premium-card p-5 text-sm text-muted-foreground">Loading Dispatch permissions…</p>;
   if (perms.error || !perms.canViewLoads) return (
     <div role="alert">
@@ -40,7 +43,7 @@ function ScopedDispatch({ recruiterId, companyName, owner }: { recruiterId: stri
           </Button>
         )}
       </header>
-      {owner && connectionsOpen && <CompanyDriverConnectionsPanel recruiterId={recruiterId} />}
+      {owner && connectionsOpen && <CompanyDriverConnectionsPanel recruiterId={recruiterId} initialEmail={connectEmail} />}
       <div className="premium-card min-w-0 p-3 sm:p-5">
         <DispatchWorkspace recruiterId={recruiterId} />
       </div>

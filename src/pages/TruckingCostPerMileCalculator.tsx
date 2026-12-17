@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import SEOHead from '@/components/SEOHead';
 import RelatedGuidesSection from '@/components/RelatedGuidesSection';
 import { FinalCTASection } from '@/components/SEOConversionSections';
+import { estimateCostPerMile } from '@/lib/financialEstimates';
 
 export default function TruckingCostPerMileCalculator() {
   const navigate = useNavigate();
@@ -20,15 +21,12 @@ export default function TruckingCostPerMileCalculator() {
   const [result, setResult] = useState<{ total: number; cpm: number } | null>(null);
 
   const handleCalculate = () => {
-    const m = parseFloat(miles) || 0;
-    const totalExpenses =
-      (parseFloat(fuel) || 0) +
-      (parseFloat(maintenance) || 0) +
-      (parseFloat(insurance) || 0) +
-      (parseFloat(truckPayment) || 0) +
-      (parseFloat(other) || 0);
-    if (m > 0) {
-      setResult({ total: totalExpenses, cpm: totalExpenses / m });
+    const estimate = estimateCostPerMile({
+      miles,
+      expenses: [fuel, maintenance, insurance, truckPayment, other],
+    });
+    if (estimate) {
+      setResult({ total: estimate.totalExpenses, cpm: estimate.costPerMile });
     }
   };
 
@@ -169,7 +167,7 @@ export default function TruckingCostPerMileCalculator() {
           <p className="text-sm text-muted-foreground max-w-lg mx-auto leading-relaxed">
             HaulTrackerPro automatically tracks your expenses and calculates profit per load — so you always know your real cost per mile.
           </p>
-          <Button size="lg" className="rounded-xl gap-2" onClick={() => navigate('/pricing')}>
+          <Button size="lg" className="rounded-xl gap-2" onClick={() => navigate('/auth?mode=signup&intent=driver')}>
             Start Free <Sparkles className="h-4 w-4" />
           </Button>
         </section>

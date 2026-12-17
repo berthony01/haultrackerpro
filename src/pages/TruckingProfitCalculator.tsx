@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import SEOHead from '@/components/SEOHead';
 import RelatedGuidesSection from '@/components/RelatedGuidesSection';
 import { ProblemSolutionSection, MidPageCTA, ProductProofSection, FinalCTASection } from '@/components/SEOConversionSections';
+import { LoadProfitCalculatorCard } from '@/components/calculators/SharedCalculators';
 
 const expenses = [
   { icon: '⛽', name: 'Fuel', desc: 'Diesel costs for loaded and deadhead miles across every route.' },
@@ -57,6 +58,8 @@ export default function TruckingProfitCalculator() {
             Start Tracking Profit <ArrowRight className="h-4 w-4" />
           </Button>
         </section>
+
+        <LoadProfitCalculatorCard variant="gross" source="trucking-profit-calculator" />
 
         {/* Why Drivers Need a Profit Calculator */}
         <section>

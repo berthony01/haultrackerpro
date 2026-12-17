@@ -209,6 +209,11 @@ export function ReportsView({
         <p className="text-xs leading-relaxed text-muted-foreground">
           This date filter scopes every total, breakdown, and export below. All Time includes your full history; This Week only includes the current pay week.
         </p>
+        {aggregation && aggregation.sampleLoadsExcluded > 0 && (
+          <p className="text-xs leading-relaxed text-muted-foreground" data-testid="sample-excluded-note">
+            {aggregation.sampleLoadsExcluded} sample load{aggregation.sampleLoadsExcluded === 1 ? ' is' : 's are'} excluded from these totals, exports, and tax estimates.
+          </p>
+        )}
 
         {!canExport && (
           <div

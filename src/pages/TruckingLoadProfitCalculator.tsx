@@ -1,33 +1,13 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Calculator, Sparkles, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import SEOHead from '@/components/SEOHead';
 import RelatedGuidesSection from '@/components/RelatedGuidesSection';
-import { estimateFinancialScenario, type FinancialEstimateResult } from '@/lib/financialEstimates';
+import { LoadProfitCalculatorCard } from '@/components/calculators/SharedCalculators';
 
 export default function TruckingLoadProfitCalculator() {
   const navigate = useNavigate();
-  const [loadPay, setLoadPay] = useState('');
-  const [totalMiles, setTotalMiles] = useState('');
-  const [costPerMile, setCostPerMile] = useState('');
-  const [fuelCost, setFuelCost] = useState('');
-  const [otherExpenses, setOtherExpenses] = useState('');
-  const [calculation, setCalculation] = useState<FinancialEstimateResult | null>(null);
-  const result = calculation?.ok ? calculation.estimate : null;
-  const handleCalculate = () => {
-    setCalculation(estimateFinancialScenario({
-      miles: totalMiles,
-      revenue: { kind: 'gross', grossPay: loadPay },
-      nonFuelCostPerMile: costPerMile,
-      fuel: { kind: 'total', totalCost: fuelCost },
-      otherExpenses,
-    }));
-  };
-
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
@@ -58,71 +38,7 @@ export default function TruckingLoadProfitCalculator() {
           </p>
         </header>
 
-        {/* Calculator */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-xl">Enter Load Details</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {[
-                { label: 'Load Pay ($)', value: loadPay, set: setLoadPay, placeholder: 'e.g. 3200' },
-                { label: 'Total Miles', value: totalMiles, set: setTotalMiles, placeholder: 'e.g. 1200' },
-                { label: 'Estimated Nonfuel Cost Per Mile ($)', value: costPerMile, set: setCostPerMile, placeholder: 'e.g. 1.50' },
-                { label: 'Fuel Cost (optional) ($)', value: fuelCost, set: setFuelCost, placeholder: 'e.g. 400' },
-                { label: 'Other Expenses (optional) ($)', value: otherExpenses, set: setOtherExpenses, placeholder: 'e.g. 100' },
-              ].map((field) => (
-                <div key={field.label} className="space-y-1.5">
-                  <Label>{field.label}</Label>
-                  <Input
-                    type="number"
-                    inputMode="decimal"
-                    placeholder={field.placeholder}
-                    value={field.value}
-                    onChange={(e) => { field.set(e.target.value); setCalculation(null); }}
-                  />
-                </div>
-              ))}
-            </div>
-
-            <p className="text-xs text-muted-foreground">Nonfuel cost per mile excludes fuel. Enter fuel only in Fuel Cost; if your CPM includes fuel, subtract its fuel portion first.</p>
-            {calculation && calculation.ok === false && <div role="alert" className="text-sm text-destructive">{calculation.errors.join(' ')}</div>}
-            <Button className="w-full gap-2" size="lg" onClick={handleCalculate}>
-              <Calculator className="h-4 w-4" /> Calculate
-            </Button>
-
-            {result && (
-              <div className="mt-4 rounded-xl border border-primary/20 bg-primary/5 p-5 space-y-3 text-center">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Rate Per Mile</p>
-                    <p className="text-2xl font-black text-foreground">${result.ratePerMile.toFixed(4)}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Estimated Total Cost</p>
-                    <p className="text-2xl font-black text-foreground">${result.totalExpenses.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
-                  </div>
-                </div>
-                <div className="h-px bg-border" />
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Estimated Profit</p>
-                    <p className={`text-2xl font-black ${result.operatingProfit >= 0 ? 'text-primary' : 'text-destructive'}`}>
-                      ${result.operatingProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Estimated operating profit per mile</p>
-                    <p className={`text-2xl font-black ${result.operatingProfitPerMile >= 0 ? 'text-primary' : 'text-destructive'}`}>
-                      ${result.operatingProfitPerMile.toFixed(4)}
-                    </p>
-                  </div>
-                </div>
-                <p className="text-xs text-muted-foreground">Estimated operating profit = Load Pay − (Nonfuel Cost Per Mile × Miles + Fuel + Other). Not a recorded financial report.</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <LoadProfitCalculatorCard variant="gross" source="trucking-load-profit-calculator" />
 
         {/* Example */}
         <section className="space-y-3">
@@ -175,7 +91,7 @@ export default function TruckingLoadProfitCalculator() {
           <p className="text-sm text-muted-foreground max-w-lg mx-auto leading-relaxed">
             Stop guessing your trucking profit. HaulTrackerPro automatically tracks loads, expenses, and real profit per mile — so you always know which loads are worth running.
           </p>
-          <Button size="lg" className="rounded-xl gap-2" onClick={() => navigate('/pricing')}>
+          <Button size="lg" className="rounded-xl gap-2" onClick={() => navigate('/auth?mode=signup&intent=driver')}>
             Start Free <Sparkles className="h-4 w-4" />
           </Button>
         </section>

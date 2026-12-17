@@ -53,6 +53,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
+import { sendInviteEmail } from '@/lib/inviteEmail';
 import {
   AGENCY_WORKSPACE_PERMISSION_KEYS,
   AGENCY_WORKSPACE_PERMISSION_LABELS,
@@ -293,8 +294,17 @@ export function AgencyTeamPanel({
                     });
                     const link = `${window.location.origin}/agency/invite/${r.invite_token}`;
                     setLastInviteLink(link);
+                    const invitedEmail = inviteEmail.trim();
                     setInviteEmail('');
-                    toast({ title: 'Invite created — share the link' });
+                    const sent = await sendInviteEmail({
+                      kind: 'agency', email: invitedEmail, inviteUrl: link, inviteId: r.id,
+                    });
+                    toast({
+                      title: sent ? 'Invite email sent' : 'Invite created, email not sent',
+                      description: sent
+                        ? 'The link below is your backup.'
+                        : 'Share the link below with your teammate.',
+                    });
                   } catch (e: any) {
                     toast({
                       title: 'Could not invite',
@@ -311,7 +321,7 @@ export function AgencyTeamPanel({
 
           {isOwner && lastInviteLink && (
             <div className="rounded-md border bg-muted/40 p-3 text-xs space-y-2">
-              <p className="font-medium">Share this link with your teammate</p>
+              <p className="font-medium">Backup invite link for your teammate</p>
               <div className="flex items-center gap-2">
                 <code className="flex-1 truncate rounded bg-background px-2 py-1">
                   {lastInviteLink}

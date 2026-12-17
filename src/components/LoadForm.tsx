@@ -30,6 +30,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { formatCurrency, formatLocation } from '@/lib/loadUtils';
+import { withSampleTag } from '@/lib/sampleLoad';
 import {
   normalizeParsedStops,
   deriveTrailingDropDate,
@@ -456,7 +457,17 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
       detention_fee: parseFloat(form.detention_fee) || 0,
       other_fees: parseFloat(form.other_fees) || 0,
       actual_pay_received: form.actual_pay_received ? parseFloat(form.actual_pay_received) : null,
-      notes: writeDhToNotes(form.notes.trim(), form.dh_pay_status, form.dh_pay_rate),
+      notes: (() => {
+        const base = writeDhToNotes(form.notes.trim(), form.dh_pay_status, form.dh_pay_rate);
+        // Gate C: a sample saved exactly as prefilled is marked Sample and
+        // excluded from reports and tax. Editing any sample field makes it real.
+        const savedAsSample = useSample
+          && normalized.pickup_location === SAMPLE_LOAD.pickup_location
+          && normalized.dropoff_location === SAMPLE_LOAD.dropoff_location
+          && form.loaded_miles === SAMPLE_LOAD.loaded_miles
+          && form.deadhead_miles === SAMPLE_LOAD.deadhead_miles;
+        return savedAsSample ? withSampleTag(base) : base;
+      })(),
       status: finalStatus,
       gross_revenue: form.gross_revenue ? parseFloat(form.gross_revenue) : null,
       invoice_submitted_date: form.invoice_submitted_date || null,
@@ -590,7 +601,7 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
             <div className="rounded-xl border-2 border-primary/30 bg-primary/5 p-3 flex items-start gap-2">
               <Info className="h-4 w-4 text-primary mt-0.5 shrink-0" />
               <div className="text-xs text-foreground leading-relaxed">
-                <span className="font-bold">We pre-filled an example load</span> (Atlanta → Miami). Edit any field to match your real run, or save it as-is to see the dashboard come alive. You can delete it anytime.
+                <span className="font-bold">We pre-filled a sample load</span> (Atlanta to Miami). Edit it to match your real run and it becomes a real load. Save it as-is and it is marked Sample, kept out of your reports and tax estimate, and you can delete it anytime from your loads list.
               </div>
             </div>
           )}

@@ -40,9 +40,10 @@ export const PERMISSION_LABELS: Record<AssistantPermissionKey, string> = {
 };
 
 export const PERMISSION_DEFAULTS: AssistantPermissions = {
-  // Safer defaults: only Loads is pre-checked. The driver opts in to
-  // expenses, fuel, reports, and dashboard access explicitly.
-  manage_loads: true,
+  // Gate C safest default: view-only loads. The driver opts up to edit
+  // access, expenses, fuel, reports, and dashboard explicitly.
+  view_loads: true,
+  manage_loads: false,
   manage_expenses: false,
   manage_fuel: false,
   view_reports: false,

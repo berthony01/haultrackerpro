@@ -46,6 +46,21 @@ const ANON_ALLOWED_TEMPLATES = new Set<string>([
   'lifecycle-day0', // signup welcome — fires before email confirmation
 ])
 
+// Gate C invite templates: an authenticated user may email another person
+// ONLY when a matching pending invite row created by that user exists.
+// Verified server-side below; the client cannot use these as a mail cannon.
+const INVITE_TEMPLATES: Record<string, { pathPrefix: string }> = {
+  'assistant-invite': { pathPrefix: '/assistant/invite/' },
+  'company-connection-invite': { pathPrefix: '/driver/company-connections' },
+  'agency-team-invite': { pathPrefix: '/agency/invite/' },
+}
+const INVITE_URL_ORIGINS = new Set([
+  'https://haultrackerpro.com',
+  'https://www.haultrackerpro.com',
+  'https://haultrackerpro.pages.dev',
+])
+const INVITE_RATE_LIMIT_PER_HOUR = 5
+
 // Rate-limit window for anonymous sends (seconds).
 const ANON_RATE_WINDOW_SECONDS = 60
 
@@ -128,6 +143,7 @@ Deno.serve(async (req) => {
   const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
   let authedUserEmail: string | null = null
+  let authedUserId: string | null = null
   if (!isInternalCall) {
     const authHeader = req.headers.get('Authorization')
     if (authHeader?.startsWith('Bearer ')) {
@@ -136,6 +152,7 @@ Deno.serve(async (req) => {
         const { data, error } = await supabase.auth.getClaims(token)
         if (!error && data?.claims?.email) {
           authedUserEmail = String(data.claims.email).toLowerCase()
+          authedUserId = data.claims.sub ? String(data.claims.sub) : null
         }
       } catch {
         // Treat as anonymous — handled below.
@@ -169,9 +186,87 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: 'Authentication required' }, 401)
     }
   } else if (!isInternalCall && authedUserEmail) {
-    // Authenticated user: recipient must match their own email, unless the
-    // template has a fixed `to` (admin notifications).
-    if (!template.to && effectiveRecipient !== authedUserEmail) {
+    const inviteSpec = INVITE_TEMPLATES[templateName]
+    if (inviteSpec && effectiveRecipient !== authedUserEmail) {
+      // Invite email to another person: require a pending invite row that
+      // this caller created for exactly this recipient, a same-site invite
+      // URL, and a per-recipient hourly cap.
+      if (!authedUserId) {
+        return jsonResponse({ error: 'Authentication required' }, 401)
+      }
+      let inviteUrl: URL | null = null
+      try {
+        inviteUrl = new URL(String(templateData.inviteUrl ?? ''))
+      } catch {
+        inviteUrl = null
+      }
+      if (
+        !inviteUrl ||
+        !INVITE_URL_ORIGINS.has(inviteUrl.origin) ||
+        !inviteUrl.pathname.startsWith(inviteSpec.pathPrefix)
+      ) {
+        return jsonResponse({ error: 'Invalid invite link' }, 400)
+      }
+      templateData = {
+        inviteUrl: inviteUrl.toString(),
+        inviterName:
+          typeof templateData.inviterName === 'string'
+            ? templateData.inviterName.slice(0, 80)
+            : undefined,
+      }
+      let pendingFound = false
+      if (templateName === 'assistant-invite') {
+        const { data } = await supabase
+          .from('driver_assistants')
+          .select('id')
+          .eq('driver_user_id', authedUserId)
+          .eq('status', 'pending')
+          .ilike('invite_email', effectiveRecipient)
+          .limit(1)
+        pendingFound = !!data?.length
+      } else if (templateName === 'company-connection-invite') {
+        const { data } = await supabase
+          .from('company_driver_invites')
+          .select('id')
+          .eq('created_by_user_id', authedUserId)
+          .eq('status', 'pending')
+          .eq('email', effectiveRecipient)
+          .gt('expires_at', new Date().toISOString())
+          .limit(1)
+        pendingFound = !!data?.length
+      } else if (templateName === 'agency-team-invite') {
+        const { data: agencies } = await supabase
+          .from('agency_profiles')
+          .select('id')
+          .eq('owner_user_id', authedUserId)
+        const agencyIds = (agencies ?? []).map((a: { id: string }) => a.id)
+        if (agencyIds.length) {
+          const { data } = await supabase
+            .from('agency_members')
+            .select('id')
+            .in('agency_id', agencyIds)
+            .eq('status', 'pending')
+            .ilike('invite_email', effectiveRecipient)
+            .limit(1)
+          pendingFound = !!data?.length
+        }
+      }
+      if (!pendingFound) {
+        return jsonResponse({ error: 'No matching pending invitation' }, 403)
+      }
+      const since = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+      const { count } = await supabase
+        .from('email_send_log')
+        .select('id', { count: 'exact', head: true })
+        .eq('recipient_email', effectiveRecipient)
+        .eq('template_name', templateName)
+        .gte('created_at', since)
+      if ((count ?? 0) >= INVITE_RATE_LIMIT_PER_HOUR) {
+        return jsonResponse({ success: true, queued: false, reason: 'rate_limited' }, 200)
+      }
+    } else if (!template.to && effectiveRecipient !== authedUserEmail) {
+      // Authenticated user: recipient must match their own email, unless the
+      // template has a fixed `to` (admin notifications).
       return jsonResponse(
         { error: 'Recipient must match the authenticated user' },
         403,

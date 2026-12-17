@@ -81,6 +81,7 @@ import {
 } from '@/lib/assistantPermissions';
 
 import { trackPurchase, trackLoadLogged, trackExpenseLogged } from '@/lib/analytics';
+import { readCalculatorPrefill, clearCalculatorPrefill } from '@/lib/calculatorPrefill';
 
 // Tiny inline fallback — avoids whole-app skeleton flicker for view swaps.
 const ViewFallback = () => (
@@ -287,55 +288,49 @@ const Index = () => {
       toast.info('Checkout canceled. You can pick a plan whenever you’re ready.');
       window.history.replaceState({}, '', window.location.pathname);
     }
-    // Prefill from Landing Profit Intelligence demo
-    // Prefill from Landing Profit Intelligence demo — driver-only.
+    // Gate C: prefill from a public calculator or the homepage demo.
+    // Driver-only. Numbers survive signup and email confirmation (7 days).
     if (params.get('prefill') === 'load' && !workspaceLoading && !isRecruiterView) {
-      try {
-        const raw = sessionStorage.getItem('htp_demo_prefill');
-        if (raw) {
-          const d = JSON.parse(raw) as { rate: number; loadedMiles: number; deadheadMiles: number; fuelCost: number; otherCost: number; ts: number };
-          // Only honor recent prefills (5 min window)
-          if (d && Date.now() - (d.ts || 0) < 5 * 60 * 1000) {
-            const rpm = d.loadedMiles > 0 ? Number((d.rate / d.loadedMiles).toFixed(2)) : 0;
-            setEditingLoad({
-              id: '',
-              user_id: user?.id ?? '',
-              load_date: new Date().toISOString().split('T')[0],
-              dropoff_date: null,
-              pickup_location: '',
-              dropoff_location: '',
-              loaded_miles: d.loadedMiles,
-              deadhead_miles: d.deadheadMiles,
-              rate_per_mile: rpm,
-              wait_fee: 0,
-              detention_fee: 0,
-              other_fees: 0,
-              actual_pay_received: null,
-              gross_revenue: d.rate,
-              estimated_pay: d.rate,
-              status: 'completed',
-              notes: `Prefilled from Profit Intelligence demo — fuel ~$${d.fuelCost}, other ~$${d.otherCost}.`,
-              broker_id: null,
-              broker_name_raw: null,
-              created_at: '',
-              updated_at: '',
-              invoice_submitted_date: null,
-              pod_submitted_date: null,
-              payment_due_date: null,
-              paid_date: null,
-              payment_status: 'unpaid',
-              payment_notes: null,
-              short_paid_amount: null,
-            } as unknown as Load);
-            setPage('add');
-            toast.success('Demo numbers loaded — review and save your load.', {
-              description: 'Loaded miles, deadhead, rate, and gross pay are filled. Fuel and other expenses were added to Notes. Pickup, dropoff, broker, and dates are still manual.',
-              duration: 8000,
-            });
-          }
-          sessionStorage.removeItem('htp_demo_prefill');
-        }
-      } catch {}
+      const d = readCalculatorPrefill();
+      if (d) {
+        const rpm = d.loadedMiles > 0 ? Number((d.rate / d.loadedMiles).toFixed(2)) : 0;
+        setEditingLoad({
+          id: '',
+          user_id: user?.id ?? '',
+          load_date: new Date().toISOString().split('T')[0],
+          dropoff_date: null,
+          pickup_location: '',
+          dropoff_location: '',
+          loaded_miles: d.loadedMiles,
+          deadhead_miles: d.deadheadMiles,
+          rate_per_mile: rpm,
+          wait_fee: 0,
+          detention_fee: 0,
+          other_fees: 0,
+          actual_pay_received: null,
+          gross_revenue: d.rate,
+          estimated_pay: d.rate,
+          status: 'completed',
+          notes: `Prefilled from calculator. Fuel about $${d.fuelCost}, other expenses about $${d.otherCost}.`,
+          broker_id: null,
+          broker_name_raw: null,
+          created_at: '',
+          updated_at: '',
+          invoice_submitted_date: null,
+          pod_submitted_date: null,
+          payment_due_date: null,
+          paid_date: null,
+          payment_status: 'unpaid',
+          payment_notes: null,
+          short_paid_amount: null,
+        } as unknown as Load);
+        setPage('add');
+        toast.success('Your calculator numbers are loaded. Review and save your load.', {
+          description: 'Miles, rate, and gross pay are filled. Fuel and other expenses are in Notes. Pickup, dropoff, broker, and dates are still manual.',
+          duration: 8000,
+        });
+        clearCalculatorPrefill();
+      }
       window.history.replaceState({}, '', window.location.pathname);
     }
     // Route to Recruiter Access / Opportunities from external CTA. URL
