@@ -39,11 +39,11 @@ describe('Phase 2 Batch 1', () => {
     expect(s.loadedMiles + s.deadheadMiles).toBe(s.totalMiles);
   });
 
-  it('invite defaults pre-check only Loads', () => {
+  it('invite defaults pre-check only view-only Loads (Gate C supersedes Batch 1)', () => {
     const checked = Object.entries(PERMISSION_DEFAULTS)
       .filter(([, v]) => v)
       .map(([k]) => k);
-    expect(checked).toEqual(['manage_loads']);
+    expect(checked).toEqual(['view_loads']);
   });
 
   it('view-only loads opens the list but never the add form', () => {

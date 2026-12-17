@@ -2,6 +2,8 @@ import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, Target, ArrowRight, Info } from 'lucide-react';
 import { trackDemoUseMyNumbers } from '@/lib/analytics';
+import { storeCalculatorPrefill, CALCULATOR_SIGNUP_URL } from '@/lib/calculatorPrefill';
+import { estimateFinancialScenario } from '@/lib/financialEstimates';
 
 /**
  * Lightweight, marketing-only Profit Intelligence preview.
@@ -19,10 +21,15 @@ export default function ProfitIntelDemo() {
 
   const result = useMemo(() => {
     const totalMiles = Math.max(1, loadedMiles + deadheadMiles);
-    const totalCost = fuelCost + otherCost;
-    const netProfit = rate - totalCost;
+    const estimate = estimateFinancialScenario({
+      miles: totalMiles,
+      revenue: { kind: 'gross', grossPay: rate },
+      fuel: { kind: 'total', totalCost: fuelCost },
+      otherExpenses: otherCost,
+    });
+    const netProfit = estimate.ok ? estimate.estimate.operatingProfit : rate - fuelCost - otherCost;
     const rpm = rate / Math.max(1, loadedMiles);
-    const allInRpm = rate / totalMiles;
+    const allInRpm = estimate.ok ? estimate.estimate.ratePerMile : rate / totalMiles;
     const marginPct = (netProfit / Math.max(1, rate)) * 100;
     const deadheadPct = (deadheadMiles / totalMiles) * 100;
 
@@ -179,13 +186,12 @@ export default function ProfitIntelDemo() {
       <div className="lg:col-span-2 flex flex-col items-center gap-3 mt-2">
         <button
           onClick={() => {
-            try {
-              sessionStorage.setItem('htp_demo_prefill', JSON.stringify({
-                rate, loadedMiles, deadheadMiles, fuelCost, otherCost, brokerOnTimePct, ts: Date.now(),
-              }));
-            } catch {}
+            storeCalculatorPrefill({
+              rate, loadedMiles, deadheadMiles, fuelCost, otherCost,
+              source: 'homepage-profit-demo',
+            });
             trackDemoUseMyNumbers(result.overall, result.verdict);
-            navigate('/?prefill=load');
+            navigate(CALCULATOR_SIGNUP_URL);
           }}
           className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold transition-all hover:translate-y-[-1px]"
           style={{

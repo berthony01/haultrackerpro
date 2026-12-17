@@ -13,6 +13,8 @@ import { Truck, Search } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { isSampleLoad } from '@/lib/sampleLoad';
 
 interface LoadsListViewProps {
   loads: Load[];
@@ -102,6 +104,21 @@ export function LoadsListView({ loads, expenses = [], onEdit, onDelete, onUpdate
           </div>
         );
       })()}
+
+      {/* Gate C: guided sample removal */}
+      {loads.filter(isSampleLoad).map((sample) => (
+        <div key={sample.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/40 bg-primary/5 p-3" data-testid="sample-load-banner">
+          <p className="text-sm">
+            <span className="font-semibold">Sample load</span> ({sample.pickup_location} to {sample.dropoff_location}).
+            It is kept out of your reports and tax estimate. Delete it when you are done exploring.
+          </p>
+          {!readOnly && (
+            <Button size="sm" variant="outline" onClick={() => onDelete(sample.id)}>
+              Delete sample load
+            </Button>
+          )}
+        </div>
+      ))}
 
       {/* Date range */}
       <DateRangeFilter onRangeChange={onDateRangeChange} currentRange={currentDateRange} />

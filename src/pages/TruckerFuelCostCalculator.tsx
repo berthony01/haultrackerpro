@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import SEOHead from '@/components/SEOHead';
 import RelatedGuidesSection from '@/components/RelatedGuidesSection';
 import { ProblemSolutionSection, MidPageCTA, ProductProofSection, FinalCTASection } from '@/components/SEOConversionSections';
+import { FuelCostCalculatorCard } from '@/components/calculators/SharedCalculators';
 
 export default function TruckerFuelCostCalculator() {
   const navigate = useNavigate();
@@ -12,7 +13,7 @@ export default function TruckerFuelCostCalculator() {
     <div className="min-h-screen bg-background">
       <SEOHead
         title="Trucker Fuel Cost Calculator | Estimate Diesel Expenses"
-        description="Use our trucker fuel cost calculator guide to estimate diesel expenses per trip, per mile, and per month based on your truck's MPG and diesel prices."
+        description="Estimate diesel expenses per trip and per mile with the trucker fuel cost calculator, based on your truck MPG and diesel price."
         path="/trucker-fuel-cost-calculator"
         jsonLd={{
           '@context': 'https://schema.org',
@@ -45,6 +46,8 @@ export default function TruckerFuelCostCalculator() {
             Track Fuel Costs <ArrowRight className="h-4 w-4" />
           </Button>
         </section>
+
+        <FuelCostCalculatorCard source="trucker-fuel-cost-calculator" />
 
         <section>
           <div className="flex items-center gap-2 mb-3">

@@ -9,6 +9,7 @@ import { getLoadExpectedPay, getLoadOperatingMiles } from '@/lib/loadMetrics';
 import { computeTaxEstimate, type TaxEstimateResult } from '@/lib/reportTax';
 import type { DateRange } from '@/lib/reportRanges';
 import { toCents, centsToDollars, sumCents } from '@/lib/financialMoney';
+import { isSampleLoad } from '@/lib/sampleLoad';
 
 export type ReportType =
   | 'full_profit'
@@ -109,6 +110,7 @@ export interface ReportAggregation {
   monthly: MonthlyBucket[];
   preparedFor: string;
   isEmpty: boolean;
+  sampleLoadsExcluded: number;
 }
 
 function inRange(dateStr: string, range: DateRange): boolean {
@@ -132,7 +134,10 @@ export function aggregateReport(args: {
 }): ReportAggregation {
   const { loads, expenses, fuelLogs, settings, range, preparedFor } = args;
 
-  const filteredLoads = loads.filter(l => inRange(getEffectiveDate(l), range));
+  const inRangeLoads = loads.filter(l => inRange(getEffectiveDate(l), range));
+  // Gate C: sample onboarding loads are excluded from every report and tax.
+  const sampleLoadsExcluded = inRangeLoads.filter(isSampleLoad).length;
+  const filteredLoads = inRangeLoads.filter(l => !isSampleLoad(l));
   const filteredExpenses = expenses.filter(e => inRange(e.expense_date, range));
   const filteredFuel = fuelLogs.filter(f => inRange(f.date, range));
 
@@ -331,5 +336,6 @@ export function aggregateReport(args: {
     monthly,
     preparedFor,
     isEmpty,
+    sampleLoadsExcluded,
   };
 }

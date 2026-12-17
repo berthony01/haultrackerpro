@@ -75,7 +75,7 @@ const slides = [
   {
     icon: Sparkles,
     title: "We'll Pre-Fill An Example",
-    description: 'On the next screen, the form has a sample load (Atlanta → Miami, 650 mi, $2.50/mi). Edit it to match your real run, or just save it to feel the flow. You can delete the example anytime.',
+    description: 'On the next screen, the form has a sample load (Atlanta to Miami, 650 mi, $2.50/mi). Edit it to match your real run, or save it as-is to feel the flow. A sample saved as-is is marked Sample and kept out of reports and tax. Delete it anytime.',
     color: 'bg-accent/10 text-accent-foreground',
     showFeatures: true,
   },

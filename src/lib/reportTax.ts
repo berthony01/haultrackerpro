@@ -5,6 +5,7 @@ import type { Expense } from '@/hooks/useExpenses';
 import type { UserSettings } from '@/hooks/useUserSettings';
 import { getLoadExpectedPay } from '@/lib/loadMetrics';
 import { toCents, centsToDollars, sumCents } from '@/lib/financialMoney';
+import { excludeSampleLoads } from '@/lib/sampleLoad';
 
 export interface TaxEstimateResult {
   enabled: boolean;
@@ -54,7 +55,8 @@ export function computeTaxEstimate(
 
   // Input aggregation only (F3-P1): each recorded amount is recognized in
   // integer cents, then summed. The tax formula below is unchanged.
-  const grossCents = sumCents(loads.map(l =>
+  // Gate C: sample onboarding loads are excluded from tax estimates.
+  const grossCents = sumCents(excludeSampleLoads(loads).map(l =>
     l.actual_pay_received != null ? toCents(l.actual_pay_received) : toCents(getLoadExpectedPay(l) || 0)));
   const expenseCents = sumCents(expenses.map(e => toCents(e.amount)));
   const grossRevenue = centsToDollars(grossCents);

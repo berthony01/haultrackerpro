@@ -16,6 +16,7 @@ import { template as lifecycleDay2 } from './lifecycle-day2.tsx'
 import { template as lifecycleDay4 } from './lifecycle-day4.tsx'
 import { template as lifecycleDay7 } from './lifecycle-day7.tsx'
 import { template as inactiveFeedback } from './inactive-feedback.tsx'
+import { assistantInviteTemplate, companyInviteTemplate, agencyInviteTemplate } from './invite.tsx'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'welcome': welcome,
@@ -25,4 +26,7 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'lifecycle-day4': lifecycleDay4,
   'lifecycle-day7': lifecycleDay7,
   'inactive-feedback': inactiveFeedback,
+  'assistant-invite': assistantInviteTemplate,
+  'company-connection-invite': companyInviteTemplate,
+  'agency-team-invite': agencyInviteTemplate,
 }

@@ -1,4 +1,10 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { useActingContext } from '@/hooks/useActingContext';
+import { useViewMode } from '@/hooks/useViewMode';
+import { firstAllowedAssistantPage } from '@/lib/assistantPermissions';
+import { enableDriverTools } from '@/lib/assistantAccept';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -39,6 +45,34 @@ export function ClientListSection({
 }) {
 
   const { data: clients, isLoading } = useAgencyClients(agencyId);
+  const { user } = useAuth();
+  const { managedDrivers, beginActingAs } = useActingContext();
+  const { driverWorkspaceAllowed, setViewMode } = useViewMode();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [openingId, setOpeningId] = useState<string | null>(null);
+
+  // Gate C: open the assigned driver's records straight from Clients.
+  async function openDriverRecords(driverUserId: string, delegationId: string) {
+    const managed = managedDrivers.find((d) => d.driver_user_id === driverUserId);
+    if (!managed) {
+      toast({
+        title: 'Records not available yet',
+        description: 'This delegation is not active for your account. The assigned member opens the records, or ask the driver to approve the delegation.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    setOpeningId(delegationId);
+    try {
+      if (!driverWorkspaceAllowed) await enableDriverTools();
+      setViewMode('driver');
+      beginActingAs(driverUserId);
+      navigate(`/dashboard?page=${firstAllowedAssistantPage(managed.permissions)}`);
+    } finally {
+      setOpeningId(null);
+    }
+  }
   return (
     <Card>
       <CardHeader>
@@ -72,6 +106,19 @@ export function ClientListSection({
                   </p>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
+                  {c.member_user_id === user?.id ? (
+                    <Button
+                      size="sm"
+                      disabled={openingId === c.delegation_id}
+                      onClick={() => void openDriverRecords(c.driver_user_id, c.delegation_id)}
+                    >
+                      {openingId === c.delegation_id ? 'Opening…' : 'Open driver records'}
+                    </Button>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">
+                      Assigned to {c.member_email}
+                    </span>
+                  )}
                   {c.last_activity_at && (
                     <span className="text-xs text-muted-foreground">
                       Last activity {new Date(c.last_activity_at).toLocaleDateString()}

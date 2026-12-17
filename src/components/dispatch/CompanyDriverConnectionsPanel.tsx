@@ -5,14 +5,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useCompanyConnectionAction, useCompanyDriverConnections } from '@/hooks/useCompanyDriverConnections';
+import { sendInviteEmail } from '@/lib/inviteEmail';
 
 export const COMPANY_CONNECTION_CONSENT = 'Accepting lets this company assign loads to your account, update those loads to delivered or cancelled, and share settlement statements. Its authorized dispatchers can see your loads for this company, routes, mileage, and agreed driver pay. Your other loads, personal expenses, tax settings, and account access stay private. You can disconnect later and keep your existing records.';
 const DRIVER_CONNECTION_LINK = 'https://haultrackerpro.com/driver/company-connections';
 
-export function CompanyDriverConnectionsPanel({ recruiterId }: { recruiterId: string }) {
+export function CompanyDriverConnectionsPanel({ recruiterId, initialEmail = '' }: { recruiterId: string; initialEmail?: string }) {
   const query = useCompanyDriverConnections(recruiterId);
   const action = useCompanyConnectionAction();
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(initialEmail);
   const [feedback, setFeedback] = useState<{ message: string; error?: boolean } | null>(null);
 
   async function invite(e: React.FormEvent) {
@@ -24,12 +25,23 @@ export function CompanyDriverConnectionsPanel({ recruiterId }: { recruiterId: st
         args: { _recruiter_id: recruiterId, _email: email.trim() },
       }) as { id?: string; status?: string } | null;
       if (!result?.id || !['pending', 'accepted'].includes(result.status ?? '')) throw new Error('Unconfirmed request');
+      const invitedEmail = email.trim();
       setEmail('');
-      setFeedback({
-        message: result.status === 'accepted'
-          ? 'This driver has already accepted your request.'
-          : 'Request saved. Ask the driver to sign in with this email and open Company connections.',
-      });
+      if (result.status === 'accepted') {
+        setFeedback({ message: 'This driver has already accepted your request.' });
+      } else {
+        const sent = await sendInviteEmail({
+          kind: 'company',
+          email: invitedEmail,
+          inviteUrl: `${window.location.origin}/driver/company-connections`,
+          inviteId: result.id,
+        });
+        setFeedback({
+          message: sent
+            ? 'Request saved and invite email sent. The driver signs in with this email and accepts in Company connections.'
+            : 'Request saved, but the invite email could not be sent. Share the driver link below and ask them to open Company connections.',
+        });
+      }
     } catch {
       setFeedback({ error: true, message: 'Request was not confirmed. Check company access and try again.' });
     }
@@ -82,12 +94,12 @@ export function CompanyDriverConnectionsPanel({ recruiterId }: { recruiterId: st
                   {action.isPending ? 'Saving…' : 'Create connection request'}
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground">Requests expire after 7 days. Saving a request does not send an email.</p>
+              <p className="text-xs text-muted-foreground">Requests expire after 7 days. We email the driver a link to review and accept. Nothing connects until they accept.</p>
             </form>
           ) : <p className="text-sm text-muted-foreground">Creating requests requires the carrier owner’s active company plan.</p>}
           <div className="space-y-2 rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm">
             <p className="font-semibold">Driver’s next step</p>
-            <p>Share this link with the driver. They can sign in and review the request in Company connections.</p>
+            <p>Backup: share this link with the driver. They can sign in and review the request in Company connections.</p>
             <p className="select-all break-all text-xs text-muted-foreground">{DRIVER_CONNECTION_LINK}</p>
             <Button className="min-h-12" variant="outline" onClick={() => void copyLink()}><Copy className="h-4 w-4" />Copy driver link</Button>
           </div>

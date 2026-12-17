@@ -28,7 +28,9 @@ import {
   useMyAgency,
 } from '@/hooks/useAgency';
 import { useToast } from '@/hooks/use-toast';
-import { useAgencyClients } from '@/hooks/useAgencyWorkflow';
+import { useAgencyClients, useAgencyPackages } from '@/hooks/useAgencyWorkflow';
+import { useAgencyEntitlement } from '@/hooks/useAgencyEntitlement';
+import { ASSISTANT_AGENCY_PLANS } from '@/lib/agencyPlans';
 import { useAgencyWorkspacePermissions } from '@/hooks/useAgencyWorkspacePermissions';
 import { ServicePackagesSection } from '@/components/agency/ServicePackagesSection';
 import { ClientRequestsSection } from '@/components/agency/ClientRequestsSection';
@@ -169,6 +171,12 @@ export default function AgencyDashboard() {
                 ))}
               </TabsList>
               <TabsContent value="overview" className="space-y-4">
+                <AgencySetupChecklist
+                  agencyId={agency.id}
+                  isOwner={isOwner}
+                  canManagePackages={canManagePackages}
+                  onOpenTab={setActiveTab}
+                />
                 <MyProfessionalProfileCard context="agency" />
                 <AgencyDetailCard agency={agency} canViewTeam={canViewTeam} />
                 {isOwner && <AgencyPlanLimitsCard agencyId={agency.id} />}
@@ -261,9 +269,22 @@ function CreateAgencyCard() {
         <p className="text-sm text-muted-foreground">
           For people who want to manage paperwork for multiple truckers as a side
           hustle or small business. Drivers still approve each delegation before
-          anyone can access their account — this profile just keeps your business
+          anyone can access their account. This profile just keeps your business
           identity, packages, and team in one place.
         </p>
+        <div className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm space-y-1" data-testid="agency-price-disclosure">
+          <p className="font-semibold">Price, before you create anything</p>
+          <p className="text-muted-foreground">
+            Creating the profile is free and charges nothing. Running the agency is
+            paid: Starter ${ASSISTANT_AGENCY_PLANS.agency_starter.monthlyPrice}/month,
+            Team ${ASSISTANT_AGENCY_PLANS.agency_team.monthlyPrice}/month,
+            Growth ${ASSISTANT_AGENCY_PLANS.agency_growth.monthlyPrice}/month.
+            Until you subscribe, the request link, packages, client requests,
+            delegations, work items, and adding members or clients stay locked.
+            Viewing your profile and billing stay open. You choose a plan after
+            creation, and nothing is charged without checkout.
+          </p>
+        </div>
         <div className="space-y-2">
           <Label htmlFor="ag-name">Agency name</Label>
           <Input
@@ -425,10 +446,104 @@ function AgencyDetailCard({
 
       <p className="text-xs text-muted-foreground">
         Members do <strong>not</strong> automatically get access to any driver's account.
-        Each driver must still invite each assistant directly through Driver Assistants.
+        Access starts when a driver approves an agency delegation request here, or
+        invites an assistant directly through Driver Assistants. Use the agency path
+        for client work so assignments, packages, and audit stay together.
       </p>
 
     </div>
+  );
+}
+
+function AgencySetupChecklist({
+  agencyId,
+  isOwner,
+  canManagePackages,
+  onOpenTab,
+}: {
+  agencyId: string;
+  isOwner: boolean;
+  canManagePackages: boolean;
+  onOpenTab: (tab: string) => void;
+}) {
+  const { entitlement, hasRow, isLoading: entitlementLoading } = useAgencyEntitlement(agencyId);
+  const { data: packages } = useAgencyPackages(agencyId, { enabled: canManagePackages });
+  const { data: clients } = useAgencyClients(agencyId);
+  const { data: members } = useAgencyMembers(agencyId);
+
+  const paidActive = hasRow && ['active', 'trialing', 'manual_beta'].includes(entitlement.status);
+  const steps = [
+    {
+      label: 'Subscribe to an agency plan',
+      detail: paidActive
+        ? 'Plan is active. Agency operations are unlocked.'
+        : `Paid-only workspace. Starter is $${ASSISTANT_AGENCY_PLANS.agency_starter.monthlyPrice}/month. Operations stay locked until you subscribe.`,
+      done: paidActive,
+      action: isOwner ? { label: 'See plans below', tab: 'overview' } : undefined,
+    },
+    {
+      label: 'Create a service package',
+      detail: (packages?.length ?? 0) > 0
+        ? `${packages!.length} package${packages!.length === 1 ? '' : 's'} ready for drivers to pick.`
+        : 'Drivers pick a package when they request your help.',
+      done: (packages?.length ?? 0) > 0,
+      action: { label: 'Open Packages', tab: 'packages' },
+    },
+    {
+      label: 'Share your request link',
+      detail: 'Send drivers your private request link or custom slug from the overview card below.',
+      done: paidActive && (packages?.length ?? 0) > 0,
+      action: { label: 'Open Requests', tab: 'requests' },
+    },
+    {
+      label: 'First driver approves delegation',
+      detail: (clients?.length ?? 0) > 0
+        ? `${clients!.length} active client${clients!.length === 1 ? '' : 's'}. Open their records from the Clients tab.`
+        : 'Assign a member to a client request, send the delegation request, and the driver approves it.',
+      done: (clients?.length ?? 0) > 0,
+      action: { label: 'Open Clients', tab: 'clients' },
+    },
+    {
+      label: 'Invite your team (optional)',
+      detail: (members ?? []).filter((m) => m.status === 'active').length > 1
+        ? 'Team members are active.'
+        : 'Solo is fine. Invite teammates when the client list grows.',
+      done: (members ?? []).filter((m) => m.status === 'active').length > 1,
+      action: { label: 'Open Team', tab: 'team' },
+    },
+  ];
+  const doneCount = steps.filter((step) => step.done).length;
+  if (!entitlementLoading && doneCount >= 4) return null;
+
+  return (
+    <Card data-testid="agency-setup-checklist">
+      <CardHeader>
+        <CardTitle className="text-base">Agency setup checklist ({doneCount} of {steps.length})</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {steps.map((step) => (
+          <div key={step.label} className="flex flex-wrap items-start justify-between gap-2 text-sm">
+            <div className="min-w-0">
+              <p className="font-medium">
+                <span aria-hidden>{step.done ? '\u2713 ' : '\u25cb '}</span>
+                {step.label}
+              </p>
+              <p className="text-xs text-muted-foreground">{step.detail}</p>
+            </div>
+            {!step.done && step.action && (
+              <Button size="sm" variant="outline" onClick={() => onOpenTab(step.action!.tab)}>
+                {step.action.label}
+              </Button>
+            )}
+          </div>
+        ))}
+        {!isOwner && (
+          <p className="text-xs text-muted-foreground">
+            Billing is owner-managed. If a step is locked by plan limits, ask your agency owner to upgrade.
+          </p>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

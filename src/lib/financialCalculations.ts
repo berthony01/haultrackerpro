@@ -40,6 +40,7 @@ import {
   fleetDeadheadPct,
 } from '@/lib/loadMetrics';
 import { toCents, centsToDollars, sumCents } from '@/lib/financialMoney';
+import { excludeSampleLoads } from '@/lib/sampleLoad';
 
 // ── Filters ────────────────────────────────────────────────────────────────
 
@@ -255,7 +256,9 @@ export interface LoadFinancialSummary {
  * (`pending`, `en_route`) contribute nothing. `cancelledCount` still counts
  * cancelled loads. Nothing is removed from the caller's source array.
  */
-export function summarizeLoads(allLoads: Load[], expenses: Expense[] = []): LoadFinancialSummary {
+export function summarizeLoads(allLoadsInput: Load[], expenses: Expense[] = []): LoadFinancialSummary {
+  // Gate C: onboarding sample loads never count in financial totals.
+  const allLoads = excludeSampleLoads(allLoadsInput);
   const completed = onlyFinanciallyCompleted(allLoads);
   const cancelled = onlyCancelled(allLoads);
 

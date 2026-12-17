@@ -138,7 +138,7 @@ export const SEO_PUBLIC_ROUTES: readonly SeoPublicRoute[] = [
   {
     path: "/trucker-fuel-cost-calculator",
     title: "Trucker Fuel Cost Calculator | Estimate Diesel Expenses",
-    description: "Use our trucker fuel cost calculator guide to estimate diesel expenses per trip, per mile, and per month based on your truck's MPG and diesel prices.",
+    description: "Estimate diesel expenses per trip and per mile with the trucker fuel cost calculator, based on your truck MPG and diesel price.",
   },
   {
     path: "/trucking-mileage-expense-guide",
@@ -178,7 +178,7 @@ export const SEO_PUBLIC_ROUTES: readonly SeoPublicRoute[] = [
   {
     path: "/tools/load-profit-calculator",
     title: "Load Profit Calculator for Truckers | HaulTrackerPro",
-    description: "Calculate your true load profit after fuel, maintenance, taxes, and expenses. Free trucking load profit calculator.",
+    description: "Calculate your true load profit after fuel and expenses. Free trucking load profit calculator.",
   },
   {
     path: "/tools/fuel-cost-per-mile",

@@ -374,12 +374,29 @@ export function RecruiterApplicationsDashboard({ onBack }: Props) {
             size="sm"
             disabled={completeHire.isPending || pendingId === a.id}
             onClick={() => completeHire.mutate(a.id, {
-              onSuccess: () => toast.success('Driver marked hired'),
+              onSuccess: () => toast.success('Driver marked hired', {
+                description: 'Next: connect this driver for dispatch so you can assign loads.',
+              }),
               onError: (error) => toast.error(error.message),
             })}
           >
             {completeHire.isPending && completeHire.variables === a.id ? 'Completing hire…' : 'Complete hire'}
           </Button>
+        )}
+
+        {a.status === 'hired' && !isActingAsAssistant && (
+          <div className="mb-3 flex flex-wrap items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 p-3">
+            <p className="text-sm">
+              <span className="font-semibold">Hired.</span>{' '}
+              Connect this driver for dispatch to assign loads and share settlements.
+              The driver still approves the connection.
+            </p>
+            <Button asChild size="sm">
+              <Link to={`/dispatch?connectEmail=${encodeURIComponent(a.driver_email_snapshot ?? '')}`}>
+                Connect driver for dispatch
+              </Link>
+            </Button>
+          </div>
         )}
 
         {allowed.length > 0 && (

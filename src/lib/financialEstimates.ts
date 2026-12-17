@@ -108,3 +108,35 @@ export function estimateFinancialScenario(input: FinancialEstimateInput): Financ
   const [ratePerMile, operatingProfitPerMile, profitPerMile] = [rpm, opm, ppm].map(v => Number(v) / 10000);
   return { ok: true, estimate: { grossRevenue, nonFuelCost, fuelCost, otherExpenses, totalExpenses, taxReserve, operatingProfit, afterTaxEstimate, ratePerMile, operatingProfitPerMile, profitPerMile } };
 }
+/** Shared fuel estimate: gallons, total cost, cost per mile. Null on bad input. */
+export function estimateFuelCost(input: {
+  miles: EstimateInput;
+  pricePerGallon: EstimateInput;
+  mpg: EstimateInput;
+}): { gallons: number; totalCost: number; costPerMile: number } | null {
+  const miles = Number(input.miles) || 0;
+  const price = Number(input.pricePerGallon) || 0;
+  const mpg = Number(input.mpg) || 0;
+  if (price <= 0 || mpg <= 0 || miles < 0) return null;
+  const costPerMile = price / mpg;
+  const gallons = miles / mpg;
+  return {
+    gallons: Math.round(gallons * 100) / 100,
+    totalCost: Math.round(costPerMile * miles * 100) / 100,
+    costPerMile: Math.round(costPerMile * 10000) / 10000,
+  };
+}
+
+/** Shared cost-per-mile estimate from expense lines. Null on bad input. */
+export function estimateCostPerMile(input: {
+  miles: EstimateInput;
+  expenses: EstimateInput[];
+}): { totalExpenses: number; costPerMile: number } | null {
+  const miles = Number(input.miles) || 0;
+  if (miles <= 0) return null;
+  const total = input.expenses.reduce<number>((sum, v) => sum + Math.max(0, Number(v) || 0), 0);
+  return {
+    totalExpenses: Math.round(total * 100) / 100,
+    costPerMile: Math.round((total / miles) * 10000) / 10000,
+  };
+}
