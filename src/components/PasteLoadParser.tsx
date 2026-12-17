@@ -115,7 +115,7 @@ export function PasteLoadParser({ onParsed, isPro = false }: PasteLoadParserProp
           <ClipboardPaste className="h-4 w-4 text-primary" />
           Paste Load Info
         </p>
-        <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setOpen(false); setText(''); }}>
+        <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setOpen(false); setText(''); }} aria-label="Close">
           <X className="h-3.5 w-3.5" />
         </Button>
       </div>

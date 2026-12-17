@@ -74,6 +74,7 @@ export default function Auth() {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [form, setForm] = useState({ email: '', password: '', name: '' });
+  const [emailSuggestion, setEmailSuggestion] = useState<string | null>(null);
 
   // Read & sanitize `next` once per location change.
   const safeNext = useMemo(() => {
@@ -195,14 +196,15 @@ export default function Auth() {
     if (mode === 'signup') {
       const suggested = suggestEmailFix(form.email.trim());
       if (suggested && suggested !== form.email.trim()) {
-        const useFixed = window.confirm(`Did you mean ${suggested}?\n\nClick OK to use the corrected email, or Cancel to keep ${form.email}.`);
-        if (useFixed) {
-          setForm((p) => ({ ...p, email: suggested }));
-          toast.info(`Email updated to ${suggested}. Click Create Account again to continue.`);
-          return;
-        }
+        setEmailSuggestion(suggested);
+        return;
       }
     }
+    await submitAuth();
+  };
+
+  const submitAuth = async () => {
+    setEmailSuggestion(null);
     setLoading(true);
     try {
       if (mode === 'signup') {
@@ -490,11 +492,40 @@ export default function Auth() {
                   type="email"
                   placeholder="you@example.com"
                   value={form.email}
-                  onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+                  onChange={(e) => { setForm((p) => ({ ...p, email: e.target.value })); setEmailSuggestion(null); }}
                   required
                   className="bg-white/5 border-white/10 text-white placeholder:text-white/50"
                 />
               </div>
+              {emailSuggestion && (
+                <div role="alert" className="rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-white">
+                  <p>Did you mean <span className="font-semibold">{emailSuggestion}</span>?</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      className="rounded-lg font-bold"
+                      style={{ background: AMBER, color: CTA_INK }}
+                      onClick={() => {
+                        setForm((p) => ({ ...p, email: emailSuggestion }));
+                        setEmailSuggestion(null);
+                        toast.info(`Email updated to ${emailSuggestion}. Click Create Account to continue.`);
+                      }}
+                    >
+                      Use {emailSuggestion}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="rounded-lg border-white/20 bg-transparent text-white hover:bg-white/10"
+                      onClick={() => { void submitAuth(); }}
+                    >
+                      Keep {form.email.trim()}
+                    </Button>
+                  </div>
+                </div>
+              )}
               <div>
                 <Label htmlFor="password" className="flex items-center gap-1.5 text-white/90">
                   <Lock className="h-3 w-3" /> Password

@@ -335,7 +335,7 @@ export function VoiceExpenseModal({ open, onOpenChange, onAutofill }: VoiceExpen
                   {isParsing ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Parse'}
                 </Button>
                 {SpeechRecognitionAPI && (
-                  <Button variant="outline" size="icon" onClick={() => setFallbackMode(false)}>
+                  <Button variant="outline" size="icon" onClick={() => setFallbackMode(false)} aria-label="Use voice input">
                     <Mic className="h-4 w-4" />
                   </Button>
                 )}

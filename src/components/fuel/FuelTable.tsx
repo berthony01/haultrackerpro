@@ -69,7 +69,7 @@ function FuelTableImpl({ fuelLogs, loadsMap, onEdit, onDelete }: FuelTableProps)
                     )}
                   </td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
-                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => onEdit(log)}>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => onEdit(log)} aria-label="Edit">
                       <Pencil className="h-3.5 w-3.5" />
                     </Button>
                     <Button
@@ -77,7 +77,7 @@ function FuelTableImpl({ fuelLogs, loadsMap, onEdit, onDelete }: FuelTableProps)
                       size="icon"
                       className="h-8 w-8 rounded-lg text-destructive hover:text-destructive"
                       onClick={() => onDelete(log.id)}
-                    >
+                     aria-label="Delete">
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                   </td>

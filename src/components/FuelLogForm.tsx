@@ -56,7 +56,7 @@ export function FuelLogForm({ onSubmit, onCancel, loading, loads = [], initialDa
   return (
     <form onSubmit={handleSubmit} className="space-y-5 animate-fade-in">
       <div className="flex items-center gap-3 mb-2">
-        <Button type="button" variant="ghost" size="icon" className="rounded-xl h-10 w-10 shrink-0" onClick={onCancel}>
+        <Button type="button" variant="ghost" size="icon" className="rounded-xl h-10 w-10 shrink-0" onClick={onCancel} aria-label="Go back">
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div>

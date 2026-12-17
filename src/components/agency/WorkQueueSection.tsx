@@ -19,7 +19,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { ListTodo, Plus, ExternalLink } from 'lucide-react';
+import { ListTodo, Plus, ExternalLink, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useActingContext } from '@/hooks/useActingContext';
 import { useAuth } from '@/hooks/useAuth';
@@ -183,7 +183,7 @@ export function WorkQueueSection({
         </div>
 
         {isLoading ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />Loading…</p>
         ) : !items || items.length === 0 ? (
           <p className="text-sm text-muted-foreground">No work items.</p>
         ) : (

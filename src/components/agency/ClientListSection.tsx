@@ -18,7 +18,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Users } from 'lucide-react';
+import { Users, Loader2 } from 'lucide-react';
 import { useAgencyClients, useRevokeAgencyDelegation } from '@/hooks/useAgencyWorkflow';
 import { useToast } from '@/hooks/use-toast';
 
@@ -83,7 +83,7 @@ export function ClientListSection({
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />Loading…</p>
         ) : !clients || clients.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No active clients yet. Once a driver approves a delegation request, they'll appear

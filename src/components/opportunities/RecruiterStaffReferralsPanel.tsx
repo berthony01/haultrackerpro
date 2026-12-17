@@ -89,7 +89,7 @@ export function RecruiterStaffReferralsPanel({
     <div className="space-y-6 animate-fade-in" data-testid="staff-referrals-panel">
       <Card className="p-6 border-border/60 bg-gradient-to-br from-card via-card to-primary/5">
         <div className="flex items-start gap-4">
-          <Button variant="ghost" size="icon" onClick={onBack} className="shrink-0">
+          <Button variant="ghost" size="icon" onClick={onBack} className="shrink-0" aria-label="Go back">
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="rounded-2xl bg-primary p-3 shadow-primary shrink-0">

@@ -637,7 +637,7 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
             {initialData ? 'Edit Load' : 'Log New Load'}
           </CardTitle>
           {onCancel && (
-            <Button variant="ghost" size="icon" onClick={onCancel}>
+            <Button variant="ghost" size="icon" onClick={onCancel} aria-label="Close">
               <X className="h-4 w-4" />
             </Button>
           )}

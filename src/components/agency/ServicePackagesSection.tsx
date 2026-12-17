@@ -14,7 +14,7 @@ import {
   DialogFooter,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { Package, Pencil, Plus } from 'lucide-react';
+import { Package, Pencil, Plus, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import {
   useAgencyPackageMutations,
@@ -92,7 +92,7 @@ export function ServicePackagesSection({ agencyId }: { agencyId: string }) {
                 agency’s existing packages.
               </p>
             ) : isLoading ? (
-              <p className="text-sm text-muted-foreground">Loading…</p>
+              <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />Loading…</p>
             ) : !packages || packages.length === 0 ? (
               <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground space-y-2">
                 <p className="font-medium text-foreground">No packages yet.</p>

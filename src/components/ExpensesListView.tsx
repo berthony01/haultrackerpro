@@ -136,7 +136,7 @@ export function ExpensesListView({ expenses, loads, onEdit, onDelete, isLoading,
       <div className="space-y-3">
         <div className="flex items-center gap-3 min-w-0">
           {onBack && (
-            <Button variant="ghost" size="icon" className="rounded-xl shrink-0" onClick={onBack}>
+            <Button variant="ghost" size="icon" className="rounded-xl shrink-0" onClick={onBack} aria-label="Go back">
               <ArrowLeft className="h-5 w-5" />
             </Button>
           )}
@@ -380,7 +380,7 @@ const ExpenseRowCard = memo(function ExpenseRowCard({
                 )}
               </div>
               <div className="flex gap-1 shrink-0">
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={onEdit}>
+                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={onEdit} aria-label="Edit">
                   <Pencil className="h-3.5 w-3.5" />
                 </Button>
                 <Button
@@ -388,7 +388,7 @@ const ExpenseRowCard = memo(function ExpenseRowCard({
                   size="icon"
                   className="h-8 w-8 rounded-lg text-destructive hover:text-destructive"
                   onClick={onDelete}
-                >
+                 aria-label="Delete">
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
               </div>

@@ -1,6 +1,6 @@
 {
   "name": "HaulTrackerPro",
-  "short_name": "HaulTracker",
+  "short_name": "HaulTrackerPro",
   "description": "Professional load, expense, and profit tracking for owner-operators and lease drivers.",
   "start_url": "/",
   "display": "standalone",

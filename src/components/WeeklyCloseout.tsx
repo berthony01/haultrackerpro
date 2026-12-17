@@ -66,7 +66,7 @@ export function WeeklyCloseout({ loads, expenses = [], onNavigate, onBack, isPro
     return (
       <div className="space-y-5 animate-fade-in">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" className="rounded-xl h-10 w-10 shrink-0" onClick={onBack}>
+          <Button variant="ghost" size="icon" className="rounded-xl h-10 w-10 shrink-0" onClick={onBack} aria-label="Go back">
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div>
@@ -229,7 +229,7 @@ export function WeeklyCloseout({ loads, expenses = [], onNavigate, onBack, isPro
   return (
     <div className="space-y-5 animate-fade-in">
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" className="rounded-xl" onClick={onBack}>
+        <Button variant="ghost" size="icon" className="rounded-xl" onClick={onBack} aria-label="Go back">
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>

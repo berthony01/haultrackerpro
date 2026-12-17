@@ -809,8 +809,9 @@ function DriverView({
             className="text-base mb-8 max-w-md mx-auto"
             style={{ color: 'hsl(220, 10%, 55%)' }}
           >
-            Start free with unlimited load and expense tracking. Upgrade to Pro any time to
-            unlock AI automation and advanced insights.
+            Start free with unlimited load and expense tracking, no card required. Upgrade to
+            Pro any time to unlock AI automation and advanced insights, and cancel any time
+            from billing settings.
           </p>
           <Button
             onClick={onAuth}

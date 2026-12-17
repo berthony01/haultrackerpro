@@ -383,7 +383,7 @@ export default function Landing() {
               <div className="mt-4 rounded-xl border p-4" style={{ background: 'hsl(220, 20%, 9%)', borderColor: NAVY_BORDER }}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="text-sm font-bold text-white">Sample load: Atlanta to Miami</p>
-                  <p className="font-mono text-sm font-bold" style={{ color: AMBER_BRIGHT }}>$2.57 / all miles</p>
+                  <p className="font-mono text-sm font-bold" style={{ color: AMBER_BRIGHT }}>$2.57 gross / all miles</p>
                 </div>
                 <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
                   <div>
@@ -400,7 +400,7 @@ export default function Landing() {
                   </div>
                   <div>
                     <dt style={{ color: TEXT_MUTED }}>Sample net</dt>
-                    <dd className="font-mono text-lg font-black text-white">$1,953.00</dd>
+                    <dd className="font-mono text-lg font-black text-white">$1,953.00 <span className="text-xs font-bold" style={{ color: TEXT_MUTED }}>($1.95 net / all miles)</span></dd>
                   </div>
                 </dl>
                 <p className="mt-3 text-xs leading-relaxed" style={{ color: TEXT_MUTED }}>
