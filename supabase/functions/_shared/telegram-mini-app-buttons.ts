@@ -10,7 +10,7 @@ const mini = (view: string) => `${BASE}/telegram?view=${view}`;
 export function telegramDispatchEntry(command: string | undefined) {
   return command === 'dispatch' ? {
     text: 'Dispatch\nOpen your HaulTracker workspace to sign in and check your dispatch access.',
-    buttons: [[{ text: 'Open Dispatch', url: mini('dispatch') }], [{ text: 'Open HaulTracker Pro', url: `${BASE}/dashboard?page=recruiter-access` }]],
+    buttons: [[{ text: 'Open Dispatch', url: mini('dispatch') }], [{ text: 'Open HaulTrackerPro', url: `${BASE}/dashboard?page=recruiter-access` }]],
   } : null;
 }
 

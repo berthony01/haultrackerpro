@@ -76,9 +76,9 @@ function item(overrides: Partial<SettlementExportItem> = {}): SettlementExportIt
 }
 
 describe('Phase 1T-F1 — CSV content', () => {
-  it('1. includes the HaulTracker Pro title, summary values and statement line content', () => {
+  it('1. includes the HaulTrackerPro title, summary values and statement line content', () => {
     const csv = buildSettlementCsv(statement(), [item()]);
-    expect(csv).toContain('HaulTracker Pro — Settlement Record');
+    expect(csv).toContain('HaulTrackerPro — Settlement Record');
     expect(csv).toContain('Blue Line Carriers');
     expect(csv).toContain('Blue Line Carriers LLC');
     expect(csv).toContain('finalized');

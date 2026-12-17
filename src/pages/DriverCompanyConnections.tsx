@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Building2, MailCheck, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { COMPANY_CONNECTION_CONSENT } from '@/components/dispatch/CompanyDriverConnectionsPanel';
 import { useActingContext } from '@/hooks/useActingContext';
+import { AppShell } from '@/components/layout/AppShell';
 import {
   useCompanyConnectionAction, useCompanyDriverConnections, type CompanyDriverConnection,
 } from '@/hooks/useCompanyDriverConnections';
@@ -136,16 +137,12 @@ function DriverConnections() {
 }
 
 export default function DriverCompanyConnections() {
-  useEffect(() => {
-    document.body.classList.add('app-shell-active');
-    return () => document.body.classList.remove('app-shell-active');
-  }, []);
   const access = useViewMode();
   const acting = useActingContext();
   const loading = access.isLoading || acting.isLoadingManagedDrivers;
   const allowed = !loading && !access.error && access.driverWorkspaceAllowed && !acting.isActingAsAssistant;
   return (
-    <main className="app-shell min-h-screen w-full px-4 py-6 text-foreground sm:px-6">
+    <AppShell><main className="w-full px-4 py-6 sm:px-6">
       <SEOHead title="Company connections | HaulTrackerPro" description="Manage company connections to your driver account." path="/driver/company-connections" noindex />
       <div className="mx-auto w-full max-w-3xl space-y-6">
       <Button asChild variant="outline" className="min-h-12 gap-2">
@@ -175,6 +172,6 @@ export default function DriverCompanyConnections() {
         </div>
       )}
       </div>
-    </main>
+    </main></AppShell>
   );
 }

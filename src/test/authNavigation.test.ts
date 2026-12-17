@@ -44,17 +44,17 @@ describe('authNavigation - sanitizeNextPath / isSafeInternalPath', () => {
 });
 
 describe('authNavigation - buildAuthUrl', () => {
-  it('returns /auth when no next path', () => {
-    expect(buildAuthUrl(null)).toBe('/auth');
-    expect(buildAuthUrl(undefined)).toBe('/auth');
+  it('returns login auth when no next path', () => {
+    expect(buildAuthUrl(null)).toBe('/auth?mode=login');
+    expect(buildAuthUrl(undefined)).toBe('/auth?mode=login');
   });
   it('encodes safe next path', () => {
-    expect(buildAuthUrl('/assistant')).toBe('/auth?next=%2Fassistant');
-    expect(buildAuthUrl('/agency/invite/xyz')).toBe('/auth?next=%2Fagency%2Finvite%2Fxyz');
+    expect(buildAuthUrl('/assistant')).toBe('/auth?mode=login&next=%2Fassistant');
+    expect(buildAuthUrl('/agency/invite/xyz')).toBe('/auth?mode=login&next=%2Fagency%2Finvite%2Fxyz');
   });
   it('drops unsafe next path', () => {
-    expect(buildAuthUrl('https://evil.com')).toBe('/auth');
-    expect(buildAuthUrl('//evil.com')).toBe('/auth');
+    expect(buildAuthUrl('https://evil.com')).toBe('/auth?mode=login');
+    expect(buildAuthUrl('//evil.com')).toBe('/auth?mode=login');
   });
 });
 

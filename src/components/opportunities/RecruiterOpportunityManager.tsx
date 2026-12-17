@@ -312,7 +312,7 @@ export function RecruiterOpportunityManager({ onBack, initialAction, onCreationF
             <h3 className="text-base font-bold text-foreground mb-1">Driver Referrals</h3>
             <p className="text-sm text-muted-foreground mb-3">
               View driver referrals tied to your opportunities and update their status.
-              Bonuses, if offered, are paid externally by you — Haul Tracker Pro tracks progress only.
+              Bonuses, if offered, are paid externally by you — HaulTrackerPro tracks progress only.
             </p>
             <Button onClick={() => setView('referrals')} variant="outline">
               Manage Referrals <ArrowRight className="h-4 w-4" />

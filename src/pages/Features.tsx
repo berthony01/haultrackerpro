@@ -61,7 +61,7 @@ export default function Features() {
             </h2>
             {cat.category === 'Team & Agency Workflow' && (
               <p className="text-sm mb-5 max-w-3xl" style={{ color: 'hsl(220, 10%, 60%)' }}>
-                Use HaulTracker Pro as a private operating system for trucking back-office services. Drivers stay in control while assistants and agencies manage only what they are approved to manage. Submitting an agency request never grants account access — a driver must explicitly approve each delegation.
+                Use HaulTrackerPro as a private operating system for trucking back-office services. Drivers stay in control while assistants and agencies manage only what they are approved to manage. Submitting an agency request never grants account access — a driver must explicitly approve each delegation.
               </p>
             )}
             {cat.category === 'Contract Protection' && (
@@ -114,7 +114,7 @@ export default function Features() {
             ))}
           </div>
           <div className="flex flex-col sm:flex-row gap-3">
-            <Button onClick={() => navigate('/recruiters')} className="rounded-xl font-bold gap-2" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(0, 0%, 100%)' }}>
+            <Button onClick={() => navigate('/recruiters')} className="rounded-xl font-bold gap-2" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)' }}>
               Explore Recruiter Access
             </Button>
             <Button onClick={() => navigate('/pricing')} variant="outline" className="rounded-xl font-bold" style={{ borderColor: 'hsl(220, 16%, 22%)', color: 'hsl(220, 10%, 70%)', background: 'transparent' }}>
@@ -134,7 +134,7 @@ export default function Features() {
             Explore trucking resources on profit tracking, real RPM, load profit calculators, 1099 expenses, contract clarity, parking, referrals, and recruiter tools.
           </p>
           <div className="flex flex-col sm:flex-row gap-3">
-            <Button onClick={() => navigate('/resources')} className="rounded-xl font-bold gap-2" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(0, 0%, 100%)' }}>
+            <Button onClick={() => navigate('/resources')} className="rounded-xl font-bold gap-2" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)' }}>
               Explore trucking resources <ArrowRight className="h-4 w-4" />
             </Button>
             <Button onClick={() => navigate('/resources/truck-driver-profit-tracking')} variant="outline" className="rounded-xl font-bold" style={{ borderColor: 'hsl(220, 16%, 22%)', color: 'hsl(220, 10%, 70%)', background: 'transparent' }}>

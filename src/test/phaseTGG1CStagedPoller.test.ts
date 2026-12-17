@@ -334,7 +334,7 @@ describe("TG-G1C outbox drain + review", () => {
     expect(w.loads.get("AB-123")!.status).toBe("completed");
     expect(answers).toEqual(["Confirmed. The load status was updated."]);
     expect(sent).toEqual([{ chatId: GROUP,
-      text: "✅ Dispatch review confirmed. The approved load status was updated in HaulTracker Pro.", buttons: undefined }]);
+      text: "✅ Dispatch review confirmed. The approved load status was updated in HaulTrackerPro.", buttons: undefined }]);
     // second drain: nothing left
     expect((await runDispatchReviewDeliveryDrain({ genQaEnabled: false, singleLoadQaEnabled: false, ledger: w.delivery, gateway: g.gateway, enabled: true })).sent).toBe(0);
   });

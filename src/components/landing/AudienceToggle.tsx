@@ -10,7 +10,7 @@ interface AudienceToggleProps {
 export default function AudienceToggle({ audience, onChange, className = '' }: AudienceToggleProps) {
   const base =
     'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-colors whitespace-nowrap';
-  const active = { background: 'hsl(25, 95%, 53%)', color: 'hsl(0, 0%, 100%)' };
+  const active = { background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)' };
   const inactive = { color: 'hsl(220, 10%, 70%)' };
 
   return (

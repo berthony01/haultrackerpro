@@ -1,16 +1,17 @@
 import { useNavigate } from 'react-router-dom';
+import { MARKETING } from '@/lib/marketingTokens';
 import { Truck, Briefcase, Users, Building2, ArrowRight, ArrowLeft } from 'lucide-react';
 import SEOHead from '@/components/SEOHead';
 import { useActingContext } from '@/hooks/useActingContext';
 import { useUserCapabilities } from '@/hooks/useUserCapabilities';
 import { useState } from 'react';
 
-const AMBER = 'hsl(25, 95%, 53%)';
-const NAVY_BG = 'hsl(220, 20%, 8%)';
-const NAVY_CARD = 'hsl(220, 22%, 12%)';
-const NAVY_BORDER = 'hsl(220, 16%, 18%)';
-const TEXT_MUTED = 'hsl(220, 10%, 65%)';
-const TEXT_DIM = 'hsl(220, 10%, 50%)';
+const AMBER = MARKETING.amber;
+const NAVY_BG = MARKETING.bg;
+const NAVY_CARD = MARKETING.card;
+const NAVY_BORDER = MARKETING.borderStrong;
+const TEXT_MUTED = MARKETING.textMuted;
+const TEXT_DIM = MARKETING.textDim;
 
 type Tile = {
   id: 'driver' | 'recruiter' | 'assistant' | 'agency';

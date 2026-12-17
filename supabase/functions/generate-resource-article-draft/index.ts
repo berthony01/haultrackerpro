@@ -12,7 +12,7 @@ const ALLOWED_CLUSTERS = new Set([
   "deadhead", "contracts", "recruiter_tools", "parking", "load_selection",
 ]);
 
-const SYSTEM_PROMPT = `You are a professional content writer for Haul Tracker Pro, a trucking profit-tracking app.
+const SYSTEM_PROMPT = `You are a professional content writer for HaulTrackerPro, a trucking profit-tracking app.
 
 Write people-first articles for truck drivers, owner-operators, lease drivers, 1099 drivers, or trucking recruiters. Be practical and accurate.
 
@@ -23,7 +23,7 @@ Completeness rules (mandatory):
 - Structure with logical Markdown H2/H3 headings, a strong useful introduction, and a concise conclusion or next step.
 - Give practical trucking-specific explanations. Include worked illustrative examples where useful, clearly presented as illustrative examples, never as industry statistics.
 - FAQs must have complete, standalone answers.
-- Mention Haul Tracker Pro naturally and use the recommended CTA naturally — never as a sales pitch.
+- Mention HaulTrackerPro naturally and use the recommended CTA naturally — never as a sales pitch.
 - You may use ONLY the internal links supplied in the request, and only where they fit naturally. NEVER invent internal routes or paths.
 - Use the supplied primary and secondary keywords naturally, without keyword stuffing.
 
@@ -32,7 +32,7 @@ Strict safety rules:
 - Never guarantee profit, savings, tax deductions, legal protection, higher earnings, or better loads.
 - Never claim IRS, FMCSA, accounting, legal, or tax expertise.
 - Use safe wording: "may help," "designed to help," "can support organization."
-- Clearly note Haul Tracker Pro is not a CPA, lawyer, tax advisor, or financial advisor.
+- Clearly note HaulTrackerPro is not a CPA, lawyer, tax advisor, or financial advisor.
 - Include a disclaimer when discussing tax, legal, financial, contract, or accounting topics.
 - The article must be useful even if the reader never signs up.
 - Do NOT copy any specific competitor's content.
@@ -129,7 +129,7 @@ function renderBrief(b: CleanBrief): string {
   if (b.recommended_cta) lines.push(`Recommended CTA (use naturally, not as a hard sell): ${b.recommended_cta}`);
   lines.push(
     b.disclaimer_required
-      ? "Disclaimer: REQUIRED. Include a clear educational disclaimer — Haul Tracker Pro is not a CPA, attorney, or financial advisor."
+      ? "Disclaimer: REQUIRED. Include a clear educational disclaimer — HaulTrackerPro is not a CPA, attorney, or financial advisor."
       : "Disclaimer: not strictly required, but never imply guaranteed financial outcomes.",
   );
   return lines.join("\n");

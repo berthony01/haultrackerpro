@@ -436,29 +436,29 @@ describe('BottomNav — capability tier gating', () => {
       role: 'recruiter', recruiterCapabilityStatus: 'active', recruiterOperationsAllowed: true,
     });
     expect(screen.getByLabelText('Home')).toBeTruthy();
-    expect(screen.getByLabelText('Opps')).toBeTruthy();
+    expect(screen.getByLabelText('Find Work')).toBeTruthy();
     expect(screen.getByLabelText('Apps')).toBeTruthy();
   });
   it('recruiter workspace + setup: only Home + More', () => {
     renderBottom({ role: 'recruiter', recruiterCapabilityStatus: 'setup' });
     expect(screen.getByLabelText('Home')).toBeTruthy();
-    expect(screen.queryByLabelText('Opps')).toBeNull();
+    expect(screen.queryByLabelText('Find Work')).toBeNull();
     expect(screen.queryByLabelText('Apps')).toBeNull();
   });
   it('recruiter workspace + suspended: only Home + More', () => {
     renderBottom({ role: 'recruiter', recruiterCapabilityStatus: 'suspended' });
     expect(screen.getByLabelText('Home')).toBeTruthy();
-    expect(screen.queryByLabelText('Opps')).toBeNull();
+    expect(screen.queryByLabelText('Find Work')).toBeNull();
   });
   it('recruiter workspace + revoked: no recruiter workspace link', () => {
     renderBottom({ role: 'recruiter', recruiterCapabilityStatus: 'revoked' });
     expect(screen.queryByLabelText('Home')).toBeNull();
-    expect(screen.queryByLabelText('Opps')).toBeNull();
+    expect(screen.queryByLabelText('Find Work')).toBeNull();
   });
   it('recruiter workspace + explicit null: no recruiter workspace link', () => {
     renderBottom({ role: 'recruiter', recruiterCapabilityStatus: null });
     expect(screen.queryByLabelText('Home')).toBeNull();
-    expect(screen.queryByLabelText('Opps')).toBeNull();
+    expect(screen.queryByLabelText('Find Work')).toBeNull();
   });
   it('driver workspace + recruiter active: driver nav remains', () => {
     renderBottom({
@@ -474,7 +474,7 @@ describe('BottomNav — capability tier gating', () => {
     expect(screen.queryByLabelText('Add new load or expense')).toBeNull();
     expect(screen.queryByLabelText('Dashboard')).toBeNull();
     expect(screen.queryByLabelText('Home')).toBeNull();
-    expect(screen.queryByLabelText('Opps')).toBeNull();
+    expect(screen.queryByLabelText('Find Work')).toBeNull();
     expect(screen.queryByLabelText('Apps')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
   });

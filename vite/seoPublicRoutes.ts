@@ -262,13 +262,13 @@ export const SEO_PUBLIC_ROUTES: readonly SeoPublicRoute[] = [
   },
   {
     path: "/about",
-    title: "About Haul Tracker Pro — Trucking Profit Tracker Built for Owner-Operators",
-    description: "Learn why Haul Tracker Pro was built for owner-operators, lease drivers, and 1099 truck drivers who need clearer load profit, fuel, expense, RPM, report, and contract tracking.",
+    title: "About HaulTrackerPro — Trucking Profit Tracker Built for Owner-Operators",
+    description: "Learn why HaulTrackerPro was built for owner-operators, lease drivers, and 1099 truck drivers who need clearer load profit, fuel, expense, RPM, report, and contract tracking.",
   },
   {
     path: "/assistants-agencies",
     title: "Assistants & Agencies — Trucking Back-Office Side Hustle | HaulTrackerPro",
-    description: "Use HaulTracker Pro to help truckers manage loads, expenses, fuel logs, and reports. Build a back-office side hustle or run a multi-driver trucking agency, with driver-approved access and full audit logs.",
+    description: "Use HaulTrackerPro to help truckers manage loads, expenses, fuel logs, and reports. Build a back-office side hustle or run a multi-driver trucking agency, with driver-approved access and full audit logs.",
   },
   {
     path: "/recruiter/features",
@@ -292,13 +292,13 @@ export const SEO_PUBLIC_ROUTES: readonly SeoPublicRoute[] = [
   },
   {
     path: "/haultrackerpro-vs-spreadsheets",
-    title: "Haul Tracker Pro vs Spreadsheets — Truck Driver Profit Tracking Comparison",
-    description: "Compare Haul Tracker Pro and spreadsheets for tracking trucking loads, fuel, expenses, deadhead miles, RPM, net profit, payment status, and reports.",
+    title: "HaulTrackerPro vs Spreadsheets — Truck Driver Profit Tracking Comparison",
+    description: "Compare HaulTrackerPro and spreadsheets for tracking trucking loads, fuel, expenses, deadhead miles, RPM, net profit, payment status, and reports.",
   },
   {
     path: "/haultrackerpro-vs-quickbooks",
-    title: "Haul Tracker Pro vs QuickBooks — Trucking Profit Tracker vs General Bookkeeping",
-    description: "Compare Haul Tracker Pro and QuickBooks for owner-operators, lease drivers, and 1099 truck drivers who need trucking-specific load, fuel, expense, RPM, and profit tracking.",
+    title: "HaulTrackerPro vs QuickBooks — Trucking Profit Tracker vs General Bookkeeping",
+    description: "Compare HaulTrackerPro and QuickBooks for owner-operators, lease drivers, and 1099 truck drivers who need trucking-specific load, fuel, expense, RPM, and profit tracking.",
   },
   {
     path: "/best-truck-driver-profit-tracker",

@@ -157,7 +157,7 @@ export default function StarterKit() {
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
               <div>
                 <Label htmlFor="lm-first-name" style={{ color: TEXT_BODY }}>
-                  First name <span className="text-xs" style={{ color: 'hsl(220, 10%, 40%)' }}>(optional)</span>
+                  First name <span className="text-xs" style={{ color: 'hsl(220, 10%, 62%)' }}>(optional)</span>
                 </Label>
                 <Input
                   id="lm-first-name"
@@ -365,8 +365,8 @@ export default function StarterKit() {
             </div>
           </div>
           <div className="flex items-center justify-center sm:justify-start gap-2 pt-4 border-t" style={{ borderColor: 'hsl(220, 16%, 14%)' }}>
-            <Shield className="h-4 w-4" style={{ color: 'hsl(220, 10%, 40%)' }} />
-            <span className="text-xs" style={{ color: 'hsl(220, 10%, 40%)' }}>© {new Date().getFullYear()} HaulTrackerPro. All rights reserved.</span>
+            <Shield className="h-4 w-4" style={{ color: 'hsl(220, 10%, 62%)' }} />
+            <span className="text-xs" style={{ color: 'hsl(220, 10%, 62%)' }}>© {new Date().getFullYear()} HaulTrackerPro. All rights reserved.</span>
           </div>
         </div>
       </footer>

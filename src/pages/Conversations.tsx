@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MessageSquareText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,6 +8,7 @@ import { useRecruiterProfile } from '@/hooks/opportunities/useRecruiterProfile';
 import { DriverConversationInbox } from '@/components/conversations/DriverConversationInbox';
 import { RecruiterConversationInbox } from '@/components/conversations/RecruiterConversationInbox';
 import { conversationUrl, validThreadId } from '@/lib/conversations/conversationNavigation';
+import { AppShell } from '@/components/layout/AppShell';
 
 /** Owner hooks mount only after the personal capability gate; never for staff. */
 function OwnerInbox({ selectedThreadId, onSelect }: { selectedThreadId: string | null; onSelect: (id: string) => void }) {
@@ -21,10 +21,6 @@ function OwnerInbox({ selectedThreadId, onSelect }: { selectedThreadId: string |
 }
 
 export default function Conversations() {
-  useEffect(() => {
-    document.body.classList.add('app-shell-active');
-    return () => document.body.classList.remove('app-shell-active');
-  }, []);
   const { user, loading } = useAuth();
   const access = useViewMode();
   const acting = useActingContext();
@@ -44,7 +40,7 @@ export default function Conversations() {
   };
   const allowed = workspace === 'driver' ? driverAllowed : workspace === 'recruiter' ? recruiterAllowed : false;
   return (
-    <main className="app-shell min-h-screen bg-background text-foreground">
+    <AppShell><main>
       <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
         <header className="premium-card space-y-4 p-4 sm:p-6">
           <div className="flex items-start gap-3">
@@ -70,6 +66,6 @@ export default function Conversations() {
               <DriverConversationInbox key={user?.id} selectedThreadId={selectedThreadId} onSelectedThreadChange={select} /> :
               <OwnerInbox key={user?.id} selectedThreadId={selectedThreadId} onSelect={select} />}
       </div>
-    </main>
+    </main></AppShell>
   );
 }

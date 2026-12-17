@@ -77,14 +77,14 @@ export const ASSISTANT_AGENCY_PLANS: Record<AssistantAgencyPlanKey, AssistantAge
       notifications: true,
     },
     publicBullets: [
-      'Free — no HaulTracker Pro fee just to assist a driver',
+      'Free — no HaulTrackerPro fee just to assist a driver',
       'For direct assistance, the inviting driver needs an active Driver Pro plan',
       'Access begins only after a driver-approved delegation',
       'Help with loads, expenses, fuel logs, and reports (per-driver permissions)',
       'Settlements: view only if the driver granted settlement view permission',
       'Manage or finalize a settlement only with the matching granted settlement permission',
       "Advanced reconciliation and imported statements follow the recipient driver's Pro entitlement, never your assistant plan",
-      'Service payments handled outside HaulTracker Pro',
+      'Service payments handled outside HaulTrackerPro',
     ],
 
     limitationsCopy:
@@ -119,7 +119,7 @@ export const ASSISTANT_AGENCY_PLANS: Record<AssistantAgencyPlanKey, AssistantAge
     ],
 
     limitationsCopy:
-      'Software access only. HaulTracker Pro does not process service payments between you and your driver clients.',
+      'Software access only. HaulTrackerPro does not process service payments between you and your driver clients.',
   },
   agency_team: {
     key: 'agency_team',
@@ -150,7 +150,7 @@ export const ASSISTANT_AGENCY_PLANS: Record<AssistantAgencyPlanKey, AssistantAge
     ],
 
     limitationsCopy:
-      'Software access only. HaulTracker Pro does not process service payments between you and your driver clients.',
+      'Software access only. HaulTrackerPro does not process service payments between you and your driver clients.',
   },
   agency_growth: {
     key: 'agency_growth',
@@ -181,7 +181,7 @@ export const ASSISTANT_AGENCY_PLANS: Record<AssistantAgencyPlanKey, AssistantAge
     ],
 
     limitationsCopy:
-      'Software access only. HaulTracker Pro does not process service payments between you and your driver clients.',
+      'Software access only. HaulTrackerPro does not process service payments between you and your driver clients.',
   },
 };
 
@@ -331,11 +331,11 @@ export function checkAgencyLimit(
 }
 
 export const OUTSIDE_PAYMENTS_DISCLAIMER =
-  'HaulTracker Pro does not currently process payments between drivers and assistants or agencies. Service agreements and payments are handled outside the platform for now.';
+  'HaulTrackerPro does not currently process payments between drivers and assistants or agencies. Service agreements and payments are handled outside the platform for now.';
 
 /**
  * Phase 1U-A — public truth for agency settlement preparation. Preparing a
  * settlement statement is a recordkeeping action only.
  */
 export const AGENCY_SETTLEMENT_RECORDKEEPING_DISCLAIMER =
-  'Settlement preparation is recordkeeping only. HaulTracker Pro does not pay, hold, transfer, verify, or guarantee any settlement amount.';
+  'Settlement preparation is recordkeeping only. HaulTrackerPro does not pay, hold, transfer, verify, or guarantee any settlement amount.';

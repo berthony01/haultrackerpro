@@ -21,7 +21,7 @@ export default function RecruiterFeatures() {
             <Truck className="h-6 w-6" style={{ color: 'hsl(25, 95%, 53%)' }} />
             <span className="text-lg font-black tracking-tight" style={{ color: 'hsl(0, 0%, 100%)' }}>HaulTrackerPro</span>
           </button>
-          <Button onClick={() => navigate('/auth?intent=recruiter')} className="text-sm font-bold rounded-xl px-5" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(0, 0%, 100%)' }}>
+          <Button onClick={() => navigate('/auth?intent=recruiter')} className="text-sm font-bold rounded-xl px-5" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)' }}>
             Recruiter Sign Up
           </Button>
         </div>
@@ -79,7 +79,7 @@ export default function RecruiterFeatures() {
             Add the recruiter workspace, complete the required profile details, and accept the current posting terms. Complete, active recruiter workspaces can post standard opportunities without admin approval; Verified Recruiter badge review is separate and optional.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button onClick={() => navigate('/auth?intent=recruiter')} className="rounded-xl font-bold gap-2" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(0, 0%, 100%)' }}>
+            <Button onClick={() => navigate('/auth?intent=recruiter')} className="rounded-xl font-bold gap-2" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)' }}>
               Add Recruiter Workspace
             </Button>
             <Button onClick={() => navigate('/recruiter/faq')} variant="outline" className="rounded-xl font-bold" style={{ borderColor: 'hsl(220, 16%, 22%)', color: 'hsl(220, 10%, 70%)', background: 'transparent' }}>
@@ -97,7 +97,7 @@ export default function RecruiterFeatures() {
 
       <footer className="border-t py-8" style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 6%)' }}>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <span className="text-xs" style={{ color: 'hsl(220, 10%, 40%)' }}>© {new Date().getFullYear()} HaulTrackerPro. All rights reserved.</span>
+          <span className="text-xs" style={{ color: 'hsl(220, 10%, 62%)' }}>© {new Date().getFullYear()} HaulTrackerPro. All rights reserved.</span>
           <div className="flex items-center gap-5 flex-wrap justify-center">
             {[
               { label: 'For Recruiters', href: '/recruiters' },

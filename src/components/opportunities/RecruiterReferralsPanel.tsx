@@ -144,7 +144,7 @@ export function RecruiterReferralsPanel({ recruiterId, onBack }: Props) {
           <AlertDialogHeader>
             <AlertDialogTitle>Mark paid externally?</AlertDialogTitle>
             <AlertDialogDescription>
-              This only marks that the recruiter paid externally. Haul Tracker Pro
+              This only marks that the recruiter paid externally. HaulTrackerPro
               does not process or verify payment.
             </AlertDialogDescription>
           </AlertDialogHeader>

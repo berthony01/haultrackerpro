@@ -2,6 +2,8 @@ import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link, useNavigate } from 'react-router-dom';
 import SEOHead from '@/components/SEOHead';
+import { MarketingHeader } from '@/components/marketing/MarketingHeader';
+import { MarketingFooter } from '@/components/marketing/MarketingFooter';
 import { findPolicyBySlug, POLICY_METADATA_PENDING_LABEL } from '@/lib/legal/policyRegistry';
 
 
@@ -13,11 +15,12 @@ export default function Privacy() {
 
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="marketing-shell min-h-screen">
       <SEOHead title="Privacy Policy | HaulTrackerPro" description="Privacy policy explaining how HaulTrackerPro protects user data." path="/privacy" />
-      <header className="sticky top-0 z-40 bg-background border-b border-border">
+      <MarketingHeader />
+      <header className="border-b border-border">
         <div className="flex items-center gap-3 px-4 py-3 max-w-2xl mx-auto">
-          <Button variant="ghost" size="icon" className="rounded-xl h-10 w-10 shrink-0" onClick={() => navigate(-1)}>
+          <Button variant="ghost" size="icon" aria-label="Go back" className="rounded-xl h-11 w-11 shrink-0" onClick={() => navigate(-1)}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <h1 className="text-lg font-bold font-heading">Privacy Policy</h1>
@@ -243,6 +246,7 @@ export default function Privacy() {
         </p>
 
       </main>
+      <MarketingFooter />
     </div>
   );
 }

@@ -219,7 +219,7 @@ export function ApplyNowDialog({
                 id="apply-consent"
                 checked={consent}
                 onCheckedChange={setConsent}
-                label="I authorize HaulTracker Pro to share my selected contact details with this Recruiter for this application."
+                label="I authorize HaulTrackerPro to share my selected contact details with this Recruiter for this application."
               />
               {externalMethod && !consent && (
                 <p className="text-xs text-muted-foreground">

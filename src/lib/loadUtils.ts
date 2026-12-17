@@ -379,7 +379,7 @@ export function exportProfitCSV(loads: Load[], expenses: Expense[], filename: st
 // Legacy hand-rolled `exportToPDF` was removed. All PDF reports across the
 // app now flow through the premium builder in `src/lib/reportPdf.ts`
 // (`buildReportPdf` + `downloadPdfBlob`) so every download shares the same
-// navy/orange HaulTracker Pro design shell.
+// navy/orange HaulTrackerPro design shell.
 
 export function exportScheduleCSummary(
   expenses: { category: string; amount: number; expense_date: string }[],

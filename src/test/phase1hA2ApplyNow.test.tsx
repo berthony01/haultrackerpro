@@ -212,7 +212,7 @@ describe('ApplyNowDialog submission', () => {
     renderDialog();
     await fillAttestations();
     await userEvent.click(
-      screen.getByLabelText(/authorize HaulTracker Pro to share my selected contact/i),
+      screen.getByLabelText(/authorize HaulTrackerPro to share my selected contact/i),
     );
     await userEvent.click(screen.getByRole('button', { name: /Submit Application/i }));
     await waitFor(() => expect(mutateAsync).toHaveBeenCalled());
@@ -295,7 +295,7 @@ describe('ApplyNowDialog — SMS support', () => {
     await fillAttest();
     // Enable consent FIRST so external methods aren't reverted to in_app.
     await userEvent.click(
-      screen.getByLabelText(/authorize HaulTracker Pro to share my selected contact/i),
+      screen.getByLabelText(/authorize HaulTrackerPro to share my selected contact/i),
     );
     await userEvent.click(screen.getByRole('combobox', { name: /Preferred contact method/i }));
     await userEvent.click(await screen.findByRole('option', { name: /^SMS/i }));
@@ -313,7 +313,7 @@ describe('ApplyNowDialog — SMS support', () => {
     renderDialog();
     await fillAttest();
     // Enable consent then select SMS
-    const consent = screen.getByLabelText(/authorize HaulTracker Pro to share my selected contact/i);
+    const consent = screen.getByLabelText(/authorize HaulTrackerPro to share my selected contact/i);
     await userEvent.click(consent);
     await userEvent.click(screen.getByRole('combobox', { name: /Preferred contact method/i }));
     await userEvent.click(await screen.findByRole('option', { name: /^SMS/i }));
@@ -491,7 +491,7 @@ describe('ApplyNowDialog — success reset', () => {
     expect(screen.getByLabelText(/Opportunity Preferences and availability/i)).not.toBeChecked();
     expect(screen.getByLabelText(/meet its stated requirements/i)).not.toBeChecked();
     expect(screen.getByLabelText(/accurate to the best of my knowledge/i)).not.toBeChecked();
-    expect(screen.getByLabelText(/authorize HaulTracker Pro/i)).not.toBeChecked();
+    expect(screen.getByLabelText(/authorize HaulTrackerPro/i)).not.toBeChecked();
     expect(screen.getByRole('combobox', { name: /Preferred contact method/i }))
       .toHaveTextContent(/In-app messaging/i);
     // New key on reopen after submitting
@@ -560,7 +560,7 @@ describe('ApplyNowDialog — deterministic UUID idempotency lifecycle', () => {
     renderDialog();
     await userEvent.type(screen.getByLabelText(/Message to recruiter/i), 'Hello there');
     // Enable consent, choose email, toggle it off then back to in_app then back to email.
-    const consent = screen.getByLabelText(/authorize HaulTracker Pro/i);
+    const consent = screen.getByLabelText(/authorize HaulTrackerPro/i);
     await userEvent.click(consent);
     await userEvent.click(screen.getByRole('combobox', { name: /Preferred contact method/i }));
     await userEvent.click(await screen.findByRole('option', { name: /^Email/i }));
@@ -684,7 +684,7 @@ describe('ApplyNowDialog — per-method consent submission', () => {
     mutateAsync.mockResolvedValue({ result_code: 'created' });
     renderDialog();
     await fillAttest();
-    await userEvent.click(screen.getByLabelText(/authorize HaulTracker Pro/i));
+    await userEvent.click(screen.getByLabelText(/authorize HaulTrackerPro/i));
     await userEvent.click(screen.getByRole('combobox', { name: /Preferred contact method/i }));
     await userEvent.click(await screen.findByRole('option', { name: /^Email/i }));
     await userEvent.click(screen.getByRole('button', { name: /Submit Application/i }));
@@ -697,7 +697,7 @@ describe('ApplyNowDialog — per-method consent submission', () => {
     mutateAsync.mockResolvedValue({ result_code: 'created' });
     renderDialog();
     await fillAttest();
-    await userEvent.click(screen.getByLabelText(/authorize HaulTracker Pro/i));
+    await userEvent.click(screen.getByLabelText(/authorize HaulTrackerPro/i));
     await userEvent.click(screen.getByRole('combobox', { name: /Preferred contact method/i }));
     await userEvent.click(await screen.findByRole('option', { name: /^Phone/i }));
     await userEvent.click(screen.getByRole('button', { name: /Submit Application/i }));
@@ -719,7 +719,7 @@ describe('ApplyNowDialog — per-method consent submission', () => {
   it('turning consent off while Email is selected reverts method to in_app', async () => {
     renderDialog();
     await fillAttest();
-    const consent = screen.getByLabelText(/authorize HaulTracker Pro/i);
+    const consent = screen.getByLabelText(/authorize HaulTrackerPro/i);
     await userEvent.click(consent);
     await userEvent.click(screen.getByRole('combobox', { name: /Preferred contact method/i }));
     await userEvent.click(await screen.findByRole('option', { name: /^Email/i }));
@@ -734,7 +734,7 @@ describe('ApplyNowDialog — per-method consent submission', () => {
   it('turning consent off while Phone is selected reverts method to in_app', async () => {
     renderDialog();
     await fillAttest();
-    const consent = screen.getByLabelText(/authorize HaulTracker Pro/i);
+    const consent = screen.getByLabelText(/authorize HaulTrackerPro/i);
     await userEvent.click(consent);
     await userEvent.click(screen.getByRole('combobox', { name: /Preferred contact method/i }));
     await userEvent.click(await screen.findByRole('option', { name: /^Phone/i }));

@@ -180,7 +180,7 @@ export default function ResourceArticlesAdmin() {
   const buildPrefillFromPlan = useCallback((plan: PlannedArticle): Partial<Article> => {
     const cluster = resolveGeneratorCluster(plan.topic_cluster);
 
-    const seoTitleFull = `${plan.title} | Haul Tracker Pro`;
+    const seoTitleFull = `${plan.title} | HaulTrackerPro`;
     const seoTitle = seoTitleFull.length <= 60 ? seoTitleFull : plan.title.slice(0, 60);
 
     const metaRaw = `${plan.content_angle} For ${plan.target_audience.join(', ')}.`.replace(/\s+/g, ' ').trim();
@@ -195,7 +195,7 @@ export default function ResourceArticlesAdmin() {
     const linksMd = plan.suggested_internal_links.map((l) => `- [${l.label}](${l.path})`).join('\n');
     const disclaimerMd = plan.disclaimer_required
       ? 'This article is for educational purposes only and is not tax, legal, accounting, or financial advice. Drivers should consult qualified professionals for decisions specific to their business.'
-      : 'Haul Tracker Pro is a tracking tool, not a CPA or financial advisor. Use the information here as a starting point and confirm specifics with a qualified professional when needed.';
+      : 'HaulTrackerPro is a tracking tool, not a CPA or financial advisor. Use the information here as a starting point and confirm specifics with a qualified professional when needed.';
 
     const content = [
       `# ${plan.title}`,
@@ -213,7 +213,7 @@ export default function ResourceArticlesAdmin() {
       '',
       'Add a simple example using realistic but clearly illustrative numbers. Do not invent industry-wide statistics.',
       '',
-      '## How Haul Tracker Pro can help',
+      '## How HaulTrackerPro can help',
       '',
       `Mention the recommended CTA naturally: ${plan.recommended_cta}.`,
       '',
@@ -238,7 +238,7 @@ export default function ResourceArticlesAdmin() {
       meta_description: metaDescription,
       excerpt,
       content,
-      author_name: 'Haul Tracker Pro',
+      author_name: 'HaulTrackerPro',
       generated_by_ai: false,
       ai_generation_prompt: buildDraftPrompt(plan),
       status: 'draft',
@@ -371,7 +371,7 @@ export default function ResourceArticlesAdmin() {
         excerpt: String(draft.excerpt ?? ''),
         content: mergedContent,
         topic_cluster: cluster,
-        author_name: 'Haul Tracker Pro',
+        author_name: 'HaulTrackerPro',
         generated_by_ai: true,
         ai_generation_prompt: d.ai_generation_prompt ?? buildDraftPrompt(plan),
         status: 'draft',

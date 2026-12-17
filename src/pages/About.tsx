@@ -11,14 +11,14 @@ export default function About() {
   return (
     <div className="min-h-screen" style={{ background: 'hsl(220, 20%, 8%)' }}>
       <SEOHead
-        title="About Haul Tracker Pro — Trucking Profit Tracker Built for Owner-Operators"
-        description="Learn why Haul Tracker Pro was built for owner-operators, lease drivers, and 1099 truck drivers who need clearer load profit, fuel, expense, RPM, report, and contract tracking."
+        title="About HaulTrackerPro — Trucking Profit Tracker Built for Owner-Operators"
+        description="Learn why HaulTrackerPro was built for owner-operators, lease drivers, and 1099 truck drivers who need clearer load profit, fuel, expense, RPM, report, and contract tracking."
         path="/about"
         jsonLd={[
           {
             '@context': 'https://schema.org',
             '@type': 'Organization',
-            name: 'Haul Tracker Pro',
+            name: 'HaulTrackerPro',
             url: 'https://haultrackerpro.com',
             description:
               'Trucking profit tracking platform for owner-operators, lease drivers, and 1099 truck drivers.',
@@ -27,7 +27,7 @@ export default function About() {
           {
             '@context': 'https://schema.org',
             '@type': 'WebSite',
-            name: 'Haul Tracker Pro',
+            name: 'HaulTrackerPro',
             url: 'https://haultrackerpro.com',
           },
           {
@@ -47,25 +47,25 @@ export default function About() {
         {/* Hero */}
         <section className="text-center space-y-5">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold" style={{ background: 'hsl(25, 95%, 53%, 0.12)', color: 'hsl(25, 95%, 60%)' }}>
-            <TrendingUp className="h-3.5 w-3.5" /> About Haul Tracker Pro
+            <TrendingUp className="h-3.5 w-3.5" /> About HaulTrackerPro
           </div>
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight" style={{ color: 'hsl(0, 0%, 100%)' }}>
             Built so truck drivers can see their{' '}
             <span style={{ color: 'hsl(25, 95%, 53%)' }}>real profit</span>, not just their gross pay.
           </h1>
           <p className="text-base sm:text-lg max-w-2xl mx-auto leading-relaxed" style={{ color: 'hsl(220, 10%, 60%)' }}>
-            Haul Tracker Pro is a mobile-first trucking profit tracking platform built for owner-operators, lease drivers, and 1099 truck drivers who need to track loads, fuel, expenses, deadhead miles, RPM, net profit, reports, and contract-related details in one place.
+            HaulTrackerPro is a mobile-first trucking profit tracking platform built for owner-operators, lease drivers, and 1099 truck drivers who need to track loads, fuel, expenses, deadhead miles, RPM, net profit, reports, and contract-related details in one place.
           </p>
         </section>
 
         {/* Why it exists */}
         <section className="space-y-4">
-          <h2 className="text-2xl sm:text-3xl font-black tracking-tight" style={{ color: 'hsl(0, 0%, 100%)' }}>Why Haul Tracker Pro exists</h2>
+          <h2 className="text-2xl sm:text-3xl font-black tracking-tight" style={{ color: 'hsl(0, 0%, 100%)' }}>Why HaulTrackerPro exists</h2>
           <p className="leading-relaxed" style={{ color: 'hsl(220, 10%, 65%)' }}>
-            Truck drivers often see gross pay, but not true profit. Haul Tracker Pro was built to help drivers understand what they actually keep after fuel, deadhead, expenses, deductions, short pays, and unpaid loads.
+            Truck drivers often see gross pay, but not true profit. HaulTrackerPro was built to help drivers understand what they actually keep after fuel, deadhead, expenses, deductions, short pays, and unpaid loads.
           </p>
           <p className="leading-relaxed" style={{ color: 'hsl(220, 10%, 65%)' }}>
-            Haul Tracker Pro was built from real trucking pain points: loads that look good on paper, fuel costs that eat into profit, deadhead miles that get ignored, and paperwork that becomes hard to organize at tax time. The goal is simple — give drivers a clear, honest view of their business so they can make better decisions before, during, and after each load.
+            HaulTrackerPro was built from real trucking pain points: loads that look good on paper, fuel costs that eat into profit, deadhead miles that get ignored, and paperwork that becomes hard to organize at tax time. The goal is simple — give drivers a clear, honest view of their business so they can make better decisions before, during, and after each load.
           </p>
         </section>
 
@@ -94,7 +94,7 @@ export default function About() {
 
         {/* What it tracks */}
         <section className="space-y-6">
-          <h2 className="text-2xl sm:text-3xl font-black tracking-tight" style={{ color: 'hsl(0, 0%, 100%)' }}>What Haul Tracker Pro helps you track</h2>
+          <h2 className="text-2xl sm:text-3xl font-black tracking-tight" style={{ color: 'hsl(0, 0%, 100%)' }}>What HaulTrackerPro helps you track</h2>
           <div className="grid sm:grid-cols-2 gap-x-6 gap-y-2">
             {[
               'Load revenue',
@@ -129,9 +129,9 @@ export default function About() {
             <h2 className="text-xl sm:text-2xl font-black tracking-tight" style={{ color: 'hsl(0, 0%, 100%)' }}>Trust &amp; disclaimers</h2>
           </div>
           <ul className="space-y-2 text-sm leading-relaxed" style={{ color: 'hsl(220, 10%, 65%)' }}>
-            <li>• Haul Tracker Pro is not tax advice.</li>
-            <li>• Haul Tracker Pro is not legal advice.</li>
-            <li>• Haul Tracker Pro is not financial advice.</li>
+            <li>• HaulTrackerPro is not tax advice.</li>
+            <li>• HaulTrackerPro is not legal advice.</li>
+            <li>• HaulTrackerPro is not financial advice.</li>
             <li>• Drivers should confirm tax, legal, and financial questions with qualified professionals.</li>
             <li>• The platform is designed for organization, visibility, and decision support — not to guarantee earnings, savings, deductions, or legal outcomes.</li>
           </ul>
@@ -141,7 +141,7 @@ export default function About() {
         <section className="space-y-4 text-center">
           <h2 className="text-2xl sm:text-3xl font-black tracking-tight" style={{ color: 'hsl(0, 0%, 100%)' }}>Get started</h2>
           <div className="flex flex-wrap justify-center gap-3">
-            <Button onClick={() => navigate('/auth')} className="text-sm font-bold rounded-xl gap-2" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(0, 0%, 100%)' }}>
+            <Button onClick={() => navigate('/auth')} className="text-sm font-bold rounded-xl gap-2" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)' }}>
               Start Tracking Free <ArrowRight className="h-4 w-4" />
             </Button>
             <Button variant="outline" onClick={() => navigate('/pricing')} className="text-sm font-semibold rounded-xl" style={{ borderColor: 'hsl(220, 16%, 22%)', color: 'hsl(220, 10%, 70%)', background: 'transparent' }}>

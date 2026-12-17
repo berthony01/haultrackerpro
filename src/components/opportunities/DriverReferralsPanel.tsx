@@ -69,7 +69,7 @@ export function DriverReferralsPanel({ onBack, isPro = true, onUpgrade }: Props)
               <p className="text-sm font-bold text-foreground mb-1">Pro feature</p>
               <p className="text-xs text-muted-foreground">
                 New driver referrals are a Pro feature. Existing referrals remain visible here.
-                Referral bonuses, if offered, are paid externally by recruiters. Haul Tracker Pro
+                Referral bonuses, if offered, are paid externally by recruiters. HaulTrackerPro
                 tracks referral progress only.
               </p>
               {onUpgrade && (

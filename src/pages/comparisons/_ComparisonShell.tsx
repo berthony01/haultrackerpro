@@ -16,7 +16,7 @@ export default function ComparisonShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-2 sm:gap-3">
             <Button variant="ghost" onClick={() => navigate('/resources')} className="text-sm hidden sm:inline-flex" style={{ color: 'hsl(220, 10%, 70%)' }}>Resources</Button>
             <Button variant="ghost" onClick={() => navigate('/pricing')} className="text-sm hidden sm:inline-flex" style={{ color: 'hsl(220, 10%, 70%)' }}>Pricing</Button>
-            <Button onClick={() => navigate('/auth')} className="text-xs sm:text-sm font-bold rounded-xl px-3 sm:px-5" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(0, 0%, 100%)' }}>
+            <Button onClick={() => navigate('/auth')} className="text-xs sm:text-sm font-bold rounded-xl px-3 sm:px-5" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)' }}>
               Start Tracking Free
             </Button>
           </div>
@@ -27,7 +27,7 @@ export default function ComparisonShell({ children }: { children: ReactNode }) {
 
       <footer className="border-t py-8" style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 6%)' }}>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <span className="text-xs" style={{ color: 'hsl(220, 10%, 40%)' }}>© {new Date().getFullYear()} HaulTrackerPro. All rights reserved.</span>
+          <span className="text-xs" style={{ color: 'hsl(220, 10%, 62%)' }}>© {new Date().getFullYear()} HaulTrackerPro. All rights reserved.</span>
           <div className="flex items-center gap-5 flex-wrap justify-center">
             {[
               { label: 'About', href: '/about' },
@@ -91,7 +91,7 @@ export function Disclaimer() {
     <section className="rounded-2xl border p-6" style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(220, 16%, 16%)' }}>
       <h2 className="text-lg font-black mb-2" style={{ color: 'hsl(0, 0%, 100%)' }}>Trust &amp; disclaimers</h2>
       <ul className="space-y-1.5 text-sm leading-relaxed" style={{ color: 'hsl(220, 10%, 65%)' }}>
-        <li>• Haul Tracker Pro is not tax, legal, accounting, or financial advice.</li>
+        <li>• HaulTrackerPro is not tax, legal, accounting, or financial advice.</li>
         <li>• Drivers should confirm tax, legal, and financial questions with qualified professionals.</li>
         <li>• Designed for organization, visibility, and decision support — not to guarantee earnings, savings, deductions, or legal outcomes.</li>
       </ul>

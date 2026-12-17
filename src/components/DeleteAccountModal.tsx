@@ -31,7 +31,7 @@ export function DeleteAccountModal({ open, onOpenChange }: DeleteAccountModalPro
 
       toast.success('Account deleted successfully.');
       await supabase.auth.signOut();
-      window.location.href = '/auth';
+      window.location.href = '/auth?mode=login';
     } catch (err: any) {
       toast.error(err.message || 'Failed to delete account');
     } finally {

@@ -9,11 +9,13 @@ import { useRecruiterStaffPermissions } from '@/hooks/recruiter/useRecruiterStaf
 import { DispatchWorkspace } from '@/components/telegram/DispatchWorkspace';
 import { CompanyDriverConnectionsPanel } from '@/components/dispatch/CompanyDriverConnectionsPanel';
 import SEOHead from '@/components/SEOHead';
+import { AppShell } from '@/components/layout/AppShell';
+import { BrandedLoading } from '@/components/layout/BrandedLoading';
 
 function ScopedDispatch({ recruiterId, companyName, owner }: { recruiterId: string; companyName: string; owner: boolean }) {
   const perms = useRecruiterStaffPermissions(recruiterId);
   const [connectionsOpen, setConnectionsOpen] = useState(false);
-  if (perms.isLoading) return <p role="status">Loading Dispatch permissions…</p>;
+  if (perms.isLoading) return <p role="status" className="premium-card p-5 text-sm text-muted-foreground">Loading Dispatch permissions…</p>;
   if (perms.error || !perms.canViewLoads) return (
     <div role="alert">
       <h1 className="text-2xl font-bold">Dispatch access required</h1>
@@ -25,7 +27,7 @@ function ScopedDispatch({ recruiterId, companyName, owner }: { recruiterId: stri
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-primary">Company workspace</p>
+          <p className="text-sm font-semibold nav-active-label">Company workspace</p>
           <p className="break-words text-xl font-bold">{companyName}</p>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
             The website and Telegram Mini App share assignments and load history.
@@ -39,7 +41,7 @@ function ScopedDispatch({ recruiterId, companyName, owner }: { recruiterId: stri
         )}
       </header>
       {owner && connectionsOpen && <CompanyDriverConnectionsPanel recruiterId={recruiterId} />}
-      <div className="min-w-0 rounded-2xl bg-slate-950 p-3 sm:p-5">
+      <div className="premium-card min-w-0 p-3 sm:p-5">
         <DispatchWorkspace recruiterId={recruiterId} />
       </div>
     </div>
@@ -47,8 +49,8 @@ function ScopedDispatch({ recruiterId, companyName, owner }: { recruiterId: stri
 }
 function OwnerDispatch() {
   const { profile, isLoading } = useRecruiterProfile();
-  if (isLoading) return <p role="status">Loading company…</p>;
-  if (!profile?.id) return <p role="alert">Your company workspace could not be verified.</p>;
+  if (isLoading) return <p role="status" className="premium-card p-5 text-sm text-muted-foreground">Loading company…</p>;
+  if (!profile?.id) return <div role="alert" className="premium-card space-y-3 p-5"><h1 className="text-xl font-bold">Company workspace not verified</h1><p className="text-sm text-muted-foreground">Your company workspace could not be verified. Return to your workspace and check your recruiter setup.</p></div>;
   return <ScopedDispatch key={profile.id} recruiterId={profile.id} companyName={profile.company_name ?? 'Your company'} owner />;
 }
 export default function DispatchDashboard() {
@@ -62,12 +64,12 @@ export default function DispatchDashboard() {
   }, [isLoading, error, recruiterHubAllowed, setViewMode, isActingAsAssistant]);
 
   let content: React.ReactNode;
-  if (access.isLoading || acting.isLoadingManagedDrivers) content = <p role="status">Loading workspace…</p>;
-  else if (access.error || acting.isActingAsAssistant) content = <p role="alert">Dispatch is available in your own authorized company workspace.</p>;
+  if (access.isLoading || acting.isLoadingManagedDrivers) content = <BrandedLoading label="Loading Dispatch workspace" />;
+  else if (access.error || acting.isActingAsAssistant) content = <div role="alert" className="premium-card space-y-2 p-5"><h1 className="text-xl font-bold">Dispatch access required</h1><p className="text-sm text-muted-foreground">Dispatch is available in your own authorized company workspace.</p></div>;
   else if (access.recruiterAccessKind === 'capability' && access.recruiterCapabilityStatus === 'active' && access.recruiterOperationsAllowed) content = <OwnerDispatch key={user?.id} />;
-  else if (access.recruiterCapabilityStatus !== null) content = <p role="alert">Active company access is required. Check your workspace setup.</p>;
-  else if (access.staffLoading) content = <p role="status">Checking team access…</p>;
-  else if (access.staffWorkspaceError) content = <p role="alert">Team access could not be verified.</p>;
+  else if (access.recruiterCapabilityStatus !== null) content = <div role="alert" className="premium-card space-y-2 p-5"><h1 className="text-xl font-bold">Active company access required</h1><p className="text-sm text-muted-foreground">Check your workspace setup, then return to Dispatch.</p></div>;
+  else if (access.staffLoading) content = <p role="status" className="premium-card p-5 text-sm text-muted-foreground">Checking team access…</p>;
+  else if (access.staffWorkspaceError) content = <div role="alert" className="premium-card space-y-2 p-5"><h1 className="text-xl font-bold">Team access not verified</h1><p className="text-sm text-muted-foreground">Team access could not be verified. Try again from your workspace.</p></div>;
   else if (access.staffSelectionRequired) content = (
     <div className="space-y-3">
       <h1 className="text-2xl font-bold">Choose your Dispatch workspace</h1>
@@ -94,12 +96,14 @@ export default function DispatchDashboard() {
   );
 
   return (
-    <main className="mx-auto min-h-screen w-full min-w-0 max-w-5xl space-y-6 px-4 py-6">
+    <AppShell>
+    <main className="mx-auto w-full min-w-0 max-w-5xl space-y-6 px-4 py-6">
       <SEOHead title="Dispatch | HaulTrackerPro" description="Your company Dispatch workspace." path="/dispatch" noindex />
       <Button asChild variant="outline" className="min-h-12">
         <Link to={access.recruiterHubAllowed ? '/dashboard?page=recruiter-access' : '/dashboard'}>Back to workspace</Link>
       </Button>
       {content}
     </main>
+    </AppShell>
   );
 }

@@ -280,16 +280,20 @@ function ErrorFallback({
   if (!isPreview) {
     // Production/user-facing: unchanged copy.
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-6">
+      <div
+        className="min-h-screen flex items-center justify-center p-6"
+        style={{ background: 'hsl(220, 20%, 8%)', color: 'hsl(0, 0%, 100%)' }}
+      >
         <div className="text-center space-y-4 max-w-sm">
-          <div className="text-4xl">⚠️</div>
-          <h1 className="text-lg font-bold text-foreground">Something went wrong</h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-lg font-black tracking-tight">HaulTrackerPro</p>
+          <h1 className="text-lg font-bold">Something went wrong</h1>
+          <p className="text-sm" style={{ color: 'hsl(220, 10%, 68%)' }}>
             An unexpected error occurred. Tap below to reload.
           </p>
           <button
             onClick={onReload}
-            className="px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium"
+            className="min-h-[44px] px-5 py-2 rounded-xl text-sm font-bold"
+            style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)' }}
           >
             Reload App
           </button>

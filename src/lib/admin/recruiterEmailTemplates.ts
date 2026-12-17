@@ -3,7 +3,7 @@
 
 import type { LeaderboardRow } from '@/hooks/admin/useAdminRecruiterLeaderboard';
 
-export const PLATFORM_NAME = 'Haul Tracker Pro';
+export const PLATFORM_NAME = 'HaulTrackerPro';
 export const DASHBOARD_URL = 'https://haultrackerpro.com';
 
 export type RecruiterEmailTemplateKey =

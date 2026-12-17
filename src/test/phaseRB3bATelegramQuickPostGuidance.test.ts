@@ -110,10 +110,10 @@ function makeHarness(options: {
       return "Ready to post an opportunity.\n\nPaste the full job post here as one message. I'll extract the details and show you a review before anything is created.\n\nNothing is posted until you confirm.";
     }
     if (resultCode === "quick_post_created") {
-      return "Draft opportunity created in HaulTracker Pro. Open it to review the details and publish when you're ready.";
+      return "Draft opportunity created in HaulTrackerPro. Open it to review the details and publish when you're ready.";
     }
     if (resultCode === "quick_post_create_blocked") {
-      return "That couldn't be created from here. Open HaulTracker Pro to finish this opportunity.";
+      return "That couldn't be created from here. Open HaulTrackerPro to finish this opportunity.";
     }
     return null;
   };

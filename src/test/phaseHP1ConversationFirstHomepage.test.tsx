@@ -34,7 +34,7 @@ function renderLanding() {
 }
 
 describe('Homepage — audience-first front door with guided driver conversation', () => {
-  it('renders the driver conversation once, below the audience showcase and above secondary sections', () => {
+  it('renders the driver conversation once, right after the hero and above secondary sections', () => {
     renderLanding();
     const hero = screen.getByTestId('landing-hero');
     expect(within(hero).queryByTestId('home-conversation-surface')).not.toBeInTheDocument();
@@ -45,7 +45,7 @@ describe('Homepage — audience-first front door with guided driver conversation
 
     const showcase = screen.getByTestId('hero-audience-paths');
     expect(
-      showcase.compareDocumentPosition(surface) & Node.DOCUMENT_POSITION_FOLLOWING,
+      surface.compareDocumentPosition(showcase) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     const secondary = screen.getByTestId('secondary-tools-section');
     expect(
@@ -78,7 +78,7 @@ describe('Homepage — audience-first front door with guided driver conversation
     expect(send).toBeEnabled();
   });
 
-  it('orders four primary actions within exactly three substantial audience articles before the chat', () => {
+  it('orders four primary actions within exactly three substantial audience articles after the chat', () => {
     renderLanding();
     const paths = screen.getByTestId('hero-audience-paths');
     const ids = Array.from(paths.querySelectorAll('[data-testid^="hero-path-"]')).map((el) =>
@@ -101,8 +101,8 @@ describe('Homepage — audience-first front door with guided driver conversation
     articles.forEach((article, index) => {
       expect(within(article).getAllByRole('heading')).toHaveLength(1);
       expect(article).toHaveTextContent(audienceEyebrows[index]);
-      expect(within(article).getByText('Example workflow')).toBeInTheDocument();
-      expect(article.compareDocumentPosition(chat) & Node.DOCUMENT_POSITION_FOLLOWING)
+      expect(within(article).getByText('How it works')).toBeInTheDocument();
+      expect(chat.compareDocumentPosition(article) & Node.DOCUMENT_POSITION_FOLLOWING)
         .toBeTruthy();
     });
   });
@@ -114,11 +114,10 @@ describe('Homepage — audience-first front door with guided driver conversation
     expect(navigateSpy).not.toHaveBeenCalled();
   });
 
-  it('header primary action focuses the driver conversation, not a generic signup', () => {
+  it('header primary action is Start Free into signup, matching marketing pages', () => {
     renderLanding();
-    fireEvent.click(screen.getByTestId('landing-header-start-talking'));
-    expect(navigateSpy).not.toHaveBeenCalled();
-    expect(LANDING_SRC).not.toMatch(/>Start Free</);
+    fireEvent.click(screen.getByTestId('landing-header-start-free'));
+    expect(navigateSpy).toHaveBeenLastCalledWith('/auth?mode=signup&intent=driver');
   });
 
   it('keeps supporting tools secondary and linked to existing routes', () => {
@@ -158,7 +157,7 @@ describe('Homepage — audience-first front door with guided driver conversation
       }
     }
     // The homepage reuses the existing auth route; it never invents a second identity system.
-    expect(LANDING_SRC).toContain('/auth?intent=driver');
+    expect(LANDING_SRC).toContain('/auth?mode=signup&intent=driver');
     expect(HOME_CONVERSATION_NEXT_PATH).toBe('/dashboard?page=opportunities&view=driver-profile');
   });
 
