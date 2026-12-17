@@ -112,6 +112,7 @@ export default function Landing() {
     { label: 'For Recruiters', href: '/recruiters' },
     { label: 'Assistants & Agencies', href: '/assistants-agencies' },
     { label: 'Resources', href: '/resources' },
+    { label: 'Find Work', href: '/find-work' },
   ];
 
   const mobileNav: Array<{ label: string; kind: 'scroll' | 'link'; href?: string }> = [
@@ -120,6 +121,7 @@ export default function Landing() {
     { label: 'Resources', kind: 'link', href: '/resources' },
     { label: 'For Recruiters', kind: 'link', href: '/recruiters' },
     { label: 'Assistants & Agencies', kind: 'link', href: '/assistants-agencies' },
+    { label: 'Find Work', kind: 'link', href: '/find-work' },
     { label: 'Log In', kind: 'link', href: '/auth' },
   ];
 
@@ -652,7 +654,7 @@ export default function Landing() {
                 { key: 'assistants', icon: Briefcase, label: 'Assistants & Agencies', body: 'Approved support for driver records, within the permissions each driver grants.', href: '/assistants-agencies' },
                 { key: 'parking', icon: MapPin, label: 'Truck Parking', body: 'Save parking spots and notes in your account. Sign-in required.', href: '/parking' },
                 { key: 'calculators', icon: Calculator, label: 'Calculators & Tools', body: 'Estimate load profit, cost per mile and fuel cost before you commit.', href: '/trucking-profit-calculator' },
-                { key: 'reports', icon: BarChart3, label: 'Reports & Taxes', body: 'Weekly closeouts, expense categories and tax planning estimates.', href: '/features' },
+                { key: 'reports', icon: BarChart3, label: 'Reports & Taxes', body: 'Weekly closeouts, expense categories and tax planning estimates.', href: '/features#reports-exports' },
                 { key: 'resources', icon: BookOpen, label: 'Resources', body: 'Practical guides on expenses, contracts, RPM and running a trucking business.', href: '/resources' },
                 { key: 'telegram', icon: Send, label: 'Dispatch & Telegram', body: 'Use Telegram for load updates where a company has authorized you for Dispatch.', href: '/telegram' },
               ].map((s) => (
@@ -774,6 +776,7 @@ export default function Landing() {
                   { label: 'About', href: '/about' },
                   { label: 'Resources', href: '/resources' },
                   { label: 'Help Center', href: '/docs' },
+                  { label: 'Contact', href: '/contact' },
                   { label: 'Legal Center', href: '/legal' },
                   { label: 'Terms', href: '/terms' },
                   { label: 'Privacy', href: '/privacy' },

@@ -21,8 +21,8 @@ const NAV_LINKS: { label: string; href: string }[] = [
   { label: 'Pricing', href: '/pricing' },
   { label: 'For Recruiters', href: '/recruiters' },
   { label: 'Assistants & Agencies', href: '/assistants-agencies' },
-  { label: 'Help', href: '/docs' },
-  { label: 'Legal', href: '/legal' },
+  { label: 'Resources', href: '/resources' },
+  { label: 'Find Work', href: '/find-work' },
 ];
 
 

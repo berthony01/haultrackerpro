@@ -38,6 +38,19 @@ describe("SEO prerender transform", () => {
     expect(html).toContain(route!.description.replace(/&/g, "&amp;"));
   });
 
+  it("sets the plain title tag even when it already carries attributes", () => {
+    // Regression: closeBundle applies the home route first, producing
+    // <title data-rh="true">, then applies each route to that output.
+    // The title replace must match a title tag with attributes, or every
+    // route keeps the generic title in initial HTML.
+    const home = findSeoRoute("/")!;
+    const route = findSeoRoute("/features")!;
+    const html = applySeoRoute(applySeoRoute(INDEX_HTML, home), route);
+    const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1];
+    expect(title).toBe(route.title.replace(/&/g, "&amp;"));
+    expect(count(html, /<title/g)).toBe(1);
+  });
+
   it("normalizes trailing slash and query", () => {
     expect(normalizeSeoPath("/pricing/?utm=x")).toBe("/pricing");
     expect(findSeoRoute("/pricing/")?.path).toBe("/pricing");

@@ -5,6 +5,7 @@ import SEOHead from '@/components/SEOHead';
 import { buildBreadcrumbSchema } from '@/lib/breadcrumbSchema';
 import { useAuth } from '@/hooks/useAuth';
 import MarketingHeader from '@/components/marketing/MarketingHeader';
+import MarketingFooter from '@/components/marketing/MarketingFooter';
 
 
 const AMBER = 'hsl(25, 95%, 53%)';
@@ -273,16 +274,7 @@ export default function AssistantsAgencies() {
         </section>
       </main>
 
-      <footer className="border-t py-8" style={{ borderColor: NAVY_BORDER, background: 'hsl(220, 20%, 6%)' }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs" style={{ color: TEXT_DIM }}>
-          <span>© {new Date().getFullYear()} HaulTrackerPro. All rights reserved.</span>
-          <div className="flex items-center gap-4">
-            <a href="/features" className="hover:underline">Features</a>
-            <a href="/pricing" className="hover:underline">Pricing</a>
-            <a href="/faq" className="hover:underline">FAQ</a>
-          </div>
-        </div>
-      </footer>
+      <MarketingFooter />
     </div>
   );
 }

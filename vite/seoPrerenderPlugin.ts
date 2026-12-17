@@ -64,7 +64,7 @@ function noscriptFor(route: SeoPublicRoute): string {
 
 export function applySeoRoute(html: string, route: SeoPublicRoute): string {
   const canonical = route.path === "/" ? `${SEO_BASE_URL}/` : `${SEO_BASE_URL}${route.path}`;
-  let out = html.replace(/<title>[\s\S]*?<\/title>/i, `<title data-rh="true">${esc(route.title)}</title>`);
+  let out = html.replace(/<title[^>]*>[\s\S]*?<\/title>/i, `<title data-rh="true">${esc(route.title)}</title>`);
   out = setMeta(out, "name", "description", route.description);
   out = setMeta(out, "name", "robots", "index,follow");
   out = setMeta(out, "property", "og:title", route.title);
