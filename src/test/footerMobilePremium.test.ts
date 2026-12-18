@@ -39,7 +39,8 @@ describe('shared footer mobile layout', () => {
     expect(footer).toContain('grid-cols-2');
     expect(footer).toContain('lg:grid-cols-4');
     expect(footer).toContain('rounded-2xl border');
-    expect(footer).toContain('lg:bg-transparent');
+    expect(footer).toContain('items-stretch');
+    expect(footer).toContain('justify-evenly');
   });
 
   it('cannot overflow at 320px and links are real tap targets', () => {

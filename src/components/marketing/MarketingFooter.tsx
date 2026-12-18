@@ -103,12 +103,12 @@ export function MarketingFooter({ onLinkClick }: MarketingFooterProps = {}) {
           {/* Link groups: 2-column panels on phones, plain columns on desktop */}
           <nav
             aria-label="Footer"
-            className="grid min-w-0 grid-cols-2 items-start gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-x-6"
+            className="grid min-w-0 grid-cols-2 items-stretch gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5"
           >
             {COLUMNS.map((col) => (
               <div
                 key={col.title}
-                className="min-w-0 rounded-2xl border bg-[hsl(220,20%,10%)] p-3.5 sm:p-4 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0"
+                className="flex h-full min-w-0 flex-col rounded-2xl border bg-[hsl(220,20%,10%)] p-4 sm:p-5"
                 style={{ borderColor: MARKETING.border }}
               >
                 <p
@@ -122,7 +122,7 @@ export function MarketingFooter({ onLinkClick }: MarketingFooterProps = {}) {
                   />
                   {col.title}
                 </p>
-                <div>
+                <div className="flex flex-1 flex-col justify-evenly">
                   {col.links.map((link) => (
                     <a
                       key={link.href}
