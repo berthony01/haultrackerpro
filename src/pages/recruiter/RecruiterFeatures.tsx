@@ -28,7 +28,7 @@ export default function RecruiterFeatures() {
       </nav>
 
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-10">
-        <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-xs font-medium mb-6" style={{ color: 'hsl(220, 10%, 50%)' }}>
+        <button onClick={() => navigate(-1)} className="flex min-h-[44px] items-center gap-1.5 text-sm font-medium mb-4" style={{ color: 'hsl(220, 10%, 65%)' }}>
           <ArrowLeft className="h-3.5 w-3.5" /> Back
         </button>
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
@@ -96,9 +96,9 @@ export default function RecruiterFeatures() {
       </section>
 
       <footer className="border-t py-8" style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 6%)' }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
           <span className="text-xs" style={{ color: 'hsl(220, 10%, 62%)' }}>© {new Date().getFullYear()} HaulTrackerPro. All rights reserved.</span>
-          <div className="flex items-center gap-5 flex-wrap justify-center">
+          <div className="flex items-center gap-x-5 flex-wrap">
             {[
               { label: 'For Recruiters', href: '/recruiters' },
               { label: 'Recruiter Features', href: '/recruiter/features' },
@@ -111,7 +111,7 @@ export default function RecruiterFeatures() {
               { label: 'Terms', href: '/terms' },
               { label: 'Privacy', href: '/privacy' },
             ].map(link => (
-              <a key={link.href} href={link.href} className="text-xs font-medium hover:underline" style={{ color: 'hsl(220, 10%, 50%)' }}>{link.label}</a>
+              <a key={link.href} href={link.href} className="inline-flex min-h-[44px] items-center text-sm font-medium hover:underline" style={{ color: 'hsl(220, 10%, 65%)' }}>{link.label}</a>
             ))}
           </div>
         </div>

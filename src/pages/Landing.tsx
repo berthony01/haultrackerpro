@@ -1,7 +1,5 @@
 import {
   ArrowRight,
-  TrendingUp,
-  Shield,
   Truck,
   Users,
   Briefcase,
@@ -30,6 +28,7 @@ import { saveIntakeSnapshot, type IntakeAnswers } from '@/lib/home/conversationI
 import SEOHead from '@/components/SEOHead';
 import { trackStarterKitCTAClicked } from '@/lib/analytics';
 import { MARKETING } from '@/lib/marketingTokens';
+import { MarketingFooter } from '@/components/marketing/MarketingFooter';
 
 const NAVY_BG = MARKETING.bg;
 const NAVY_SURFACE = 'hsl(220, 20%, 11%)';
@@ -795,99 +794,12 @@ export default function Landing() {
         </section>
       </main>
 
-      {/* FOOTER */}
-      <footer
-        className="border-t py-10"
-        style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 6%)' }}
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
-          <div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-8">
-            {[
-              {
-                title: 'Product',
-                links: [
-                  { label: 'Features', href: '/features' },
-                  { label: 'Pricing', href: '/pricing' },
-                  { label: 'FAQ', href: '/faq' },
-                ],
-              },
-              {
-                title: 'Drivers',
-                links: [
-                  { label: 'Start Free', href: '/auth?mode=signup' },
-                  { label: 'Find Work', href: '/find-work' },
-                  { label: 'Profit Calculator', href: '/trucking-profit-calculator' },
-                  { label: 'Cost Per Mile', href: '/trucking-cost-per-mile' },
-                  { label: 'Tax Deductions', href: '/truck-driver-tax-deductions' },
-                  { label: 'Starter Kit', href: '/starter-kit', track: true },
-                ],
-              },
-              {
-                title: 'Recruiters',
-                links: [
-                  { label: 'For Recruiters', href: '/recruiters' },
-                  { label: 'Recruiter Features', href: '/recruiter/features' },
-                  { label: 'Recruiter FAQ', href: '/recruiter/faq' },
-                  { label: 'Recruiter Guide', href: '/recruiter/guide' },
-                  { label: 'Assistants & Agencies', href: '/assistants-agencies' },
-                ],
-              },
-              {
-                title: 'Company',
-                links: [
-                  { label: 'About', href: '/about' },
-                  { label: 'Resources', href: '/resources' },
-                  { label: 'Help Center', href: '/docs' },
-                  { label: 'Contact', href: '/contact' },
-                  { label: 'Legal Center', href: '/legal' },
-                  { label: 'Terms', href: '/terms' },
-                  { label: 'Privacy', href: '/privacy' },
-                ],
-              },
-
-            ].map((col) => (
-              <div key={col.title}>
-                <p
-                  className="text-xs font-bold uppercase tracking-wider mb-3"
-                  style={{ color: TEXT_DIM }}
-                >
-                  {col.title}
-                </p>
-                <div className="space-y-1.5">
-                  {col.links.map((link) => (
-                    <a
-                      key={link.href}
-                      href={link.href}
-                      onClick={() => {
-                        if ((link as { track?: boolean }).track) trackStarterKitCTAClicked('footer');
-                      }}
-                      className="flex min-h-[40px] items-center rounded text-sm text-sidebar-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    >
-                      {link.label}
-                    </a>
-                  ))}
-                </div>
-              </div>
-            ))}
-            </div>
-          </div>
-          <div
-            className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t"
-            style={{ borderColor: 'hsl(220, 16%, 14%)' }}
-          >
-            <div className="flex items-center gap-2">
-              <Shield className="h-4 w-4" style={{ color: TEXT_DIM }} />
-              <span className="text-xs" style={{ color: TEXT_DIM }}>
-                © {new Date().getFullYear()} HaulTrackerPro. All rights reserved.
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5 text-[11px]" style={{ color: TEXT_DIM }}>
-              <TrendingUp className="h-3 w-3" /> Tracking tools only — always verify financial and tax information.
-            </div>
-          </div>
-        </div>
-      </footer>
+      {/* FOOTER: shared premium footer, same as every marketing page */}
+      <MarketingFooter
+        onLinkClick={(href) => {
+          if (href === '/starter-kit') trackStarterKitCTAClicked('footer');
+        }}
+      />
     </div>
   );
 }
