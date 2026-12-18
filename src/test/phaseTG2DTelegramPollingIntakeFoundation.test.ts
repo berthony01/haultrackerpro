@@ -893,6 +893,9 @@ describe("TG-2D edge function shell", () => {
       // TG-G1C staged (compile-time gated OFF): dispatch intake/review.
       "telegram_process_dispatch_group_update",
       "telegram_process_dispatch_review_action",
+      // Drop-load-in-group (Bert approved Dec 17, 2026): intake + review action.
+      "telegram_process_drop_load_action",
+      "telegram_process_drop_load_update",
       "telegram_process_menu_update",
       "telegram_process_quick_post_action_update",
       "telegram_process_quick_post_command_update",

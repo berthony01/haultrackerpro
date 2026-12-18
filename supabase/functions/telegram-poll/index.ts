@@ -53,6 +53,7 @@ import type {
   DispatchReviewAction,
 } from "../_shared/telegram-dispatch-group-review.ts";
 import type { DispatchTargetStatus } from "../_shared/telegram-dispatch-group-proposals.ts";
+import type { DropLoadAction, ParsedDropLoad } from "../_shared/telegram-drop-load.ts";
 
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/telegram";
@@ -733,6 +734,77 @@ function buildLedger(supabase: RpcClient, pilotOnly = false): TelegramPollLedger
       });
       if (error) throw new Error(boundedRpcErrorCode(error));
       return unwrapTerminal(data);
+    },
+    // Drop-load intake. The DB derives the driver from the group binding and
+    // stores only the structured parser fields; no load is created here.
+    async processDropLoadUpdate(input: {
+      leaseToken: string;
+      updateId: number;
+      payloadHash: string;
+      telegramUserId: number;
+      telegramChatId: number;
+      chatType: string;
+      messageId: number | null;
+      explicitCommand: boolean;
+      parsed: ParsedDropLoad;
+    }): Promise<TelegramTerminalResult> {
+      const { data, error } = await supabase.rpc("telegram_process_drop_load_update", {
+_lease_token: input.leaseToken,
+        _update_id: input.updateId,
+        _payload_hash: input.payloadHash,
+        _telegram_user_id: input.telegramUserId,
+        _telegram_chat_id: input.telegramChatId,
+        _chat_type: input.chatType,
+        _message_id: input.messageId,
+        _explicit_command: input.explicitCommand,
+        _parsed: input.parsed,
+      });
+      if (error) throw new Error(boundedRpcErrorCode(error));
+      const row = (Array.isArray(data) ? data[0] : data) as
+        | { is_new?: boolean; result_code?: string; proposal_id?: unknown;
+            driver_name?: unknown; parsed?: unknown }
+        | null;
+      return {
+        isNew: row?.is_new === true,
+        resultCode: (row?.result_code ?? "") as TelegramResultCode,
+        dropLoadProposalId: typeof row?.proposal_id === "string" ? row.proposal_id : null,
+        dropLoadDriverName: typeof row?.driver_name === "string" ? row.driver_name : null,
+        dropLoadParsed: row?.parsed && typeof row.parsed === "object"
+          ? row.parsed as ParsedDropLoad : input.parsed,
+      };
+    },
+    // Drop-load Confirm/Edit/Cancel. The DB re-checks linked reviewer,
+    // loads_dispatch permission, binding, expiry and duplicates, and owns
+    // canonical load creation on confirm.
+    async processDropLoadActionUpdate(input: {
+      leaseToken: string;
+      updateId: number;
+      payloadHash: string;
+      telegramUserId: number;
+      telegramChatId: number;
+      chatType: string;
+      action: DropLoadAction | null;
+      proposalId: string | null;
+    }): Promise<TelegramTerminalResult> {
+      const { data, error } = await supabase.rpc("telegram_process_drop_load_action", {
+_lease_token: input.leaseToken,
+        _update_id: input.updateId,
+        _payload_hash: input.payloadHash,
+        _telegram_user_id: input.telegramUserId,
+        _telegram_chat_id: input.telegramChatId,
+        _chat_type: input.chatType,
+        _action: input.action,
+        _proposal_id: input.proposalId,
+      });
+      if (error) throw new Error(boundedRpcErrorCode(error));
+      const row = (Array.isArray(data) ? data[0] : data) as
+        | { is_new?: boolean; result_code?: string; load_reference?: unknown }
+        | null;
+      return {
+        isNew: row?.is_new === true,
+        resultCode: (row?.result_code ?? "") as TelegramResultCode,
+        dropLoadReference: typeof row?.load_reference === "string" ? row.load_reference : null,
+      };
     },
     async processQuickPostActionUpdate(input: {
       leaseToken: string;
