@@ -267,10 +267,15 @@ export function ReportsView({
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <Button variant="outline" className="h-11 rounded-xl gap-2 font-bold" onClick={() => handleDownload('pdf')} disabled={!exportsAllowed || !aggregation || aggregation.isEmpty}>
             {!exportsAllowed && <Lock className="h-3.5 w-3.5" />}
             <FileDown className="h-4 w-4" /> Download PDF
+          </Button>
+          <Button asChild variant="outline" className="h-11 rounded-xl gap-2 font-bold">
+            <a href={`mailto:?subject=${encodeURIComponent('My HaulTrackerPro report')}&body=${encodeURIComponent('My report summary is in HaulTrackerPro Reports. Download the PDF or CSV there and attach it to this email for your records. No financial data is included in this email link.')}`}>
+              Email myself
+            </a>
           </Button>
           <Button variant="outline" className="h-11 rounded-xl gap-2 font-bold" onClick={() => handleDownload('csv')} disabled={!csvExportsAllowed || !aggregation || aggregation.isEmpty}>
             {!csvExportsAllowed && <Lock className="h-3.5 w-3.5" />}

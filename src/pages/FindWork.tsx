@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
@@ -32,6 +32,19 @@ export default function FindWork() {
   const [params] = useSearchParams();
   const conversationRef = useRef<HTMLDivElement | null>(null);
   const managingCard = params.get('task') === 'job-search-card';
+  // Job-share attribution: remember source + sharer for this job so the
+  // application/referral chain can credit the right person. No private data.
+  useEffect(() => {
+    const job = params.get('job');
+    if (!job) return;
+    try {
+      localStorage.setItem(`htp-job-share:${job}`, JSON.stringify({
+        source: params.get('utm_source') ?? 'direct',
+        ref: params.get('ref'),
+        at: new Date().toISOString(),
+      }));
+    } catch { /* storage unavailable */ }
+  }, [params]);
   return (
     <AppShell><main className="px-4 py-10">
       <div className="mx-auto w-full max-w-5xl">
