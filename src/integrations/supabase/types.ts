@@ -3704,7 +3704,10 @@ export type Database = {
           email_enabled: boolean
           id: string
           in_app_enabled: boolean
+          job_match_events: boolean
+          load_events: boolean
           recruiter_status_events: boolean
+          settlement_events: boolean
           telegram_enabled: boolean
           updated_at: string
           user_id: string
@@ -3721,7 +3724,10 @@ export type Database = {
           email_enabled?: boolean
           id?: string
           in_app_enabled?: boolean
+          job_match_events?: boolean
+          load_events?: boolean
           recruiter_status_events?: boolean
+          settlement_events?: boolean
           telegram_enabled?: boolean
           updated_at?: string
           user_id: string
@@ -3737,7 +3743,10 @@ export type Database = {
           email_enabled?: boolean
           id?: string
           in_app_enabled?: boolean
+          job_match_events?: boolean
+          load_events?: boolean
           recruiter_status_events?: boolean
+          settlement_events?: boolean
           telegram_enabled?: boolean
           updated_at?: string
           user_id?: string
@@ -4065,6 +4074,39 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      opportunity_application_status_history: {
+        Row: {
+          application_id: string
+          changed_at: string
+          changed_by: string | null
+          id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          changed_at?: string
+          changed_by?: string | null
+          id?: string
+          status: string
+        }
+        Update: {
+          application_id?: string
+          changed_at?: string
+          changed_by?: string | null
+          id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_application_status_history_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "opportunity_applications"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       opportunity_applications: {
         Row: {
@@ -4562,6 +4604,37 @@ export type Database = {
           id?: string
           used_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      plan_pause_events: {
+        Row: {
+          created_at: string
+          id: string
+          paused_count: number
+          plan_limit: number
+          recruiter_id: string
+          skipped_count: number
+          skipped_opportunity_ids: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          paused_count?: number
+          plan_limit: number
+          recruiter_id: string
+          skipped_count?: number
+          skipped_opportunity_ids?: string[]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          paused_count?: number
+          plan_limit?: number
+          recruiter_id?: string
+          skipped_count?: number
+          skipped_opportunity_ids?: string[]
         }
         Relationships: []
       }
@@ -7636,6 +7709,7 @@ export type Database = {
       }
       create_driver_referral_safe: {
         Args: {
+          _consent_confirmed?: boolean
           _opportunity_id: string
           _recruiter_id: string
           _referred_driver_email?: string
@@ -8987,6 +9061,10 @@ export type Database = {
       list_telegram_dispatch_groups: {
         Args: { _recruiter_id: string }
         Returns: Json
+      }
+      locked_batch_b1_can_dispatch: {
+        Args: { _recruiter_id: string }
+        Returns: boolean
       }
       locked_batch_b1_can_view_dispatch: {
         Args: { _recruiter_id: string }
