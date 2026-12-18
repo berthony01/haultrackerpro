@@ -527,6 +527,28 @@ export type Database = {
           },
         ]
       }
+      ai_budget_config: {
+        Row: {
+          alert_threshold_pct: number
+          id: number
+          monthly_call_ceiling: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          alert_threshold_pct?: number
+          id: number
+          monthly_call_ceiling?: number
+          updated_at?: string
+        }
+        Update: {
+          alert_threshold_pct?: number
+          id?: number
+          monthly_call_ceiling?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       ai_insights: {
         Row: {
           content: string
@@ -558,6 +580,49 @@ export type Database = {
           insight_type?: string
           user_id?: string
           week_start?: string | null
+        }
+        Relationships: []
+      }
+      ai_usage: {
+        Row: {
+          created_at: string
+          feature: string
+          finalized_at: string | null
+          id: string
+          idempotency_key: string | null
+          input_chars: number
+          model: string | null
+          status: string
+          usage_day: string
+          user_id: string
+          workspace_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          feature: string
+          finalized_at?: string | null
+          id?: string
+          idempotency_key?: string | null
+          input_chars?: number
+          model?: string | null
+          status?: string
+          usage_day?: string
+          user_id: string
+          workspace_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          feature?: string
+          finalized_at?: string | null
+          id?: string
+          idempotency_key?: string | null
+          input_chars?: number
+          model?: string | null
+          status?: string
+          usage_day?: string
+          user_id?: string
+          workspace_id?: string | null
         }
         Relationships: []
       }
@@ -6088,6 +6153,22 @@ export type Database = {
         Args: { _agency_id: string }
         Returns: boolean
       }
+      ai_finalize_usage: {
+        Args: { _status: string; _usage_id: string }
+        Returns: boolean
+      }
+      ai_reserve_usage: {
+        Args: {
+          _daily_cap: number
+          _feature: string
+          _idempotency_key?: string
+          _input_chars: number
+          _model: string
+          _user_id: string
+          _workspace_id: string
+        }
+        Returns: Json
+      }
       apply_recruiter_intent: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -8081,6 +8162,16 @@ export type Database = {
         Returns: string
       }
       resolve_agency_slug: { Args: { _slug: string }; Returns: string }
+      resolve_recruiter_actor_for_user: {
+        Args: { _user_id: string }
+        Returns: {
+          active_opportunity_count: number
+          can_manage_opportunities: boolean
+          recruiter_id: string
+          role: string
+          workspace_name: string
+        }[]
+      }
       respond_job_search_invitation: {
         Args: { _invitation_id: string; _response: string }
         Returns: Json
