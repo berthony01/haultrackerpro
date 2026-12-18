@@ -1800,6 +1800,73 @@ export type Database = {
           },
         ]
       }
+      dispatch_exception_resolutions: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          load_id: string
+          note: string | null
+          recruiter_id: string
+          resolved_by_user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          load_id: string
+          note?: string | null
+          recruiter_id: string
+          resolved_by_user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          load_id?: string
+          note?: string | null
+          recruiter_id?: string
+          resolved_by_user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dispatch_exception_resolutions_load_id_fkey"
+            columns: ["load_id"]
+            isOneToOne: false
+            referencedRelation: "loads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dispatch_shift_handoffs: {
+        Row: {
+          author_user_id: string
+          created_at: string
+          id: string
+          note: string
+          open_items: string | null
+          recruiter_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_user_id: string
+          created_at?: string
+          id?: string
+          note: string
+          open_items?: string | null
+          recruiter_id: string
+        }
+        Update: {
+          author_user_id?: string
+          created_at?: string
+          id?: string
+          note?: string
+          open_items?: string | null
+          recruiter_id?: string
+        }
+        Relationships: []
+      }
       driver_assistants: {
         Row: {
           accepted_at: string | null
@@ -2649,6 +2716,51 @@ export type Database = {
           },
         ]
       }
+      hire_onboarding_checklists: {
+        Row: {
+          application_id: string
+          created_at: string
+          driver_user_id: string
+          id: string
+          invite_error: string | null
+          invite_status: string | null
+          recruiter_id: string
+          relationship_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          created_at?: string
+          driver_user_id: string
+          id?: string
+          invite_error?: string | null
+          invite_status?: string | null
+          recruiter_id: string
+          relationship_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          application_id?: string
+          created_at?: string
+          driver_user_id?: string
+          id?: string
+          invite_error?: string | null
+          invite_status?: string | null
+          recruiter_id?: string
+          relationship_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hire_onboarding_checklists_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: true
+            referencedRelation: "opportunity_applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lane_stats: {
         Row: {
           avg_days_to_pay: number | null
@@ -2768,6 +2880,69 @@ export type Database = {
         }
         Relationships: []
       }
+      load_accessorials: {
+        Row: {
+          amount: number
+          captured_by_user_id: string
+          carrier_driver_relationship_id: string | null
+          created_at: string
+          decided_at: string | null
+          decided_by_user_id: string | null
+          driver_user_id: string
+          id: string
+          kind: string
+          load_id: string
+          minutes: number | null
+          note: string | null
+          recruiter_id: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          captured_by_user_id: string
+          carrier_driver_relationship_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by_user_id?: string | null
+          driver_user_id: string
+          id?: string
+          kind: string
+          load_id: string
+          minutes?: number | null
+          note?: string | null
+          recruiter_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          captured_by_user_id?: string
+          carrier_driver_relationship_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by_user_id?: string | null
+          driver_user_id?: string
+          id?: string
+          kind?: string
+          load_id?: string
+          minutes?: number | null
+          note?: string | null
+          recruiter_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "load_accessorials_load_id_fkey"
+            columns: ["load_id"]
+            isOneToOne: false
+            referencedRelation: "loads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       load_events: {
         Row: {
           actor_user_id: string | null
@@ -2832,6 +3007,69 @@ export type Database = {
             columns: ["recruiter_id"]
             isOneToOne: false
             referencedRelation: "recruiter_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      load_ratecons: {
+        Row: {
+          carrier_driver_relationship_id: string | null
+          created_at: string
+          driver_user_id: string
+          extracted: NonNullable<Json>
+          file_name: string
+          id: string
+          load_id: string
+          mime_type: string | null
+          recruiter_id: string | null
+          review_status: string
+          reviewed_at: string | null
+          reviewed_by_user_id: string | null
+          size_bytes: number | null
+          storage_path: string
+          uploaded_by_user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          carrier_driver_relationship_id?: string | null
+          created_at?: string
+          driver_user_id: string
+          extracted?: NonNullable<Json>
+          file_name: string
+          id?: string
+          load_id: string
+          mime_type?: string | null
+          recruiter_id?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by_user_id?: string | null
+          size_bytes?: number | null
+          storage_path: string
+          uploaded_by_user_id: string
+        }
+        Update: {
+          carrier_driver_relationship_id?: string | null
+          created_at?: string
+          driver_user_id?: string
+          extracted?: NonNullable<Json>
+          file_name?: string
+          id?: string
+          load_id?: string
+          mime_type?: string | null
+          recruiter_id?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by_user_id?: string | null
+          size_bytes?: number | null
+          storage_path?: string
+          uploaded_by_user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "load_ratecons_load_id_fkey"
+            columns: ["load_id"]
+            isOneToOne: false
+            referencedRelation: "loads"
             referencedColumns: ["id"]
           },
         ]
@@ -2915,6 +3153,9 @@ export type Database = {
           deadhead_pay_status: string | null
           deadhead_rate_per_mile: number | null
           detention_fee: number
+          driver_responded_at: string | null
+          driver_response_note: string | null
+          driver_response_status: string | null
           dropoff_date: string | null
           dropoff_location: string
           estimated_pay: number | null
@@ -2967,6 +3208,9 @@ export type Database = {
           deadhead_pay_status?: string | null
           deadhead_rate_per_mile?: number | null
           detention_fee?: number
+          driver_responded_at?: string | null
+          driver_response_note?: string | null
+          driver_response_status?: string | null
           dropoff_date?: string | null
           dropoff_location: string
           estimated_pay?: number | null
@@ -3018,6 +3262,9 @@ export type Database = {
           deadhead_pay_status?: string | null
           deadhead_rate_per_mile?: number | null
           detention_fee?: number
+          driver_responded_at?: string | null
+          driver_response_note?: string | null
+          driver_response_status?: string | null
           dropoff_date?: string | null
           dropoff_location?: string
           estimated_pay?: number | null
@@ -3242,12 +3489,15 @@ export type Database = {
           admin_review_status: string
           benefits: string | null
           canonical_version: number | null
+          carrier_dot_number: string | null
+          carrier_mc_number: string | null
           company_name: string
           cpm: number | null
           created_at: string
           deadhead_paid: boolean | null
           description: string | null
           detention_pay: string | null
+          dot_mc_verification_status: string | null
           driver_type: string | null
           employment_model: string | null
           equipment_year: string | null
@@ -3259,6 +3509,7 @@ export type Database = {
           estimated_loaded_miles: number | null
           estimated_weekly_gross: number | null
           estimated_weekly_miles: number | null
+          expires_at: string | null
           featured: boolean
           flat_weekly_pay: number | null
           forced_dispatch: boolean | null
@@ -3270,6 +3521,7 @@ export type Database = {
           id: string
           insurance_deduction_frequency: string | null
           insurance_deductions: number | null
+          last_confirmed_at: string | null
           layover_pay: string | null
           lease_payment: number | null
           lease_payment_frequency: string | null
@@ -3312,12 +3564,15 @@ export type Database = {
           admin_review_status?: string
           benefits?: string | null
           canonical_version?: number | null
+          carrier_dot_number?: string | null
+          carrier_mc_number?: string | null
           company_name: string
           cpm?: number | null
           created_at?: string
           deadhead_paid?: boolean | null
           description?: string | null
           detention_pay?: string | null
+          dot_mc_verification_status?: string | null
           driver_type?: string | null
           employment_model?: string | null
           equipment_year?: string | null
@@ -3329,6 +3584,7 @@ export type Database = {
           estimated_loaded_miles?: number | null
           estimated_weekly_gross?: number | null
           estimated_weekly_miles?: number | null
+          expires_at?: string | null
           featured?: boolean
           flat_weekly_pay?: number | null
           forced_dispatch?: boolean | null
@@ -3340,6 +3596,7 @@ export type Database = {
           id?: string
           insurance_deduction_frequency?: string | null
           insurance_deductions?: number | null
+          last_confirmed_at?: string | null
           layover_pay?: string | null
           lease_payment?: number | null
           lease_payment_frequency?: string | null
@@ -3380,12 +3637,15 @@ export type Database = {
           admin_review_status?: string
           benefits?: string | null
           canonical_version?: number | null
+          carrier_dot_number?: string | null
+          carrier_mc_number?: string | null
           company_name?: string
           cpm?: number | null
           created_at?: string
           deadhead_paid?: boolean | null
           description?: string | null
           detention_pay?: string | null
+          dot_mc_verification_status?: string | null
           driver_type?: string | null
           employment_model?: string | null
           equipment_year?: string | null
@@ -3397,6 +3657,7 @@ export type Database = {
           estimated_loaded_miles?: number | null
           estimated_weekly_gross?: number | null
           estimated_weekly_miles?: number | null
+          expires_at?: string | null
           featured?: boolean
           flat_weekly_pay?: number | null
           forced_dispatch?: boolean | null
@@ -3408,6 +3669,7 @@ export type Database = {
           id?: string
           insurance_deduction_frequency?: string | null
           insurance_deductions?: number | null
+          last_confirmed_at?: string | null
           layover_pay?: string | null
           lease_payment?: number | null
           lease_payment_frequency?: string | null
@@ -4490,6 +4752,10 @@ export type Database = {
           company_website: string | null
           created_at: string
           dispatch_week_start_day: string
+          dot_mc_checked_by: string | null
+          dot_mc_verification_note: string | null
+          dot_mc_verification_status: string
+          dot_mc_verified_at: string | null
           dot_number: string | null
           driver_types_hired: string[]
           equipment_types: string[]
@@ -4523,6 +4789,10 @@ export type Database = {
           company_website?: string | null
           created_at?: string
           dispatch_week_start_day?: string
+          dot_mc_checked_by?: string | null
+          dot_mc_verification_note?: string | null
+          dot_mc_verification_status?: string
+          dot_mc_verified_at?: string | null
           dot_number?: string | null
           driver_types_hired?: string[]
           equipment_types?: string[]
@@ -4555,6 +4825,10 @@ export type Database = {
           company_website?: string | null
           created_at?: string
           dispatch_week_start_day?: string
+          dot_mc_checked_by?: string | null
+          dot_mc_verification_note?: string | null
+          dot_mc_verification_status?: string
+          dot_mc_verified_at?: string | null
           dot_number?: string | null
           driver_types_hired?: string[]
           equipment_types?: string[]
@@ -4622,6 +4896,45 @@ export type Database = {
             columns: ["recruiter_id"]
             isOneToOne: true
             referencedRelation: "recruiter_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recruiter_reviews: {
+        Row: {
+          application_id: string
+          body: string
+          created_at: string
+          driver_user_id: string
+          id: string
+          rating: number
+          recruiter_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          body: string
+          created_at?: string
+          driver_user_id: string
+          id?: string
+          rating: number
+          recruiter_id: string
+        }
+        Update: {
+          application_id?: string
+          body?: string
+          created_at?: string
+          driver_user_id?: string
+          id?: string
+          rating?: number
+          recruiter_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recruiter_reviews_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: true
+            referencedRelation: "opportunity_applications"
             referencedColumns: ["id"]
           },
         ]
@@ -6214,6 +6527,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["user_capability_status"]
       }
+      admin_set_dot_mc_verification: {
+        Args: { _note?: string; _recruiter_id: string; _status: string }
+        Returns: Json
+      }
       agency_team_occupied_seats: {
         Args: { _agency_id: string }
         Returns: number
@@ -6370,6 +6687,19 @@ export type Database = {
       }
       assistant_thread_context: { Args: { _thread_id: string }; Returns: Json }
       assistant_thread_live: { Args: { _thread_id: string }; Returns: boolean }
+      attach_load_ratecon: {
+        Args: {
+          _confirmed?: boolean
+          _extracted?: Json
+          _file_name: string
+          _load_id: string
+          _mime_type?: string
+          _recruiter_id: string
+          _size_bytes?: number
+          _storage_path: string
+        }
+        Returns: Json
+      }
       award_load_points: {
         Args: { _load_id: string }
         Returns: {
@@ -6484,6 +6814,17 @@ export type Database = {
       canonical_load_operating_miles: {
         Args: { _deadhead: number; _loaded: number; _stored_total: number }
         Returns: number
+      }
+      capture_load_accessorial: {
+        Args: {
+          _amount?: number
+          _kind: string
+          _load_id: string
+          _minutes?: number
+          _note?: string
+          _recruiter_id: string
+        }
+        Returns: Json
       }
       claim_business_checkout: {
         Args: {
@@ -6874,6 +7215,14 @@ export type Database = {
         }
         Returns: boolean
       }
+      decide_load_accessorial: {
+        Args: {
+          _accessorial_id: string
+          _approve: boolean
+          _recruiter_id: string
+        }
+        Returns: Json
+      }
       decline_conversation_thread: {
         Args: { _thread_id: string }
         Returns: string
@@ -6893,6 +7242,10 @@ export type Database = {
       disable_owner_qa_persona: {
         Args: Record<PropertyKey, never>
         Returns: boolean
+      }
+      dispatch_add_handoff: {
+        Args: { _note: string; _open_items?: string; _recruiter_id: string }
+        Returns: Json
       }
       dispatch_create_driver_load: {
         Args: {
@@ -6933,6 +7286,9 @@ export type Database = {
           deadhead_pay_status: string | null
           deadhead_rate_per_mile: number | null
           detention_fee: number
+          driver_responded_at: string | null
+          driver_response_note: string | null
+          driver_response_status: string | null
           dropoff_date: string | null
           dropoff_location: string
           estimated_pay: number | null
@@ -7020,6 +7376,25 @@ export type Database = {
         }
         Returns: Json
       }
+      dispatch_ops_board: { Args: { _recruiter_id: string }; Returns: Json }
+      dispatch_resolve_exception: {
+        Args: {
+          _kind: string
+          _load_id: string
+          _note?: string
+          _recruiter_id: string
+        }
+        Returns: Json
+      }
+      dispatch_settlement_packet: {
+        Args: {
+          _from: string
+          _recruiter_id: string
+          _relationship_id: string
+          _to: string
+        }
+        Returns: Json
+      }
       dispatch_update_driver_load_status: {
         Args: {
           _driver_user_id: string
@@ -7044,6 +7419,9 @@ export type Database = {
           deadhead_pay_status: string | null
           deadhead_rate_per_mile: number | null
           detention_fee: number
+          driver_responded_at: string | null
+          driver_response_note: string | null
+          driver_response_status: string | null
           dropoff_date: string | null
           dropoff_location: string
           estimated_pay: number | null
@@ -7124,6 +7502,10 @@ export type Database = {
           _offset?: number
           _to?: string
         }
+        Returns: Json
+      }
+      driver_respond_to_load: {
+        Args: { _accept: boolean; _load_id: string; _note?: string }
         Returns: Json
       }
       driver_respond_to_work_item: {
@@ -7720,12 +8102,15 @@ export type Database = {
           admin_review_status: string
           benefits: string | null
           canonical_version: number | null
+          carrier_dot_number: string | null
+          carrier_mc_number: string | null
           company_name: string
           cpm: number | null
           created_at: string
           deadhead_paid: boolean | null
           description: string | null
           detention_pay: string | null
+          dot_mc_verification_status: string | null
           driver_type: string | null
           employment_model: string | null
           equipment_year: string | null
@@ -7737,6 +8122,7 @@ export type Database = {
           estimated_loaded_miles: number | null
           estimated_weekly_gross: number | null
           estimated_weekly_miles: number | null
+          expires_at: string | null
           featured: boolean
           flat_weekly_pay: number | null
           forced_dispatch: boolean | null
@@ -7748,6 +8134,7 @@ export type Database = {
           id: string
           insurance_deduction_frequency: string | null
           insurance_deductions: number | null
+          last_confirmed_at: string | null
           layover_pay: string | null
           lease_payment: number | null
           lease_payment_frequency: string | null
@@ -8008,6 +8395,7 @@ export type Database = {
         Args: { _recruiter_id: string }
         Returns: Json[]
       }
+      list_recruiter_reviews: { Args: { _recruiter_id: string }; Returns: Json }
       list_recruiter_staff_settlement_relationships: {
         Args: { _recruiter_id: string }
         Returns: {
@@ -8036,6 +8424,10 @@ export type Database = {
       list_telegram_dispatch_groups: {
         Args: { _recruiter_id: string }
         Returns: Json
+      }
+      locked_batch_b1_can_view_dispatch: {
+        Args: { _recruiter_id: string }
+        Returns: boolean
       }
       log_assistant_action: {
         Args: {
@@ -8213,6 +8605,10 @@ export type Database = {
         Returns: boolean
       }
       referral_status_rank: { Args: { _s: string }; Returns: number }
+      refresh_hire_onboarding: {
+        Args: { _application_id: string }
+        Returns: Json
+      }
       release_business_checkout_claim: {
         Args: {
           _claim_token: string
@@ -8225,6 +8621,10 @@ export type Database = {
           outcome: string
           reason: string
         }[]
+      }
+      renew_opportunity_listing: {
+        Args: { _opportunity_id: string }
+        Returns: Json
       }
       request_driver_contact: {
         Args: { application_id: string; recruiter_note?: string }
@@ -9054,6 +9454,10 @@ export type Database = {
           result_code: string
         }[]
       }
+      submit_recruiter_review: {
+        Args: { _application_id: string; _body: string; _rating: number }
+        Returns: Json
+      }
       submit_request_info: {
         Args: {
           _contact_sharing_consent: boolean
@@ -9220,6 +9624,9 @@ export type Database = {
           deadhead_pay_status: string | null
           deadhead_rate_per_mile: number | null
           detention_fee: number
+          driver_responded_at: string | null
+          driver_response_note: string | null
+          driver_response_status: string | null
           dropoff_date: string | null
           dropoff_location: string
           estimated_pay: number | null
@@ -9295,6 +9702,9 @@ export type Database = {
           deadhead_pay_status: string | null
           deadhead_rate_per_mile: number | null
           detention_fee: number
+          driver_responded_at: string | null
+          driver_response_note: string | null
+          driver_response_status: string | null
           dropoff_date: string | null
           dropoff_location: string
           estimated_pay: number | null
