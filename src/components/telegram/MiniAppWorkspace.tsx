@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, type MouseEvent } from 'react';
+import { lazy, Suspense, useEffect, useRef, type MouseEvent } from 'react';
 import { BriefcaseBusiness, ClipboardList, Home, MessageSquare, Plus, Settings, Truck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -61,6 +61,10 @@ function WorkspaceFrame({ title, subtitle, children, allowed, ...props }: MiniAp
       <div className="min-w-0"><p className="break-words text-base font-bold">{title}</p><p className="mt-1 text-xs text-muted-foreground">{subtitle}</p></div>
       {allowed.includes('post') && props.view !== 'post' && props.view !== 'dispatch' && <Button size="sm" onClick={() => props.navigate('post')}><Plus className="mr-1 h-4 w-4" />New job</Button>}
     </div>
+    {allowed.includes('dispatch') && allowed.some(view => ['post', 'opportunities', 'applications', 'conversations'].includes(view)) && <div aria-label="Switch workspace" className="grid grid-cols-2 gap-1 rounded-2xl border border-border/60 bg-card p-1">
+      <Button type="button" variant={props.view === 'dispatch' ? 'default' : 'ghost'} aria-pressed={props.view === 'dispatch'} className="min-h-11" onClick={() => props.navigate('dispatch')}><Truck className="mr-2 h-4 w-4" />Dispatch</Button>
+      <Button type="button" variant={props.view !== 'dispatch' ? 'default' : 'ghost'} aria-pressed={props.view !== 'dispatch'} className="min-h-11" onClick={() => props.navigate('opportunities')}><BriefcaseBusiness className="mr-2 h-4 w-4" />Recruiting</Button>
+    </div>}
     {children}
     <MiniAppNavigation view={props.view} allowed={allowed} navigate={props.navigate} />
   </section>;
@@ -91,6 +95,16 @@ function HomeTiles({ allowed, navigate }: { allowed: MiniAppView[]; navigate: Mi
   </section>)}</div>;
 }
 
+function useDispatchFirstLanding(view: MiniAppView, canDispatch: boolean, navigate: MiniAppNavigate) {
+  const landed = useRef(false);
+  useEffect(() => {
+    if (!landed.current && view === 'home' && canDispatch) {
+      landed.current = true;
+      navigate('dispatch');
+    }
+  }, [view, canDispatch, navigate]);
+}
+
 function OwnerWorkspace(props: MiniAppWorkspaceProps) {
   const { user } = useAuth();
   const { profile, isLoading, isSuspended, canPost } = useRecruiterProfile();
@@ -100,6 +114,7 @@ function OwnerWorkspace(props: MiniAppWorkspaceProps) {
   const allowed: MiniAppView[] = ['home', 'post', 'opportunities', 'account', ...(canPost ? ['applications', 'conversations'] as const : [])];
   if (!dispatchPerms.isLoading && !dispatchPerms.error && dispatchPerms.canViewLoads) allowed.push('dispatch');
   const home = () => props.navigate('home');
+  useDispatchFirstLanding(props.view, allowed.includes('dispatch'), props.navigate);
   let content: React.ReactNode;
   if (props.view === 'dispatch') content = dispatchPerms.isLoading ? <MiniAppNotice title="Loading your dispatch permissions…" /> : allowed.includes('dispatch') && profile ? <DispatchWorkspace key={`${user?.id}:${profile.id}`} recruiterId={profile.id} /> : <MiniAppNotice title="Dispatch permission required"><Button variant="outline" onClick={home}>Return home</Button></MiniAppNotice>;
   else if (!allowed.includes(props.view)) content = <MiniAppNotice title="Complete your recruiter profile"><Button onClick={() => props.navigate('account')}>Open company profile</Button></MiniAppNotice>;
@@ -124,6 +139,7 @@ function StaffWorkspace({ workspace, changeWorkspace, ...props }: MiniAppWorkspa
   if (perms.canViewConversations) allowed.push('conversations');
   if (perms.canViewLoads) allowed.push('dispatch');
   const home = () => props.navigate('home');
+  useDispatchFirstLanding(props.view, allowed.includes('dispatch'), props.navigate);
   let content: React.ReactNode;
   if (!allowed.includes(props.view)) content = <MiniAppNotice title="Permission required">This action has not been assigned to you in this workspace. <Button variant="outline" className="mt-3" onClick={home}>Return home</Button></MiniAppNotice>;
   else if (props.view === 'dispatch') content = <DispatchWorkspace key={`${workspace.membershipId}:${workspace.recruiterId}`} recruiterId={workspace.recruiterId} />;

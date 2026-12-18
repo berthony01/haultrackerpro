@@ -73,6 +73,7 @@ export function websitePathForMiniApp(view: MiniAppView): string {
   if (view === 'assistant') return '/assistant';
   if (view === 'inbox') return '/conversations?workspace=driver';
   if (isDriverMiniAppView(view)) return '/dashboard';
+  if (view === 'dispatch') return '/dispatch';
   if (view === 'conversations') return '/conversations?workspace=recruiter';
   if (view === 'post' || view === 'opportunities') return '/dashboard?page=recruiter-access:manager';
   if (view === 'applications') return '/dashboard?page=recruiter-access:applications';
