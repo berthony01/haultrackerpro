@@ -46,7 +46,7 @@ interface AdminSidebarProps {
 
 export function AdminSidebar({ value, onChange, role, email }: AdminSidebarProps) {
   return (
-    <aside className="hidden lg:flex sticky top-0 h-dvh w-64 shrink-0 flex-col gap-4 border-r border-white/5 bg-[#070B14] p-4">
+    <aside className="hidden lg:flex sticky top-0 h-dvh w-64 shrink-0 flex-col gap-4 border-r border-white/5 bg-background p-4">
       <div className="flex items-center gap-2.5 px-1 py-1">
         <div className="rounded-xl bg-gradient-to-br from-primary to-primary/70 p-2 shadow-[0_0_24px_-4px_hsl(var(--primary)/0.6)]">
           <Truck className="h-5 w-5 text-primary-foreground" />

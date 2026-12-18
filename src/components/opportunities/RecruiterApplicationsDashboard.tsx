@@ -355,7 +355,7 @@ export function RecruiterApplicationsDashboard({ onBack }: Props) {
 
               <div className="mb-3">
                 {canUseContractWorkflow ? (
-                  <ContractAttachment applicationId={a.id} role="recruiter" />
+                  <ContractAttachment applicationId={a.id} role="recruiter" driverName={dp?.full_name} />
                 ) : (
                   <div className="rounded-lg border border-border/60 bg-muted/20 p-3 flex items-start gap-2">
                     <FileText className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />

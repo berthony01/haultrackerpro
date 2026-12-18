@@ -23,7 +23,7 @@ export function AdminQuickActions({ onAddAdmin, onManageUsers, onSendEmail, onVi
     { label: 'System Settings', icon: Settings, onClick: onSettings },
   ];
   return (
-    <div className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-4">
+    <div className="rounded-2xl border border-white/[0.06] bg-card p-4">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/60">Quick Actions</p>
         <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary))]" />

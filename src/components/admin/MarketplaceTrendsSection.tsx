@@ -173,7 +173,7 @@ export function MarketplaceTrendsSection({ data }: { data: TrendsData }) {
           Current snapshot · 7d/30d activity windows
         </span>
       </div>
-      <div className="mb-3 flex items-start gap-2 rounded-xl border border-white/[0.06] bg-[#0D111A] px-3 py-2">
+      <div className="mb-3 flex items-start gap-2 rounded-xl border border-white/[0.06] bg-card px-3 py-2">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white/40" />
         <p className="text-[11px] leading-relaxed text-white/60">
           These are <span className="font-semibold text-white/80">activity-window trends</span>, not stored
@@ -192,7 +192,7 @@ export function MarketplaceTrendsSection({ data }: { data: TrendsData }) {
           return (
             <div
               key={c.label}
-              className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-4"
+              className="rounded-2xl border border-white/[0.06] bg-card p-4"
             >
               <div className="mb-2 flex items-center justify-between">
                 <span className="flex items-center gap-2 text-xs text-white/70">
@@ -227,7 +227,7 @@ export function MarketplaceTrendsSection({ data }: { data: TrendsData }) {
 
       {/* Funnel Snapshot + Health Context + Insights */}
       <div className="mt-3 grid gap-3 lg:grid-cols-3">
-        <div className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-4 lg:col-span-2">
+        <div className="rounded-2xl border border-white/[0.06] bg-card p-4 lg:col-span-2">
           <div className="mb-3 flex items-center justify-between">
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">
               Funnel Snapshot (current)
@@ -256,7 +256,7 @@ export function MarketplaceTrendsSection({ data }: { data: TrendsData }) {
         </div>
 
         <div className="space-y-3">
-          <div className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-4">
+          <div className="rounded-2xl border border-white/[0.06] bg-card p-4">
             <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">
               Health Context
             </p>
@@ -301,7 +301,7 @@ export function MarketplaceTrendsSection({ data }: { data: TrendsData }) {
       </div>
 
       {/* Owner Action Insights */}
-      <div className="mt-3 rounded-2xl border border-white/[0.06] bg-[#0D111A] p-4">
+      <div className="mt-3 rounded-2xl border border-white/[0.06] bg-card p-4">
         <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">
           Owner Action Insights
         </p>

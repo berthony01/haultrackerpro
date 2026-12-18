@@ -27,6 +27,8 @@ interface Props {
    * contract Edge Functions remain authoritative.
    */
   canManageRecruiterContract?: boolean;
+  /** Applicant name used in the private send-contract action label. */
+  driverName?: string | null;
 }
 
 
@@ -37,7 +39,7 @@ function StatusBadge({ status }: { status: string | null }) {
   if (!status) {
     return (
       <Badge variant="outline" className="bg-muted text-muted-foreground border-border gap-1">
-        <AlertCircle className="h-3 w-3" /> No contract attached
+        <AlertCircle className="h-3 w-3" /> No contract sent yet
       </Badge>
     );
   }
@@ -195,7 +197,9 @@ export function ContractAttachment({
   applicationId,
   role,
   canManageRecruiterContract = true,
+  driverName,
 }: Props) {
+  const applicantName = driverName?.trim() || 'this applicant';
   // Recruiter-side mutation gate. Drivers are never affected by this flag.
   const recruiterCanManage = role === 'recruiter' && canManageRecruiterContract !== false;
 
@@ -412,10 +416,11 @@ export function ContractAttachment({
       )}
       {role === 'recruiter' && (
         <p className="text-[11px] text-muted-foreground leading-relaxed">
-          Upload an accurate, authorized contract. You can't mark a driver hired until they approve
-          the current contract. If they also sign, HaulTrackerPro stores an in-app signature record
-          (platform record of consent — not a DocuSign-equivalent or qualified electronic signature).
-          Risk review is informational, not legal advice.
+          Private: only {applicantName} can see, review, and sign this contract. It is not added
+          to the public job posting. Upload an accurate, authorized contract. You can't mark a
+          driver hired until they approve the current contract. If they also sign, HaulTrackerPro
+          stores an in-app signature record (platform record of consent — not a DocuSign-equivalent
+          or qualified electronic signature). Risk review is informational, not legal advice.
         </p>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -464,7 +469,7 @@ export function ContractAttachment({
                 ) : (
                   <Upload className="h-4 w-4" />
                 )}
-                {hasContract ? 'Upload New Version' : 'Attach Contract'}
+                {hasContract ? `Send new contract version to ${applicantName}` : `Send contract to ${applicantName}`}
               </Button>
             )}
             {hasContract && (

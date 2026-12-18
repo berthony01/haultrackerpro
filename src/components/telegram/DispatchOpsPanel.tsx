@@ -229,7 +229,7 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
       {review && <div className="space-y-2" aria-label="Rate confirmation extract review">
         {review.fields.length === 0 ? <p className="text-sm">No fields read. Nothing was guessed.</p>
           : review.fields.map(f => <p key={f.label} className="text-sm"><span className="dispatch-caption">{f.label}: </span>{f.value}</p>)}
-        {review.warnings.map(w => <p key={w} className="text-sm text-amber-200">{w}</p>)}
+        {review.warnings.map(w => <p key={w} className="text-sm text-[hsl(var(--warning))]">{w}</p>)}
         <Button className="dispatch-primary w-full" disabled={busy || !rateconFile || !selectedLoad}
           onClick={() => void attachRatecon()}>Confirm reviewed fields and attach file</Button>
         {!rateconFile && <p className="dispatch-caption">Choose the file above to attach it. Pasted text alone is review only.</p>}
@@ -240,7 +240,7 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
       {(data?.handoffs ?? []).map(h => <div key={h.id} className="text-sm">
         <p className="dispatch-caption">{new Date(h.created_at).toLocaleString()}</p>
         <p className="whitespace-pre-wrap">{h.note}</p>
-        {h.open_items && <p className="whitespace-pre-wrap text-slate-300">Open: {h.open_items}</p>}
+        {h.open_items && <p className="whitespace-pre-wrap text-muted-foreground">Open: {h.open_items}</p>}
       </div>)}
       <div className="space-y-2"><Label className="dispatch-label" htmlFor="ops-handoff">Handoff note for the next dispatcher</Label>
         <textarea id="ops-handoff" className="dispatch-field min-h-20 w-full rounded-md border px-3 py-2"
