@@ -31,7 +31,7 @@ beforeEach(() => {
     staffLoading: false, staffWorkspaceError: null, staffSelectionRequired: false, staffWorkspaces: [], selectedStaffWorkspace: null, setViewMode: vi.fn(), selectStaffWorkspace: vi.fn(), clearStaffWorkspaceSelection: vi.fn() };
   h.acting = { isActingAsAssistant: false, isLoadingManagedDrivers: false, managedDrivers: [], actingDriver: null, permissions: {}, beginActingAs: vi.fn(), exitActingAs: vi.fn() };
   h.profile = { profile: { id: 'recruiter-qa', user_id: uid, company_name: 'Synthetic QA Carrier' }, isLoading: false, isSuspended: false, canPost: true };
-  h.perms = { isLoading: false, error: null, canViewOpportunities: true, canCreateOpportunities: true, canViewApplications: true, canManageApplicationStatus: false, canRequestApplicationContact: false, canViewConversations: true, canReplyConversations: false };
+  h.perms = { isLoading: false, error: null, canViewLoads: true, canViewOpportunities: true, canCreateOpportunities: true, canViewApplications: true, canManageApplicationStatus: false, canRequestApplicationContact: false, canViewConversations: true, canReplyConversations: false };
 });
 
 const open = (view: MiniAppView = 'home', selectedThread: string | null = null) => render(<MiniAppWorkspace view={view} thread={selectedThread} navigate={h.navigate} />);
@@ -48,6 +48,25 @@ describe('Mini App workspace permissions', () => {
   });
   it('does not mount Dispatch without explicit load-view access', () => {
     staff(); h.perms.canViewLoads=false;open('dispatch');expect(h.dispatch).not.toHaveBeenCalled();
+  });
+
+  it('labels owner combined Dispatch and Recruiting access clearly', () => {
+    open();
+    expect(screen.getByRole('heading', { name: 'Owner workspace' })).toBeInTheDocument();
+    expect(screen.getByText(/Owner access: Dispatch \+ Recruiting/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Dispatch Connected drivers/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Dispatch' })).toBeInTheDocument();
+  });
+  it('dispatcher-only staff see Dispatch door and no recruiting doors', () => {
+    staff(); h.perms.canViewLoads = true; h.perms.canViewOpportunities = false; h.perms.canCreateOpportunities = false;
+    h.perms.canViewApplications = false; h.perms.canViewConversations = false;
+    open();
+    expect(screen.getByRole('heading', { name: 'Dispatch workspace' })).toBeInTheDocument();
+    expect(screen.getByText('Dispatcher access only')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Dispatch' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Jobs' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Post opportunity/ })).not.toBeInTheDocument();
+    expect(screen.queryByText('Recruiting')).not.toBeInTheDocument();
   });
   it('shows owner tasks and opens the selected destination directly', () => {
     open(); expect(screen.getByText('Synthetic QA Carrier')).toBeInTheDocument();
