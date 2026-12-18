@@ -185,3 +185,30 @@ export function AgencyOnboardingPanel({ agencyId }: { agencyId: string }) {
     </section>
   );
 }
+
+import { REFERRAL_STAGES, REFERRAL_PRIVACY_COPY, weeklyMoneySummary, type WeeklyMoneyInput } from '@/lib/lockedBatchC';
+
+export function ReferralStagesNote() {
+  return (
+    <section aria-label="Referral stages and privacy" className="rounded-2xl border p-4 space-y-2">
+      <h2 className="text-base font-black">How referrals work</h2>
+      <ol className="flex flex-wrap gap-2 text-xs font-bold">
+        {REFERRAL_STAGES.map((s, i) => <li key={s.key}>{i + 1}. {s.label}</li>)}
+      </ol>
+      <p className="text-xs text-muted-foreground">{REFERRAL_PRIVACY_COPY}</p>
+    </section>
+  );
+}
+
+export function WeeklyMoneySummary({ input }: { input: WeeklyMoneyInput }) {
+  const s = weeklyMoneySummary(input);
+  return (
+    <section aria-label="Weekly money summary" className="rounded-2xl border p-4 space-y-1">
+      <h2 className="text-base font-black">Weekly money summary</h2>
+      <p className="text-sm">{s.line}</p>
+      <p className="text-xs text-muted-foreground">
+        Net per mile ${s.netPerMile.toFixed(2)} on {s.miles} miles. Same records as your reports, no second set of books.
+      </p>
+    </section>
+  );
+}

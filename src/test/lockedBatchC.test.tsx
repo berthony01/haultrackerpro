@@ -9,6 +9,7 @@ import {
   normalizeWorkQueueCounts, agencyActionAllowed, NOTIFICATION_PRODUCERS_C,
   agencyAgreementTemplate, agencyCapacity, agencyOnboardingChecklist, AGENCY_OUTSIDE_PAYMENT_COPY,
   DISPATCHER_LOCK_COPY, dispatcherAccessAllowed,
+  EXPORT_TRUST_COPY, REFERRAL_STAGES, referralStageIndex, weeklyMoneySummary, driverOnboardingChecklist, PARKING_PRIVATE_COPY,
 } from '@/lib/lockedBatchC';
 import { AdminScopeNote } from '@/components/LockedBatchCPanels';
 
@@ -193,5 +194,29 @@ describe('dispatcher lock (Bert Dec 18)', () => {
     expect(dispatcherAccessAllowed({ invitedToWorkspace: true, hasDispatchPermission: true, driverApprovedConnection: false })).toBe(false);
     expect(read('src/pages/Pricing.tsx')).toContain('never charged personally');
     expect(read('src/components/recruiter/RecruiterTeamPanel.tsx')).toContain('invite-only');
+  });
+});
+
+describe('trust locks (Bert Dec 18)', () => {
+  it('export backup trust, referral stages privacy, weekly summary, onboarding', () => {
+    expect(EXPORT_TRUST_COPY).toContain('free on every plan');
+    expect(REFERRAL_STAGES.map((s) => s.key)).toContain('eligible_for_bonus');
+    expect(referralStageIndex('hired')).toBe(3);
+    const w = weeklyMoneySummary({ gross: 3000, expenses: 900, miles: 1500, loadsCompleted: 2, payPending: 1200 });
+    expect(w.net).toBe(2100); expect(w.netPerMile).toBeCloseTo(1.4);
+    expect(driverOnboardingChecklist({ hasLoad: true, hasExpense: false, hasPaySettings: true, hasConnection: false, hasExported: false })).toHaveLength(5);
+    expect(read('src/components/SettingsView.tsx')).toContain('Keep the file as your backup');
+    expect(read('src/pages/Status.tsx')).toContain('Not independently monitored');
+    expect(read('src/App.tsx')).toContain('path="/status"');
+  });
+  it('public parking claim removed, private spots only; AI deterministic; no MCP marketing', () => {
+    for (const f of ['src/pages/Pricing.tsx','src/lib/featureList.ts','src/pages/FAQ.tsx','src/pages/HowToUseHaulTrackerPro.tsx']) {
+      const src = read(f);
+      expect(src).not.toMatch(/Real-time Parking Finder|live availability reports/i);
+    }
+    expect(PARKING_PRIVATE_COPY).toContain('Private parking spots only');
+    expect(read('src/lib/featureList.ts')).not.toContain('AI & OCR Automation');
+    expect(read('src/pages/Pricing.tsx')).not.toMatch(/\bMCP\b/);
+    expect(read('src/lib/featureList.ts')).not.toMatch(/\bMCP\b/);
   });
 });

@@ -137,8 +137,8 @@ export default function TruckingFinanceGuides() {
             >
               <ParkingCircle className="h-5 w-5 text-primary mt-0.5 shrink-0" />
               <div>
-                <div className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">Real-Time Parking Finder (Pro)</div>
-                <div className="text-xs text-muted-foreground mt-0.5">Find safe truck parking with live availability reports from drivers. Included with Pro.</div>
+                <div className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">Private Parking Spots</div>
+                <div className="text-xs text-muted-foreground mt-0.5">Save spots you trust. Only you see them.</div>
               </div>
             </Link>
             <Link

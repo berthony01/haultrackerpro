@@ -5,7 +5,7 @@ export default function ParkingTrackerGuide() {
     <ResourceArticle
       path="/resources/truck-parking-tracker"
       seoTitle="Truck Parking Tracker Guide | HaulTrackerPro"
-      seoDescription="Learn how driver-reported truck parking availability and community updates can help you plan stops with better visibility."
+      seoDescription="Save private truck parking spots only you can see and plan stops with your own trusted list."
       pageTitle="Truck Parking Tracker Guide"
       intro="Finding safe truck parking is one of the most stressful parts of a driver's day. HaulTrackerPro's parking tools surface driver-reported availability so you can plan stops with more information."
       sections={[
@@ -30,7 +30,7 @@ export default function ParkingTrackerGuide() {
           body: 'Browse nearby parking with recent driver reports, and contribute updates so other drivers benefit from your visibility on the road.',
         },
       ]}
-      disclaimer="Parking reports are community-sourced and informational only. HaulTrackerPro does not guarantee parking availability, conditions, or safety."
+      disclaimer="Private spots are your own list. HaulTrackerPro does not guarantee parking availability, conditions, or safety."
       ctaTitle="Plan stops with better parking visibility"
       ctaDescription="Browse driver-reported parking availability and contribute updates to help others plan stops."
       ctas={[

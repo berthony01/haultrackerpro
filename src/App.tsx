@@ -78,6 +78,7 @@ const RecruiterEntryRoute = lazy(() => import("./components/opportunities/recrui
 const RecruiterInviteAccept = lazy(() => import("./pages/RecruiterInviteAccept"));
 const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
+const Status = lazy(() => import("./pages/Status"));
 const CompareVsSpreadsheets = lazy(() => import("./pages/comparisons/HaulTrackerProVsSpreadsheets"));
 const CompareVsQuickBooks = lazy(() => import("./pages/comparisons/HaulTrackerProVsQuickBooks"));
 const BestProfitTracker = lazy(() => import("./pages/comparisons/BestTruckDriverProfitTracker"));
@@ -263,6 +264,7 @@ const App = () => (
               <Route path="/assistants-agencies" element={<AssistantsAgencies />} />
               <Route path="/assistants" element={<Navigate to="/assistants-agencies" replace />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/status" element={<Status />} />
               <Route path="/admin" element={<AdminRoute><Admin /></AdminRoute>} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/install" element={<Install />} />

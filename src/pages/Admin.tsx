@@ -997,7 +997,7 @@ export default function Admin() {
           {/* PARKING */}
           <TabsContent value="parking" className="space-y-3">
             <div className="flex items-center justify-between">
-              <p className="text-xs text-muted-foreground">Community parking system — read-only view.</p>
+              <p className="text-xs text-muted-foreground">Parking reports, admin read-only view. Public claim removed: private spots only.</p>
               <Button variant="outline" size="sm" className="gap-1" onClick={fetchParking} disabled={parkingLoading}>
                 <RefreshCw className={`h-4 w-4 ${parkingLoading ? 'animate-spin' : ''}`} /> Refresh
               </Button>
