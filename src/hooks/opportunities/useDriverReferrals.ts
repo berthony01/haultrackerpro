@@ -22,6 +22,7 @@ export interface CreateDriverReferralInput {
   referred_driver_email?: string;
   referred_driver_phone?: string;
   referred_driver_note?: string;
+  consent_confirmed: boolean;
 }
 
 /** Driver-facing: list own referrals and create new ones. */
@@ -80,6 +81,7 @@ export function useDriverReferrals() {
         _referred_driver_email: trim(input.referred_driver_email),
         _referred_driver_phone: trim(input.referred_driver_phone),
         _referred_driver_note: trim(input.referred_driver_note),
+        _consent_confirmed: input.consent_confirmed === true,
       });
       if (error) {
         const msg = (error.message || '').toLowerCase();

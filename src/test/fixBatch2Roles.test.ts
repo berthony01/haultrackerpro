@@ -46,9 +46,10 @@ describe('Fix Batch 2 role homes', () => {
     const setupIdx = src.indexOf("{ value: 'overview', label: 'Setup'");
     expect(workIdx).toBeGreaterThan(-1);
     expect(workIdx).toBeLessThan(setupIdx);
-    // Checklist mounted above the tabs on the home, once.
+    // Fix Batch 4 (Audit 2): work queue is the first screen; the setup
+    // checklist mounts once, after the tabs.
     expect(src.match(/<AgencySetupChecklist/g)).toHaveLength(1);
-    expect(src.indexOf('<AgencySetupChecklist')).toBeLessThan(src.indexOf('<Tabs value={safeActive}'));
+    expect(src.indexOf('<Tabs value={safeActive}')).toBeLessThan(src.indexOf('<AgencySetupChecklist'));
   });
 
   it('admin health home groups tools and makes no fake operational claim', () => {

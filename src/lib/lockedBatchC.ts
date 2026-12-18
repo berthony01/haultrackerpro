@@ -69,7 +69,7 @@ const SCOPE_RANK: Record<AdminScopeC, number> = { support: 1, moderator: 2, supe
 /** Minimum scope per admin-api action. Unknown actions fail closed to super. */
 export const ADMIN_ACTION_MIN_SCOPE: Record<string, AdminScopeC> = {
   overview: 'support', 'parking-overview': 'support', 'list-parking-reports': 'support',
-  'driver-points-overview': 'support', 'driver-leaderboard': 'support',
+  'driver-activity-overview': 'support',
   'lead-magnet-overview': 'support', 'list-lead-magnet-signups': 'support',
   'list-users': 'support', 'search-users': 'support', 'list-admins': 'support',
   'billing-status': 'support', 'list-feedback': 'support', 'list-emails': 'support',

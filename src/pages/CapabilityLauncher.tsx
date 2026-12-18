@@ -31,7 +31,7 @@ const TILES: Tile[] = [
   },
   {
     id: 'recruiter',
-    label: 'Recruiter Command Center',
+    label: 'Recruiter home',
     blurb: 'Post structured driver opportunities and manage your hiring workflow.',
     Icon: Briefcase,
     to: '/recruiter',

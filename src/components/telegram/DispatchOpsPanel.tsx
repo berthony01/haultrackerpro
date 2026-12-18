@@ -179,7 +179,7 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
       </div>)}
     </section>
 
-    {canDispatch && <section className="dispatch-surface space-y-3" aria-label="Capture detention or accessorial">
+    {canDispatch && <details className="dispatch-surface" data-testid="ops-collapsed-detention"><summary className="flex min-h-11 cursor-pointer items-center font-bold">Capture detention or accessorial</summary><section className="space-y-3 pt-3" aria-label="Capture detention or accessorial">
       <h2 className="text-lg font-bold">Capture detention / accessorial</h2>
       <div className="grid min-w-0 gap-3 sm:grid-cols-2">
         <div className="space-y-2"><Label className="dispatch-label" htmlFor="ops-load">Load</Label>
@@ -214,10 +214,9 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
           _amount: amount === '' ? computedDetention : Number(amount), _note: note || null,
         }), 'Captured for review. Pay is not approved until a dispatcher approves it.')}>
         Capture for review</Button>
-    </section>}
+    </section></details>}
 
-    {canDispatch && <section className="dispatch-surface space-y-3" aria-label="Attach rate confirmation">
-      <h2 className="text-lg font-bold">Attach rate confirmation</h2>
+    {canDispatch && <details className="dispatch-surface" data-testid="ops-collapsed-ratecon"><summary className="flex min-h-11 cursor-pointer items-center font-bold">Attach rate confirmation</summary><section className="space-y-3 pt-3" aria-label="Attach rate confirmation">
       <p className="dispatch-caption">Private storage. Deterministic extract only, no paid AI. Review every field, then confirm the attach.</p>
       <div className="space-y-2"><Label className="dispatch-label" htmlFor="ops-ratecon-file">Rate confirmation file</Label>
         <Input id="ops-ratecon-file" className="dispatch-field" type="file" accept="image/*,.pdf,.txt"
@@ -235,10 +234,9 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
           onClick={() => void attachRatecon()}>Confirm reviewed fields and attach file</Button>
         {!rateconFile && <p className="dispatch-caption">Choose the file above to attach it. Pasted text alone is review only.</p>}
       </div>}
-    </section>}
+    </section></details>}
 
-    <section className="dispatch-surface space-y-3" aria-label="Shift handoff">
-      <h2 className="text-lg font-bold">Shift handoff</h2>
+    <details className="dispatch-surface" data-testid="ops-collapsed-handoff"><summary className="flex min-h-11 cursor-pointer items-center font-bold">Shift handoff</summary><section className="space-y-3 pt-3" aria-label="Shift handoff">
       {(data?.handoffs ?? []).map(h => <div key={h.id} className="text-sm">
         <p className="dispatch-caption">{new Date(h.created_at).toLocaleString()}</p>
         <p className="whitespace-pre-wrap">{h.note}</p>
@@ -256,10 +254,9 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
           if (!r.error) { setHandoff(''); setOpenItems(''); }
           return r;
         }, 'Shift handoff saved for the next dispatcher.')}>Save handoff</Button>
-    </section>
+    </section></details>
 
-    <section className="dispatch-surface space-y-3" aria-label="Settlement packet">
-      <h2 className="text-lg font-bold">Settlement-ready packet</h2>
+    {canDispatch && <details className="dispatch-surface" data-testid="ops-collapsed-packet"><summary className="flex min-h-11 cursor-pointer items-center font-bold">Settlement-ready packet</summary><section className="space-y-3 pt-3" aria-label="Settlement packet">
       <div className="grid min-w-0 gap-3 sm:grid-cols-3">
         <div className="space-y-2"><Label className="dispatch-label" htmlFor="ops-packet-driver">Driver</Label>
           <select id="ops-packet-driver" className="dispatch-field min-h-11 w-full rounded-md border px-3"
@@ -282,6 +279,6 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
           {' · Missing confirmed ratecon: '}{((packet.exceptions as Record<string, unknown>).missingConfirmedRatecon as unknown[]).length}</p>
         <Button variant="outline" className="dispatch-secondary w-full" onClick={downloadPacket}>Download packet (JSON)</Button>
       </div>}
-    </section>
+    </section></details>}
   </div>;
 }

@@ -44,10 +44,8 @@ interface OverviewData {
   total_fuel_logs: number;
   fuel_logs_7d: number;
   recurring_templates_active: number;
-  parking_locations_total: number;
-  parking_reports_7d: number;
-  parking_verifications_7d: number;
-  driver_points_active_users: number;
+  private_parking_spots_total: number;
+  active_drivers_week: number;
   lead_magnet_signups_total: number;
   lead_magnet_signups_7d: number;
   lead_magnet_signups_30d: number;
@@ -133,7 +131,6 @@ interface UserRow {
   loads_count: number;
   expenses_count: number;
   fuel_logs_count?: number;
-  driver_points_total?: number;
   sub_status?: string;
   sub_plan_key?: string;
   lifecycle_opted_out?: boolean;
@@ -470,7 +467,7 @@ export default function Admin() {
 
   const fetchDrivers = useCallback(async () => {
     setDriversLoading(true);
-    const overviewData = await api.get('driver-points-overview');
+    const overviewData = await api.get('driver-activity-overview');
     if (overviewData) setDriverOverview(overviewData);
     setDriversLoading(false);
   }, [api]);
@@ -488,9 +485,9 @@ export default function Admin() {
 
   const handleRemoveSuppression = useCallback(async () => {
     if (!removeSuppressionConfirm) return;
-    const res = await api.post('remove-suppression', { email: removeSuppressionConfirm.email });
+    const res = await api.post('remove-suppression', { id: removeSuppressionConfirm.id });
     if (res?.success) {
-      toast.success(`Removed ${removeSuppressionConfirm.email} from suppression list`);
+      toast.success('Removed from suppression list');
       fetchSuppressed();
     } else {
       toast.error(res?.error || 'Failed to remove');
@@ -717,8 +714,8 @@ export default function Admin() {
                 Counts below come from live records. Service uptime is not independently monitored here.
               </p>
             </div>
-            <OwnerQaModePanel />
             <AdminOverviewPremium overview={overview} onGoToTab={setTab} />
+            <OwnerQaModePanel />
             <AdminOversightNote />
             <AdminScopeNote />
           </TabsContent>
@@ -858,7 +855,6 @@ export default function Admin() {
                         <TableHead className="text-right">Loads</TableHead>
                         <TableHead className="text-right">Exp</TableHead>
                         <TableHead className="text-right">Fuel</TableHead>
-                        <TableHead className="text-right">Pts</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -893,7 +889,6 @@ export default function Admin() {
                             <TableCell className="text-right text-xs">{u.loads_count}</TableCell>
                             <TableCell className="text-right text-xs">{u.expenses_count}</TableCell>
                             <TableCell className="text-right text-xs">{u.fuel_logs_count ?? 0}</TableCell>
-                            <TableCell className="text-right text-xs">{u.driver_points_total ?? 0}</TableCell>
                           </TableRow>
                         );
                       })}
@@ -1185,7 +1180,7 @@ export default function Admin() {
           <TabsContent value="feedback" className="space-y-3">
             <div className="flex gap-2 items-center">
               <Select value={feedbackCategory} onValueChange={(val) => { setFeedbackCategory(val); fetchFeedback(val); }}>
-                <SelectTrigger className="w-[180px]">
+                <SelectTrigger className="w-full max-w-[180px] min-h-11">
                   <SelectValue placeholder="Category" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1245,7 +1240,7 @@ export default function Admin() {
               <CardContent className="space-y-3">
                 <div className="flex flex-wrap gap-2 items-center">
                   <Select value={testTemplate} onValueChange={(v) => setTestTemplate(v as typeof testTemplate)}>
-                    <SelectTrigger className="w-[180px]">
+                    <SelectTrigger className="w-full max-w-[180px] min-h-11">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -1259,7 +1254,7 @@ export default function Admin() {
                   </Select>
 
                   <Select value={testRecipientId || 'none'} onValueChange={(v) => setTestRecipientId(v === 'none' ? '' : v)}>
-                    <SelectTrigger className="w-[280px]">
+                    <SelectTrigger className="w-full max-w-[280px] min-h-11">
                       <SelectValue placeholder="Pick recipient" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1320,7 +1315,7 @@ export default function Admin() {
             </AlertDialog>
 
             {emailSummary && (
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {[
                   { label: 'Total', value: emailSummary.total, tone: 'secondary' as const },
                   { label: 'Sent', value: emailSummary.sent, tone: 'default' as const },
@@ -1361,7 +1356,7 @@ export default function Admin() {
                 value={emailTemplate}
                 onValueChange={(val) => { setEmailTemplate(val); fetchEmails(emailStatus, val); }}
               >
-                <SelectTrigger className="w-[200px]">
+                <SelectTrigger className="w-full max-w-[200px] min-h-11">
                   <SelectValue placeholder="Template" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1455,7 +1450,7 @@ export default function Admin() {
                 </DialogHeader>
                 {selectedEmail && (
                   <div className="space-y-2 text-sm">
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       <p className="text-muted-foreground">Status</p>
                       <p className="col-span-2">{selectedEmail.status}</p>
                       <p className="text-muted-foreground">Template</p>

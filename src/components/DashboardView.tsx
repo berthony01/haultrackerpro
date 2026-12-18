@@ -53,6 +53,7 @@ import { useDriverScorecard } from '@/hooks/useDriverScorecard';
 import { RecommendedOpportunityCard } from '@/components/opportunities/RecommendedOpportunityCard';
 import { OnboardingChecklistCard } from '@/components/OnboardingChecklistCard';
 import { driverOnboardingChecklist } from '@/lib/lockedBatchC';
+import { useCompanyDriverConnections } from '@/hooks/useCompanyDriverConnections';
 
 
 interface DashboardViewProps {
@@ -211,6 +212,13 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
   const settings: any = settingsOverride ?? ownSettings;
 
   const { profile: costProfile } = useCostProfile();
+  // Fix Batch 4: checklist done state is real. Connection from the
+  // company-connections record; export from the last completed export.
+  const connectionsQuery = useCompanyDriverConnections(undefined, !isAssistantView);
+  const hasConnection = (connectionsQuery.data?.relationships ?? []).some(
+    (r) => ['active', 'approved', 'accepted'].includes(String(r.status).toLowerCase()),
+  );
+  const hasExported = typeof window !== 'undefined' && Boolean(window.localStorage.getItem('htp_last_export_at'));
   const showPersonalWidgets = !isAssistantView;
 
   
@@ -418,24 +426,24 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
       {/* === MONEY FIRST: week net, pending, short flags, one primary action === */}
       {!isLoading && (
         <section className="space-y-3" aria-label="Your money this week" data-testid="money-first-home">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="premium-card p-4" data-testid="week-net">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3" data-testid="money-cards-compact">
+            <div className="premium-card p-3 sm:p-4 col-span-2 sm:col-span-1" data-testid="week-net">
               <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Net this week</p>
-              <p className="text-3xl font-black font-mono mt-1">{formatCurrency(weekSummary.netProfit)}</p>
+              <p className="text-2xl sm:text-3xl font-black font-mono mt-1">{formatCurrency(weekSummary.netProfit)}</p>
               <p className="text-[11px] text-muted-foreground mt-1">Gross {formatCurrency(weekSummary.grossRevenue)} minus costs {formatCurrency(weekSummary.expensesTotal)}, from your records.</p>
             </div>
             <button type="button" data-testid="pending-payment-first"
-              className="premium-card p-4 text-left min-h-[44px] active:scale-[0.99] transition-transform"
+              className="premium-card p-3 sm:p-4 text-left min-h-[44px] active:scale-[0.99] transition-transform"
               onClick={showPersonalWidgets && onNavigate ? () => onNavigate('loads', { filter: 'missing_pay' }) : undefined}>
               <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Pending payment</p>
-              <p className="text-3xl font-black font-mono mt-1">{formatCurrency(pendingTotal)}</p>
+              <p className="text-xl sm:text-3xl font-black font-mono mt-1 break-words">{formatCurrency(pendingTotal)}</p>
               <p className="text-[11px] text-muted-foreground mt-1">{pendingLoads.length === 0 ? 'No completed load is waiting on pay.' : `${pendingLoads.length} completed load${pendingLoads.length === 1 ? '' : 's'} not paid yet. Tap to review.`}</p>
             </button>
             <button type="button" data-testid="short-pay-first"
-              className="premium-card p-4 text-left min-h-[44px] active:scale-[0.99] transition-transform"
+              className="premium-card p-3 sm:p-4 text-left min-h-[44px] active:scale-[0.99] transition-transform"
               onClick={showPersonalWidgets && onNavigate ? () => onNavigate('loads') : undefined}>
               <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Paid short</p>
-              <p className={`text-3xl font-black font-mono mt-1 ${shortLoads.length > 0 ? 'text-destructive' : ''}`}>{shortLoads.length > 0 ? formatCurrency(shortTotal) : formatCurrency(0)}</p>
+              <p className={`text-xl sm:text-3xl font-black font-mono mt-1 break-words ${shortLoads.length > 0 ? 'text-destructive' : ''}`}>{shortLoads.length > 0 ? formatCurrency(shortTotal) : formatCurrency(0)}</p>
               <p className="text-[11px] text-muted-foreground mt-1">{shortLoads.length === 0 ? 'No load paid less than agreed.' : `${shortLoads.length} load${shortLoads.length === 1 ? '' : 's'} paid less than agreed. Tap to check.`}</p>
             </button>
           </div>
@@ -470,13 +478,19 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
             hasLoad: loads.length > 0,
             hasExpense: expenses.length > 0,
             hasPaySettings: Boolean((settings as Record<string, unknown> | null)?.default_rate_per_mile ?? (settings as Record<string, unknown> | null)?.pay_percentage),
-            hasConnection: false,
-            hasExported: false,
+            hasConnection,
+            hasExported,
           }).map((item) => ({
             ...item,
             optional: item.key === 'connect' || item.key === 'backup',
             actionLabel: item.key === 'load' ? 'Add load' : item.key === 'expense' ? 'Add expense' : item.key === 'pay' ? 'Open settings' : item.key === 'connect' ? 'Company connections' : 'Export backup',
-            onAction: () => onNavigate(item.key === 'load' ? 'add' : item.key === 'expense' ? 'add_expense' : 'settings'),
+            onAction: () => {
+              if (item.key === 'load') onNavigate('add');
+              else if (item.key === 'expense') onNavigate('add_expense');
+              else if (item.key === 'connect') window.location.href = '/driver/company-connections';
+              else if (item.key === 'backup') window.location.href = '/dashboard?page=settings#settings-data';
+              else onNavigate('settings');
+            },
           }))}
         />
       )}

@@ -33,7 +33,7 @@ export const SEO_PUBLIC_ROUTES: readonly SeoPublicRoute[] = [
   {
     path: "/recruiters",
     title: "For Recruiters — Truck Driver Recruiter Platform | HaulTrackerPro",
-    description: "Trucking recruiter platform: complete, active recruiter workspaces can post 1 active standard driver opportunity free with unlimited drafts, without badge approval. Verified Recruiter badge review is separate. Paid plans add premium visibility, recruiter reports, and contract-management with AI risk review.",
+    description: "Trucking recruiter platform: complete, active recruiter workspaces can post 1 active standard driver opportunity free with unlimited drafts, without badge approval. Verified Recruiter badge review is separate. Paid plans add premium visibility, recruiter reports, and contract-management with rule-based risk checks.",
   },
   {
     path: "/faq",

@@ -130,7 +130,7 @@ export default function ResourcesHub() {
           <div className="rounded-xl border border-primary/20 bg-primary/5 p-6 space-y-3 text-center">
             <Briefcase className="h-8 w-8 text-primary mx-auto" />
             <h3 className="font-black font-heading">For Recruiters</h3>
-            <p className="text-sm text-muted-foreground">Verified access, applicants, referral tracking, and premium tools.</p>
+            <p className="text-sm text-muted-foreground">Recruiter tools after profile completion, applicants, referral tracking, and premium tools. The Verified badge is a separate trust review.</p>
             <div className="flex flex-wrap justify-center gap-2">
               <Button size="sm" className="rounded-xl" onClick={() => navigate('/recruiters')}>Apply for Recruiter Access</Button>
               <Button size="sm" variant="outline" className="rounded-xl" onClick={() => navigate('/recruiter/features')}>Explore Recruiter Tools</Button>

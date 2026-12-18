@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Check, RefreshCw, ShieldCheck, Truck, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -27,7 +28,9 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
     [],
   );
   const workspace = useDispatchWorkspace(recruiterId, query);
+  const navigate = useNavigate();
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<{ loadId: string; status: 'completed' | 'cancelled' } | null>(null);
   const [deliveryDates, setDeliveryDates] = useState<Record<string, string>>({});
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -103,14 +106,23 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
             are not shown here and cannot be edited from safety access.
           </p>
         </div>
-        <Button variant="outline" className="min-h-11" onClick={() => void workspace.refresh()} disabled={workspace.loading}>
-          <RefreshCw className={`h-4 w-4 ${workspace.loading ? 'animate-spin motion-reduce:animate-none' : ''}`} /> Refresh
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button className="min-h-11" data-testid="safety-primary-action" onClick={() => {
+            const target = alerts[0]?.load ?? loads[0];
+            if (target) document.getElementById(`safety-load-${target.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            else document.getElementById('safety-alerts')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }}>
+            {alerts.length > 0 ? `Review ${alerts.length} alert${alerts.length === 1 ? '' : 's'}` : 'Review active loads'}
+          </Button>
+          <Button variant="outline" className="min-h-11" onClick={() => void workspace.refresh()} disabled={workspace.loading}>
+            <RefreshCw className={`h-4 w-4 ${workspace.loading ? 'animate-spin motion-reduce:animate-none' : ''}`} /> Refresh
+          </Button>
+        </div>
       </header>
 
       {feedback && <p role="status" className="premium-card p-4 text-sm font-semibold">{feedback}</p>}
 
-      <section aria-label="Safety alerts" className="premium-card space-y-3 p-5">
+      <section id="safety-alerts" aria-label="Safety alerts" className="premium-card space-y-3 p-5">
         <h2 className="flex items-center gap-2 text-lg font-bold">
           <AlertTriangle className="h-5 w-5 text-primary" /> Alerts needing follow-up ({alerts.length})
         </h2>
@@ -122,24 +134,15 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
           </p>
         ) : (
           alerts.map(({ load, reason }) => (
-            <div key={`${load.id}-${reason}`} className="rounded-xl border border-border/60 p-3">
+            <button key={`${load.id}-${reason}`} type="button" data-testid="safety-alert-row"
+              className="block min-h-11 w-full rounded-xl border border-border/60 p-3 text-left hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              onClick={() => document.getElementById(`safety-load-${load.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
               <p className="text-sm font-bold">{load.load_reference || 'Reference not supplied'} · {load.display_name}</p>
-              <p className="text-sm text-muted-foreground">{reason}. {load.pickup_location} to {load.dropoff_location}.</p>
-            </div>
+              <p className="text-sm text-muted-foreground">{reason}. {load.pickup_location} to {load.dropoff_location}. Tap to open this load.</p>
+            </button>
           ))
         )}
       </section>
-
-      <OnboardingChecklistCard
-        title="Safety setup checklist"
-        testId="safety-onboarding-checklist"
-        items={[
-          { key: 'access', label: 'Safety access is active for this company', done: workspace.permissions.view },
-          { key: 'status', label: 'You can update load status', done: workspace.permissions.status },
-          { key: 'loads', label: 'Active loads are visible below', done: loads.length > 0 },
-          { key: 'alerts', label: 'Check your notification preferences for load alerts', done: false, optional: true },
-        ]}
-      />
 
       <section aria-label="Active loads" className="space-y-3">
         <h2 className="text-lg font-bold">Active loads ({workspace.page?.total ?? loads.length})</h2>
@@ -153,7 +156,7 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
           </div>
         ) : (
           loads.map((load) => (
-            <article key={load.id} className="premium-card space-y-3 p-4">
+            <article key={load.id} id={`safety-load-${load.id}`} className="premium-card scroll-mt-24 space-y-3 p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Load reference</p>
@@ -186,20 +189,51 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
                       onChange={(e) => setDeliveryDates((d) => ({ ...d, [load.id]: e.target.value }))}
                     />
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Button className="min-h-11 flex-1" disabled={busyId === load.id} onClick={() => void updateStatus(load, 'completed')}>
-                      <Check className="h-4 w-4" /> Mark delivered
-                    </Button>
-                    <Button variant="outline" className="min-h-11 flex-1" disabled={busyId === load.id} onClick={() => void updateStatus(load, 'cancelled')}>
-                      <X className="h-4 w-4" /> Cancel load
-                    </Button>
-                  </div>
+                  {confirming?.loadId === load.id ? (
+                    <div className="space-y-2 rounded-xl border border-primary/30 p-3" role="group" aria-label="Confirm status change">
+                      <p className="text-sm font-semibold">
+                        {confirming.status === 'completed'
+                          ? `Confirm delivery on ${deliveryDates[load.id] ?? today}?`
+                          : 'Confirm cancelling this load?'}
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        <Button className="min-h-11 flex-1" disabled={busyId === load.id}
+                          onClick={() => { const st = confirming.status; setConfirming(null); void updateStatus(load, st); }}>
+                          <Check className="h-4 w-4" /> Yes, confirm
+                        </Button>
+                        <Button variant="outline" className="min-h-11 flex-1" onClick={() => setConfirming(null)}>
+                          Go back
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap gap-2">
+                      <Button className="min-h-11 flex-1" disabled={busyId === load.id} onClick={() => setConfirming({ loadId: load.id, status: 'completed' })}>
+                        <Check className="h-4 w-4" /> Mark delivered
+                      </Button>
+                      <Button variant="outline" className="min-h-11 flex-1" disabled={busyId === load.id} onClick={() => setConfirming({ loadId: load.id, status: 'cancelled' })}>
+                        <X className="h-4 w-4" /> Cancel load
+                      </Button>
+                    </div>
+                  )}
                 </div>
               )}
             </article>
           ))
         )}
       </section>
+
+      <OnboardingChecklistCard
+        title="Safety setup checklist"
+        testId="safety-onboarding-checklist"
+        items={[
+          { key: 'access', label: 'Safety access is active for this company', done: workspace.permissions.view },
+          { key: 'status', label: 'You can update load status', done: workspace.permissions.status },
+          { key: 'loads', label: 'Active loads are visible below', done: loads.length > 0 },
+          { key: 'alerts', label: 'Check your notification preferences for load alerts', done: false, optional: true, actionLabel: 'Notification settings', onAction: () => navigate('/dashboard?page=settings#settings-notifications') },
+        ]}
+      />
+
     </div>
   );
 }

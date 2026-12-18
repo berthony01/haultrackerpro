@@ -14,6 +14,8 @@ HaulTrackerPro replaces notebooks and spreadsheets with a mobile-first system de
 - [Starter Kit](/starter-kit): Free downloadable starter resources for owner-operators.
 - [About](/about): Why HaulTrackerPro exists, who it helps, and what it tracks.
 - [Resources](/resources): Trucking resource hub — guides on profit tracking, real RPM, 1099 expenses, contracts, referrals, and recruiter tools.
+- [Recruiters](/recruiters): Recruiter workspace, plans, and posting rules.
+- [Assistants & Agencies](/assistants-agencies): Approved assistant and agency support for driver records.
 - [Recruiter Features](/recruiter/features): Tools available for verified trucking recruiters.
 - [Recruiter FAQ](/recruiter/faq): Common questions from trucking recruiters and carriers.
 - [Recruiter Guide](/recruiter/guide): How recruiters get verified and post opportunities.
@@ -52,6 +54,16 @@ HaulTrackerPro replaces notebooks and spreadsheets with a mobile-first system de
 - [Trucking load profit calculator](/trucking-load-profit-calculator): Per-load profit math.
 - [Trucking cost per mile calculator](/trucking-cost-per-mile-calculator): CPM calculator.
 - [Trucker fuel cost calculator](/trucker-fuel-cost-calculator): Fuel cost calculator.
+
+## Resource Guides
+
+- [Truck driver profit tracking](/resources/truck-driver-profit-tracking): Track real profit, not just gross pay.
+- [Load profit calculator guide](/resources/load-profit-calculator): How per-load profit math works.
+- [Real RPM in trucking](/resources/real-rpm-trucking): Rate per mile on all miles, including deadhead.
+- [1099 truck driver expenses](/resources/1099-truck-driver-expenses): Expense categories for 1099 drivers.
+- [Trucking contract clarity](/resources/trucking-contract-clarity): Read contract terms before you sign.
+- [Driver referral tracking](/resources/driver-referral-tracking): Track referral stages and bonus due dates.
+- [Trucking recruiter tools](/resources/trucking-recruiter-tools): Tools for posting and managing driver requests.
 
 ## Optional
 

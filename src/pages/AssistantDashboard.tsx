@@ -124,34 +124,17 @@ export default function AssistantDashboard() {
         <Button
           variant="outline"
           size="sm"
+          className="min-h-11"
           data-testid="assistant-switch-workspace"
           onClick={() => navigate('/start')}
         >
           <ArrowLeftRight className="mr-1.5 h-3.5 w-3.5" />
           Switch Workspace
         </Button>
-        <Button variant="outline" size="sm" data-testid="assistant-ai-assistant-link" onClick={() => navigate('/ai-assistant')}>
-          Smart help
+        <Button variant="outline" size="sm" className="min-h-11" data-testid="assistant-ai-assistant-link" onClick={() => navigate('/ai-assistant')}>
+          Guided Help
         </Button>
       </header>
-
-      <LiveAssistantWorkQueue />
-      <OnboardingChecklistCard
-        title="Assistant setup checklist"
-        testId="assistant-onboarding-checklist"
-        items={[
-          { key: 'invite', label: 'Accept a driver invitation', done: managedDrivers.length > 0 },
-          { key: 'driver', label: 'Open an approved driver workspace', done: managedDrivers.length > 0 },
-          { key: 'pay', label: 'Pay changes always wait for the driver to approve', done: managedDrivers.length > 0, optional: true },
-        ]}
-      />
-      {/* Lightweight access summary — intentionally not dashboard-like. */}
-      <div className="grid grid-cols-2 gap-3 max-w-md">
-        <StatCard icon={<Users className="h-4 w-4" />} label="Approved drivers" value={activeCount} />
-        <StatCard icon={<Inbox className="h-4 w-4" />} label="Pending invites" value={pendingCount} />
-      </div>
-
-      <MyProfessionalProfileCard context="assistant" />
 
       {/* Pending invites */}
       {pendingCount > 0 && (
@@ -170,7 +153,7 @@ export default function AssistantDashboard() {
                     Sent {new Date(inv.invited_at).toLocaleString()}
                   </p>
                 </div>
-                <Button size="sm" disabled={acceptingId === inv.id} onClick={() => void acceptPending(inv.id)}>
+                <Button size="sm" className="min-h-11" disabled={acceptingId === inv.id} onClick={() => void acceptPending(inv.id)}>
                   {acceptingId === inv.id ? 'Accepting…' : 'Accept'}
                 </Button>
               </div>
@@ -256,7 +239,7 @@ export default function AssistantDashboard() {
                       </div>
                     )}
                     <fieldset className="flex min-w-0 flex-wrap gap-2" disabled={!canEnterDriver}>
-                      <Button size="sm" onClick={() => enter(d.driver_user_id, `/dashboard?page=${firstAllowedAssistantPage(d.permissions)}`)}>
+                      <Button size="sm" className="min-h-11" onClick={() => enter(d.driver_user_id, `/dashboard?page=${firstAllowedAssistantPage(d.permissions)}`)}>
                         Start managing
                         <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
                       </Button>
@@ -325,6 +308,24 @@ export default function AssistantDashboard() {
           </div>
         )}
       </section>
+
+      <LiveAssistantWorkQueue />
+      <OnboardingChecklistCard
+        title="Assistant setup checklist"
+        testId="assistant-onboarding-checklist"
+        items={[
+          { key: 'invite', label: 'Accept a driver invitation', done: managedDrivers.length > 0 },
+          { key: 'driver', label: 'Open an approved driver workspace', done: managedDrivers.length > 0 },
+          { key: 'pay', label: 'Pay changes always wait for the driver to approve', done: managedDrivers.length > 0, optional: true },
+        ]}
+      />
+      {/* Lightweight access summary — intentionally not dashboard-like. */}
+      <div className="grid grid-cols-2 gap-3 max-w-md">
+        <StatCard icon={<Users className="h-4 w-4" />} label="Approved drivers" value={activeCount} />
+        <StatCard icon={<Inbox className="h-4 w-4" />} label="Pending invites" value={pendingCount} />
+      </div>
+
+      <MyProfessionalProfileCard context="assistant" />
 
       {/* Recent activity */}
       <section className="space-y-2">
@@ -406,7 +407,7 @@ function QuickAction({
   onClick: () => void;
 }) {
   return (
-    <Button variant="outline" size="sm" className="h-7 text-xs" onClick={onClick}>
+    <Button variant="outline" size="sm" className="min-h-11 text-xs" onClick={onClick}>
       <span className="mr-1.5">{icon}</span>
       {label}
     </Button>

@@ -36,7 +36,7 @@ export default function TruckingContractReview() {
         },
         {
           q: 'Is HaulTrackerPro contract review legal advice?',
-          a: 'No. contract checks is informational only. HaulTrackerPro is not a law firm and does not provide legal advice. Always read the full contract and consider speaking with a qualified attorney before signing important agreements.',
+          a: 'No. contract checks are informational only. HaulTrackerPro is not a law firm and does not provide legal advice. Always read the full contract and consider speaking with a qualified attorney before signing important agreements.',
         },
         {
           q: 'Can the checks miss something in a contract?',

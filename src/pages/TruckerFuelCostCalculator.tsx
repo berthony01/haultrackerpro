@@ -116,7 +116,7 @@ export default function TruckerFuelCostCalculator() {
             <h2 className="text-2xl font-black font-heading">How HaulTrackerPro Helps</h2>
           </div>
           <p className="text-muted-foreground leading-relaxed">
-            HaulTrackerPro tracks every fuel purchase automatically. Log gallons, cost, and see your fuel cost per mile calculated in real time. Compare fuel spending across weeks and months, and have accurate fuel records ready for tax deductions. No manual calculations needed.
+            Log each fuel purchase in HaulTrackerPro: gallons and cost go in, and your fuel cost per mile is calculated for you. Compare fuel spending across weeks and months, and have accurate fuel records ready for tax deductions.
           </p>
         </section>
 

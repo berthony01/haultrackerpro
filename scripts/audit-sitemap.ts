@@ -141,6 +141,16 @@ if (manifestMissing.length || manifestExtra.length || dupTitles || dupDescriptio
   console.error("SEO manifest audit FAILED.", { manifestMissing, manifestExtra, dupTitles, dupDescriptions, blankMeta: blankMeta.map((r) => r.path) });
   process.exit(1);
 }
+// Fix Batch 4: llms.txt must list exactly the same 51 routes.
+const llms = readFileSync(resolve(process.cwd(), 'public/llms.txt'), 'utf8');
+const llmsPaths = new Set([...llms.matchAll(/\]\((\/[^)]*)\)/g)].map((m) => m[1].replace(/\/$/, '') || '/'));
+const llmsMissing = EXPECTED_PUBLIC_ROUTES.filter((r) => !llmsPaths.has(r));
+const llmsExtra = [...llmsPaths].filter((r) => !expected.has(r));
+if (llmsMissing.length || llmsExtra.length) {
+  console.error('llms.txt audit FAILED.', { llmsMissing, llmsExtra });
+  process.exit(1);
+}
+console.log(`  llms.txt routes: ${llmsPaths.size} (agrees with sitemap and manifest)`);
 console.log(`\nSEO sitemap audit — ${BASE_URL}`);
   console.log(`  Sitemap entries: ${sitemapPaths.size}`);
   console.log(`  Expected public routes: ${expected.size}`);

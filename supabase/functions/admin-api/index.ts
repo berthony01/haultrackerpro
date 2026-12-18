@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
     const SCOPE_RANK = { support: 1, moderator: 2, super: 3 } as const;
     const ACTION_MIN_SCOPE: Record<string, keyof typeof SCOPE_RANK> = {
       overview: "support", "parking-overview": "support", "list-parking-reports": "support",
-      "driver-points-overview": "support", "driver-leaderboard": "support",
+      "driver-activity-overview": "support",
       "lead-magnet-overview": "support", "list-lead-magnet-signups": "support",
       "list-users": "support", "search-users": "support", "list-admins": "support",
       "billing-status": "support", "list-feedback": "support", "list-emails": "support",
@@ -206,8 +206,8 @@ Deno.serve(async (req) => {
         users, loads, loads7d, expenses, expenses7d,
         fuel, fuel7d, recurringActive,
         subsActive, _subsLegacyStub, subsFree, subsCanceled,
-        parkingLocs, parkingReports7d, parkingVerifs7d,
-        driverPointsActive,
+        parkingLocs,
+        activeLoadOwners7d,
         leadsTotal, leads7d, leads30d,
         parseUsage7d, autoLogs7d, aiInsights7d,
         recTotal, recPending, recApproved, recRejected, recSuspendedStatus, recSuspendedVerif, recActive, recCreated7d, recCreated30d,
@@ -235,9 +235,7 @@ Deno.serve(async (req) => {
         adminDb.from("subscriptions").select("id", { count: "exact", head: true }).eq("status", "free"),
         adminDb.from("subscriptions").select("id", { count: "exact", head: true }).in("status", ["canceled", "past_due", "unpaid", "incomplete_expired"]),
         adminDb.from("parking_locations").select("id", { count: "exact", head: true }),
-        adminDb.from("parking_reports").select("id", { count: "exact", head: true }).gte("created_at", sevenDaysAgoIso),
-        adminDb.from("parking_verifications").select("id", { count: "exact", head: true }).gte("created_at", sevenDaysAgoIso),
-        adminDb.from("driver_points").select("user_id", { count: "exact", head: true }).gt("weekly_points", 0),
+        adminDb.from("loads").select("user_id").gte("load_date", sevenDaysAgoDate).limit(100000),
         adminDb.from("lead_magnet_signups").select("id", { count: "exact", head: true }),
         adminDb.from("lead_magnet_signups").select("id", { count: "exact", head: true }).gte("created_at", sevenDaysAgoIso),
         adminDb.from("lead_magnet_signups").select("id", { count: "exact", head: true }).gte("created_at", thirtyDaysAgoIso),
@@ -422,10 +420,8 @@ Deno.serve(async (req) => {
         total_fuel_logs: fuel.count ?? 0,
         fuel_logs_7d: fuel7d.count ?? 0,
         recurring_templates_active: recurringActive.count ?? 0,
-        parking_locations_total: parkingLocs.count ?? 0,
-        parking_reports_7d: parkingReports7d.count ?? 0,
-        parking_verifications_7d: parkingVerifs7d.count ?? 0,
-        driver_points_active_users: driverPointsActive.count ?? 0,
+        private_parking_spots_total: parkingLocs.count ?? 0,
+        active_drivers_week: new Set(((activeLoadOwners7d.data ?? []) as Array<{ user_id: string }>).map((r) => r.user_id)).size,
         lead_magnet_signups_total: leadsTotal.count ?? 0,
         lead_magnet_signups_7d: leads7d.count ?? 0,
         lead_magnet_signups_30d: leads30d.count ?? 0,
@@ -578,53 +574,27 @@ Deno.serve(async (req) => {
       return json({ reports: enriched });
     }
 
-    if (action === "driver-points-overview") {
-      const { data: rows } = await adminDb
-        .from("driver_points")
-        .select("user_id, total_points, weekly_points, streak_days");
-      const all = (rows ?? []) as Array<{ user_id: string; total_points: number; weekly_points: number; streak_days: number }>;
-      const tiers = { Bronze: 0, Silver: 0, Gold: 0, Platinum: 0 };
-      let totalAwarded = 0;
-      let activeWeek = 0;
-      let topStreak = 0;
-      for (const r of all) {
-        totalAwarded += r.total_points;
-        if (r.weekly_points > 0) activeWeek++;
-        if (r.streak_days > topStreak) topStreak = r.streak_days;
-        if (r.total_points >= 400) tiers.Platinum++;
-        else if (r.total_points >= 150) tiers.Gold++;
-        else if (r.total_points >= 50) tiers.Silver++;
-        else tiers.Bronze++;
-      }
-      // Source-aligned driver counts. NOTE: intended_role="driver" is stored role intent only;
-      // legacy Assistant/Agency signups also stored "driver". Active capability is counted separately.
-      const [intentRes, capRes, loadOwnersRes, recruiterIntentRes] = await Promise.all([
+    if (action === "driver-activity-overview") {
+      // Fix Batch 4: points, streaks and leaderboard are gone on every
+      // surface, admin included. Activity comes from real load records.
+      const sevenDaysAgoDate = new Date(Date.now() - 7 * 86400000).toISOString().split("T")[0];
+      const [intentRes, capRes, loadOwnersRes, recruiterIntentRes, activeRes] = await Promise.all([
         adminDb.from("profiles").select("user_id", { count: "exact", head: true }).eq("intended_role", "driver"),
         adminDb.from("user_capabilities").select("user_id", { count: "exact", head: true }).eq("capability", "driver").eq("status", "active"),
         adminDb.from("loads").select("user_id").limit(100000),
         adminDb.from("profiles").select("user_id", { count: "exact", head: true }).eq("intended_role", "recruiter"),
+        adminDb.from("loads").select("user_id").gte("load_date", sevenDaysAgoDate).limit(100000),
       ]);
       const loadOwners = new Set(((loadOwnersRes.data ?? []) as Array<{ user_id: string }>).map((r) => r.user_id));
+      const activeWeek = new Set(((activeRes.data ?? []) as Array<{ user_id: string }>).map((r) => r.user_id)).size;
       return json({
         active_drivers_week: activeWeek,
-        total_points_awarded: totalAwarded,
-        top_streak: topStreak,
-        tiers,
-        // Back-compat: total_drivers now means leaderboard participants only.
-        total_drivers: all.length,
-        leaderboard_participants: all.length,
+        total_drivers: loadOwners.size,
         driver_signup_intent_count: intentRes.count ?? 0,
         recruiter_signup_intent_count: recruiterIntentRes.count ?? 0,
         active_driver_capability_count: capRes.count ?? 0,
         distinct_load_owners: loadOwners.size,
       });
-    }
-
-    if (action === "driver-leaderboard") {
-      const limit = Math.min(parseInt(url.searchParams.get("limit") || "25", 10), 100);
-      const { data, error } = await adminDb.rpc("get_weekly_driver_leaderboard", { _limit: limit });
-      if (error) return json({ error: error.message }, 500);
-      return json({ rows: data ?? [] });
     }
 
     if (action === "lead-magnet-overview") {
@@ -654,7 +624,14 @@ Deno.serve(async (req) => {
         .select("id, email, first_name, source_page, utm_source, utm_campaign, created_at, downloaded_at, converted_user_id")
         .order("created_at", { ascending: false })
         .limit(limit);
-      return json({ signups: data ?? [] });
+      // Fix Batch 4: support scope never receives full emails. Masked
+      // here; reveal-pii (moderator+, audited) is the only full path.
+      const signups = (data ?? []).map((r: Record<string, unknown>) => ({
+        ...r,
+        email: maskEmail(String(r.email ?? "")),
+        first_name: r.first_name ? `${String(r.first_name).slice(0, 1)}***` : null,
+      }));
+      return json({ signups, emails_masked: true });
     }
 
     if (action === "list-users" || action === "search-users") {
@@ -703,10 +680,9 @@ Deno.serve(async (req) => {
 
       // Get counts for paginated results only
       const userIdsForPage = paginated.map((p) => p.user_id);
-      const [{ data: settingsRows }, { data: subsRows }, { data: pointsRows }, { data: capRows }] = await Promise.all([
+      const [{ data: settingsRows }, { data: subsRows }, { data: capRows }] = await Promise.all([
         adminDb.from("user_settings").select("user_id, lifecycle_emails_opt_in").in("user_id", userIdsForPage),
         adminDb.from("subscriptions").select("user_id, status, plan_key").in("user_id", userIdsForPage),
-        adminDb.from("driver_points").select("user_id, total_points").in("user_id", userIdsForPage),
         adminDb.from("user_capabilities").select("user_id, capability, status").in("user_id", userIdsForPage),
       ]);
       const capMap = new Map<string, { driver: string | null; recruiter: string | null }>();
@@ -724,11 +700,6 @@ Deno.serve(async (req) => {
       for (const s of (subsRows || []) as Array<{ user_id: string; status: string; plan_key: string }>) {
         subMap.set(s.user_id, { status: s.status, plan_key: s.plan_key });
       }
-      const pointsMap = new Map<string, number>();
-      for (const p of (pointsRows || []) as Array<{ user_id: string; total_points: number }>) {
-        pointsMap.set(p.user_id, p.total_points);
-      }
-
       const enriched = await Promise.all(
         paginated.map(async (p) => {
           const [lc, ec, fc] = await Promise.all([
@@ -742,7 +713,6 @@ Deno.serve(async (req) => {
             loads_count: lc.count ?? 0,
             expenses_count: ec.count ?? 0,
             fuel_logs_count: fc.count ?? 0,
-            driver_points_total: pointsMap.get(p.user_id) ?? 0,
             sub_status: sub?.status ?? "free",
             sub_plan_key: sub?.plan_key ?? "free",
             lifecycle_opted_out: optedOut.has(p.user_id),
@@ -856,7 +826,7 @@ Deno.serve(async (req) => {
 
       const enriched = (feedbackRows || []).map((f) => ({
         ...f,
-        email: emailMap.get(f.user_id) || "unknown",
+        email: maskEmail(emailMap.get(f.user_id) || ""),
       }));
 
       return json(enriched);
@@ -911,7 +881,10 @@ Deno.serve(async (req) => {
         else if (r.status === "pending") summary.pending++;
       }
 
-      return json({ emails: filtered.slice(0, limit), templates, summary });
+      const maskedEmails = filtered.slice(0, limit).map((r: Record<string, unknown>) => ({
+        ...r, recipient_email: maskEmail(String(r.recipient_email ?? "")),
+      }));
+      return json({ emails: maskedEmails, templates, summary, emails_masked: true });
     }
 
     if (action === "activation") {
@@ -1268,19 +1241,24 @@ Deno.serve(async (req) => {
         .order("created_at", { ascending: false })
         .limit(limit);
       if (error) return json({ error: error.message }, 500);
-      return json({ suppressed: data || [] });
+      const suppressed = (data || []).map((r: Record<string, unknown>) => ({ ...r, email: maskEmail(String(r.email ?? "")), metadata: undefined }));
+      return json({ suppressed, emails_masked: true });
     }
 
     if (action === "remove-suppression" && req.method === "POST") {
       if (!isSuperAdmin) return json({ error: "Super admin required" }, 403);
-      const email = String(body.email || "").toLowerCase().trim();
-      if (!email) return json({ error: "email required" }, 400);
-      const { error } = await adminDb.from("suppressed_emails").delete().eq("email", email);
+      // Fix Batch 4: list is masked, so removal is by row id, never by
+      // a full email round-tripped through the client.
+      const suppressedId = String(body.id || "");
+      if (!suppressedId) return json({ error: "id required" }, 400);
+      const { data: removedRow } = await adminDb.from("suppressed_emails").select("email").eq("id", suppressedId).maybeSingle();
+      const email = String(removedRow?.email || "");
+      const { error } = await adminDb.from("suppressed_emails").delete().eq("id", suppressedId);
       if (error) return json({ error: error.message }, 500);
       await adminDb.from("admin_audit_log").insert({
         admin_user_id: userId,
         action: "remove-suppression",
-        metadata: { email },
+        metadata: { suppressed_id: suppressedId },
       });
       return json({ success: true });
     }

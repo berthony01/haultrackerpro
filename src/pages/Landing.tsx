@@ -28,6 +28,7 @@ import SEOHead from '@/components/SEOHead';
 import { trackStarterKitCTAClicked } from '@/lib/analytics';
 import { MARKETING } from '@/lib/marketingTokens';
 import { MarketingFooter } from '@/components/marketing/MarketingFooter';
+import { LoadProfitCalculatorCard } from '@/components/calculators/SharedCalculators';
 
 const NAVY_BG = MARKETING.bg;
 const NAVY_SURFACE = 'hsl(220, 20%, 11%)';
@@ -71,6 +72,13 @@ export default function Landing() {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
     (el as HTMLTextAreaElement).focus();
+  }, []);
+
+  const scrollToCalculator = useCallback(() => {
+    const el = document.getElementById('load-calculator');
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }, []);
 
   const scrollToAudiences = useCallback(() => {
@@ -342,18 +350,19 @@ export default function Landing() {
               </p>
               <div className="mt-7 flex flex-col sm:flex-row gap-3">
                 <Button
-                  onClick={focusConversation}
+                  onClick={scrollToCalculator}
+                  data-testid="hero-primary-calculator"
                   className="min-h-[44px] h-auto whitespace-normal rounded-xl font-bold gap-2 px-6"
                   style={{ background: AMBER, color: CTA_INK }}
                 >
-                  Find Work <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  Check a load free <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Button>
                 <Button
                   variant="secondary"
-                  onClick={goToDriver}
+                  onClick={focusConversation}
                   className="min-h-[44px] h-auto whitespace-normal rounded-xl border border-sidebar-border font-bold"
                 >
-                  Start Free
+                  Find Work
                 </Button>
               </div>
               <p className="mt-5 text-xs sm:text-sm" style={{ color: TEXT_DIM }}>
@@ -418,7 +427,51 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* 2 — Driver guided conversation, right after the hero so Find Work lands here fast */}
+
+        {/* Front door 1 — calculator result first, before any signup */}
+        <section id="load-calculator" className="scroll-mt-20 border-t" style={{ borderColor: 'hsl(220, 16%, 14%)' }} data-testid="home-calculator-section">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid gap-8 lg:grid-cols-[40%_60%] lg:items-start">
+            <div className="text-left">
+              <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>Free load profit calculator</p>
+              <h2 className="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-white">See what a load really makes. No account needed.</h2>
+              <p className="mt-3 text-sm sm:text-base leading-relaxed" style={{ color: TEXT_MUTED }}>
+                Enter the pay and miles, include deadhead, and get your real rate per mile and
+                estimated profit right here. The result comes first. Only if you want to keep it,
+                save this load to a free account and your numbers carry into your first load form.
+              </p>
+              <ol className="mt-5 space-y-2 text-sm" style={{ color: TEXT_MUTED }}>
+                <li>1. Check the load and see the result.</li>
+                <li>2. Grab the free Starter Kit below.</li>
+                <li>3. Save the load to your free account when you are ready.</li>
+              </ol>
+            </div>
+            <LoadProfitCalculatorCard variant="gross" source="homepage" allowVariantToggle />
+          </div>
+        </section>
+
+        {/* Front door 2 — Starter Kit second */}
+        <section className="border-t" style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 10%)' }} data-testid="home-starter-kit-section">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-left max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-widest" style={{ color: AMBER_BRIGHT }}>Free Trucker Starter Kit</p>
+              <h2 className="mt-2 text-2xl sm:text-3xl font-black tracking-tight text-white">New driver? Start with the free kit.</h2>
+              <p className="mt-2 text-sm sm:text-base leading-relaxed" style={{ color: TEXT_MUTED }}>
+                CDL study companion, test day checklist, owner-operator paperwork list, and the
+                first 30 days success guide. Free download, no card.
+              </p>
+            </div>
+            <Button
+              onClick={() => { trackStarterKitCTAClicked('homepage'); navigate('/starter-kit'); }}
+              data-testid="home-starter-kit-cta"
+              variant="secondary"
+              className="min-h-[44px] h-auto shrink-0 whitespace-normal rounded-xl border border-sidebar-border px-6 font-bold"
+            >
+              Get the free Starter Kit <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </div>
+        </section>
+
+        {/* 3 — Driver guided conversation */}
         <section
           className="border-t"
           style={{ borderColor: 'hsl(220, 16%, 14%)' }}
@@ -749,7 +802,34 @@ export default function Landing() {
             </p>
           </div>
         </section>
-        {/* 7 — Closing call to action */}
+
+        {/* Separate brand door: Blunt N Uncut is its own site and funnel.
+            HaulTrackerPro only links to it; accounts, products and lists
+            are not shared or merged. */}
+        <section className="border-t" style={{ borderColor: 'hsl(220, 16%, 14%)' }} data-testid="home-blunt-door">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-left max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEXT_DIM }}>A separate site by the same driver</p>
+              <h2 className="mt-2 text-xl sm:text-2xl font-black tracking-tight text-white">Blunt N Uncut: read the deal before you sign.</h2>
+              <p className="mt-2 text-sm leading-relaxed" style={{ color: TEXT_MUTED }}>
+                Contract and money truth for working men, on its own site with its own free
+                Starter Pack and products. It is separate from HaulTrackerPro: no shared
+                account, no merged list.
+              </p>
+            </div>
+            <a
+              href="https://bluntnuncut.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="home-blunt-link"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-sidebar-border px-5 font-bold text-white hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Visit Blunt N Uncut <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+        </section>
+
+        {/* Closing call to action */}
         <section className="border-t" style={{ borderColor: 'hsl(220, 16%, 14%)' }} data-testid="closing-cta">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 text-center">
             <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>

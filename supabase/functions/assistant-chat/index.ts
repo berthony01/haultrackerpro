@@ -49,6 +49,19 @@ Deno.serve(async (req) => {
       });
       return { data, error: error ? { code: error.code, message: "db_error" } : null };
     },
+    serviceAiReserve: async (a) => {
+      const { data, error } = await service.rpc("ai_reserve_usage", {
+        _user_id: a.userId, _workspace_id: null, _feature: "assistant_chat",
+        _daily_cap: 20, _input_chars: a.inputChars, _model: "google/gemini-3-flash-preview",
+        _idempotency_key: null,
+      });
+      if (error || !data || typeof data !== "object") return { allowed: false, usageId: null };
+      const row = data as { allowed?: boolean; usage_id?: string };
+      return { allowed: row.allowed === true, usageId: row.usage_id ?? null };
+    },
+    serviceAiFinalize: async (a) => {
+      await service.rpc("ai_finalize_usage", { _usage_id: a.usageId, _status: a.success ? "completed" : "failed" });
+    },
     gatewayFetch: (body, signal) => fetch(GATEWAY_URL, {
       method: "POST",
       headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },

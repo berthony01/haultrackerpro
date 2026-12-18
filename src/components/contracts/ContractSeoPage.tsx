@@ -208,7 +208,7 @@ export default function ContractSeoPage({
           <div className="flex items-start gap-2">
             <AlertTriangle className="h-5 w-5 text-amber-500 mt-0.5 shrink-0" />
             <p className="text-sm text-muted-foreground leading-relaxed">
-              contract checks is informational only. HaulTrackerPro is not a law firm and does not provide
+              contract checks are informational only. HaulTrackerPro is not a law firm and does not provide
               legal advice. Always read the full contract and consider speaking with a qualified attorney
               before signing important agreements.
             </p>

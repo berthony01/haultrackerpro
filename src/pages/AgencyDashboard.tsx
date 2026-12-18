@@ -118,15 +118,15 @@ export default function AgencyDashboard() {
         </div>
         <p className="text-sm text-muted-foreground">
           Back-office workspace for managing client drivers. This is a separate
-          workspace from your Driver Dashboard and Recruiter Command Center — nothing
+          workspace from your Driver Dashboard and recruiter home — nothing
           you do here touches your own loads, expenses, or fuel logs.
         </p>
         <div className="flex flex-wrap gap-2 pt-1">
-          <Button variant="outline" size="sm" onClick={() => navigate('/start')}>
+          <Button variant="outline" size="sm" className="min-h-11" onClick={() => navigate('/start')}>
             Switch Workspace
           </Button>
-          <Button variant="outline" size="sm" data-testid="agency-ai-assistant-link" onClick={() => navigate('/ai-assistant')}>
-            Smart help
+          <Button variant="outline" size="sm" className="min-h-11" data-testid="agency-ai-assistant-link" onClick={() => navigate('/ai-assistant')}>
+            Guided Help
           </Button>
         </div>
       </header>
@@ -170,16 +170,8 @@ export default function AgencyDashboard() {
           const safeActive = tabs.some((t) => t.value === activeTab) ? activeTab : 'work';
           return (
             <div className="space-y-4">
-              {/* Onboarding checklist mounted on the work-queue home, not
-                  buried in Setup. It hides itself once setup is complete. */}
-              <AgencySetupChecklist
-                agencyId={agency.id}
-                isOwner={isOwner}
-                canManagePackages={canManagePackages}
-                onOpenTab={setActiveTab}
-              />
             <Tabs value={safeActive} onValueChange={setActiveTab} className="space-y-4">
-              <TabsList className="flex flex-wrap">
+              <TabsList className="flex h-auto w-full flex-wrap justify-start" data-testid="agency-tabs">
                 {tabs.map((t) => (
                   <TabsTrigger key={t.value} value={t.value}>{t.label}</TabsTrigger>
                 ))}
@@ -255,6 +247,14 @@ export default function AgencyDashboard() {
               )}
 
             </Tabs>
+              {/* Onboarding checklist mounted on the work-queue home, not
+                  buried in Setup. It hides itself once setup is complete. */}
+              <AgencySetupChecklist
+                agencyId={agency.id}
+                isOwner={isOwner}
+                canManagePackages={canManagePackages}
+                onOpenTab={setActiveTab}
+              />
             </div>
           );
         })()
