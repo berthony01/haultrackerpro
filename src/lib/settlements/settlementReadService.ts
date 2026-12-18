@@ -60,6 +60,20 @@ export async function listVisibleSettlementItems(settlementId: string) {
   return data;
 }
 
+/** Line items for several settlements (short-flag scan). RLS filters visibility. */
+export async function listVisibleSettlementItemsForSettlements(
+  settlementIds: readonly string[],
+) {
+  if (settlementIds.length === 0) return [];
+  const { data, error } = await supabase
+    .from('driver_settlement_items')
+    .select('settlement_id, item_type, amount, expected_amount_snapshot')
+    .in('settlement_id', [...settlementIds]);
+
+  if (error) throw error;
+  return data;
+}
+
 /**
  * Load matches for the supplied settlement item ids. RLS independently filters
  * visibility; the supplied ids are never authorized in client code.

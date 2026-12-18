@@ -508,7 +508,7 @@ const ARTICLE_SETTLEMENTS: DocsArticle = {
     {
       heading: 'What drivers can do on each plan',
       bullets: [
-        'Every driver plan, Free and Pro: view finalized statements issued to you, open the line items, and use basic reconciliation to confirm or clear the load match on a line.',
+        'Every driver plan, Free and Pro: view finalized statements issued to you, open the line items, and use basic reconciliation to confirm or clear the load match on a line. Driver Free includes one settlement-short flag preview on the first short statement; Driver Pro flags every short statement (ongoing protection). A flag is informational, not proof of underpayment.',
         'Driver Pro: advanced reconciliation — refresh or reject suggested load matches — plus creating a manual record for a settlement you received outside HaulTrackerPro.',
       ],
       paragraphs: [

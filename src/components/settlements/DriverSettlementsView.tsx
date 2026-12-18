@@ -49,11 +49,17 @@ import {
   useVisibleCarrierDriverRelationships,
   useVisibleSettlementEvents,
   useVisibleSettlementItems,
+  useVisibleSettlementItemsForSettlements,
   useVisibleSettlementMatches,
   useVisibleSettlements,
 } from '@/hooks/settlements/useSettlementData';
 
 import { SettlementReconciliationSummary } from '@/components/settlements/SettlementReconciliationSummary';
+import {
+  computeSettlementShortFlag,
+  resolveShortFlagAccess,
+  type ShortFlagAccess,
+} from '@/lib/settlements/settlementShortFlag';
 
 import {
   downloadSettlementCsv,
@@ -254,11 +260,15 @@ function SettlementDetail({
   onBack,
   advancedToolsVisible,
   basicReconcileVisible,
+  shortFlagAccess,
+  shortFlagAmount,
 }: {
   settlement: SettlementRowView;
   onBack: () => void;
   advancedToolsVisible: boolean;
   basicReconcileVisible: boolean;
+  shortFlagAccess: ShortFlagAccess;
+  shortFlagAmount: number;
 }) {
   const settlementId = settlement.id;
   const itemsQuery = useVisibleSettlementItems(settlementId);
@@ -503,6 +513,49 @@ function SettlementDetail({
 
         </CardContent>
       </Card>
+
+      {shortFlagAccess !== 'none' && (
+        <Card
+          data-testid="settlement-short-flag"
+          className="border-destructive/40 bg-destructive/5"
+        >
+          <CardContent className="space-y-2 pt-4">
+            {shortFlagAccess === 'locked_pro' ? (
+              <>
+                <p className="flex items-center gap-2 text-sm font-bold text-foreground">
+                  <AlertTriangle className="h-4 w-4 text-destructive" />
+                  This settlement may be short
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  Your free settlement-short preview was used on your first short
+                  statement. Driver Pro flags every short settlement, every time.
+                  Basic reconciliation below stays free on every plan.
+                </p>
+                <Button asChild size="sm" className="min-h-11">
+                  <a href="/pricing">Get ongoing short protection with Pro</a>
+                </Button>
+              </>
+            ) : (
+              <>
+                <p className="flex items-center gap-2 text-sm font-bold text-foreground">
+                  <AlertTriangle className="h-4 w-4 text-destructive" />
+                  Settlement looks short by {formatMoney(shortFlagAmount)}
+                  {shortFlagAccess === 'free_preview' && (
+                    <Badge variant="outline" className="text-[11px]">Free preview</Badge>
+                  )}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {shortFlagAccess === 'free_preview'
+                    ? 'This is your one free settlement-short preview. Driver Pro flags every short settlement so a short check never slips by. '
+                    : 'Driver Pro ongoing protection flagged this statement. '}
+                  A flag is not proof of underpayment. Compare the lines below
+                  against your loads and the original statement.
+                </p>
+              </>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <SettlementReconciliationSummary
         items={items}
@@ -758,6 +811,14 @@ export function DriverSettlementsView({ onBack }: { onBack?: () => void }) {
   const [selectedSettlementId, setSelectedSettlementId] = useState<string | null>(null);
 
   const settlementsQuery = useVisibleSettlements();
+  const settlementIdsForFlags = useMemo(
+    () =>
+      (settlementsQuery.data ?? [])
+        .filter((s) => !!currentUserId && s.driver_user_id === currentUserId)
+        .map((s) => s.id),
+    [settlementsQuery.data, currentUserId],
+  );
+  const flagItemsQuery = useVisibleSettlementItemsForSettlements(settlementIdsForFlags);
   const relationshipsQuery = useVisibleCarrierDriverRelationships();
   const acceptInvite = useAcceptMyCarrierDriverRelationship();
   const declineInvite = useDeclineMyCarrierDriverRelationship();
@@ -832,6 +893,46 @@ export function DriverSettlementsView({ onBack }: { onBack?: () => void }) {
   const basicReconcileVisible = isActingAsAssistant
     ? actingPermissions?.settlements_manage === true
     : true;
+
+  // One free settlement-short preview (first chronological short statement);
+  // Driver Pro ongoing protection flags every short statement.
+  const shortFlagBySettlement = useMemo(() => {
+    const itemsBySettlement = new Map<string, typeof flagItemsQuery.data>();
+    for (const item of flagItemsQuery.data ?? []) {
+      const list = itemsBySettlement.get(item.settlement_id) ?? [];
+      list.push(item);
+      itemsBySettlement.set(item.settlement_id, list);
+    }
+    const chronological = [...settlements].sort((a, b) =>
+      `${a.period_end ?? ''}|${a.created_at ?? ''}`.localeCompare(
+        `${b.period_end ?? ''}|${b.created_at ?? ''}`,
+      ),
+    );
+    const shortIds: string[] = [];
+    const amounts = new Map<string, number>();
+    for (const s of chronological) {
+      const flag = computeSettlementShortFlag(
+        (itemsBySettlement.get(s.id) ?? []).map((i) => ({
+          itemType: i.item_type,
+          amount: i.amount,
+          expectedAmountSnapshot: i.expected_amount_snapshot,
+        })),
+        s.reported_net_amount,
+      );
+      if (flag.isShort) {
+        shortIds.push(s.id);
+        amounts.set(s.id, flag.shortAmount);
+      }
+    }
+    return { shortIds, amounts };
+  }, [settlements, flagItemsQuery.data]);
+  const selectedShortFlagAccess: ShortFlagAccess = selected
+    ? resolveShortFlagAccess({
+        isPro: advancedToolsVisible,
+        settlementId: selected.id,
+        shortSettlementIdsChronological: shortFlagBySettlement.shortIds,
+      })
+    : 'none';
 
   const createImportedDraft = useCreateDriverImportedSettlementDraft();
   const [importOpen, setImportOpen] = useState(false);
@@ -1125,6 +1226,8 @@ export function DriverSettlementsView({ onBack }: { onBack?: () => void }) {
           onBack={() => setSelectedSettlementId(null)}
           advancedToolsVisible={advancedToolsVisible}
           basicReconcileVisible={basicReconcileVisible}
+          shortFlagAccess={selectedShortFlagAccess}
+          shortFlagAmount={selected ? (shortFlagBySettlement.amounts.get(selected.id) ?? 0) : 0}
         />
       ) : (
 

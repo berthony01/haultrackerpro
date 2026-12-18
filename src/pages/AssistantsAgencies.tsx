@@ -21,7 +21,7 @@ const GREEN = 'hsl(152, 60%, 45%)';
 const faqs = [
   {
     q: 'Can I use HaulTrackerPro to help other drivers manage paperwork?',
-    a: 'Yes. Driver Assistants can help one or more drivers with load entry, expenses, fuel logs, reports, and basic account organization — but only after the driver explicitly approves their access and chooses which permissions to grant.',
+    a: 'Yes. A direct Driver Assistant helps one driver with load entry, expenses, fuel logs, reports, and basic account organization, after that driver explicitly approves access and chooses the permissions. The assistant pays no HaulTrackerPro fee for direct help; the inviting driver needs Driver Pro. Helping multiple driver clients as a business is the paid Agency Workspace, where the agency pays the agency plan and each driver approves separately. A driver managed by an agency can stay on Driver Free and still see and edit their own dashboard, loads, and expenses.',
   },
   {
     q: 'Who pays for direct Driver Assistant access?',
@@ -143,7 +143,7 @@ export default function AssistantsAgencies() {
                 {
                   icon: Users,
                   tag: 'Driver Assistant',
-                  title: 'Help one or more drivers',
+                  title: 'Help one driver directly',
                   bullets: [
                     'Help drivers with load entry, expenses, fuel logs, and reports',
                     'Each driver approves you and chooses your permissions',

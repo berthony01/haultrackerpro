@@ -37,7 +37,7 @@ export const GUIDE_TOPICS: Record<GuideAudience, GuideTopic[]> = {
     {
       id: 'helpers', label: 'Assistants and work items', body: 'Choose what you want to manage.',
       children: [
-        { id: 'assistant-control', label: 'Who can help me', body: 'Review or change what your assistant can see and do.', links: [{ label: 'Assistant access', to: '/driver/assistant-control', hint: 'Permissions you granted.' }, { label: 'Agency approvals', to: '/driver/agency-approvals', hint: 'Agency access requests.' }] },
+        { id: 'assistant-control', label: 'Who can help me', body: 'Review or change what your assistant can see and do. Inviting one direct assistant needs Driver Pro and the assistant pays no HaulTrackerPro fee. A paid agency or bookkeeper can manage you while you stay on Driver Free, and you keep your own dashboard.', links: [{ label: 'Assistant access', to: '/driver/assistant-control', hint: 'Permissions you granted.' }, { label: 'Agency approvals', to: '/driver/agency-approvals', hint: 'Agency access requests.' }] },
         { id: 'work-items', label: 'Shared work items', body: 'Tasks shared between you and your helpers.', links: [{ label: 'Work items', to: '/driver/work-items', hint: 'Open your task list.' }] },
       ],
     },
@@ -64,7 +64,7 @@ export const GUIDE_TOPICS: Record<GuideAudience, GuideTopic[]> = {
     ASSISTANT_ACCESS,
   ],
   acting_assistant: [
-    { id: 'tasks', label: 'Tasks I can do', body: 'You can only do what the driver you help has approved. Your assistant dashboard shows those tasks.', links: [{ label: 'Assistant dashboard', to: '/assistant', hint: 'Drivers you help and your access.' }] },
+    { id: 'tasks', label: 'Tasks I can do', body: 'You can only do what the driver you help has approved. Direct help for one driver is free for you (that driver needs Driver Pro). Managing multiple driver clients as a business uses a paid Agency Workspace. Your assistant dashboard shows those tasks.', links: [{ label: 'Assistant dashboard', to: '/assistant', hint: 'Drivers you help and your access.' }] },
     { id: 'permissions', label: 'My permissions', body: 'The driver controls your access. Ask them to change it if you need more.', links: [{ label: 'Assistant settings', to: '/assistant/settings', hint: 'Your assistant account.' }, DOCS] },
     ASSISTANT_ACCESS,
   ],
