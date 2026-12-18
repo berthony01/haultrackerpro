@@ -11,8 +11,16 @@ function FormSection({ step, title, description, children }: { step: number; tit
   return <fieldset className="dispatch-form-section"><legend><span className="dispatch-step">{step}</span>{title}</legend>{description && <p className="dispatch-caption mb-4">{description}</p>}<div className="space-y-4">{children}</div></fieldset>;
 }
 
-export function DispatchLoadForm({ drivers, enabled, save, close }: { drivers: DispatchDriver[]; enabled: boolean; save: (key: string, payload: Record<string, unknown>) => Promise<void>; close: () => void }) {
-  const [form, setForm] = useState(emptyDispatchForm);
+export function DispatchLoadForm({ drivers, enabled, save, close, initialRelationshipId, preselectNote }: { drivers: DispatchDriver[]; enabled: boolean; save: (key: string, payload: Record<string, unknown>) => Promise<void>; close: () => void; initialRelationshipId?: string | null; preselectNote?: string | null }) {
+  const [form, setForm] = useState(() => {
+    const initial = emptyDispatchForm();
+    // Preselect only a currently connected driver; the dispatcher can always
+    // change the selection before saving (manual override preserved).
+    if (initialRelationshipId && drivers.some(driver => driver.relationship_id === initialRelationshipId)) {
+      initial.relationship_id = initialRelationshipId;
+    }
+    return initial;
+  });
   const [source, setSource] = useState('');
   const [warnings, setWarnings] = useState<string[]>([]);
   const [review, setReview] = useState(false);
@@ -41,7 +49,7 @@ export function DispatchLoadForm({ drivers, enabled, save, close }: { drivers: D
     <div className="dispatch-paste-panel space-y-3"><Label className="dispatch-label flex items-center gap-2" htmlFor="dispatch-source"><ClipboardPaste className="h-4 w-4" aria-hidden="true" />Paste dispatch details</Label><Textarea className="dispatch-field min-h-28" id="dispatch-source" rows={4} placeholder="Paste the load reference, pickup, delivery, miles and agreed pay…" value={source} onChange={e => setSource(e.target.value)} disabled={busy} /><Button className="dispatch-secondary w-full" variant="outline" disabled={!source.trim() || busy} onClick={() => { const result = parseDispatchForm(source, form); setForm(result.form); setWarnings(result.warnings); setReview(false); setError(null); }}>Extract for review</Button><p className="dispatch-caption">Extraction fills what it can identify. You can correct every field.</p></div>
     {warnings.length > 0 && <div className="dispatch-review-warnings"><p className="flex items-center gap-2 font-semibold"><AlertCircle className="h-4 w-4 shrink-0" />Check the extracted details</p><ul className="mt-2 list-disc space-y-2 pl-5 text-sm">{warnings.map((warning, i) => <li key={i}>{warning}</li>)}</ul></div>}
     <FormSection step={1} title="Driver & reference" description="Choose the connected driver who will receive this load.">
-      <div className="space-y-2"><Label className="dispatch-label" htmlFor="dispatch-driver">Connected driver</Label><Select value={form.relationship_id || 'none'} onValueChange={v => set('relationship_id', v === 'none' ? '' : v)} disabled={busy}><SelectTrigger className="dispatch-field" id="dispatch-driver" aria-required="true"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Select driver</SelectItem>{drivers.map(d => <SelectItem value={d.relationship_id} key={d.relationship_id}>{d.display_name}</SelectItem>)}</SelectContent></Select></div>
+      <div className="space-y-2"><Label className="dispatch-label" htmlFor="dispatch-driver">Connected driver</Label><Select value={form.relationship_id || 'none'} onValueChange={v => set('relationship_id', v === 'none' ? '' : v)} disabled={busy}><SelectTrigger className="dispatch-field" id="dispatch-driver" aria-required="true"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Select driver</SelectItem>{drivers.map(d => <SelectItem value={d.relationship_id} key={d.relationship_id}>{d.display_name}</SelectItem>)}</SelectContent></Select>{preselectNote && form.relationship_id === initialRelationshipId && <p className="dispatch-caption">{preselectNote}</p>}</div>
       {field('load_reference', 'Load reference', 'text', true, 'Use the dispatch reference, such as LOAD1234. It must be unique in this workspace.')}
     </FormSection>
     <FormSection step={2} title="Pickup & delivery">

@@ -4,6 +4,10 @@ export const MINI_APP_BOT_URL = 'https://t.me/HaulTrackerBot';
 
 export interface TelegramMiniAppRuntime {
   initData: string;
+  initDataUnsafe?: {
+    chat?: { id?: number; type?: string };
+    start_param?: string;
+  };
   ready: () => void;
   expand: () => void;
   close: () => void;
@@ -17,6 +21,19 @@ export interface TelegramMiniAppRuntime {
 }
 
 declare global { interface Window { Telegram?: { WebApp?: TelegramMiniAppRuntime } } }
+
+/** Telegram group context, present only when the Mini App was opened from a
+ * group or supergroup. The usual entry is the private bot chat, which has no
+ * chat context, so callers must treat null as "unknown", never as a guess. */
+export function miniAppGroupChatId(
+  runtime: TelegramMiniAppRuntime | null | undefined,
+): number | null {
+  const chat = runtime?.initDataUnsafe?.chat;
+  if (!chat || (chat.type !== 'group' && chat.type !== 'supergroup')) return null;
+  return typeof chat.id === 'number' && Number.isSafeInteger(chat.id) && chat.id !== 0
+    ? chat.id
+    : null;
+}
 
 export function readMiniAppRuntime(): TelegramMiniAppRuntime | null {
   return typeof window !== 'undefined' ? window.Telegram?.WebApp ?? null : null;
