@@ -59,6 +59,7 @@ import {
   type TelegramLoadAlertClaim,
   type TelegramLoadAlertOutbox,
 } from "../_shared/telegram-load-alerts.ts";
+import { classifyChatMember, membershipWarningText } from "../_shared/telegram-membership.ts";
 import {
   runTelegramDriverConversationDrain,
   type TelegramDriverConversationClaim,
@@ -76,7 +77,7 @@ const log = (step: string, details?: Record<string, string | number | boolean>) 
 const json = (body: Record<string, unknown>, status: number) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json", "x-htp-function-version": "final-audit-2026-12-18" },
+    headers: { "Content-Type": "application/json", "x-htp-function-version": "reaudit-residuals-2026-12-18" },
   });
 
 async function sha256Hex(input: string): Promise<string> {
@@ -180,6 +181,9 @@ function buildGateway(lovableApiKey: string, connectionKey: string): TelegramGat
         callback_query_id: callbackQueryId,
         text,
       }),
+    // Re-audit fix: mapped-driver group membership enforcement.
+    getChatMember: ({ chatId, userId }) =>
+      call<unknown>("getChatMember", { chat_id: chatId, user_id: userId }),
   };
 }
 
@@ -309,7 +313,41 @@ function buildDispatchDeliveryLedger(supabase: RpcClient, qaOnly = false, pilotO
   };
 }
 
-function buildLedger(supabase: RpcClient, pilotOnly = false): TelegramPollLedger {
+function buildLedger(supabase: RpcClient, gateway: TelegramGateway, pilotOnly = false): TelegramPollLedger {
+  // Re-audit fix: verify the driver mapped to this group is actually in
+  // it. Best-effort only: any lookup failure returns the unverified
+  // warning, never an error that could stall polling or undo a bind.
+  // Only the fixed warning text leaves this helper; no ids are logged.
+  const driverMembershipWarning = async (
+    chatId: number,
+    relationshipId: string | null,
+  ): Promise<string | null> => {
+    try {
+      if (!relationshipId || !gateway.getChatMember) {
+        return membershipWarningText("unknown");
+      }
+      const { data: relationship } = await supabase
+        .from("carrier_driver_relationships")
+        .select("driver_user_id")
+        .eq("id", relationshipId)
+        .maybeSingle();
+      if (!relationship?.driver_user_id) return membershipWarningText("unknown");
+      const { data: link } = await supabase
+        .from("telegram_user_links")
+        .select("telegram_user_id")
+        .eq("user_id", relationship.driver_user_id)
+        .eq("status", "active")
+        .maybeSingle();
+      const driverTelegramId = Number(link?.telegram_user_id);
+      if (!Number.isFinite(driverTelegramId) || driverTelegramId <= 0) {
+        return membershipWarningText("unknown");
+      }
+      const member = await gateway.getChatMember({ chatId, userId: driverTelegramId });
+      return membershipWarningText(member.ok ? classifyChatMember(member.result) : "unknown");
+    } catch {
+      return membershipWarningText("unknown");
+    }
+  };
   const unwrapTerminal = (rows: unknown): TelegramTerminalResult => {
     const row = Array.isArray(rows) ? rows[0] : rows;
     const record = (row ?? {}) as { is_new?: boolean; result_code?: string };
@@ -409,7 +447,22 @@ function buildLedger(supabase: RpcClient, pilotOnly = false): TelegramPollLedger
         _raw_token: input.rawToken,
       });
       if (error) throw new Error(error.message);
-      return unwrapTerminal(data);
+      const terminal = unwrapTerminal(data);
+      if (terminal.isNew && terminal.resultCode === "bind_success") {
+        const { data: binding } = await supabase
+          .from("telegram_chat_bindings")
+          .select("carrier_driver_relationship_id")
+          .eq("telegram_chat_id", input.telegramChatId)
+          .eq("status", "active")
+          .order("bound_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        terminal.membershipWarning = await driverMembershipWarning(
+          input.telegramChatId,
+          binding?.carrier_driver_relationship_id ?? null,
+        );
+      }
+      return terminal;
     },
     // RB-1A / RB-1B. Read-only role-aware menu/status. The database owns actor
     // resolution, authorization and the terminal receipt in one transaction;
@@ -807,7 +860,7 @@ _lease_token: input.leaseToken,
         | { is_new?: boolean; result_code?: string; proposal_id?: unknown;
             driver_name?: unknown; parsed?: unknown }
         | null;
-      return {
+      const terminal: TelegramTerminalResult = {
         isNew: row?.is_new === true,
         resultCode: (row?.result_code ?? "") as TelegramResultCode,
         dropLoadProposalId: typeof row?.proposal_id === "string" ? row.proposal_id : null,
@@ -815,6 +868,18 @@ _lease_token: input.leaseToken,
         dropLoadParsed: row?.parsed && typeof row.parsed === "object"
           ? row.parsed as ParsedDropLoad : input.parsed,
       };
+      if (terminal.isNew && terminal.resultCode === "drop_load_proposed" && terminal.dropLoadProposalId) {
+        const { data: proposal } = await supabase
+          .from("telegram_drop_load_proposals")
+          .select("carrier_driver_relationship_id")
+          .eq("id", terminal.dropLoadProposalId)
+          .maybeSingle();
+        terminal.membershipWarning = await driverMembershipWarning(
+          input.telegramChatId,
+          proposal?.carrier_driver_relationship_id ?? null,
+        );
+      }
+      return terminal;
     },
     // Drop-load Confirm/Edit/Cancel. The DB re-checks linked reviewer,
     // loads_dispatch permission, binding, expiry and duplicates, and owns
@@ -1491,7 +1556,7 @@ Deno.serve(async (req: Request) => {
   try {
     const result = await runTelegramPoll({
       ...generalPilotOptions(pilotOnly),
-      ledger: buildLedger(supabase, pilotOnly),
+      ledger: buildLedger(supabase, gateway, pilotOnly),
       gateway,
       sha256: sha256Hex,
       log,

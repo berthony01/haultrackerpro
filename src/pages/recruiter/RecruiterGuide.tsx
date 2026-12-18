@@ -42,7 +42,7 @@ const jsonLd = {
   headline: 'Recruiter User Guide | HaulTrackerPro',
   description: 'How recruiters add the recruiter workspace, complete their profile to unlock standard posting, optionally request Verified Recruiter badge review, manage applicants, and use Growth/Fleet contract-management with rule-based risk checks on HaulTrackerPro.',
   publisher: { '@type': 'Organization', name: 'HaulTrackerPro', url: 'https://haultrackerpro.com' },
-  mainEntityOfPage: 'https://haultrackerpro.com/recruiter/guide',
+  mainEntityOfPage: 'https://haultrackerpro.com/recruiter/guide/',
 };
 
 export default function RecruiterGuide() {

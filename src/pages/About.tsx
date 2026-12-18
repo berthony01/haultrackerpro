@@ -35,7 +35,7 @@ export default function About() {
             '@type': 'BreadcrumbList',
             itemListElement: [
               { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://haultrackerpro.com/' },
-              { '@type': 'ListItem', position: 2, name: 'About', item: 'https://haultrackerpro.com/about' },
+              { '@type': 'ListItem', position: 2, name: 'About', item: 'https://haultrackerpro.com/about/' },
             ],
           },
         ]}

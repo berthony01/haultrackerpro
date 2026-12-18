@@ -29,7 +29,7 @@ import { TelegramConnectionSection } from '@/components/TelegramConnectionSectio
 import { SettingsSectionsNav, SupportDoor } from '@/components/LockedBatchB2Panels';
 
 import { supabase } from '@/integrations/supabase/client';
-import { EXPORT_TABLES, EXPORT_SCOPE_NOTE, fetchAllRows, fetchAllByIds } from '@/lib/fullDataExport';
+import { EXPORT_TABLES, EXPORT_SCOPE_NOTE, exportRowId, fetchAllRows, fetchAllByIds } from '@/lib/fullDataExport';
 import { useAdmin } from '@/hooks/useAdmin';
 import { PAY_MODEL_VALUES, PAY_MODEL_LABELS, PAY_MODEL_DESCRIPTIONS, PayModel } from '@/lib/payModels';
 
@@ -160,9 +160,10 @@ export function SettingsView({ onBack }: SettingsViewProps) {
         try {
           tables[spec.key] = await fetchAllRows(async (from, to) => {
             const { data, error } = await (supabase as any)
-              .from(spec.table).select('*').eq(spec.ownerColumn, user.id).range(from, to);
+              .from(spec.table).select('*').eq(spec.ownerColumn, user.id)
+              .order(spec.orderColumn, { ascending: true }).range(from, to);
             return { data, error };
-          });
+          }, undefined, exportRowId(spec.orderColumn));
         } catch (e: any) {
           throw new Error(`Export incomplete, failed to load: ${spec.key} (${e.message})`);
         }
@@ -170,9 +171,10 @@ export function SettingsView({ onBack }: SettingsViewProps) {
       const settlementIds = (tables.driver_settlements as any[]).map((s) => s.id).filter(Boolean);
       tables.driver_settlement_items = await fetchAllByIds(settlementIds, async (chunk, from, to) => {
         const { data, error } = await (supabase as any)
-          .from('driver_settlement_items').select('*').in('settlement_id', chunk).range(from, to);
+          .from('driver_settlement_items').select('*').in('settlement_id', chunk)
+          .order('id', { ascending: true }).range(from, to);
         return { data, error };
-      });
+      }, undefined, exportRowId('id'));
       const counts = Object.fromEntries(Object.entries(tables).map(([k, v]) => [k, v.length]));
       const exportData = {
         exported_at: new Date().toISOString(),

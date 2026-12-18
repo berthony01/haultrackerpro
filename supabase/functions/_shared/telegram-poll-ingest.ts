@@ -279,6 +279,10 @@ export interface TelegramTerminalResult {
   dropLoadDriverName?: string | null;
   dropLoadParsed?: ParsedDropLoad | null;
   dropLoadReference?: string | null;
+  /** Re-audit fix. Adapter-composed mapped-driver group membership
+   * warning, appended to the bind reply and the drop-load review card.
+   * Null when the driver is confirmed in the group. */
+  membershipWarning?: string | null;
 }
 
 /** Database side. Implemented by the Edge Function over the TG-2D RPCs, and
@@ -545,6 +549,13 @@ export interface TelegramGateway {
   answerCallbackQuery?(input: {
     callbackQueryId: string;
     text: string;
+  }): Promise<TelegramGatewayResponse<unknown>>;
+  /** Re-audit fix. Bot API getChatMember for mapped-driver membership
+   * enforcement. Optional so existing test gateways stay valid; when
+   * absent the adapter reports membership as unverified. */
+  getChatMember?(input: {
+    chatId: number;
+    userId: number;
   }): Promise<TelegramGatewayResponse<unknown>>;
 }
 
@@ -1714,7 +1725,7 @@ export async function runTelegramPoll(
           })
         : null;
       const feedback = dropLoadCard
-        ? dropLoadCard
+        ? (terminal.membershipWarning ? `${dropLoadCard}\n\n${terminal.membershipWarning}` : dropLoadCard)
         : classification.kind === "drop_load_message" &&
             terminal.resultCode.startsWith("drop_load_")
         ? DROP_LOAD_ANSWERS[terminal.resultCode as DropLoadResultCode]
@@ -1724,7 +1735,8 @@ export async function runTelegramPoll(
             terminal.resultCode === "invalid_start_command"
         ? TELEGRAM_LINK_FAILURE_MESSAGE
         : terminal.resultCode === "bind_success"
-        ? connectedDispatchGroupText(TGG1B_DISPATCH_GROUP_REVIEW_ENABLED)
+        ? connectedDispatchGroupText(TGG1B_DISPATCH_GROUP_REVIEW_ENABLED) +
+          (terminal.membershipWarning ? `\n\n${terminal.membershipWarning}` : "")
         : terminal.resultCode === "bind_rejected"
         ? TELEGRAM_BIND_FAILURE_MESSAGE
         // RB-2C. One fixed, bounded acknowledgement per reply outcome. Sent

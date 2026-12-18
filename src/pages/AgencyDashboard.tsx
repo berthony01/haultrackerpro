@@ -40,6 +40,7 @@ import { ClientListSection } from '@/components/agency/ClientListSection';
 import { WorkQueueSection } from '@/components/agency/WorkQueueSection';
 import { AgencyAuditSection } from '@/components/agency/AgencyAuditSection';
 import { AgencyTeamPanel } from '@/components/agency/AgencyTeamPanel';
+import { AgencyClientSwitcher } from '@/components/agency/AgencyClientSwitcher';
 
 import { AgencySettlementsPanel } from '@/components/settlements/AgencySettlementsPanel';
 import { AgencySlugCard } from '@/components/agency/AgencySlugCard';
@@ -163,11 +164,12 @@ export default function AgencyDashboard() {
                 ))}
               </ol>
               <p className="text-xs text-muted-foreground">
-                Client switcher: open Clients, then Open driver records. The banner always names whose data you are in.
-                Presets Paperwork, Bookkeeper and Full Office set scopes at invite time; the driver can revoke instantly.
+                Switch into a client assigned to you right here. The banner always names whose data you are in.
+                Presets Paperwork, Bookkeeper and Full Office apply in Packages and at invite time; the driver approves and can revoke instantly.
               </p>
+              {canViewClients && <AgencyClientSwitcher agencyId={agency.id} />}
               <div className="flex flex-wrap gap-2">
-                <Button variant="outline" size="sm" className="min-h-11" onClick={() => setActiveTab('clients')}>Switch client</Button>
+                <Button variant="outline" size="sm" className="min-h-11" onClick={() => setActiveTab('clients')}>All clients</Button>
                 <Button variant="outline" size="sm" className="min-h-11" onClick={() => setActiveTab('requests')}>Client requests</Button>
                 <Button variant="outline" size="sm" className="min-h-11" onClick={() => setActiveTab('packages')}>Packages and presets</Button>
               </div>
