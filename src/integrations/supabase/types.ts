@@ -1633,6 +1633,52 @@ export type Database = {
           },
         ]
       }
+      conversation_blocks: {
+        Row: {
+          blocker_actor_type: string
+          blocker_user_id: string
+          created_at: string
+          driver_user_id: string
+          id: string
+          recruiter_id: string
+          source_thread_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          blocker_actor_type: string
+          blocker_user_id: string
+          created_at?: string
+          driver_user_id: string
+          id?: string
+          recruiter_id: string
+          source_thread_id?: string | null
+        }
+        Update: {
+          blocker_actor_type?: string
+          blocker_user_id?: string
+          created_at?: string
+          driver_user_id?: string
+          id?: string
+          recruiter_id?: string
+          source_thread_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversation_blocks_recruiter_id_fkey"
+            columns: ["recruiter_id"]
+            isOneToOne: false
+            referencedRelation: "recruiter_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversation_blocks_source_thread_id_fkey"
+            columns: ["source_thread_id"]
+            isOneToOne: false
+            referencedRelation: "conversation_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       conversation_events: {
         Row: {
           actor_type: string
@@ -1721,6 +1767,7 @@ export type Database = {
         Row: {
           id: string
           joined_at: string
+          last_read_at: string | null
           left_at: string | null
           participant_role: string
           thread_id: string
@@ -1730,6 +1777,7 @@ export type Database = {
         Insert: {
           id?: string
           joined_at?: string
+          last_read_at?: string | null
           left_at?: string | null
           participant_role: string
           thread_id: string
@@ -1738,6 +1786,7 @@ export type Database = {
         Update: {
           id?: string
           joined_at?: string
+          last_read_at?: string | null
           left_at?: string | null
           participant_role?: string
           thread_id?: string
@@ -1746,6 +1795,76 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "conversation_participants_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "conversation_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversation_reports: {
+        Row: {
+          created_at: string
+          details: string | null
+          driver_user_id: string
+          id: string
+          reason: string
+          recruiter_id: string
+          reported_actor_type: string
+          reporter_actor_type: string
+          reporter_user_id: string
+          resolution: string | null
+          reviewed_at: string | null
+          reviewed_by_user_id: string | null
+          status: string
+          thread_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          details?: string | null
+          driver_user_id: string
+          id?: string
+          reason: string
+          recruiter_id: string
+          reported_actor_type: string
+          reporter_actor_type: string
+          reporter_user_id: string
+          resolution?: string | null
+          reviewed_at?: string | null
+          reviewed_by_user_id?: string | null
+          status?: string
+          thread_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          details?: string | null
+          driver_user_id?: string
+          id?: string
+          reason?: string
+          recruiter_id?: string
+          reported_actor_type?: string
+          reporter_actor_type?: string
+          reporter_user_id?: string
+          resolution?: string | null
+          reviewed_at?: string | null
+          reviewed_by_user_id?: string | null
+          status?: string
+          thread_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversation_reports_recruiter_id_fkey"
+            columns: ["recruiter_id"]
+            isOneToOne: false
+            referencedRelation: "recruiter_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversation_reports_thread_id_fkey"
             columns: ["thread_id"]
             isOneToOne: false
             referencedRelation: "conversation_threads"
@@ -2252,50 +2371,80 @@ export type Database = {
       }
       driver_referrals: {
         Row: {
+          bonus_amount_snapshot: number | null
+          bonus_due_at: string | null
+          bonus_terms_snapshot: string | null
+          consent_confirmed: boolean
           created_at: string
+          hired_at: string | null
           id: string
           last_status_at: string
           opportunity_id: string
+          paid_marked_at: string | null
+          payment_trigger_snapshot: string | null
           recruiter_id: string
           referred_driver_email: string | null
           referred_driver_name: string | null
           referred_driver_note: string | null
           referred_driver_phone: string | null
           referred_driver_user_id: string | null
+          referrer_receipt_at: string | null
+          referrer_receipt_status: string
           referring_driver_id: string
           status: string
           updated_at: string
+          waiting_period_days_snapshot: number | null
         }
         ComputedFields: never
         Insert: {
+          bonus_amount_snapshot?: number | null
+          bonus_due_at?: string | null
+          bonus_terms_snapshot?: string | null
+          consent_confirmed?: boolean
           created_at?: string
+          hired_at?: string | null
           id?: string
           last_status_at?: string
           opportunity_id: string
+          paid_marked_at?: string | null
+          payment_trigger_snapshot?: string | null
           recruiter_id: string
           referred_driver_email?: string | null
           referred_driver_name?: string | null
           referred_driver_note?: string | null
           referred_driver_phone?: string | null
           referred_driver_user_id?: string | null
+          referrer_receipt_at?: string | null
+          referrer_receipt_status?: string
           referring_driver_id: string
           status?: string
           updated_at?: string
+          waiting_period_days_snapshot?: number | null
         }
         Update: {
+          bonus_amount_snapshot?: number | null
+          bonus_due_at?: string | null
+          bonus_terms_snapshot?: string | null
+          consent_confirmed?: boolean
           created_at?: string
+          hired_at?: string | null
           id?: string
           last_status_at?: string
           opportunity_id?: string
+          paid_marked_at?: string | null
+          payment_trigger_snapshot?: string | null
           recruiter_id?: string
           referred_driver_email?: string | null
           referred_driver_name?: string | null
           referred_driver_note?: string | null
           referred_driver_phone?: string | null
           referred_driver_user_id?: string | null
+          referrer_receipt_at?: string | null
+          referrer_receipt_status?: string
           referring_driver_id?: string
           status?: string
           updated_at?: string
+          waiting_period_days_snapshot?: number | null
         }
         Relationships: [
           {
@@ -3550,11 +3699,13 @@ export type Database = {
           assistant_events: boolean
           contact_request_events: boolean
           contract_events: boolean
+          conversation_events: boolean
           created_at: string
           email_enabled: boolean
           id: string
           in_app_enabled: boolean
           recruiter_status_events: boolean
+          telegram_enabled: boolean
           updated_at: string
           user_id: string
         }
@@ -3565,11 +3716,13 @@ export type Database = {
           assistant_events?: boolean
           contact_request_events?: boolean
           contract_events?: boolean
+          conversation_events?: boolean
           created_at?: string
           email_enabled?: boolean
           id?: string
           in_app_enabled?: boolean
           recruiter_status_events?: boolean
+          telegram_enabled?: boolean
           updated_at?: string
           user_id: string
         }
@@ -3579,11 +3732,13 @@ export type Database = {
           assistant_events?: boolean
           contact_request_events?: boolean
           contract_events?: boolean
+          conversation_events?: boolean
           created_at?: string
           email_enabled?: boolean
           id?: string
           in_app_enabled?: boolean
           recruiter_status_events?: boolean
+          telegram_enabled?: boolean
           updated_at?: string
           user_id?: string
         }
@@ -4407,6 +4562,49 @@ export type Database = {
           id?: string
           used_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      platform_referrals: {
+        Row: {
+          created_at: string
+          credit_amount_cents: number | null
+          credit_applied_at: string | null
+          id: string
+          paid_at: string | null
+          plan_family: string
+          referred_email: string
+          referred_user_id: string | null
+          referrer_user_id: string
+          signed_up_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          credit_amount_cents?: number | null
+          credit_applied_at?: string | null
+          id?: string
+          paid_at?: string | null
+          plan_family: string
+          referred_email: string
+          referred_user_id?: string | null
+          referrer_user_id: string
+          signed_up_at?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          credit_amount_cents?: number | null
+          credit_applied_at?: string | null
+          id?: string
+          paid_at?: string | null
+          plan_family?: string
+          referred_email?: string
+          referred_user_id?: string | null
+          referrer_user_id?: string
+          signed_up_at?: string | null
+          status?: string
         }
         Relationships: []
       }
@@ -5845,6 +6043,70 @@ export type Database = {
           },
         ]
       }
+      telegram_driver_conversation_deliveries: {
+        Row: {
+          attempts: number
+          claimed_at: string | null
+          conversation_message_id: string
+          created_at: string
+          id: string
+          last_error_code: string | null
+          recipient_user_id: string
+          sent_at: string | null
+          status: string
+          telegram_chat_id: number | null
+          telegram_message_id: number | null
+          thread_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          claimed_at?: string | null
+          conversation_message_id: string
+          created_at?: string
+          id?: string
+          last_error_code?: string | null
+          recipient_user_id: string
+          sent_at?: string | null
+          status?: string
+          telegram_chat_id?: number | null
+          telegram_message_id?: number | null
+          thread_id: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          claimed_at?: string | null
+          conversation_message_id?: string
+          created_at?: string
+          id?: string
+          last_error_code?: string | null
+          recipient_user_id?: string
+          sent_at?: string | null
+          status?: string
+          telegram_chat_id?: number | null
+          telegram_message_id?: number | null
+          thread_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "telegram_driver_conversation_deliv_conversation_message_id_fkey"
+            columns: ["conversation_message_id"]
+            isOneToOne: false
+            referencedRelation: "conversation_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "telegram_driver_conversation_deliveries_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "conversation_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       telegram_drop_load_proposals: {
         Row: {
           binding_id: string
@@ -7056,6 +7318,10 @@ export type Database = {
         Args: { _recruiter_id: string }
         Returns: number
       }
+      c_referral_bonus_due_sweep: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       canonical_load_operating_miles: {
         Args: { _deadhead: number; _loaded: number; _stored_total: number }
         Returns: number
@@ -7183,6 +7449,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      confirm_referral_receipt: {
+        Args: { _received: boolean; _referral_id: string }
+        Returns: string
+      }
       consume_telegram_dispatch_bind_token: {
         Args: {
           _chat_type: string
@@ -7225,9 +7495,25 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      conversation_block_thread: {
+        Args: { _thread_id: string }
+        Returns: boolean
+      }
+      conversation_mark_read: { Args: { _thread_id: string }; Returns: string }
       conversation_post_message: {
         Args: { _body: string; _client_message_id: string; _thread_id: string }
         Returns: string
+      }
+      conversation_report_thread: {
+        Args: { _details?: string; _reason: string; _thread_id: string }
+        Returns: string
+      }
+      conversation_unread_counts: {
+        Args: { _workspace: string }
+        Returns: {
+          thread_id: string
+          unread_count: number
+        }[]
       }
       create_agency: {
         Args: { _contact_email?: string; _description?: string; _name: string }
@@ -7369,6 +7655,10 @@ export type Database = {
         }
         Returns: string
       }
+      create_platform_referral: {
+        Args: { _email: string; _plan_family: string }
+        Returns: string
+      }
       create_recruiter_opportunity: {
         Args: { _payload: Json; _recruiter_id: string }
         Returns: Json
@@ -7460,6 +7750,18 @@ export type Database = {
           _permission: Database["public"]["Enums"]["recruiter_workspace_permission"]
           _recruiter_id: string
         }
+        Returns: boolean
+      }
+      d_conversation_pair_blocked: {
+        Args: { _driver: string; _recruiter: string }
+        Returns: boolean
+      }
+      d_in_app_notification_allowed: {
+        Args: { _type: string; _user: string }
+        Returns: boolean
+      }
+      d_telegram_conversation_allowed: {
+        Args: { _user: string }
         Returns: boolean
       }
       decide_assistant_pay_edit: {
@@ -8727,6 +9029,7 @@ export type Database = {
         }
         Returns: number
       }
+      my_referral_bonus_terms: { Args: { _referral_id: string }; Returns: Json }
       notification_category: { Args: { _type: string }; Returns: string }
       opportunity_publication_blockers: {
         Args: {
@@ -8793,6 +9096,10 @@ export type Database = {
           recruiter_email: string
           recruiter_name: string
         }[]
+      }
+      platform_referral_mark_paid: {
+        Args: { _credit_amount_cents: number; _referral_id: string }
+        Returns: string
       }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
@@ -9850,6 +10157,14 @@ export type Database = {
           telegram_chat_id: number
         }[]
       }
+      telegram_claim_driver_conversation_deliveries: {
+        Args: { _limit?: number }
+        Returns: {
+          delivery_id: string
+          telegram_chat_id: number
+          thread_id: string
+        }[]
+      }
       telegram_claim_load_alerts: {
         Args: { _limit?: number }
         Returns: {
@@ -10134,6 +10449,14 @@ export type Database = {
           _telegram_chat_id?: number
           _telegram_message_id?: number
         }
+        Returns: boolean
+      }
+      telegram_mark_driver_conversation_delivery_failed: {
+        Args: { _delivery_id: string; _error_code: string }
+        Returns: boolean
+      }
+      telegram_mark_driver_conversation_delivery_sent: {
+        Args: { _delivery_id: string; _telegram_message_id?: number }
         Returns: boolean
       }
       telegram_mark_load_alert_failed: {
