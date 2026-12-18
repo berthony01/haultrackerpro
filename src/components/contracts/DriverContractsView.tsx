@@ -186,16 +186,44 @@ export function DriverContractsView({ onOpenApplications }: Props) {
                 <p className="text-[11px] text-muted-foreground mb-3">
                   Last updated {fmtDate(p!.updatedAt)}
                 </p>
+                <ol className="mb-3 flex flex-wrap items-center gap-1 text-[11px] font-semibold" aria-label="Contract pipeline">
+                  {['Sent', 'Review', 'Your decision', 'Signed'].map((step, i) => {
+                    const stage = p!.hasDriverSignature || p!.status === 'signed' ? 3
+                      : p!.status === 'approved' ? 2
+                      : ['ai_reviewed', 'driver_reviewing', 'changes_requested'].includes(p!.status ?? '') ? 1 : 0;
+                    return (
+                      <li key={step} className={`rounded-full px-2 py-1 ${i <= stage ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
+                        {step}
+                      </li>
+                    );
+                  })}
+                </ol>
+                <p className="mb-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm">
+                  <strong>Next action:</strong>{' '}
+                  {p!.status === 'expired' ? 'This contract expired. Ask the recruiter to send a current version.'
+                    : p!.hasDriverSignature || p!.status === 'signed' ? 'Signed. Keep your copy below for your records.'
+                    : p!.status === 'approved' ? 'Approved. Sign with your typed name and consent to finish. In-app signature record only, not DocuSign.'
+                    : p!.status === 'changes_requested' ? 'Changes requested. Wait for the recruiter to send a new version, then review again.'
+                    : p!.status === 'rejected' ? 'Rejected. No action needed unless the recruiter sends a new version.'
+                    : 'Review the plain summary and flagged risks, then approve, reject, or request changes.'}
+                </p>
 
                 <div className="mb-3">
                   <ContractAttachment applicationId={app.id} role="driver" />
                 </div>
 
-                {onOpenApplications && (
-                  <Button variant="outline" size="sm" onClick={onOpenApplications}>
-                    Open My Requests <ArrowRight className="h-4 w-4" />
+                <div className="flex flex-wrap gap-2">
+                  {onOpenApplications && (
+                    <Button variant="outline" size="sm" className="min-h-11" onClick={onOpenApplications}>
+                      Open My Requests <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  )}
+                  <Button asChild variant="outline" size="sm" className="min-h-11">
+                    <a href={`mailto:?subject=${encodeURIComponent(`My contract: ${opp?.title || 'Opportunity'}`)}&body=${encodeURIComponent(`Contract status: ${r.label}. Last updated ${fmtDate(p!.updatedAt)}. Open your private copy in HaulTrackerPro Contracts. The document itself is not attached to this email for your security.`)}`}>
+                      Email myself a copy note
+                    </a>
                   </Button>
-                )}
+                </div>
               </Card>
             );
           })}

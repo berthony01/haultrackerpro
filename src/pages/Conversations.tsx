@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { MessageSquareText } from 'lucide-react';
+import { ArrowLeft, MessageSquareText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useViewMode } from '@/hooks/useViewMode';
@@ -67,7 +67,7 @@ export default function Conversations() {
             <DoorUnreadBadge workspace={workspace} enabled={allowed} />
           )}
           <div className="flex flex-wrap gap-2">
-            <Button asChild variant="outline"><Link onClick={() => { if (allowed && (workspace === 'driver' || workspace === 'recruiter')) access.setViewMode(workspace); }} to={workspace === 'recruiter' ? '/dashboard?page=recruiter-access' : '/dashboard'}>Return to Dashboard</Link></Button>
+            <Button asChild variant="outline"><Link onClick={() => { if (allowed && (workspace === 'driver' || workspace === 'recruiter')) access.setViewMode(workspace); }} to={workspace === 'recruiter' ? '/dashboard?page=recruiter-access' : '/dashboard'}><ArrowLeft className="h-4 w-4" /> Back to dashboard</Link></Button>
             <Button asChild variant="ghost"><Link to="/start">Workspaces</Link></Button>
             {driverAllowed && workspace !== 'driver' && <Button asChild variant="outline"><Link to={conversationUrl('driver')}>Driver Conversations <DoorUnreadBadge workspace="driver" enabled={driverAllowed} /></Link></Button>}
             {recruiterAllowed && workspace !== 'recruiter' && <Button asChild variant="outline"><Link to={conversationUrl('recruiter')}>Recruiter Conversations <DoorUnreadBadge workspace="recruiter" enabled={recruiterAllowed} /></Link></Button>}

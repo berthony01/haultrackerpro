@@ -15,7 +15,8 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowLeft, Loader2, MessageSquare } from 'lucide-react';
+import { ArrowLeft, Loader2, MessageSquare, Search } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 import { ConversationSafetyControls } from './ConversationSafetyControls';
 import { unreadBadgeLabel } from '@/lib/lockedBatchD';
 import {
@@ -98,6 +99,8 @@ export function RecruiterConversationInbox({
   const currentReplyKey = useRef(replyKey);
   currentReplyKey.current = replyKey;
   const [replyState, setReplyState] = useState({ key: replyKey, value: '' });
+  const [search, setSearch] = useState('');
+  const [unreadOnly, setUnreadOnly] = useState(false);
   const reply = replyState.key === replyKey ? replyState.value : '';
   const setReply = (value: string) => setReplyState({ key: replyKey, value });
   const bottomRef = useRef<HTMLDivElement | null>(null);
@@ -193,9 +196,25 @@ export function RecruiterConversationInbox({
           {includeHistory ? 'No driver conversations yet.' : 'No open driver conversations yet.'}
         </p>
       ) : (
+        <>
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <div className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input aria-label="Search conversations" className="min-h-11 pl-9" placeholder="Search job or driver…" value={search} onChange={(e) => setSearch(e.target.value)} />
+          </div>
+          <Button variant={unreadOnly ? 'default' : 'outline'} className="min-h-11" aria-pressed={unreadOnly} onClick={() => setUnreadOnly(!unreadOnly)}>
+            Unread only{totalUnread > 0 ? ` (${totalUnread})` : ''}
+          </Button>
+        </div>
         <div className="grid gap-4 lg:grid-cols-[minmax(0,18rem)_1fr]">
           <ul className="space-y-2" data-testid="conversation-thread-list">
-            {threads.map((t) => {
+            {threads.filter((t) => {
+              if (unreadOnly && !(unreadByThread[t.id] > 0)) return false;
+              const q = search.trim().toLowerCase();
+              if (!q) return true;
+              const title = t.opportunity_id ? (opportunityTitles[t.opportunity_id] ?? '') : 'General enquiry';
+              return title.toLowerCase().includes(q) || conversationLabel(t.id).toLowerCase().includes(q);
+            }).map((t) => {
               const title = t.opportunity_id
                 ? (opportunityTitles[t.opportunity_id] ?? 'Opportunity')
                 : 'General enquiry';
@@ -250,6 +269,13 @@ export function RecruiterConversationInbox({
               </p>
             ) : (
               <div className="space-y-3" data-testid="conversation-thread-detail">
+                <div className="rounded-xl border border-border/60 bg-muted/20 p-3">
+                  <Button variant="ghost" size="sm" className="mb-1 min-h-11 lg:hidden" onClick={() => { setSelection({ key: listKey, id: null }); onSelectedThreadChange?.(''); }}>
+                    <ArrowLeft className="h-4 w-4" /> Back to inbox
+                  </Button>
+                  <p className="text-sm font-bold">{selected.opportunity_id ? (opportunityTitles[selected.opportunity_id] ?? 'Opportunity') : 'General enquiry'}</p>
+                  <p className="text-xs text-muted-foreground">{conversationLabel(selected.id)} · {selected.status}{startedLabel(selected.created_at) ? ` · Started ${startedLabel(selected.created_at)}` : ''} · Private conversation, not public chat</p>
+                </div>
                 {messagesLoading && messages.length === 0 ? (
                   <div className="flex items-center justify-center py-6 text-muted-foreground">
                     <Loader2 className="h-5 w-5 animate-spin" aria-label="Loading messages" />
@@ -290,6 +316,11 @@ export function RecruiterConversationInbox({
 
                 {canReply && selected.status === 'active' && (
                   <div className="space-y-2" data-testid="conversation-composer">
+                    <div className="flex flex-wrap gap-2" aria-label="Quick replies">
+                      {['Thanks for reaching out. When can we talk?', 'Please send your CDL experience and home time needs.', 'I will review your application and follow up here.'].map((q) => (
+                        <Button key={q} variant="outline" size="sm" className="min-h-11 whitespace-normal text-left" onClick={() => setReply(q)}>{q}</Button>
+                      ))}
+                    </div>
                     <Textarea
                       aria-label="Reply to driver"
                       value={reply}
@@ -327,6 +358,7 @@ export function RecruiterConversationInbox({
             )}
           </div>
         </div>
+        </>
       )}
     </Card>
   );

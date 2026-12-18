@@ -154,6 +154,27 @@ export function RecruiterSettingsView({ onBack, onOpenOnboarding, onOpenBilling 
         </CardContent>
       </Card>
 
+      {/* Work doors: jobs, referrals, contracts, dispatch, team */}
+      <Card className="border-border/60">
+        <CardContent className="p-5 space-y-4">
+          <div>
+            <h2 className="text-base font-bold text-foreground">Your work</h2>
+            <p className="text-xs text-muted-foreground">Jobs, referrals, contracts, dispatch, and team in one place.</p>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-2">
+            <ResourceLink icon={ListChecks} label="Jobs and applicants" onClick={() => navigate('/recruiter/manage')} />
+            <ResourceLink icon={Sparkles} label="Referrals and bonuses" onClick={() => navigate('/dashboard?page=recruiter-access')} />
+            <ResourceLink icon={FileText} label="Contracts" onClick={() => navigate('/dashboard?page=recruiter-access')} />
+            <ResourceLink icon={ShieldCheck} label="Dispatch board" onClick={() => navigate('/dispatch')} />
+            <ResourceLink icon={BookOpen} label="Conversations" onClick={() => navigate('/conversations?workspace=recruiter')} />
+            <ResourceLink icon={HelpCircle} label="Safety workspace" onClick={() => navigate('/safety')} />
+          </div>
+          <p className="text-[11px] text-muted-foreground">
+            Verification and DOT/MC are in Company Profile above. Telegram and dispatch groups are below. Team permissions are managed by the workspace owner.
+          </p>
+        </CardContent>
+      </Card>
+
       {/* Billing */}
       <Card className="border-border/60">
         <CardContent className="p-5 space-y-4">
