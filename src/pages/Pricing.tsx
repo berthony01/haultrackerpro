@@ -226,6 +226,7 @@ const recruiterPaidPlans: Array<{
       
       'Applicant status history',
       'Basic referral tracking view',
+      'Team seats: 2 total including owner',
       'Carrier↔driver relationship invitations and carrier settlement issuance (recordkeeping only)',
     ],
   },
@@ -244,6 +245,7 @@ const recruiterPaidPlans: Array<{
       'Recruiter contract-management dashboard / contract upload-management interface',
       'smart-tool contract risk review',
       'Full referral progress tracking',
+      'Team seats: 5 total including owner',
       'Pipeline analytics',
       'Opportunity performance insights',
     ],
@@ -260,9 +262,9 @@ const recruiterPaidPlans: Array<{
       'New standalone Fleet subscriptions are not available yet',
       'Top-placement eligibility',
       'Priority support',
+      'Team seats: 15 total including owner',
     ],
     comingSoonBullets: [
-      'Team seats',
       'Bulk opportunity tools',
       'Custom recruiter profile',
       'Company-level hiring dashboard',
@@ -897,9 +899,11 @@ function RecruiterView({
           </p>
           <p className="mt-3 text-xs sm:text-sm max-w-2xl mx-auto" style={{ color: 'hsl(220, 10%, 60%)' }}>
             Company Dispatch is an authorized company-workspace capability, not a separate
-            subscription tier. Access depends on company eligibility, staff permissions, and
-            driver-approved company connections. A recruiter plan does not grant access to
-            another company's loads.
+            subscription tier. Dispatchers join by invitation from a carrier or agency
+            workspace only and are never charged personally. Their seat is included in
+            the workspace plan. Access depends on company eligibility, staff permissions,
+            and driver-approved company connections. A recruiter plan does not grant
+            access to another company's loads.
           </p>
         </div>
 

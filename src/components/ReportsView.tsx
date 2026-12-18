@@ -90,7 +90,9 @@ export function ReportsView({
   const { fuelLogs } = useFuelLogs(dateRange);
   // Managed-driver settings win whenever provided (assistant acting mode).
   const settings: any = settingsOverride ?? ownSettings;
+  // Batch C copy alignment: free basic CSV of your own data, PDF stays Pro.
   const exportsAllowed = canExport && isPro;
+  const csvExportsAllowed = canExport;
 
 
   const companyMeta = {
@@ -150,7 +152,7 @@ export function ReportsView({
 
   const handleDownload = (kind: 'pdf' | 'csv') => {
     if (!canExport) { toast.error('You do not have permission to export reports for this driver.'); return; }
-    if (!isPro) { toast.error(`${kind.toUpperCase()} reports are a Pro feature. Upgrade to unlock.`); return; }
+    if (kind === 'pdf' && !isPro) { toast.error('PDF reports are a Pro feature. Upgrade to unlock. CSV export of your own data is free.'); return; }
     if (!aggregation) { toast.error('Select a date range first.'); return; }
     if (aggregation.isEmpty) { toast.error('No data found in the selected date range.'); return; }
 
@@ -231,7 +233,7 @@ export function ReportsView({
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-foreground">Upgrade to Pro to download reports</p>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Upgrade to Pro to download professional PDF and CSV reports for taxes, settlements, and profit tracking.
+                CSV export of your own data is free. Upgrade to Pro for professional PDF reports for taxes, settlements, and profit tracking.
               </p>
               {onNavigate && (
                 <Button size="sm" className="mt-2 h-8 rounded-lg" onClick={() => onNavigate('upgrade')}>
@@ -259,8 +261,8 @@ export function ReportsView({
             {!exportsAllowed && <Lock className="h-3.5 w-3.5" />}
             <FileDown className="h-4 w-4" /> Download PDF
           </Button>
-          <Button variant="outline" className="h-11 rounded-xl gap-2 font-bold" onClick={() => handleDownload('csv')} disabled={!exportsAllowed || !aggregation || aggregation.isEmpty}>
-            {!exportsAllowed && <Lock className="h-3.5 w-3.5" />}
+          <Button variant="outline" className="h-11 rounded-xl gap-2 font-bold" onClick={() => handleDownload('csv')} disabled={!csvExportsAllowed || !aggregation || aggregation.isEmpty}>
+            {!csvExportsAllowed && <Lock className="h-3.5 w-3.5" />}
             <FileSpreadsheet className="h-4 w-4" /> Export CSV
           </Button>
         </div>

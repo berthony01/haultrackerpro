@@ -4,6 +4,7 @@ import { AppShell } from '@/components/layout/AppShell';
 import { PageNav } from '@/components/layout/PageNav';
 import { useAuth } from '@/hooks/useAuth';
 import { AgencyLifecycleNote } from '@/components/LockedBatchB2Panels';
+import { AgencyLifecycleActions, AgencyOnboardingPanel } from '@/components/LockedBatchCPanels';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -182,6 +183,8 @@ export default function AgencyDashboard() {
                 <MyProfessionalProfileCard context="agency" />
                 <AgencyDetailCard agency={agency} canViewTeam={canViewTeam} />
                 {isOwner && <AgencyPlanLimitsCard agencyId={agency.id} />}
+                <AgencyOnboardingPanel agencyId={agency.id} />
+                <AgencyLifecycleActionsMount agencyId={agency.id} isOwner={isOwner} />
                 {!isOwner && (
                   <p className="text-xs text-muted-foreground">
                     Billing and plan limits are managed by the agency owner.
@@ -566,5 +569,18 @@ function Stat({
       </div>
       <div className="mt-1 text-2xl font-semibold tabular-nums">{value}</div>
     </div>
+  );
+}
+
+
+function AgencyLifecycleActionsMount({ agencyId, isOwner }: { agencyId: string; isOwner: boolean }) {
+  const { data: members } = useAgencyMembers(agencyId);
+  return (
+    <AgencyLifecycleActions
+      agencyId={agencyId}
+      isOwner={isOwner}
+      isMember={!!members?.length || isOwner}
+      members={(members ?? []) as any}
+    />
   );
 }

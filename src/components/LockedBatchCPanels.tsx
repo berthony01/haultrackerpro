@@ -1,0 +1,187 @@
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { AssistantWorkQueue, easeButtonClass } from '@/components/LockedBatchB2Panels';
+import {
+  normalizeWorkQueueCounts, WORK_QUEUE_COUNT_BASIS, agencyActionAllowed,
+} from '@/lib/lockedBatchC';
+import { useToast } from '@/hooks/use-toast';
+
+/** Work queue fed by live server counts (assistant_work_queue_counts RPC). */
+export function LiveAssistantWorkQueue() {
+  const { data, isError } = useQuery({
+    queryKey: ['assistant-work-queue-counts'],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc('assistant_work_queue_counts');
+      if (error) throw error;
+      return normalizeWorkQueueCounts(data);
+    },
+    staleTime: 30_000,
+  });
+  return (
+    <div className="space-y-2">
+      <AssistantWorkQueue input={data ?? { missingReceipts: 0, unmatchedSettlements: 0, expiringDocs: 0, pendingPayEdits: 0 }} />
+      <p className="text-xs text-muted-foreground">
+        {isError ? 'Live counts could not load. Nothing is guessed here.' : WORK_QUEUE_COUNT_BASIS}
+      </p>
+    </div>
+  );
+}
+
+/** Agency archive / transfer / leave, wired to agency_lifecycle_action. */
+export function AgencyLifecycleActions({
+  agencyId, isOwner, isMember, members,
+}: {
+  agencyId: string; isOwner: boolean; isMember: boolean;
+  members: { member_user_id: string; invite_email?: string | null; status?: string }[];
+}) {
+  const { toast } = useToast();
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [newOwner, setNewOwner] = useState('');
+  async function run(action: 'archive' | 'transfer' | 'leave') {
+    setBusy(action);
+    const { error } = await (supabase as any).rpc('agency_lifecycle_action', {
+      _agency_id: agencyId, _action: action,
+      _new_owner_user_id: action === 'transfer' ? newOwner || null : null,
+    });
+    setBusy(null);
+    if (error) {
+      toast({ title: 'That did not work', description: error.message, variant: 'destructive' });
+      return;
+    }
+    toast({ title: 'Done', description: `Agency ${action} completed. Records are kept.` });
+    await qc.invalidateQueries({ queryKey: ['my-agency'] });
+  }
+  const candidates = members.filter((m) => m.status === 'active');
+  return (
+    <section aria-label="Agency actions" className="rounded-2xl border p-4 space-y-3">
+      <h2 className="text-lg font-black">Agency actions</h2>
+      <p className="text-sm text-muted-foreground">
+        Owners can archive or transfer. Members can leave. Records are kept, never deleted here.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {agencyActionAllowed('archive', isOwner, isMember) && (
+          <button type="button" disabled={!!busy} onClick={() => void run('archive')}
+            className={`${easeButtonClass} border`}>Archive agency</button>
+        )}
+        {agencyActionAllowed('leave', isOwner, isMember) && (
+          <button type="button" disabled={!!busy} onClick={() => void run('leave')}
+            className={`${easeButtonClass} border`}>Leave agency</button>
+        )}
+      </div>
+      {agencyActionAllowed('transfer', isOwner, isMember) && candidates.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="text-sm font-bold" htmlFor="agency-new-owner">Transfer to</label>
+          <select id="agency-new-owner" value={newOwner} onChange={(e) => setNewOwner(e.target.value)}
+            className="min-h-[48px] rounded-xl border px-3 text-base">
+            <option value="">Choose active member</option>
+            {candidates.map((m) => (
+              <option key={m.member_user_id} value={m.member_user_id}>
+                {m.invite_email || m.member_user_id}
+              </option>
+            ))}
+          </select>
+          <button type="button" disabled={!!busy || !newOwner} onClick={() => void run('transfer')}
+            className={`${easeButtonClass} border`}>Transfer ownership</button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Admin scope note: per-action enforcement lives in admin-api + admin_can. */
+export function AdminScopeNote() {
+  return (
+    <section aria-label="Admin scopes" className="rounded-2xl border p-4 space-y-2">
+      <h2 className="text-lg font-black">Admin scopes, enforced per action</h2>
+      <p className="text-sm text-muted-foreground">
+        Support views. Moderator moderates and can reveal a masked email only with a
+        written reason, and every reveal is audited. Super manages admins and plan
+        overrides. Emails stay masked by default. No impersonation.
+      </p>
+    </section>
+  );
+}
+
+import {
+  AGENCY_OUTSIDE_PAYMENT_COPY, AGENCY_REVIEW_RULE, agencyAgreementTemplate,
+  agencyCapacity, agencyOnboardingChecklist,
+} from '@/lib/lockedBatchC';
+
+/** Public agency bookkeeping profile extras: capacity, real reviews, agreement. */
+export function AgencyBookkeepingPanel({ agencyId, agencyName }: { agencyId: string; agencyName: string }) {
+  const { data: capacity } = useQuery({
+    queryKey: ['agency-capacity', agencyId],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc('agency_capacity', { _agency_id: agencyId });
+      if (error) throw error;
+      return agencyCapacity(Number(data?.active_clients ?? 0), Number(data?.client_limit ?? 0));
+    },
+  });
+  const { data: reviews } = useQuery({
+    queryKey: ['agency-reviews', agencyId],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc('list_agency_reviews_public', { _agency_id: agencyId });
+      if (error) throw error;
+      return (data ?? []) as { rating: number; body: string; created_at: string }[];
+    },
+  });
+  return (
+    <section aria-label="Agency bookkeeping" className="rounded-2xl border p-4 space-y-3">
+      <h2 className="text-lg font-black">Bookkeeping with {agencyName}</h2>
+      {capacity && <p className="text-sm font-bold">{capacity.label}</p>}
+      <p className="text-sm text-muted-foreground">{AGENCY_OUTSIDE_PAYMENT_COPY}</p>
+      <p className="text-sm text-muted-foreground">
+        Sending a request grants no account access. You approve a specific assistant
+        and exact permissions, and you can revoke access at any time.
+      </p>
+      <div>
+        <h3 className="font-bold">Client reviews</h3>
+        <p className="text-xs text-muted-foreground">{AGENCY_REVIEW_RULE}</p>
+        {!reviews?.length
+          ? <p className="text-sm text-muted-foreground">No client reviews yet.</p>
+          : reviews.map((r, i) => (
+            <p key={i} className="text-sm">{r.rating}/5, verified client: {r.body}</p>
+          ))}
+      </div>
+      <details className="text-sm">
+        <summary className="min-h-[48px] flex items-center font-bold cursor-pointer">
+          Service agreement template
+        </summary>
+        <pre className="whitespace-pre-wrap text-xs text-muted-foreground">
+          {agencyAgreementTemplate(agencyName)}
+        </pre>
+      </details>
+    </section>
+  );
+}
+
+/** Agency onboarding checklist from real records, plus churn paths. */
+export function AgencyOnboardingPanel({ agencyId }: { agencyId: string }) {
+  const { data } = useQuery({
+    queryKey: ['agency-onboarding', agencyId],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc('agency_onboarding_state', { _agency_id: agencyId });
+      if (error) throw error;
+      return agencyOnboardingChecklist({
+        hasSlug: !!data?.has_slug, hasPackage: !!data?.has_package,
+        hasMember: !!data?.has_member, hasRequest: !!data?.has_request,
+        hasApprovedDriver: !!data?.has_approved_driver, hasReview: !!data?.has_review,
+      });
+    },
+  });
+  if (!data) return null;
+  return (
+    <section aria-label="Agency onboarding checklist" className="rounded-2xl border p-4 space-y-2">
+      <h2 className="text-lg font-black">Get your bookkeeping business ready</h2>
+      {data.map((s) => (
+        <p key={s.key} className="text-sm">{s.done ? 'Done: ' : 'Next: '}{s.label}</p>
+      ))}
+      <p className="text-xs text-muted-foreground">
+        Drivers can revoke access or end service at any time. Members can leave,
+        owners can archive or transfer below. Records stay with the driver.
+      </p>
+    </section>
+  );
+}

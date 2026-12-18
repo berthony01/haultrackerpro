@@ -10,6 +10,7 @@
 //                         OCR is not yet available (image fallback is a
 //                         future Phase 3.5 enhancement).
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { hasContractTier } from "../_shared/effective-tier.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { extractText, getDocumentProxy } from "npm:unpdf@0.12.1";
 
@@ -108,14 +109,7 @@ serve(async (req) => {
 
     // Recruiter-side contract workflow is Growth/Fleet only. Admins bypass.
     if (!isAdmin) {
-      const { data: billingRow } = await admin
-        .from("recruiter_billing_profiles")
-        .select("plan, status")
-        .eq("recruiter_id", c.recruiter_id)
-        .maybeSingle();
-      const planOk = billingRow?.plan === "growth" || billingRow?.plan === "fleet";
-      const statusOk = billingRow?.status === "active" || billingRow?.status === "trialing"; // trial-allowlist
-      if (!planOk || !statusOk) {
+      if (!(await hasContractTier(admin, c.recruiter_id))) {
         return json(
           { error: "Growth or Fleet recruiter plan required for contract workflow tools.", code: "recruiter_plan_required" },
           403,
