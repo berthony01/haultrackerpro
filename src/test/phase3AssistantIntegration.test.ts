@@ -6,7 +6,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { PGlite } from '@electric-sql/pglite';
 import { bootstrapPhase3, runAs, uid, sid } from './fixtures/phase3AssistantBootstrap';
-import { handleAssistantRequest, buildContextText, LIMITS, MODEL_ID, type HandlerDeps } from '../../supabase/function-candidates/assistant-chat/handler';
+import { handleAssistantRequest, buildContextText, LIMITS, MODEL_ID, type HandlerDeps } from '../../supabase/functions/assistant-chat/handler';
 
 let db: PGlite;
 const A = uid(1), B = uid(2), STAFF = uid(3), AGENCY_STAFF = uid(4), FREE = uid(5), OTHER = uid(6);

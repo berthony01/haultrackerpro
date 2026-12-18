@@ -1,6 +1,5 @@
-// DEPLOYABLE SOURCE ADAPTER, CANDIDATE ONLY. Lives outside supabase/functions
-// on purpose so it is never auto-deployed. Activation requires moving it under
-// supabase/functions/assistant-chat/ in a separately authorized release.
+// Assistant chat edge function. Spend-gated OFF by default
+// (ASSISTANT_CHAT_ENABLED). No plan includes it until Bert assigns one.
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { GATEWAY_URL, handleAssistantRequest } from "./handler.ts";
 

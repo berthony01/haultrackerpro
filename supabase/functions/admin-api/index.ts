@@ -60,6 +60,33 @@ Deno.serve(async (req) => {
 
     const isSuperAdmin = adminRow.role === "super_admin";
 
+    // Locked Batch C: per-action scoped enforcement. A scope row wins;
+    // legacy rows map super_admin -> super, other admins -> support.
+    const { data: scopeRow } = await adminDb
+      .from("admin_scopes").select("scope, expires_at").eq("user_id", userId).maybeSingle();
+    const scopeValid = scopeRow && (!scopeRow.expires_at || new Date(scopeRow.expires_at) > new Date());
+    const adminScope: "support" | "moderator" | "super" =
+      scopeValid && ["support","moderator","super"].includes(scopeRow.scope)
+        ? scopeRow.scope
+        : isSuperAdmin ? "super" : "support";
+    const SCOPE_RANK = { support: 1, moderator: 2, super: 3 } as const;
+    const ACTION_MIN_SCOPE: Record<string, keyof typeof SCOPE_RANK> = {
+      overview: "support", "parking-overview": "support", "list-parking-reports": "support",
+      "driver-points-overview": "support", "driver-leaderboard": "support",
+      "lead-magnet-overview": "support", "list-lead-magnet-signups": "support",
+      "list-users": "support", "search-users": "support", "list-admins": "support",
+      "billing-status": "support", "list-feedback": "support", "list-emails": "support",
+      activation: "support", "list-suppressed": "support", "reveal-pii": "moderator",
+      "remove-suppression": "moderator", "retry-email": "moderator",
+      "set-plan-override": "super", "add-admin": "super", "remove-admin": "super",
+      "send-lifecycle-test": "super",
+    };
+    const maskEmail = (email: string) => {
+      if (!email || !email.includes("@")) return "hidden";
+      const [name, domain] = email.split("@");
+      return `${name.slice(0, 1)}***@${domain}`;
+    };
+
     // Parse action
     const url = new URL(req.url);
     const action = url.searchParams.get("action");
@@ -75,6 +102,27 @@ Deno.serve(async (req) => {
       });
 
     // ---- ACTIONS ----
+    if (action) {
+      const minScope = ACTION_MIN_SCOPE[action] ?? "super";
+      if (SCOPE_RANK[adminScope] < SCOPE_RANK[minScope]) {
+        return json({ error: `This action needs ${minScope} admin scope.`, code: "admin_scope_required", scope: adminScope }, 403);
+      }
+    }
+
+    if (action === "reveal-pii" && req.method === "POST") {
+      const targetUserId = body.target_user_id as string;
+      const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+      if (!targetUserId || reason.length < 8) {
+        return json({ error: "A written reason (8+ characters) is required to reveal contact info." }, 400);
+      }
+      const { data: target } = await adminDb.auth.admin.getUserById(targetUserId);
+      if (!target?.user) return json({ error: "User not found" }, 404);
+      const { error: auditErr } = await adminDb.from("admin_pii_reveals").insert({
+        admin_user_id: userId, target_user_id: targetUserId, field: "email", reason,
+      });
+      if (auditErr) return json({ error: "Reveal audit failed. Nothing was revealed." }, 500);
+      return json({ email: target.user.email ?? null, audited: true });
+    }
 
     if (action === "overview") {
       const sevenDaysAgoDate = new Date(Date.now() - 7 * 86400000).toISOString().split("T")[0];
@@ -562,12 +610,15 @@ Deno.serve(async (req) => {
       // Map emails and filter by search term
       let mapped = (profiles || []).map((p) => ({
         ...p,
-        email: emailMap.get(p.user_id) || p.display_name || "unknown",
+        // Batch C: PII masked by default; reveal-pii is the audited path.
+        email: maskEmail(emailMap.get(p.user_id) || ""),
+        email_masked: maskEmail(emailMap.get(p.user_id) || ""),
+        _email_full: emailMap.get(p.user_id) || "",
       }));
 
       if (email) {
         mapped = mapped.filter((p) =>
-          p.email.toLowerCase().includes(email.toLowerCase()) ||
+          p._email_full.toLowerCase().includes(email.toLowerCase()) ||
           (p.display_name || "").toLowerCase().includes(email.toLowerCase())
         );
       }
@@ -627,7 +678,8 @@ Deno.serve(async (req) => {
         })
       );
 
-      return json({ users: enriched, total, page, per_page: perPage, total_pages: totalPages });
+      const safeUsers = enriched.map(({ _email_full, ...rest }: any) => rest);
+      return json({ users: safeUsers, total, page, per_page: perPage, total_pages: totalPages, admin_scope: adminScope });
     }
 
     if (action === "set-plan-override" && req.method === "POST") {

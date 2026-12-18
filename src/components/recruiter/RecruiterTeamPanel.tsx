@@ -533,6 +533,9 @@ export function RecruiterTeamPanel({
             <DialogTitle>Invite a team member</DialogTitle>
             <DialogDescription>
               Permissions start fully off. Role labels are descriptive only.
+              Dispatchers are invite-only and never charged personally. Their seat
+              is included in this workspace plan, and drivers approve their own
+              company connection.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">

@@ -27,6 +27,7 @@ import { AdminRecruiterLeaderboardPanel } from '@/components/admin/recruiters/Ad
 import { INTERNAL_TEST_ACCOUNTS } from '@/lib/internalTestAccounts';
 import { OwnerQaModePanel } from '@/components/admin/OwnerQaModePanel';
 import { AdminOversightNote } from '@/components/LockedBatchB2Panels';
+import { AdminScopeNote } from '@/components/LockedBatchCPanels';
 
 
 interface OverviewData {
@@ -339,6 +340,15 @@ export default function Admin() {
   const [usersTotal, setUsersTotal] = useState(0);
   const [usersLoading, setUsersLoading] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserRow | null>(null);
+  const [revealedEmail, setRevealedEmail] = useState<string | null>(null);
+  async function revealEmail(userId: string) {
+    const reason = window.prompt('Reason for revealing this email (audited, 8+ characters):') ?? '';
+    if (reason.trim().length < 8) return;
+    try {
+      const res = await api.post('reveal-pii', { target_user_id: userId, reason });
+      setRevealedEmail(res?.email ?? null);
+    } catch { setRevealedEmail(null); }
+  }
   const [planOverrideConfirm, setPlanOverrideConfirm] = useState<{ user: UserRow; newStatus: string } | null>(null);
 
   // Admins
@@ -712,6 +722,7 @@ export default function Admin() {
             <OwnerQaModePanel />
             <AdminOverviewPremium overview={overview} onGoToTab={setTab} />
             <AdminOversightNote />
+            <AdminScopeNote />
           </TabsContent>
 
 
@@ -933,11 +944,17 @@ export default function Admin() {
                   return (
                     <div className="space-y-3">
                       <div className="grid grid-cols-2 gap-2 text-sm">
-                        <p className="text-muted-foreground">Email</p><p>{selectedUser.email}</p>
+                        <p className="text-muted-foreground">Email (masked)</p><p>{revealedEmail ?? selectedUser.email}</p>
                         <p className="text-muted-foreground">Plan</p><p>{displayStatus}</p>
                         <p className="text-muted-foreground">Joined</p><p>{new Date(selectedUser.created_at).toLocaleDateString()}</p>
                         <p className="text-muted-foreground">Loads</p><p>{selectedUser.loads_count}</p>
                         <p className="text-muted-foreground">Expenses</p><p>{selectedUser.expenses_count}</p>
+                      </div>
+                      <div className="flex gap-2 pt-2">
+                        <Button size="sm" variant="outline" className="min-h-[48px]"
+                          onClick={() => void revealEmail(selectedUser.user_id)}>
+                          Reveal email with reason
+                        </Button>
                       </div>
                       {isSuperAdmin && (
                         <div className="flex gap-2 pt-2">

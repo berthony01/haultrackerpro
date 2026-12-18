@@ -113,6 +113,7 @@ function MonthCard({ label, loads, expenses = [], allStops = [], monthStart, mon
   // Managed-driver settings win whenever provided (assistant acting mode).
   const settings: any = settingsOverride ?? ownSettings;
   const exportsAllowed = canExport && isPro;
+  const csvExportsAllowed = canExport; // Batch C: free basic CSV, PDF stays Pro
 
   const stats = useMemo(() => {
     const nonCancelled = loads.filter(l => l.status !== 'cancelled');
@@ -240,12 +241,11 @@ function MonthCard({ label, loads, expenses = [], allStops = [], monthStart, mon
           <Button
             variant="outline"
             size="sm"
-            disabled={!exportsAllowed}
+            disabled={!csvExportsAllowed}
             data-testid="monthly-export-csv"
             className="flex-1 gap-1.5 text-xs rounded-xl disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={() => {
               if (!canExport) { toast.error('You do not have permission to export reports for this driver.'); return; }
-              if (!isPro) { toast.error('CSV exports are a Pro feature. Upgrade to unlock.'); return; }
               exportToCSV(loads, `month-${label.replace(/\s/g, '-')}`, allStops);
             }}
           >

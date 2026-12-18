@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import { AgencyBookkeepingPanel } from '@/components/LockedBatchCPanels';
 import {
   useAgencyPackages,
   useAgencyPublicView,
@@ -91,6 +92,8 @@ export default function AgencyRequestPublic() {
           </p>
         </CardContent>
       </Card>
+
+      <AgencyBookkeepingPanel agencyId={agencyId} agencyName={agency.name} />
 
       <Card>
         <CardHeader>
