@@ -75,6 +75,9 @@ export default defineConfig(({ mode }) => ({
     // `selfDestroying` for the previous `workbox`/`manifest` config.
     mode === "production" && VitePWA({
       selfDestroying: true,
+      // Do not generate a manifest: the plugin default (vite_react_shadcn_ts,
+      // white/green) was overwriting the branded public/manifest.webmanifest.
+      manifest: false,
       registerType: "autoUpdate",
       devOptions: { enabled: false },
       injectRegister: false,
