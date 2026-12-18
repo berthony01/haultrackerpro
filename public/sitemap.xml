@@ -51,11 +51,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://haultrackerpro.com/trucking-profit-calculator</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://haultrackerpro.com/trucker-bookkeeping-guide</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -82,11 +77,6 @@
   </url>
   <url>
     <loc>https://haultrackerpro.com/trucking-expenses-list</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://haultrackerpro.com/owner-operator-expenses-list</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -126,22 +116,7 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://haultrackerpro.com/trucking-mileage-expense-guide</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://haultrackerpro.com/trucker-cost-per-mile-breakdown</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://haultrackerpro.com/owner-operator-operating-costs</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://haultrackerpro.com/truck-driver-operating-expenses</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -157,16 +132,6 @@
   </url>
   <url>
     <loc>https://haultrackerpro.com/how-to-use-haultrackerpro</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://haultrackerpro.com/tools/load-profit-calculator</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://haultrackerpro.com/tools/fuel-cost-per-mile</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -196,11 +161,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://haultrackerpro.com/ai-contract-review-for-truckers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://haultrackerpro.com/resources</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -221,4 +181,14 @@
   <url><loc>https://haultrackerpro.com/haultrackerpro-vs-spreadsheets</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://haultrackerpro.com/haultrackerpro-vs-quickbooks</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://haultrackerpro.com/best-truck-driver-profit-tracker</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url>
+    <loc>https://haultrackerpro.com/contact</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://haultrackerpro.com/status</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
 </urlset>

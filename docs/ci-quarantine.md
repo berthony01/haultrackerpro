@@ -12,6 +12,24 @@ entry only when the test passes on main.
 
 Batch C merge evidence: lockedBatchC + locked A/B1/B2 targeted suites,
 pricing truth, opportunity card, assistant integrity, tsc, production build.
-CI is not yet a required gate on main. Making it required is a branch
-protection change for Bert to approve after full-app-regression is green
-or every remaining failure is listed above with a reason.
+
+Fix Batch 3 (Dec 18, 2026): phaseDA1 Monthly Summary failure fixed at the
+root. It was a stale test, not a product bug: Locked Batch C and pricing
+truth make CSV export of your own data free on every plan and PDF Pro, and
+MonthlySummary already implements exactly that. The test now asserts CSV
+enabled and PDF disabled for a non-Pro managed driver, while the
+canExport=false test still asserts both disabled. The launch-candidate
+workflow now also triggers on public, vite, scripts and package.json
+changes and runs the SEO sitemap audit before the suite.
+
+CI required gate, honest status: CI is still NOT a required gate on main.
+No tool available to Flex can set branch protection (the GitHub connector
+has no branch-protection operation), so this cannot be flipped from here.
+Bert or a repo admin action, exact steps: GitHub repo berthony01/
+haultrackerpro, Settings, Branches, Add branch ruleset (or classic rule)
+for main, require status checks to pass, select the
+full-app-regression check from the launch-candidate workflow, require a
+pull request before merging. Do this only after one green
+full-app-regression run on a pull request, or every remaining failure is
+listed above with a reason. Until then targeted suites per batch are the
+merge evidence and a red full suite must be read, not ignored.

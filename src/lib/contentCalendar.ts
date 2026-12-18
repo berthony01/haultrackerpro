@@ -46,7 +46,7 @@ const L = {
   vsSheets: { label: 'HaulTrackerPro vs spreadsheets', path: '/haultrackerpro-vs-spreadsheets' },
   vsQb: { label: 'HaulTrackerPro vs QuickBooks', path: '/haultrackerpro-vs-quickbooks' },
   bestTracker: { label: 'Best truck driver profit tracker', path: '/best-truck-driver-profit-tracker' },
-  profitCalc: { label: 'Trucking profit calculator', path: '/trucking-profit-calculator' },
+  profitCalc: { label: 'Trucking profit calculator', path: '/trucking-load-profit-calculator' },
   expenseTracker: { label: 'Owner-operator expense tracker', path: '/owner-operator-expense-tracker' },
   taxDeductions: { label: 'Truck driver tax deductions', path: '/truck-driver-tax-deductions' },
   costPerMile: { label: 'Trucking cost per mile', path: '/trucking-cost-per-mile' },

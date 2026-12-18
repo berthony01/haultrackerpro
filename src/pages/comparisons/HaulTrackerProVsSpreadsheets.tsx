@@ -125,7 +125,7 @@ export default function HaulTrackerProVsSpreadsheets() {
             ['Pricing', '/pricing'],
             ['About', '/about'],
             ['Resources', '/resources'],
-            ['Profit Calculator', '/trucking-profit-calculator'],
+            ['Profit Calculator', '/trucking-load-profit-calculator'],
             ['Expense Tracker', '/owner-operator-expense-tracker'],
             ['Tax Deductions', '/truck-driver-tax-deductions'],
           ].map(([label, href]) => (

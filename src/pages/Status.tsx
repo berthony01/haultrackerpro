@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { STATUS_COMPONENTS } from '@/lib/lockedBatchC';
+import SEOHead from '@/components/SEOHead';
 
 interface LiveCheck {
   label: string;
@@ -71,6 +72,11 @@ export default function Status() {
 
   return (
     <main className="container mx-auto max-w-2xl px-4 py-8 space-y-4">
+      <SEOHead
+        title="HaulTrackerPro Status | Live Browser Checks"
+        description="Check what your browser can reach right now. This page is not an uptime monitor and makes no uptime claim."
+        path="/status"
+      />
       <h1 className="text-2xl font-black">HaulTrackerPro status</h1>
       <p className="text-sm text-muted-foreground">
         This page checks what your browser can reach right now. It is not an uptime
@@ -108,7 +114,7 @@ export default function Status() {
         ))}
       </section>
       <p className="text-sm text-muted-foreground">
-        Something broken? One help door: support@haultrackerpro.com or the Contact page.
+        Something broken? One help door: <a className="font-bold underline" href="mailto:support@haultrackerpro.com">support@haultrackerpro.com</a> or the <a className="font-bold underline" href="/contact">Contact page</a>. No response-time promise is made here.
         Your records export free on every plan, so keep a backup any time.
       </p>
     </main>

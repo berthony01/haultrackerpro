@@ -20,7 +20,7 @@ export default defineMcp({
   title: "HaulTrackerPro",
   version: "0.1.0",
   instructions:
-    "Read-only tools for HaulTrackerPro. Every tool acts as the signed-in driver and returns only that driver's own data. Use `list_loads` for recent loads, `list_expenses` for recent expenses, and `profit_summary` for revenue, expense, mileage, and net-profit totals over a date range.",
+    "Read-only tools for HaulTrackerPro. Every tool acts as the signed-in person, filters explicitly to that person's own user id, and never returns delegated or agency client records. Use `list_loads` for recent loads, `list_expenses` for recent expenses, and `profit_summary` for revenue, expense, mileage, and net-profit totals over a date range.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",

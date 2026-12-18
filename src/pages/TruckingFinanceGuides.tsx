@@ -19,8 +19,8 @@ const sections = [
     guides: [
       { path: '/truck-driver-expenses', title: 'Truck Driver Expenses' },
       { path: '/trucking-expense-categories', title: 'Trucking Expense Categories' },
-      { path: '/owner-operator-expenses-list', title: 'Owner Operator Expenses List' },
-      { path: '/truck-driver-operating-expenses', title: 'Truck Driver Operating Expenses' },
+      { path: '/trucking-expenses-list', title: 'Owner Operator Expenses List' },
+      { path: '/owner-operator-operating-costs', title: 'Truck Driver Operating Expenses' },
     ],
   },
   {
@@ -28,7 +28,6 @@ const sections = [
     icon: Gauge,
     guides: [
       { path: '/trucking-cost-per-mile', title: 'Trucking Cost Per Mile' },
-      { path: '/trucker-cost-per-mile-breakdown', title: 'Trucker Cost Per Mile Breakdown' },
       { path: '/fuel-cost-per-mile-trucking', title: 'Fuel Cost Per Mile Trucking' },
       { path: '/trucking-maintenance-cost-per-mile', title: 'Trucking Maintenance Cost Per Mile' },
     ],
@@ -38,15 +37,13 @@ const sections = [
     icon: TrendingUp,
     guides: [
       { path: '/owner-operator-salary', title: 'Owner Operator Salary' },
-      { path: '/trucking-profit-calculator', title: 'Trucking Profit Calculator' },
+      { path: '/trucking-load-profit-calculator', title: 'Trucking Profit Calculator' },
     ],
   },
   {
     title: 'Operations',
     icon: MapPin,
     guides: [
-      { path: '/trucking-mileage-expense-guide', title: 'Trucking Mileage Expense Guide' },
-      { path: '/owner-operator-operating-costs', title: 'Owner Operator Operating Costs' },
     ],
   },
 ];

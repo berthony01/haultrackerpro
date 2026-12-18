@@ -149,10 +149,13 @@ describe('DA-1 · Monthly Summary export gating', () => {
     expect(screen.getByTestId('monthly-export-not-permitted')).toBeTruthy();
   });
 
-  it('disables monthly CSV and PDF when the managed driver is not Pro', () => {
+  it('keeps monthly CSV free and disables PDF when the managed driver is not Pro', () => {
+    // Locked Batch C / pricing truth: CSV export of your own data is free on
+    // every plan; professional PDF reports are Pro. Export permission
+    // (canExport) still gates both, covered by the test above.
     render(<MonthlySummary loads={[MONTH_LOAD]} expenses={[]} onBack={() => {}} isPro={false} canExport />);
     const { csv, pdf } = monthlyButtons();
-    for (const b of csv) expect(b.disabled).toBe(true);
+    expect(csv.some((b) => !b.disabled)).toBe(true);
     for (const b of pdf) expect(b.disabled).toBe(true);
   });
 

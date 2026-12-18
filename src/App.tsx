@@ -109,14 +109,12 @@ const LegalCenter = lazy(() => import("./pages/LegalCenter"));
 // SEO content pages
 const TruckDriverTaxDeductions = lazy(() => import("./pages/TruckDriverTaxDeductions"));
 const OwnerOperatorExpenseTracker = lazy(() => import("./pages/OwnerOperatorExpenseTracker"));
-const TruckingProfitCalculator = lazy(() => import("./pages/TruckingProfitCalculator"));
 const TruckerBookkeepingGuide = lazy(() => import("./pages/TruckerBookkeepingGuide"));
 const TruckDriverExpenses = lazy(() => import("./pages/TruckDriverExpenses"));
 const TruckDriverPerDiem = lazy(() => import("./pages/TruckDriverPerDiem"));
 const OwnerOperatorSalary = lazy(() => import("./pages/OwnerOperatorSalary"));
 const TruckingCostPerMile = lazy(() => import("./pages/TruckingCostPerMile"));
 const TruckingExpensesList = lazy(() => import("./pages/TruckingExpensesList"));
-const OwnerOperatorExpensesList = lazy(() => import("./pages/OwnerOperatorExpensesList"));
 const TruckingFinanceGuides = lazy(() => import("./pages/TruckingFinanceGuides"));
 const FuelCostPerMileTrucking = lazy(() => import("./pages/FuelCostPerMileTrucking"));
 const TruckingMaintenanceCostPerMile = lazy(() => import("./pages/TruckingMaintenanceCostPerMile"));
@@ -124,14 +122,9 @@ const TruckDriverFuelExpenses = lazy(() => import("./pages/TruckDriverFuelExpens
 const TruckingExpenseCategories = lazy(() => import("./pages/TruckingExpenseCategories"));
 const OwnerOperatorTaxWriteOffs = lazy(() => import("./pages/OwnerOperatorTaxWriteOffs"));
 const TruckerFuelCostCalculator = lazy(() => import("./pages/TruckerFuelCostCalculator"));
-const TruckingMileageExpenseGuide = lazy(() => import("./pages/TruckingMileageExpenseGuide"));
-const TruckerCostPerMileBreakdown = lazy(() => import("./pages/TruckerCostPerMileBreakdown"));
 const OwnerOperatorOperatingCosts = lazy(() => import("./pages/OwnerOperatorOperatingCosts"));
-const TruckDriverOperatingExpenses = lazy(() => import("./pages/TruckDriverOperatingExpenses"));
 const TruckingCostPerMileCalculator = lazy(() => import("./pages/TruckingCostPerMileCalculator"));
 const TruckingLoadProfitCalculator = lazy(() => import("./pages/TruckingLoadProfitCalculator"));
-const ToolsLoadProfitCalculator = lazy(() => import("./pages/tools/LoadProfitCalculator"));
-const ToolsFuelCostPerMile = lazy(() => import("./pages/tools/FuelCostPerMileCalculator"));
 
 // Contract Protection SEO pillar pages
 const TruckingContractReview = lazy(() => import("./pages/TruckingContractReview"));
@@ -139,7 +132,6 @@ const OwnerOperatorContractReview = lazy(() => import("./pages/OwnerOperatorCont
 const LeasePurchaseContractRedFlags = lazy(() => import("./pages/LeasePurchaseContractRedFlags"));
 const TruckingEscrowAgreementReview = lazy(() => import("./pages/TruckingEscrowAgreementReview"));
 const TenNinetyNineTruckDriverContractProtection = lazy(() => import("./pages/TenNinetyNineTruckDriverContractProtection"));
-const AiContractReviewForTruckers = lazy(() => import("./pages/AiContractReviewForTruckers"));
 
 // Resource hub + guides
 const ResourcesHub = lazy(() => import("./pages/resources/ResourcesHub"));
@@ -272,14 +264,14 @@ const App = () => (
               <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
               <Route path="/truck-driver-tax-deductions" element={<TruckDriverTaxDeductions />} />
               <Route path="/owner-operator-expense-tracker" element={<OwnerOperatorExpenseTracker />} />
-              <Route path="/trucking-profit-calculator" element={<TruckingProfitCalculator />} />
+              <Route path="/trucking-profit-calculator" element={<Navigate to="/trucking-load-profit-calculator" replace />} />
               <Route path="/trucker-bookkeeping-guide" element={<TruckerBookkeepingGuide />} />
               <Route path="/truck-driver-expenses" element={<TruckDriverExpenses />} />
               <Route path="/truck-driver-per-diem" element={<TruckDriverPerDiem />} />
               <Route path="/owner-operator-salary" element={<OwnerOperatorSalary />} />
               <Route path="/trucking-cost-per-mile" element={<TruckingCostPerMile />} />
               <Route path="/trucking-expenses-list" element={<TruckingExpensesList />} />
-              <Route path="/owner-operator-expenses-list" element={<OwnerOperatorExpensesList />} />
+              <Route path="/owner-operator-expenses-list" element={<Navigate to="/trucking-expenses-list" replace />} />
               <Route path="/trucking-finance-guides" element={<TruckingFinanceGuides />} />
               <Route path="/fuel-cost-per-mile-trucking" element={<FuelCostPerMileTrucking />} />
               <Route path="/trucking-maintenance-cost-per-mile" element={<TruckingMaintenanceCostPerMile />} />
@@ -287,20 +279,20 @@ const App = () => (
               <Route path="/trucking-expense-categories" element={<TruckingExpenseCategories />} />
               <Route path="/owner-operator-tax-write-offs" element={<OwnerOperatorTaxWriteOffs />} />
               <Route path="/trucker-fuel-cost-calculator" element={<TruckerFuelCostCalculator />} />
-              <Route path="/trucking-mileage-expense-guide" element={<TruckingMileageExpenseGuide />} />
-              <Route path="/trucker-cost-per-mile-breakdown" element={<TruckerCostPerMileBreakdown />} />
+              <Route path="/trucking-mileage-expense-guide" element={<Navigate to="/trucking-cost-per-mile" replace />} />
+              <Route path="/trucker-cost-per-mile-breakdown" element={<Navigate to="/trucking-cost-per-mile" replace />} />
               <Route path="/owner-operator-operating-costs" element={<OwnerOperatorOperatingCosts />} />
-              <Route path="/truck-driver-operating-expenses" element={<TruckDriverOperatingExpenses />} />
+              <Route path="/truck-driver-operating-expenses" element={<Navigate to="/owner-operator-operating-costs" replace />} />
               <Route path="/trucking-cost-per-mile-calculator" element={<TruckingCostPerMileCalculator />} />
               <Route path="/trucking-load-profit-calculator" element={<TruckingLoadProfitCalculator />} />
-              <Route path="/tools/load-profit-calculator" element={<ToolsLoadProfitCalculator />} />
-              <Route path="/tools/fuel-cost-per-mile" element={<ToolsFuelCostPerMile />} />
+              <Route path="/tools/load-profit-calculator" element={<Navigate to="/trucking-load-profit-calculator" replace />} />
+              <Route path="/tools/fuel-cost-per-mile" element={<Navigate to="/trucker-fuel-cost-calculator" replace />} />
               <Route path="/trucking-contract-review" element={<TruckingContractReview />} />
               <Route path="/owner-operator-contract-review" element={<OwnerOperatorContractReview />} />
               <Route path="/lease-purchase-contract-red-flags" element={<LeasePurchaseContractRedFlags />} />
               <Route path="/trucking-escrow-agreement-review" element={<TruckingEscrowAgreementReview />} />
               <Route path="/1099-truck-driver-contract-protection" element={<TenNinetyNineTruckDriverContractProtection />} />
-              <Route path="/ai-contract-review-for-truckers" element={<AiContractReviewForTruckers />} />
+              <Route path="/ai-contract-review-for-truckers" element={<Navigate to="/trucking-contract-review" replace />} />
               <Route path="/how-to-use-haultrackerpro" element={<HowToUseHaulTrackerPro />} />
               <Route path="/parking" element={<ProtectedRoute><Parking /></ProtectedRoute>} />
               <Route path="/find-work" element={<ProtectedRoute><FindWork /></ProtectedRoute>} />

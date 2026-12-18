@@ -158,7 +158,7 @@ export default function BestTruckDriverProfitTracker() {
             ['Pricing', '/pricing'],
             ['About', '/about'],
             ['Resources', '/resources'],
-            ['Profit Calculator', '/trucking-profit-calculator'],
+            ['Profit Calculator', '/trucking-load-profit-calculator'],
             ['Cost Per Mile', '/trucking-cost-per-mile'],
             ['Real RPM', '/resources/real-rpm-trucking'],
             ['1099 Expenses', '/resources/1099-truck-driver-expenses'],

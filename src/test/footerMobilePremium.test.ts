@@ -15,7 +15,7 @@ describe('shared footer mobile layout', () => {
   it('keeps every grouped link', () => {
     for (const href of [
       '/features', '/pricing', '/faq',
-      '/auth?mode=signup', '/find-work', '/trucking-profit-calculator',
+      '/auth?mode=signup', '/find-work', '/trucking-load-profit-calculator',
       '/trucking-cost-per-mile', '/truck-driver-tax-deductions', '/starter-kit',
       '/recruiters', '/recruiter/features', '/recruiter/faq', '/recruiter/guide',
       '/assistants-agencies',

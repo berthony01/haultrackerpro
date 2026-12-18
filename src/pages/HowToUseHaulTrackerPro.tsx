@@ -221,10 +221,10 @@ export default function HowToUseHaulTrackerPro() {
         </div>
         <div className="flex justify-center gap-3 mt-8">
           <Button asChild variant="outline" size="sm" className="rounded-xl font-bold">
-            <Link to="/tools/load-profit-calculator">Load Profit Calculator</Link>
+            <Link to="/trucking-load-profit-calculator">Load Profit Calculator</Link>
           </Button>
           <Button asChild variant="outline" size="sm" className="rounded-xl font-bold">
-            <Link to="/tools/fuel-cost-per-mile">Fuel Cost Per Mile Tool</Link>
+            <Link to="/trucker-fuel-cost-calculator">Fuel Cost Per Mile Tool</Link>
           </Button>
         </div>
       </section>
