@@ -31,7 +31,7 @@ export function AdminSystemHealth() {
     };
   }, []);
   return (
-    <div className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-4" data-testid="admin-system-health">
+    <div className="rounded-2xl border border-white/[0.06] bg-card p-4" data-testid="admin-system-health">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/60">System Health</p>
         <span className="text-[10px] font-semibold uppercase text-white/40">Not independently monitored</span>

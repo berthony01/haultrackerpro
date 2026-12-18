@@ -29,7 +29,7 @@ export function AdminShell({ value, onChange, role, email, children, mobileNav }
       className="app-shell admin-dark min-h-dvh w-full text-white"
       style={{
         background:
-          'radial-gradient(1200px 600px at 0% -10%, rgba(255,140,40,0.08), transparent 60%), radial-gradient(900px 500px at 100% 0%, rgba(40,80,200,0.10), transparent 60%), #05070C',
+          'radial-gradient(1200px 600px at 0% -10%, hsl(22 100% 58% / 0.08), transparent 60%), radial-gradient(900px 500px at 100% 0%, hsl(220 46% 9% / 0.55), transparent 60%), #070B14',
       }}
     >
       <div className="flex">
@@ -37,7 +37,7 @@ export function AdminShell({ value, onChange, role, email, children, mobileNav }
 
         <main className="min-w-0 flex-1">
           {/* Top bar */}
-          <header className="sticky top-0 z-20 border-b border-white/5 bg-[#05070C]/80 backdrop-blur-xl">
+          <header className="sticky top-0 z-20 border-b border-white/5 bg-background/85 backdrop-blur-xl">
             <div className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
               <Button
                 variant="ghost"
@@ -75,7 +75,7 @@ export function AdminShell({ value, onChange, role, email, children, mobileNav }
 
           <div className="p-4 sm:p-6">{children}</div>
           {mobileNav && (
-            <div className="sticky bottom-0 z-20 border-t border-white/10 bg-[#05070C]/95 px-4 py-3 backdrop-blur-xl lg:hidden" data-testid="admin-mobile-nav-bottom">
+            <div className="sticky bottom-0 z-20 border-t border-white/10 bg-card/95 px-4 py-3 backdrop-blur-xl lg:hidden" data-testid="admin-mobile-nav-bottom">
               {mobileNav}
             </div>
           )}

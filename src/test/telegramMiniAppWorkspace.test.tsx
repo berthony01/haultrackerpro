@@ -55,7 +55,10 @@ describe('Mini App workspace permissions', () => {
     expect(screen.getByRole('heading', { name: 'Owner workspace' })).toBeInTheDocument();
     expect(screen.getByText(/Owner access: Dispatch \+ Recruiting/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Dispatch Connected drivers/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Dispatch' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Dispatch' })).toHaveLength(2);
+    expect(screen.getByLabelText('Switch workspace')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Recruiting' })).toBeInTheDocument();
+    expect(h.navigate).toHaveBeenCalledWith('dispatch');
   });
   it('dispatcher-only staff see Dispatch door and no recruiting doors', () => {
     staff(); h.perms.canViewLoads = true; h.perms.canViewOpportunities = false; h.perms.canCreateOpportunities = false;
@@ -67,6 +70,8 @@ describe('Mini App workspace permissions', () => {
     expect(screen.queryByRole('button', { name: 'Jobs' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Post opportunity/ })).not.toBeInTheDocument();
     expect(screen.queryByText('Recruiting')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Switch workspace')).not.toBeInTheDocument();
+    expect(h.navigate).toHaveBeenCalledWith('dispatch');
   });
   it('shows owner tasks and opens the selected destination directly', () => {
     open(); expect(screen.getByText('Synthetic QA Carrier')).toBeInTheDocument();

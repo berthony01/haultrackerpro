@@ -189,7 +189,7 @@ export function RecruiterStaffContractsView({
             <p className="text-sm text-muted-foreground break-words">
               {companyName ? `${companyName} · ` : ''}
               {canManage
-                ? 'Attach contracts, run rule-based risk checks, and track driver approval before hire.'
+                ? 'Send private contracts to applicants, run rule-based risk checks, and track driver approval before hire.'
                 : 'View contract status and driver approval progress for this workspace.'}
             </p>
           </div>
@@ -302,6 +302,7 @@ export function RecruiterStaffContractsView({
                     applicationId={row.applicationId}
                     role="recruiter"
                     canManageRecruiterContract={canManage}
+                    driverName={row.driverFullName}
                   />
                 </div>
 

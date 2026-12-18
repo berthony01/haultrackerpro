@@ -153,7 +153,7 @@ export function RecruiterContractsView({ onOpenApplications }: Props) {
             </div>
             <p className="text-sm text-muted-foreground mb-3">
               Contract Protection is included with the Growth and Fleet recruiter plans. Upgrade to
-              attach contracts to applications, run rule-based risk checks, and require driver
+              send private contracts to applicants, run rule-based risk checks, and require driver
               approval before marking a hire.
             </p>
             <ul className="text-sm text-muted-foreground space-y-1 mb-4">
@@ -192,7 +192,7 @@ export function RecruiterContractsView({ onOpenApplications }: Props) {
               Contracts
             </h1>
             <p className="text-sm text-muted-foreground">
-              Attach contracts to applications, run rule-based risk checks, and track driver approval before hire.
+              Send private contracts to applicants, run rule-based risk checks, and track driver approval before hire.
             </p>
           </div>
         </div>
@@ -293,7 +293,7 @@ export function RecruiterContractsView({ onOpenApplications }: Props) {
                 </p>
 
                 <div className="mb-3">
-                  <ContractAttachment applicationId={app.id} role="recruiter" />
+                  <ContractAttachment applicationId={app.id} role="recruiter" driverName={dp?.full_name} />
                 </div>
 
                 {onOpenApplications && (

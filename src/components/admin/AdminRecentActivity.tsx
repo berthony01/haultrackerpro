@@ -23,7 +23,7 @@ export function AdminRecentActivity({ loads7d = 0, expenses7d = 0, fuel7d = 0, a
   ];
   const total = items.reduce((acc, i) => acc + i.value, 0);
   return (
-    <div className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-4">
+    <div className="rounded-2xl border border-white/[0.06] bg-card p-4">
       <div className="mb-3 flex items-center justify-between">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/60">Recent Platform Activity</p>

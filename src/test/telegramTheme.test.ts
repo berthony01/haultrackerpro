@@ -29,3 +29,4 @@ describe('Telegram Mini App premium theme', () => {
     expect(page).toContain("setBottomBarColor?.('#0D1422')");
   });
 });
+// Back-office Dispatch shares DispatchWorkspace; token classes are asserted in contract/role suites.

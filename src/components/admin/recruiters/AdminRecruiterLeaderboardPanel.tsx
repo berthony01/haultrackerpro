@@ -627,7 +627,7 @@ export function AdminRecruiterLeaderboardPanel() {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="rounded-2xl border border-white/[0.06] bg-gradient-to-b from-[#0D111A] to-[#0A0E16] p-5">
+      <div className="rounded-2xl border border-white/[0.06] bg-gradient-to-b from-card to-background p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
@@ -697,7 +697,7 @@ export function AdminRecruiterLeaderboardPanel() {
           ].map((c) => (
             <div
               key={c.l}
-              className="rounded-xl border border-white/[0.06] bg-[#0D111A] px-3 py-2"
+              className="rounded-xl border border-white/[0.06] bg-card px-3 py-2"
             >
               <p className="truncate text-[10px] font-medium text-white/50">{c.l}</p>
               <p className="font-mono text-xl font-bold text-white">{c.v}</p>
@@ -728,7 +728,7 @@ export function AdminRecruiterLeaderboardPanel() {
 
 
       {/* Phase 18: Workflow Presets */}
-      <section className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-3">
+      <section className="rounded-2xl border border-white/[0.06] bg-card p-3">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">
@@ -797,7 +797,7 @@ export function AdminRecruiterLeaderboardPanel() {
       </section>
 
       {/* Filters */}
-      <section className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-3">
+      <section className="rounded-2xl border border-white/[0.06] bg-card p-3">
 
         <div className="grid gap-2 md:grid-cols-5">
           <div className="relative md:col-span-2">
@@ -807,13 +807,13 @@ export function AdminRecruiterLeaderboardPanel() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search recruiters, companies, emails…"
-              className="w-full rounded-lg border border-white/10 bg-[#0A0E16] py-2 pl-8 pr-3 text-xs text-white placeholder:text-white/40 focus:border-primary/50 focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-background py-2 pl-8 pr-3 text-xs text-white placeholder:text-white/40 focus:border-primary/50 focus:outline-none"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-            className="rounded-lg border border-white/10 bg-[#0A0E16] px-2 py-2 text-xs text-white"
+            className="rounded-lg border border-white/10 bg-background px-2 py-2 text-xs text-white"
           >
             {STATUS_OPTIONS.map((s) => (
               <option key={s} value={s}>
@@ -824,7 +824,7 @@ export function AdminRecruiterLeaderboardPanel() {
           <select
             value={billingFilter}
             onChange={(e) => setBillingFilter(e.target.value as typeof billingFilter)}
-            className="rounded-lg border border-white/10 bg-[#0A0E16] px-2 py-2 text-xs text-white"
+            className="rounded-lg border border-white/10 bg-background px-2 py-2 text-xs text-white"
           >
             {BILLING_OPTIONS.map((b) => (
               <option key={b} value={b}>
@@ -843,7 +843,7 @@ export function AdminRecruiterLeaderboardPanel() {
           <select
             value={perfFilter}
             onChange={(e) => setPerfFilter(e.target.value as typeof perfFilter)}
-            className="rounded-lg border border-white/10 bg-[#0A0E16] px-2 py-2 text-xs text-white"
+            className="rounded-lg border border-white/10 bg-background px-2 py-2 text-xs text-white"
           >
             {PERF_OPTIONS.map((p) => (
               <option key={p} value={p}>
@@ -857,7 +857,7 @@ export function AdminRecruiterLeaderboardPanel() {
           <select
             value={outreachStatusFilter}
             onChange={(e) => setOutreachStatusFilter(e.target.value as OutreachStatusFilter)}
-            className="rounded-lg border border-white/10 bg-[#0A0E16] px-2 py-2 text-xs text-white"
+            className="rounded-lg border border-white/10 bg-background px-2 py-2 text-xs text-white"
             aria-label="Outreach Status"
           >
             {OUTREACH_STATUS_FILTER_OPTIONS.map((o) => (
@@ -869,7 +869,7 @@ export function AdminRecruiterLeaderboardPanel() {
           <select
             value={reminderFilter}
             onChange={(e) => setReminderFilter(e.target.value as ReminderFilter)}
-            className="rounded-lg border border-white/10 bg-[#0A0E16] px-2 py-2 text-xs text-white"
+            className="rounded-lg border border-white/10 bg-background px-2 py-2 text-xs text-white"
             aria-label="Reminder Category"
           >
             {REMINDER_FILTER_OPTIONS.map((o) => (
@@ -881,7 +881,7 @@ export function AdminRecruiterLeaderboardPanel() {
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value as PriorityFilter)}
-            className="rounded-lg border border-white/10 bg-[#0A0E16] px-2 py-2 text-xs text-white"
+            className="rounded-lg border border-white/10 bg-background px-2 py-2 text-xs text-white"
             aria-label="Outreach Priority"
           >
             {PRIORITY_FILTER_OPTIONS.map((o) => (
@@ -899,7 +899,7 @@ export function AdminRecruiterLeaderboardPanel() {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortKey)}
-            className="rounded-lg border border-white/10 bg-[#0A0E16] px-2 py-1.5 text-xs text-white"
+            className="rounded-lg border border-white/10 bg-background px-2 py-1.5 text-xs text-white"
           >
             <option value="score">Performance Score</option>
             <option value="active_opps">Most Active Opportunities</option>
@@ -923,7 +923,7 @@ export function AdminRecruiterLeaderboardPanel() {
 
       {/* States */}
       {isLoading && (
-        <div className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-8 text-center text-sm text-white/60">
+        <div className="rounded-2xl border border-white/[0.06] bg-card p-8 text-center text-sm text-white/60">
           Loading recruiter activity…
         </div>
       )}
@@ -933,7 +933,7 @@ export function AdminRecruiterLeaderboardPanel() {
         </div>
       )}
       {!isLoading && !isError && sorted.length === 0 && (
-        <div className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-8 text-center text-sm text-white/50">
+        <div className="rounded-2xl border border-white/[0.06] bg-card p-8 text-center text-sm text-white/50">
           {activePreset !== 'all'
             ? 'No recruiters match the active preset and filters.'
             : 'No recruiters match the current search and filters.'}
@@ -949,7 +949,7 @@ export function AdminRecruiterLeaderboardPanel() {
           return (
             <li
               key={r.recruiter_profile_id}
-              className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-4"
+              className="rounded-2xl border border-white/[0.06] bg-card p-4"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
@@ -1247,7 +1247,7 @@ function RecruiterDetailDrawer({
     <Sheet open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
       <SheetContent
         side="right"
-        className="w-full overflow-y-auto border-l border-white/10 bg-[#0A0E16] p-0 text-white sm:max-w-xl"
+        className="w-full overflow-y-auto border-l border-white/10 bg-background p-0 text-white sm:max-w-xl"
       >
         {r && (
           <>
@@ -2542,7 +2542,7 @@ function OutreachRemindersSummary({
         {cards.map((c) => (
           <div
             key={c.key}
-            className="rounded-xl border border-white/[0.06] bg-[#0D111A] px-3 py-2"
+            className="rounded-xl border border-white/[0.06] bg-card px-3 py-2"
           >
             <p className="truncate text-[10px] font-medium text-white/50">{c.label}</p>
             <p className={`font-mono text-xl font-bold ${c.cls}`}>{c.value}</p>
@@ -2554,7 +2554,7 @@ function OutreachRemindersSummary({
       </p>
 
       {topReminders.length > 0 && (
-        <div className="mt-3 rounded-2xl border border-white/[0.06] bg-[#0D111A]">
+        <div className="mt-3 rounded-2xl border border-white/[0.06] bg-card">
           <p className="border-b border-white/[0.06] px-3 py-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">
             <CalendarClock className="mr-1 inline h-3 w-3" />
             Top reminders ({topReminders.length})
@@ -2760,7 +2760,7 @@ function OutreachWorkflowAnalyticsSection({
   const shownInsights = insights.slice(0, 3);
 
   return (
-    <section className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-3">
+    <section className="rounded-2xl border border-white/[0.06] bg-card p-3">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">
@@ -2779,7 +2779,7 @@ function OutreachWorkflowAnalyticsSection({
         {counts.map((c) => (
           <div
             key={c.l}
-            className="rounded-xl border border-white/[0.06] bg-[#0B0F18] px-3 py-2"
+            className="rounded-xl border border-white/[0.06] bg-background px-3 py-2"
           >
             <p className="truncate text-[10px] font-medium text-white/50">{c.l}</p>
             <p className="font-mono text-xl font-bold text-white">{c.v}</p>
@@ -2791,7 +2791,7 @@ function OutreachWorkflowAnalyticsSection({
         {rates.map((r) => (
           <div
             key={r.l}
-            className="rounded-xl border border-white/[0.06] bg-[#0B0F18] px-3 py-2"
+            className="rounded-xl border border-white/[0.06] bg-background px-3 py-2"
           >
             <p className="truncate text-[10px] font-medium text-white/50">{r.l}</p>
             <p className="font-mono text-xl font-bold text-white">{r.v}%</p>
@@ -2896,7 +2896,7 @@ function OutreachProgressVisuals({ a }: { a: OutreachWorkflowAnalytics }) {
   ];
 
   return (
-    <section className="mt-3 rounded-2xl border border-white/[0.06] bg-[#0B0F18] p-3">
+    <section className="mt-3 rounded-2xl border border-white/[0.06] bg-background p-3">
       <div>
         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">
           Outreach Progress Visuals
@@ -3047,7 +3047,7 @@ function OutreachMiniKanbanSection({
   }, [rows, outreachByRecruiterId]);
 
   return (
-    <section className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-3">
+    <section className="rounded-2xl border border-white/[0.06] bg-card p-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">
@@ -3077,7 +3077,7 @@ function OutreachMiniKanbanSection({
                 return (
                   <div
                     key={col.key}
-                    className="flex w-64 shrink-0 flex-col rounded-xl border border-white/[0.06] bg-[#0A0E16] p-2"
+                    className="flex w-64 shrink-0 flex-col rounded-xl border border-white/[0.06] bg-background p-2"
                   >
                     <div className="mb-2 flex items-center justify-between gap-2 px-1">
                       <p className="truncate text-[11px] font-semibold text-white/80">{col.label}</p>
@@ -3101,7 +3101,7 @@ function OutreachMiniKanbanSection({
                           return (
                             <div
                               key={r.recruiter_profile_id}
-                              className="rounded-lg border border-white/[0.06] bg-[#0D111A] p-2"
+                              className="rounded-lg border border-white/[0.06] bg-card p-2"
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">

@@ -16,7 +16,7 @@ export function AdminMetricCard({ label, value, icon: Icon, sub, accent = 'prima
       ? 'ring-white/10 bg-white/5 text-white/70'
       : 'ring-primary/30 bg-primary/10 text-primary';
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-white/[0.06] bg-[#0D111A] p-4 shadow-[0_8px_30px_-12px_rgba(0,0,0,0.6)] transition-all hover:border-white/10 hover:shadow-[0_8px_40px_-12px_hsl(var(--primary)/0.35)]">
+    <div className="group relative overflow-hidden rounded-2xl border border-white/[0.06] bg-card p-4 shadow-[0_8px_30px_-12px_rgba(0,0,0,0.6)] transition-all hover:border-white/10 hover:shadow-[0_8px_40px_-12px_hsl(var(--primary)/0.35)]">
       <div className="pointer-events-none absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
       <div className="flex items-center justify-between">
         <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/50">{label}</p>
