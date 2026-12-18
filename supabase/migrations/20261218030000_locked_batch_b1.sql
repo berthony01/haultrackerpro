@@ -526,10 +526,16 @@ BEGIN
       NEW.dot_mc_verification_status := 'unverified';
       NEW.dot_mc_verified_at := NULL;
     END IF;
-    UPDATE public.opportunities
-       SET carrier_dot_number = NEW.dot_number, carrier_mc_number = NEW.mc_number,
-           dot_mc_verification_status = NEW.dot_mc_verification_status
-     WHERE recruiter_id = NEW.id;
+    BEGIN
+      UPDATE public.opportunities
+         SET carrier_dot_number = NEW.dot_number, carrier_mc_number = NEW.mc_number,
+             dot_mc_verification_status = NEW.dot_mc_verification_status
+       WHERE recruiter_id = NEW.id;
+    EXCEPTION WHEN insufficient_privilege THEN
+      -- Staff guard rejected a non-owner context. Never block the profile
+      -- save; the snapshot refreshes on the next opportunity write.
+      NULL;
+    END;
   END IF;
   RETURN NEW;
 END;
@@ -539,11 +545,20 @@ CREATE TRIGGER locked_batch_b1_profile_trust_sync
   BEFORE UPDATE ON public.recruiter_profiles
   FOR EACH ROW EXECUTE FUNCTION public.locked_batch_b1_profile_trust_sync();
 
--- Backfill snapshots for existing listings (no status change, no expiry stamp).
-UPDATE public.opportunities o
-   SET carrier_dot_number = p.dot_number, carrier_mc_number = p.mc_number,
-       dot_mc_verification_status = p.dot_mc_verification_status
-  FROM public.recruiter_profiles p WHERE p.id = o.recruiter_id;
+-- Backfill snapshots for existing listings (no status change, no expiry
+-- stamp). The staff action guard rejects unauthenticated bulk updates, so
+-- this is best-effort: listings that cannot backfill here refresh their
+-- snapshot on the next owner opportunity write.
+DO $backfill$
+BEGIN
+  UPDATE public.opportunities o
+     SET carrier_dot_number = p.dot_number, carrier_mc_number = p.mc_number,
+         dot_mc_verification_status = p.dot_mc_verification_status
+    FROM public.recruiter_profiles p WHERE p.id = o.recruiter_id;
+EXCEPTION WHEN insufficient_privilege THEN
+  RAISE NOTICE 'locked_batch_b1 snapshot backfill skipped by staff guard; refreshes on next write';
+END;
+$backfill$;
 
 CREATE OR REPLACE FUNCTION public.admin_set_dot_mc_verification(
   _recruiter_id uuid, _status text, _note text DEFAULT NULL)
