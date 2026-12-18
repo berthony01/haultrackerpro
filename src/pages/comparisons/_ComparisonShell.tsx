@@ -26,9 +26,9 @@ export default function ComparisonShell({ children }: { children: ReactNode }) {
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-12">{children}</main>
 
       <footer className="border-t py-8" style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 6%)' }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
           <span className="text-xs" style={{ color: 'hsl(220, 10%, 62%)' }}>© {new Date().getFullYear()} HaulTrackerPro. All rights reserved.</span>
-          <div className="flex items-center gap-5 flex-wrap justify-center">
+          <div className="flex items-center gap-x-5 flex-wrap">
             {[
               { label: 'About', href: '/about' },
               { label: 'Resources', href: '/resources' },
@@ -37,7 +37,7 @@ export default function ComparisonShell({ children }: { children: ReactNode }) {
               { label: 'Terms', href: '/terms' },
               { label: 'Privacy', href: '/privacy' },
             ].map((link) => (
-              <a key={link.href} href={link.href} className="text-xs font-medium hover:underline" style={{ color: 'hsl(220, 10%, 50%)' }}>
+              <a key={link.href} href={link.href} className="inline-flex min-h-[44px] items-center text-sm font-medium hover:underline" style={{ color: 'hsl(220, 10%, 65%)' }}>
                 {link.label}
               </a>
             ))}
