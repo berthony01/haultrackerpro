@@ -65,6 +65,9 @@ import {
   pipelineCounts,
   hireConversionRate,
 } from '@/lib/opportunities/pipelineAnalytics';
+import { responseTimeStats } from '@/lib/recruiterTrust';
+import { HireOnboardingPanel } from './HireOnboardingPanel';
+import { RecruiterReviewsPanel } from './RecruiterReviewsPanel';
 
 interface Props {
   onBack: () => void;
@@ -196,6 +199,7 @@ export function RecruiterApplicationsDashboard({ onBack }: Props) {
       ).length,
       hired: counts['hired'] ?? 0,
       conversion: Math.round(hireConversionRate(recruiterApplications as any[]) * 100),
+      response: responseTimeStats(recruiterApplications as any[]),
     };
   }, [recruiterApplications]);
 
@@ -399,6 +403,10 @@ export function RecruiterApplicationsDashboard({ onBack }: Props) {
           </div>
         )}
 
+        {(a.status === 'hired' || a.status === 'onboarding') && !isActingAsAssistant && (
+          <HireOnboardingPanel applicationId={a.id} />
+        )}
+
         {allowed.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-3">
             {allowed.map((status) => (
@@ -448,6 +456,15 @@ export function RecruiterApplicationsDashboard({ onBack }: Props) {
           <Stat label="Hired" value={analytics.hired} />
           <Stat label="Hire Rate" value={`${analytics.conversion}%`} />
         </div>
+        <p className="mt-3 text-xs text-muted-foreground">
+          Response time: {analytics.response.avgFirstResponseHours == null
+            ? 'no first responses recorded yet'
+            : `average first response ${analytics.response.avgFirstResponseHours}h, ${analytics.response.within48hPct}% within 48h`}
+          {analytics.response.waitingCount > 0
+            ? ` · ${analytics.response.waitingCount} waiting, oldest ${analytics.response.oldestWaitingHours}h`
+            : ' · nobody waiting for a first response'}
+        </p>
+        {profile?.id && <div className="mt-3"><RecruiterReviewsPanel recruiterId={profile.id} /></div>}
       </Card>
 
       <Card className="p-4 border-border/60 space-y-3">

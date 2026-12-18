@@ -51,6 +51,7 @@ import type { CanonicalTeamConfiguration } from '@/lib/opportunities/opportunity
 import { LOWER_48_STATE_CODES } from './RecruiterOpportunityForm';
 import type { DriverOpportunityProfile } from '@/hooks/opportunities/useDriverOpportunityProfile';
 import { OpportunityMatchBadge } from './OpportunityMatchBadge';
+import { RecruiterTrustBadge } from './RecruiterTrustBadge';
 
 interface Props {
   opportunity: Opportunity;
@@ -313,6 +314,11 @@ export function OpportunityCard({
 
       {/* Row 5 — secondary indicators (visually secondary to the job) */}
       <div className="flex flex-wrap items-center gap-1.5">
+        <RecruiterTrustBadge profile={{
+          carrier_dot_number: canonical.trust.carrierDotNumber,
+          carrier_mc_number: canonical.trust.carrierMcNumber,
+          dot_mc_verification_status: canonical.trust.dotMcVerificationStatus,
+        }} />
         {isVerifiedRecruiter && (
           <Badge
             variant="outline"

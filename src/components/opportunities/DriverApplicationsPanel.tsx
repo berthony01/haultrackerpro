@@ -41,6 +41,8 @@ import {
   isTerminal,
 } from '@/lib/opportunities/applicationStatus';
 import { ApplicationTimeline } from './ApplicationTimeline';
+import { supabase } from '@/integrations/supabase/client';
+import { canReviewRecruiter } from '@/lib/recruiterTrust';
 import {
   Dialog,
   DialogContent,
@@ -245,6 +247,8 @@ export function DriverApplicationsPanel({ onBack, onViewOpportunity }: Props) {
           )}
         </div>
 
+        {canReviewRecruiter(a.status) && <PostHireReviewForm applicationId={a.id} />}
+
         <button
           type="button"
           className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
@@ -349,6 +353,44 @@ export function DriverApplicationsPanel({ onBack, onViewOpportunity }: Props) {
       </Dialog>
     </div>
   );
+}
+
+function PostHireReviewForm({ applicationId }: { applicationId: string }) {
+  const [rating, setRating] = useState(5);
+  const [body, setBody] = useState('');
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const submit = async () => {
+    if (!body.trim()) { setFeedback('Write a short review first.'); return; }
+    setBusy(true);
+    const rpc = supabase.rpc.bind(supabase) as unknown as (
+      name: string, args: Record<string, unknown>) =>
+      PromiseLike<{ data: unknown; error: unknown }>;
+    const result = await rpc('submit_recruiter_review', {
+      _application_id: applicationId, _rating: rating, _body: body.trim(),
+    });
+    setBusy(false);
+    setFeedback(result.error
+      ? 'Review was not confirmed. Reviews are accepted only after a completed hire.'
+      : 'Review saved. It shows as a verified hire review, with no edits by the recruiter.');
+  };
+  return <div className="mb-3 rounded-lg border border-border/60 bg-muted/20 p-3">
+    <p className="text-sm font-semibold">Review this recruiter</p>
+    <p className="mt-1 text-xs text-muted-foreground">
+      You were hired through this application, so your review counts as a verified hire review.
+    </p>
+    <div className="mt-2 flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Rating">
+      {[1, 2, 3, 4, 5].map(n => <Button key={n} size="sm" variant={rating === n ? 'default' : 'outline'}
+        aria-checked={rating === n} role="radio" onClick={() => setRating(n)}>{n}</Button>)}
+    </div>
+    <Textarea className="mt-2" value={body} maxLength={2000}
+      onChange={e => setBody(e.target.value)}
+      placeholder="How was pay accuracy, home time and communication after hire?" />
+    {feedback && <p role="status" className="mt-2 text-sm">{feedback}</p>}
+    <Button size="sm" className="mt-2" disabled={busy} onClick={() => void submit()}>
+      {busy ? 'Saving…' : 'Save review'}
+    </Button>
+  </div>;
 }
 
 function Field({ label, value }: { label: string; value: string }) {
