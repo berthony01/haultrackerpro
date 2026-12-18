@@ -6,7 +6,7 @@ import { useNotificationPreferences, type NotificationPreferences } from '@/hook
 
 const DEFAULTS: Pick<
   NotificationPreferences,
-  'in_app_enabled' | 'email_enabled' | 'application_events' | 'contact_request_events' | 'contract_events' | 'recruiter_status_events' | 'assistant_events' | 'agency_events'
+  'in_app_enabled' | 'email_enabled' | 'application_events' | 'contact_request_events' | 'contract_events' | 'recruiter_status_events' | 'assistant_events' | 'agency_events' | 'conversation_events' | 'telegram_enabled'
 > = {
   in_app_enabled: true,
   email_enabled: true,
@@ -16,11 +16,13 @@ const DEFAULTS: Pick<
   recruiter_status_events: true,
   assistant_events: true,
   agency_events: true,
+  conversation_events: true,
+  telegram_enabled: true,
 };
 
 export function NotificationPreferencesPanel() {
   const { preferences, isLoading, upsert } = useNotificationPreferences();
-  const p = preferences ?? { ...DEFAULTS };
+  const p = { ...DEFAULTS, ...(preferences ?? {}) };
 
   const Row = ({
     id,
@@ -70,6 +72,22 @@ export function NotificationPreferencesPanel() {
           description="Master switch for the bell in the header."
           checked={p.in_app_enabled}
           onChange={(v) => upsert.mutate({ in_app_enabled: v })}
+        />
+        <Row
+          id="np-conversations"
+          label="Conversation messages"
+          description="New messages and conversation requests in your inbox."
+          checked={p.conversation_events}
+          onChange={(v) => upsert.mutate({ conversation_events: v })}
+          disabled={!p.in_app_enabled}
+        />
+        <Row
+          id="np-telegram"
+          label="Telegram conversation alerts"
+          description="Private bot alert when a conversation message arrives. No message text is sent to Telegram for drivers."
+          checked={p.telegram_enabled}
+          onChange={(v) => upsert.mutate({ telegram_enabled: v })}
+          disabled={!p.conversation_events}
         />
         <Row
           id="np-applications"

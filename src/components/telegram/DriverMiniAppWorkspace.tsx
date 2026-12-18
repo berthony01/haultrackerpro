@@ -2,7 +2,7 @@
  * More. Own data only: every query is scoped to the signed-in driver by the
  * existing hooks and RLS. Group cards never carry private money. */
 import { useMemo, useState } from 'react';
-import { CalendarDays, DollarSign, Home, ListChecks, MoreHorizontal, Plus, ShieldCheck, Truck } from 'lucide-react';
+import { CalendarDays, DollarSign, Home, ListChecks, MessageSquare, MoreHorizontal, Plus, ShieldCheck, Truck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -15,6 +15,10 @@ import {
 } from '@/lib/driverMiniApp';
 import { DRIVER_PRIVACY_LINE, openMiniAppWebsite, type DriverMiniAppView, type MiniAppView } from '@/lib/telegramMiniApp';
 import { MiniAppNotice } from './MiniAppNotice';
+import { DriverConversationInbox } from '@/components/conversations/DriverConversationInbox';
+import { useConversationUnreadTotal } from '@/hooks/conversations/useConversations';
+import { DRIVER_INBOX_PRIVACY_COPY, unreadBadgeLabel } from '@/lib/lockedBatchD';
+import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { detentionAmount } from '@/lib/dispatchOps';
 
@@ -114,10 +118,16 @@ function ExpenseQuickAdd({ linkedLoadId }: { linkedLoadId: string | null }) {
   </section>;
 }
 
-export function DriverMiniAppWorkspace({ view, navigate }: {
+export function DriverMiniAppWorkspace({ view, navigate, thread = null, onSelectThread }: {
   view: DriverMiniAppView;
   navigate: (view: MiniAppView) => void;
+  thread?: string | null;
+  onSelectThread?: (id: string | null) => void;
 }) {
+  const inboxUnread = useConversationUnreadTotal('driver', true);
+  const [localThread, setLocalThread] = useState<string | null>(null);
+  const selectedThread = onSelectThread ? thread : localThread;
+  const selectThread = onSelectThread ?? setLocalThread;
   const { user } = useAuth();
   const { loads, isLoading, error, updateLoad } = useLoads(undefined, undefined, { watchDispatch: true });
   const { expenses, isLoading: expensesLoading } = useExpenses();
@@ -153,7 +163,7 @@ export function DriverMiniAppWorkspace({ view, navigate }: {
       : 'Detention captured for dispatcher review. It is not approved pay yet.');
   };
 
-  const tabs: { view: DriverMiniAppView; label: string; Icon: typeof Home }[] = [
+  const tabs: { view: Exclude<DriverMiniAppView, 'inbox'>; label: string; Icon: typeof Home }[] = [
     { view: 'today', label: 'Today', Icon: Home },
     { view: 'loads', label: 'Loads', Icon: ListChecks },
     { view: 'money', label: 'Money', Icon: DollarSign },
@@ -163,11 +173,20 @@ export function DriverMiniAppWorkspace({ view, navigate }: {
   let content: React.ReactNode;
   if (isLoading || expensesLoading) content = <MiniAppNotice title="Loading your loads…" />;
   else if (error) content = <MiniAppNotice title="Your loads could not be loaded">Check your connection and reopen the Mini App.</MiniAppNotice>;
+  else if (view === 'inbox') content = <div className="space-y-4">
+    <div><h1 className="text-2xl font-bold">Inbox</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{DRIVER_INBOX_PRIVACY_COPY}</p></div>
+    <DriverConversationInbox selectedThreadId={selectedThread} onSelectedThreadChange={selectThread} />
+  </div>;
   else if (view === 'today') content = <div className="space-y-4">
     <div><h1 className="text-2xl font-bold">Today</h1>
       <p className="mt-1 text-sm text-muted-foreground">Your next load and one-tap status.</p></div>
     {next ? <LoadCard load={next} busy={updateLoad.isPending} onStatus={setConfirm} onRespond={(l, a) => void respond(l, a)} onCapture={(l, m, amt) => void captureDetention(l, m, amt)} />
       : <MiniAppNotice title="No load assigned right now">When dispatch assigns a load, it appears here and on your board. No double entry.</MiniAppNotice>}
+    <Button variant="outline" className="min-h-12 w-full justify-between" onClick={() => navigate('inbox')}>
+      <span className="flex items-center gap-2"><MessageSquare className="h-4 w-4" aria-hidden="true" />Inbox</span>
+      {unreadBadgeLabel(inboxUnread) && <Badge data-testid="driver-miniapp-inbox-unread">{unreadBadgeLabel(inboxUnread)} unread</Badge>}
+    </Button>
     <ExpenseQuickAdd linkedLoadId={next?.id ?? null} />
   </div>;
   else if (view === 'loads') content = <div className="space-y-5">
@@ -201,6 +220,10 @@ export function DriverMiniAppWorkspace({ view, navigate }: {
       <p className="mt-2 text-sm text-muted-foreground">{DRIVER_PRIVACY_LINE}</p>
       <p className="mt-2 text-sm text-muted-foreground">The bot stays quiet: it speaks only for confirm cards, alerts and errors. Buttons over typing.</p>
     </div>
+    <Button variant="outline" className="min-h-12 w-full justify-between" onClick={() => navigate('inbox')}>
+      <span className="flex items-center gap-2"><MessageSquare className="h-4 w-4" aria-hidden="true" />Inbox: recruiter conversations</span>
+      {unreadBadgeLabel(inboxUnread) && <Badge data-testid="driver-miniapp-inbox-unread">{unreadBadgeLabel(inboxUnread)} unread</Badge>}
+    </Button>
     <Button variant="outline" className="min-h-11 w-full" onClick={() => openMiniAppWebsite('more')}>
       <Truck className="mr-2 h-4 w-4" />Open full HaulTrackerPro
     </Button>
@@ -221,9 +244,9 @@ export function DriverMiniAppWorkspace({ view, navigate }: {
     <nav aria-label="Driver Mini App navigation" className="mini-app-navigation">
       <div className="mx-auto grid w-full max-w-4xl grid-cols-4 gap-1 px-2">
         {tabs.map(({ view: target, label, Icon }) => <button key={target} type="button"
-          aria-current={view === target ? 'page' : undefined} onClick={() => navigate(target)}
+          aria-current={view === target || (view === 'inbox' && target === 'more') ? 'page' : undefined} onClick={() => navigate(target)}
           className="flex min-h-[60px] min-w-0 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-xl text-[11px] font-medium text-muted-foreground aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary">
-          <Icon className="h-5 w-5" aria-hidden="true" />{label}
+          <Icon className="h-5 w-5" aria-hidden="true" />{label}{target === 'more' && unreadBadgeLabel(inboxUnread) ? ` (${unreadBadgeLabel(inboxUnread)})` : ''}
         </button>)}
       </div>
     </nav>

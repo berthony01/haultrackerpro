@@ -28,6 +28,11 @@ export function telegramMiniAppKeyboard(rows: TelegramInlineButton[][], chatId: 
         if (button.url === `${BASE}/conversations?workspace=recruiter`) view = 'conversations';
         if (button.url === BASE && button.text === 'Create account / Sign in') view = 'home';
         if (button.url === `${BASE}/telegram?view=dispatch`) view = 'dispatch';
+        // Batch D driver inbox + driver tabs: keep the exact Mini App URL
+        // (including thread) as a web_app button in the private chat.
+        const driverMini = button.url.match(
+          /^https:\/\/haultrackerpro\.com\/telegram\?view=(inbox|today|loads|money|more)(&thread=[0-9a-f-]{36})?$/i);
+        if (driverMini) return { text: button.text, web_app: { url: button.url } };
       }
     }
     if (view) return { text: button.text, web_app: { url: mini(view) } };

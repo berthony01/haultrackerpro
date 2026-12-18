@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { useDriverConversationThreads } from '@/hooks/conversations/useConversations';
 import { DriverConversationDialog } from './DriverConversationDialog';
 import { DriverJobSearchInvitations } from './DriverJobSearchInvitations';
+import { unreadBadgeLabel } from '@/lib/lockedBatchD';
 
 interface Props {
   selectedThreadId: string | null;
@@ -12,11 +13,16 @@ interface Props {
 }
 
 export function DriverConversationInbox({ selectedThreadId, onSelectedThreadChange }: Props) {
-  const { threads, opportunityTitles, isLoading, error } = useDriverConversationThreads(true);
+  const { threads, opportunityTitles, unreadByThread, totalUnread, isLoading, error } = useDriverConversationThreads(true);
   const selected = threads.find(t => t.id === selectedThreadId) ?? null;
   return (
     <section aria-label="Driver conversations" className="space-y-4">
       <DriverJobSearchInvitations onOpenThread={onSelectedThreadChange} />
+      {totalUnread > 0 && (
+        <p role="status" className="text-sm font-semibold" data-testid="driver-inbox-unread-total">
+          {totalUnread} unread message{totalUnread === 1 ? '' : 's'}
+        </p>
+      )}
       {error && <p role="alert" className="text-destructive">Unable to load conversations.</p>}
       {isLoading && threads.length === 0 ? <p role="status">Loading conversations…</p> :
         threads.length === 0 ? (
@@ -41,7 +47,14 @@ export function DriverConversationInbox({ selectedThreadId, onSelectedThreadChan
               <li key={t.id}>
                 <Button variant="outline" className="h-auto min-h-[44px] w-full justify-between gap-3 whitespace-normal text-left" onClick={() => onSelectedThreadChange(t.id)}>
                   <span className="min-w-0 break-words">{t.opportunity_id ? opportunityTitles[t.opportunity_id] ?? 'Opportunity' : 'General enquiry'}</span>
-                  <Badge variant="outline">{t.status === 'requested' ? 'Requested' : t.status === 'active' ? 'Active' : t.status === 'closed' ? 'Closed' : 'Declined'}</Badge>
+                  <span className="flex shrink-0 items-center gap-2">
+                    {unreadBadgeLabel(unreadByThread[t.id] ?? 0) && (
+                      <Badge data-testid="conversation-unread-badge" aria-label={`${unreadByThread[t.id]} unread`}>
+                        {unreadBadgeLabel(unreadByThread[t.id] ?? 0)} unread
+                      </Badge>
+                    )}
+                    <Badge variant="outline">{t.status === 'requested' ? 'Requested' : t.status === 'active' ? 'Active' : t.status === 'closed' ? 'Closed' : 'Declined'}</Badge>
+                  </span>
                 </Button>
               </li>
             ))}

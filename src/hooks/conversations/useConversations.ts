@@ -53,7 +53,11 @@ type ConversationRpc = (
     | 'accept_conversation_thread'
     | 'decline_conversation_thread'
     | 'conversation_post_message'
-    | 'close_conversation_thread',
+    | 'close_conversation_thread'
+    | 'conversation_mark_read'
+    | 'conversation_unread_counts'
+    | 'conversation_report_thread'
+    | 'conversation_block_thread',
   args: Record<string, unknown>,
 ) => PromiseLike<{ data: unknown; error: unknown }>;
 
@@ -72,6 +76,65 @@ async function rpc(
   }
   if (resp.error) throw friendlyError(failureMessage);
   return resp.data;
+}
+
+/* ---- Batch D: unread state, report, block (RPC only, server-derived) ---- */
+
+/** Mark counterparty messages in this thread read for the caller only. */
+export async function markConversationRead(threadId: string): Promise<void> {
+  await rpc('conversation_mark_read', { _thread_id: threadId }, 'Unable to mark this conversation read.');
+}
+
+/** Report the other side of a thread to the admin moderation queue. */
+export async function reportConversationThread(
+  threadId: string, reason: string, details?: string,
+): Promise<void> {
+  await rpc('conversation_report_thread',
+    { _thread_id: threadId, _reason: reason, _details: details?.trim() ? details.trim() : null },
+    'Unable to send this report. Try again.');
+}
+
+/** Block the other side: closes the pair's open threads server-side. */
+export async function blockConversationThread(threadId: string): Promise<void> {
+  await rpc('conversation_block_thread', { _thread_id: threadId },
+    'Unable to block this conversation. Try again.');
+}
+
+export type ConversationWorkspace = 'driver' | 'recruiter';
+
+/** Per-thread unread counts for the caller in one workspace. */
+export async function fetchConversationUnreadCounts(
+  workspace: ConversationWorkspace,
+): Promise<Record<string, number>> {
+  const data = await rpc('conversation_unread_counts', { _workspace: workspace },
+    'Unable to load unread counts.');
+  const rows = Array.isArray(data) ? data as Array<Record<string, unknown>> : [];
+  const out: Record<string, number> = {};
+  for (const row of rows) {
+    const id = row.thread_id; const n = Number(row.unread_count ?? 0);
+    if (typeof id === 'string' && Number.isFinite(n) && n > 0) out[id] = Math.floor(n);
+  }
+  return out;
+}
+
+/** Total unread for an inbox door badge; polls with the inbox cadence. */
+export function useConversationUnreadTotal(workspace: ConversationWorkspace, enabled: boolean): number {
+  const { user } = useAuth();
+  const [state, setState] = useState<{ key: string; total: number }>({ key: '', total: 0 });
+  const key = JSON.stringify([user?.id, workspace, enabled]);
+  const [token, setToken] = useState(0);
+  useEffect(() => {
+    if (!enabled || !user?.id) return;
+    let cancelled = false;
+    void fetchConversationUnreadCounts(workspace)
+      .then((counts) => {
+        if (!cancelled) setState({ key, total: Object.values(counts).reduce((a, b) => a + b, 0) });
+      })
+      .catch(() => { if (!cancelled) setState({ key, total: 0 }); });
+    return () => { cancelled = true; };
+  }, [key, workspace, enabled, user?.id, token]);
+  usePoll(!!enabled && !!user?.id, useCallback(() => setToken((t) => t + 1), []));
+  return state.key === key ? state.total : 0;
 }
 
 function trimmedBodyOrThrow(body: string): string {
@@ -199,6 +262,8 @@ export function useDriverOpportunityConversation(
 
 export interface RecruiterConversationListState {
   threads: ConversationThread[];
+  unreadByThread: Record<string, number>;
+  totalUnread: number;
   requestedCount: number;
   opportunityTitles: Record<string, string>;
   isLoading: boolean;
@@ -218,7 +283,7 @@ function useScopedConversationThreads(recruiterId: string | null | undefined, en
     currentScope.current = scope;
     return () => { currentScope.current = ''; };
   }, []);
-  const [snapshot, setSnapshot] = useState<{ scope: string; threads: ConversationThread[]; opportunityTitles: Record<string, string>; error: string | null }>({ scope: '', threads: [], opportunityTitles: {}, error: null });
+  const [snapshot, setSnapshot] = useState<{ scope: string; threads: ConversationThread[]; opportunityTitles: Record<string, string>; unreadByThread: Record<string, number>; error: string | null }>({ scope: '', threads: [], opportunityTitles: {}, unreadByThread: {}, error: null });
   const [token, setToken] = useState(0);
   const refetch = useCallback(() => setToken(t => t + 1), []);
   useEffect(() => {
@@ -239,9 +304,13 @@ function useScopedConversationThreads(recruiterId: string | null | undefined, en
           const { data: opportunities } = await supabase.from('opportunities').select('id, title').in('id', ids);
           opportunityTitles = Object.fromEntries((opportunities ?? []).map(o => [o.id, o.title ?? 'Opportunity']));
         }
-        if (!cancelled && currentScope.current === scope) setSnapshot({ scope, threads, opportunityTitles, error: null });
+        let unreadByThread: Record<string, number> = {};
+        try {
+          unreadByThread = await fetchConversationUnreadCounts(driver ? 'driver' : 'recruiter');
+        } catch { unreadByThread = {}; }
+        if (!cancelled && currentScope.current === scope) setSnapshot({ scope, threads, opportunityTitles, unreadByThread, error: null });
       } catch {
-        if (!cancelled && currentScope.current === scope) setSnapshot({ scope, threads: [], opportunityTitles: {}, error: 'Unable to load conversations.' });
+        if (!cancelled && currentScope.current === scope) setSnapshot({ scope, threads: [], opportunityTitles: {}, unreadByThread: {}, error: 'Unable to load conversations.' });
       }
     })();
     return () => { cancelled = true; };
@@ -249,7 +318,10 @@ function useScopedConversationThreads(recruiterId: string | null | undefined, en
   usePoll(active, refetch);
   const visible = active && snapshot.scope === scope;
   const threads = visible ? snapshot.threads : [];
-  return { threads, requestedCount: threads.filter(t => t.status === 'requested').length,
+  const unreadByThread = visible ? snapshot.unreadByThread : {};
+  return { threads, unreadByThread,
+    totalUnread: threads.reduce((n, t) => n + (unreadByThread[t.id] ?? 0), 0),
+    requestedCount: threads.filter(t => t.status === 'requested').length,
     opportunityTitles: visible ? snapshot.opportunityTitles : {}, error: visible ? snapshot.error : null,
     isLoading: active && !visible, refetch };
 }

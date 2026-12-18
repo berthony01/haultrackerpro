@@ -16,7 +16,10 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { ArrowLeft, Loader2, MessageSquare } from 'lucide-react';
+import { ConversationSafetyControls } from './ConversationSafetyControls';
+import { unreadBadgeLabel } from '@/lib/lockedBatchD';
 import {
+  markConversationRead,
   useConversationMessages,
   useRecruiterConversationActions,
   useRecruiterConversationThreads,
@@ -99,7 +102,7 @@ export function RecruiterConversationInbox({
   const setReply = (value: string) => setReplyState({ key: replyKey, value });
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
-  const { threads, opportunityTitles, isLoading, error, refetch } =
+  const { threads, opportunityTitles, unreadByThread, totalUnread, isLoading, error, refetch } =
     useRecruiterConversationThreads(recruiterId, canView, includeHistory);
   const selected = useMemo(
     () => threads.find((t) => t.id === selectedId) ?? null,
@@ -121,6 +124,14 @@ export function RecruiterConversationInbox({
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: 'end' });
   }, [selected?.id, messages.length]);
+
+  // Batch D: opening a thread clears this user's unread badge for it.
+  const readKey = selected?.id && messages.length ? `${selected.id}:${messages[messages.length - 1].id}` : null;
+  useEffect(() => {
+    if (!canView || !selected?.id || !readKey) return;
+    void markConversationRead(selected.id).then(() => refetch()).catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canView, selected?.id, readKey]);
 
   if (!canView) {
     return (
@@ -152,6 +163,9 @@ export function RecruiterConversationInbox({
             <p className="text-xs text-muted-foreground break-words">{companyName}</p>
           )}
         </div>
+        {totalUnread > 0 && (
+          <Badge data-testid="recruiter-inbox-unread-total">{totalUnread} unread</Badge>
+        )}
         {!canReply && (
           <Badge variant="outline" data-testid="conversation-view-only">
             View only
@@ -204,6 +218,12 @@ export function RecruiterConversationInbox({
                       >
                         {conversationLabel(t.id)}
                       </span>
+                      {unreadBadgeLabel(unreadByThread[t.id] ?? 0) && (
+                        <Badge data-testid="conversation-unread-badge" className="text-[10px]"
+                          aria-label={`${unreadByThread[t.id]} unread`}>
+                          {unreadBadgeLabel(unreadByThread[t.id] ?? 0)} unread
+                        </Badge>
+                      )}
                       <Badge
                         variant={t.status === 'requested' ? 'default' : 'outline'}
                         className="text-[10px]"
@@ -298,6 +318,10 @@ export function RecruiterConversationInbox({
                       </Button>
                     </div>
                   </div>
+                )}
+                {canReply && (
+                  <ConversationSafetyControls threadId={selected.id} viewerActor="recruiter"
+                    onBlocked={() => { refetch(); refetchMessages(); }} />
                 )}
               </div>
             )}

@@ -14,9 +14,11 @@ import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2, MessageSquare, Send } from 'lucide-react';
 import {
+  markConversationRead,
   useDriverOpportunityConversation,
   type ConversationMessage,
 } from '@/hooks/conversations/useConversations';
+import { ConversationSafetyControls } from './ConversationSafetyControls';
 
 const DEFAULT_INITIAL_MESSAGE =
   "Hi, I'm interested in this opportunity and would like to speak with a recruiter.";
@@ -94,6 +96,13 @@ export function DriverConversationDialog({
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: 'end' });
   }, [thread?.id, messages.length]);
+
+  // Batch D: opening the thread clears this driver's unread badge.
+  const readKey = thread?.id && messages.length ? `${thread.id}:${messages[messages.length - 1].id}` : null;
+  useEffect(() => {
+    if (!open || !thread?.id || !readKey) return;
+    void markConversationRead(thread.id).catch(() => undefined);
+  }, [open, thread?.id, readKey]);
 
   const statusLabel = useMemo(() => {
     if (!thread) return null;
@@ -216,6 +225,8 @@ export function DriverConversationDialog({
               </Button>
             </div>
             </>}
+            <ConversationSafetyControls threadId={thread.id} viewerActor="driver"
+              onBlocked={() => onOpenChange(false)} />
           </div>
         )}
       </DialogContent>
