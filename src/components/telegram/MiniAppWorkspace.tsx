@@ -1,4 +1,4 @@
-import { useEffect, type MouseEvent } from 'react';
+import { lazy, Suspense, useEffect, type MouseEvent } from 'react';
 import { BriefcaseBusiness, ClipboardList, Home, MessageSquare, Plus, Settings, Truck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -13,7 +13,8 @@ import { RecruiterOnboarding } from '@/components/opportunities/RecruiterOnboard
 import { RecruiterConversationInbox } from '@/components/conversations/RecruiterConversationInbox';
 import { validThreadId } from '@/lib/conversations/conversationNavigation';
 import type { RecruiterStaffWorkspace } from '@/lib/recruiterStaffWorkspaceResolution';
-import type { MiniAppView } from '@/lib/telegramMiniApp';
+import { isDriverMiniAppView, type MiniAppView } from '@/lib/telegramMiniApp';
+const DriverMiniAppWorkspace = lazy(() => import('./DriverMiniAppWorkspace').then(m => ({ default: m.DriverMiniAppWorkspace })));
 import { MiniAppNotice } from './MiniAppNotice';
 import { DispatchWorkspace } from './DispatchWorkspace';
 
@@ -131,6 +132,11 @@ export function MiniAppWorkspace(props: MiniAppWorkspaceProps) {
     if (!accessLoading && !accessError && recruiterHubAllowed && !acting.isActingAsAssistant) setViewMode('recruiter');
   }, [accessLoading, accessError, recruiterHubAllowed, setViewMode, acting.isActingAsAssistant]);
   if (access.isLoading || acting.isLoadingManagedDrivers) return <MiniAppNotice title="Loading your account access…" />;
+  // Locked Batch A: driver tabs are own-data only, so any linked account can
+  // open them; a driver-only account lands on Today instead of a dead end.
+  if (!acting.isActingAsAssistant && isDriverMiniAppView(props.view)) {
+    return <Suspense fallback={<MiniAppNotice title="Loading your loads…" />}><DriverMiniAppWorkspace view={props.view} navigate={props.navigate} /></Suspense>;
+  }
   if (access.error || acting.isActingAsAssistant) return <MiniAppNotice title="Workspace unavailable">Open your own HaulTracker workspace on the website to check access.</MiniAppNotice>;
   if (access.recruiterAccessKind === 'capability') {
     if (!access.recruiterHubAllowed) return <MiniAppNotice title="Workspace unavailable" />;
@@ -143,5 +149,5 @@ export function MiniAppWorkspace(props: MiniAppWorkspaceProps) {
   if (access.staffWorkspaceError) return <MiniAppNotice title="Team access unavailable">Try again or check your workspace invitation on the website.</MiniAppNotice>;
   if (access.staffSelectionRequired) return <MiniAppNotice title="Choose your workspace"><div className="mt-3 grid gap-3">{access.staffWorkspaces.map(workspace => <Button key={workspace.membershipId} variant="outline" className="min-h-12 h-auto whitespace-normal" onClick={() => access.selectStaffWorkspace(workspace.recruiterId)}>{workspace.companyName}</Button>)}</div></MiniAppNotice>;
   if (access.recruiterAccessKind === 'staff' && access.recruiterHubAllowed && access.selectedStaffWorkspace) return <StaffWorkspace key={access.selectedStaffWorkspace.membershipId} {...props} workspace={access.selectedStaffWorkspace} changeWorkspace={access.staffWorkspaces.length > 1 ? access.clearStaffWorkspaceSelection : undefined} />;
-  return <MiniAppNotice title="No recruiter workspace connected">This Mini App is for recruiters and authorized recruiting staff. Complete your team invitation or add a recruiter workspace on HaulTrackerPro.com.</MiniAppNotice>;
+  return <Suspense fallback={<MiniAppNotice title="Loading your loads…" />}><DriverMiniAppWorkspace view="today" navigate={props.navigate} /></Suspense>;
 }

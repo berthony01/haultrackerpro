@@ -1,4 +1,11 @@
-export const MINI_APP_VIEWS = ['home', 'post', 'opportunities', 'applications', 'conversations', 'dispatch', 'account'] as const;
+export const MINI_APP_VIEWS = ['home', 'post', 'opportunities', 'applications', 'conversations', 'dispatch', 'account', 'today', 'loads', 'money', 'more'] as const;
+/** Driver Mini App tabs (locked Dec 18): own data only, never group money. */
+export const DRIVER_MINI_APP_VIEWS = ['today', 'loads', 'money', 'more'] as const;
+export type DriverMiniAppView = typeof DRIVER_MINI_APP_VIEWS[number];
+export function isDriverMiniAppView(view: MiniAppView): view is DriverMiniAppView {
+  return (DRIVER_MINI_APP_VIEWS as readonly string[]).includes(view);
+}
+export const DRIVER_PRIVACY_LINE = 'Your loads, expenses and money are private to you. The group only sees assignment and status, never your expenses or net pay, unless you share it.';
 export type MiniAppView = typeof MINI_APP_VIEWS[number];
 export const MINI_APP_BOT_URL = 'https://t.me/HaulTrackerBot';
 
@@ -58,6 +65,7 @@ export function isMiniAppLocation(pathname: string, search = ''): boolean {
 }
 
 export function websitePathForMiniApp(view: MiniAppView): string {
+  if (isDriverMiniAppView(view)) return '/dashboard';
   if (view === 'conversations') return '/conversations?workspace=recruiter';
   if (view === 'post' || view === 'opportunities') return '/dashboard?page=recruiter-access:manager';
   if (view === 'applications') return '/dashboard?page=recruiter-access:applications';

@@ -54,6 +54,11 @@ import type {
 } from "../_shared/telegram-dispatch-group-review.ts";
 import type { DispatchTargetStatus } from "../_shared/telegram-dispatch-group-proposals.ts";
 import type { DropLoadAction, ParsedDropLoad } from "../_shared/telegram-drop-load.ts";
+import {
+  runTelegramLoadAlertDrain,
+  type TelegramLoadAlertClaim,
+  type TelegramLoadAlertOutbox,
+} from "../_shared/telegram-load-alerts.ts";
 
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/telegram";
@@ -1157,6 +1162,44 @@ function buildMessageDeliveryOutbox(
 
 
 
+// Locked Batch A: assigned/status load alerts. Group rows carry assignment
+// and status only; driver-private rows add an Open Today button. The RPCs
+// own eligibility and recipients; no pay/expense/net is representable here.
+function buildLoadAlertOutbox(supabase: RpcClient): TelegramLoadAlertOutbox {
+  return {
+    async claimLoadAlerts(limit: number): Promise<TelegramLoadAlertClaim[]> {
+      const { data, error } = await supabase.rpc("telegram_claim_load_alerts", { _limit: limit });
+      if (error) throw new Error(error.message);
+      const rows = (Array.isArray(data) ? data : []) as Record<string, unknown>[];
+      return rows
+        .filter((row) => typeof row?.alert_id === "string" && typeof row?.telegram_chat_id === "number")
+        .map((row) => ({
+          alertId: row.alert_id as string,
+          telegramChatId: row.telegram_chat_id as number,
+          chatKind: row.chat_kind === "driver_private" ? "driver_private" as const : "group" as const,
+          eventType: row.event_type === "assigned" ? "assigned" as const : "status" as const,
+          loadReference: typeof row.load_reference === "string" ? row.load_reference : null,
+          pickupLocation: typeof row.pickup_location === "string" ? row.pickup_location : "",
+          dropoffLocation: typeof row.dropoff_location === "string" ? row.dropoff_location : "",
+          pickupDate: typeof row.pickup_date === "string" ? row.pickup_date : "",
+          status: typeof row.status === "string" ? row.status : "pending",
+        }));
+    },
+    async markLoadAlertSent(alertId: string, telegramMessageId: number | null): Promise<void> {
+      const { error } = await supabase.rpc("telegram_mark_load_alert_sent", {
+        _alert_id: alertId, _telegram_message_id: telegramMessageId,
+      });
+      if (error) throw new Error(error.message);
+    },
+    async markLoadAlertFailed(alertId: string, errorCode: string): Promise<void> {
+      const { error } = await supabase.rpc("telegram_mark_load_alert_failed", {
+        _alert_id: alertId, _error_code: errorCode,
+      });
+      if (error) throw new Error(error.message);
+    },
+  };
+}
+
 // ────────────────────── RB-1A / RB-1B menu presentation ──────────────────────
 //
 // Fixed labels plus ONLY the bounded, authorized workspace summary the
@@ -1189,6 +1232,24 @@ const RECRUITER_BUTTONS: TelegramInlineUrlButton[][] = [
 const OPPORTUNITIES_BUTTONS: TelegramInlineButton[][] = [
   [{ text: "📋 My Opportunities", url: URL_OPPORTUNITIES }],
 ];
+
+// Locked Batch A bot behavior: quiet by default (confirm cards, alerts and
+// errors only), buttons over typing, private role menus, plain /help, and
+// never private money in a group.
+const DRIVER_BUTTONS: TelegramInlineUrlButton[][] = [
+  [{ text: "🚛 Today", url: `${APP_BASE_URL}/telegram?view=today` }],
+  [{ text: "📋 My Loads", url: `${APP_BASE_URL}/telegram?view=loads` }],
+  [{ text: "💵 Money", url: `${APP_BASE_URL}/telegram?view=money` }],
+  [{ text: "⚙️ More", url: `${APP_BASE_URL}/telegram?view=more` }],
+];
+const MENU_DRIVER_TEXT =
+  "HaulTrackerPro driver tools\n\nTap Today for your next load and one-tap status. Loads shows assigned and history. Money shows your week gross, expenses and net.\n\nYour expenses and net pay are private to you. The group only sees assignment and status. This bot stays quiet except confirm cards, alerts and errors.";
+const HELP_DRIVER_TEXT =
+  "Help\n\n/menu shows your driver buttons. Today is your next load. Tap Start load when you roll and Mark delivered when you drop. Add expenses in Today; they stay private.\n\nIn your driver group, dispatch drops loads with /load and confirms the card. Nothing is saved before Confirm, and a confirmed load can be undone for 10 minutes. Send /help here any time.";
+const HELP_RECRUITER_TEXT =
+  "Help\n\n/menu shows your tools. Open Dispatch assigns loads to connected drivers. In a driver group, drop a load with /load plus pickup, delivery, date, load ref and agreed pay, then tap Confirm on the review card. Nothing changes before Confirm, and a confirmed load can be undone for 10 minutes.\n\nStatus: /delivered@HaulTrackerBot LOAD-REF or /cancelled@HaulTrackerBot LOAD-REF, then confirm. Safety staff can view loads and update status; they cannot dispatch or edit pay. Private money never posts to a group.";
+const HELP_UNLINKED_TEXT =
+  "Help\n\nConnect this Telegram account first: open HaulTrackerPro, sign in, then tap Connect this Telegram account. After that, /menu shows the tools for your role: driver, dispatcher, safety or recruiter.";
 
 const MENU_UNLINKED_TEXT =
   "Welcome to HaulTrackerPro.\n\nTap Create account / Sign in to open HaulTrackerPro inside Telegram. Sign in with your existing account or create a recruiter account. Follow the account setup steps, then tap Connect this Telegram account. Tools follow your company and team permissions.\n\nYou can also connect from haultrackerpro.com: Settings > Connect Telegram. After connecting, send /menu here.";
@@ -1247,6 +1308,7 @@ function composeMenuButtons(
     case "menu_unlinked":
       return ONBOARDING_BUTTONS;
     case "menu_driver":
+      return DRIVER_BUTTONS;
     case "menu_linked_no_workspace":
     case "menu_linked_unsupported":
       return OPEN_APP_BUTTONS;
@@ -1262,8 +1324,14 @@ function composeMenuText(
 ): string | null {
   const dispatch = telegramDispatchEntry(command);
   if (dispatch) return dispatch.text;
+  if (command === "help") {
+    if (resultCode === "menu_driver") return HELP_DRIVER_TEXT;
+    if (resultCode === "menu_recruiter" || resultCode === "menu_multi_role") return HELP_RECRUITER_TEXT;
+    if (resultCode === "menu_unlinked") return HELP_UNLINKED_TEXT;
+  }
   if (resultCode === "menu_unlinked") return MENU_UNLINKED_TEXT;
-  if (resultCode === "menu_driver" || resultCode === "menu_linked_no_workspace" ||
+  if (resultCode === "menu_driver") return MENU_DRIVER_TEXT;
+  if (resultCode === "menu_linked_no_workspace" ||
       resultCode === "menu_linked_unsupported") return MENU_NO_WORKSPACE_TEXT;
   if (resultCode !== "menu_recruiter" && resultCode !== "menu_multi_role") return null;
   if (menuWorkspaces(workspaces).length === 0) return MENU_NO_WORKSPACE_TEXT;
@@ -1386,6 +1454,16 @@ Deno.serve(async (req: Request) => {
 
     await drainAlerts();
     await drainMessageDeliveries();
+    try {
+      await runTelegramLoadAlertDrain({
+        outbox: buildLoadAlertOutbox(supabase),
+        gateway,
+        driverTodayUrl: `${APP_BASE_URL}/telegram?view=today`,
+        log,
+      });
+    } catch (error) {
+      log("load_alert_drain_unhandled_error", { code: sanitizeErrorCode(error) });
+    }
     // TG-G1C. Isolated, AFTER inbound poll + lease release. Returns
     // "disabled" before any RPC/send while the compile-time gate is false.
     try {

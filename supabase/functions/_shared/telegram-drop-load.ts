@@ -11,11 +11,13 @@
 
 export const DROP_LOAD_ENABLED = true as const;
 export const DROP_LOAD_CALLBACK_PREFIX = "l1:";
-const CALLBACK_PATTERN = /^l1:(c|e|x):([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+const CALLBACK_PATTERN = /^l1:(c|e|x|u):([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export const DROP_LOAD_MAX_TEXT = 4000;
 
-export type DropLoadAction = "confirm" | "edit" | "cancel";
+export type DropLoadAction = "confirm" | "edit" | "cancel" | "undo";
+/** Locked Batch A: a confirmed load can be undone for 10 minutes. */
+export const DROP_LOAD_UNDO_WINDOW_MINUTES = 10;
 
 export interface ParsedDropLoad {
   pickup_location: string | null;
@@ -177,7 +179,7 @@ export function isDropLoadCallbackData(data: unknown): boolean {
 
 export function composeDropLoadData(action: DropLoadAction, proposalId: string): string | null {
   if (!UUID.test(proposalId)) return null;
-  const letter = action === "confirm" ? "c" : action === "edit" ? "e" : "x";
+  const letter = action === "confirm" ? "c" : action === "edit" ? "e" : action === "undo" ? "u" : "x";
   const data = `${DROP_LOAD_CALLBACK_PREFIX}${letter}:${proposalId}`;
   return new TextEncoder().encode(data).length <= 64 ? data : null;
 }
@@ -187,7 +189,7 @@ export function parseDropLoadData(data: unknown): { action: DropLoadAction; prop
   const m = CALLBACK_PATTERN.exec(data);
   if (!m || !UUID.test(m[2])) return null;
   return {
-    action: m[1] === "c" ? "confirm" : m[1] === "e" ? "edit" : "cancel",
+    action: m[1] === "c" ? "confirm" : m[1] === "e" ? "edit" : m[1] === "u" ? "undo" : "cancel",
     proposalId: m[2],
   };
 }
@@ -462,6 +464,12 @@ export function composeDropLoadReviewCard(input: {
   return lines.join("\n").slice(0, 1500);
 }
 
+export function dropLoadUndoButtons(proposalId: string): Array<Array<{ text: string; callbackData: string }>> | null {
+  const undo = composeDropLoadData("undo", proposalId);
+  if (!undo) return null;
+  return [[{ text: `↩️ Undo (10 min)`, callbackData: undo }]];
+}
+
 export function dropLoadReviewButtons(proposalId: string): Array<Array<{ text: string; callbackData: string }>> | null {
   const confirm = composeDropLoadData("confirm", proposalId);
   const edit = composeDropLoadData("edit", proposalId);
@@ -488,6 +496,8 @@ export type DropLoadActionResultCode =
   | "drop_load_denied"
   | "drop_load_incomplete"
   | "drop_load_duplicate"
+  | "drop_load_undone"
+  | "drop_load_undo_expired"
   | "drop_load_invalid";
 export type DropLoadResultCode = DropLoadIntakeResultCode | DropLoadActionResultCode;
 
@@ -495,7 +505,7 @@ export const DROP_LOAD_RESULT_CODES: readonly DropLoadResultCode[] = [
   "drop_load_proposed", "drop_load_unmapped", "drop_load_duplicate", "drop_load_invalid",
   "drop_load_confirmed", "drop_load_cancelled", "drop_load_edit",
   "drop_load_already_handled", "drop_load_expired", "drop_load_denied",
-  "drop_load_incomplete", "drop_load_duplicate",
+  "drop_load_incomplete", "drop_load_duplicate", "drop_load_undone", "drop_load_undo_expired",
 ];
 
 export const DROP_LOAD_ANSWERS: Record<DropLoadResultCode, string> = {
@@ -510,4 +520,6 @@ export const DROP_LOAD_ANSWERS: Record<DropLoadResultCode, string> = {
   drop_load_expired: "This load review expired. Drop the load again with /load. No load was created.",
   drop_load_denied: "You are not authorized to confirm loads for this driver. No load was created.",
   drop_load_incomplete: "This review is missing required fields. Tap Edit and resend the corrected load with /load. No load was created.",
+  drop_load_undone: "Undone. The confirmed load was cancelled and the audit log keeps the record.",
+  drop_load_undo_expired: "The 10-minute undo window has passed, or the load already moved. Cancel it from Dispatch if needed.",
 };

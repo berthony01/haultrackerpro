@@ -44,6 +44,7 @@ import {
   DROP_LOAD_ANSWERS,
   composeDropLoadReviewCard,
   dropLoadReviewButtons,
+  dropLoadUndoButtons,
   extractDropLoadCommand,
   isDetectedDispatchFormat,
   isDropLoadCallbackData,
@@ -1672,18 +1673,23 @@ export async function runTelegramPoll(
         terminal.isNew === true &&
         identity.telegramChatId !== null && identity.telegramChatId < 0 &&
         (identity.chatType === "group" || identity.chatType === "supergroup") &&
-        ["drop_load_confirmed", "drop_load_cancelled", "drop_load_edit"].includes(terminal.resultCode)
+        ["drop_load_confirmed", "drop_load_cancelled", "drop_load_edit",
+         "drop_load_undone", "drop_load_undo_expired"].includes(terminal.resultCode)
       ) {
         try {
           const ref = typeof terminal.dropLoadReference === "string" && terminal.dropLoadReference
             ? ` ${terminal.dropLoadReference}` : "";
+          const undoButtons = terminal.resultCode === "drop_load_confirmed" &&
+              classification.proposalId
+            ? dropLoadUndoButtons(classification.proposalId) : null;
           const sent = await gateway.sendMessage({
             chatId: identity.telegramChatId,
             text: terminal.resultCode === "drop_load_confirmed"
-              ? `✅ Load${ref} confirmed. It is on the driver's board as pending in HaulTrackerPro.`
+              ? `✅ Load${ref} confirmed. It is on the driver's board as pending in HaulTrackerPro. Undo is available for 10 minutes.`
               : terminal.resultCode === "drop_load_cancelled"
               ? "✖️ Load review cancelled. No load was created."
-              : DROP_LOAD_ANSWERS.drop_load_edit,
+              : DROP_LOAD_ANSWERS[terminal.resultCode as DropLoadResultCode],
+            ...(undoButtons ? { buttons: undoButtons } : {}),
           });
           if (!sent.ok) log("drop_load_ack_failed", {
             code: sanitizeErrorCode(sent.errorCode ?? "telegram_gateway_error"),

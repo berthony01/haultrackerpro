@@ -1,0 +1,184 @@
+/** Locked Batch A (Dec 18): driver Mini App. Tabs Today / Loads / Money /
+ * More. Own data only: every query is scoped to the signed-in driver by the
+ * existing hooks and RLS. Group cards never carry private money. */
+import { useMemo, useState } from 'react';
+import { CalendarDays, DollarSign, Home, ListChecks, MoreHorizontal, Plus, ShieldCheck, Truck } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useAuth } from '@/hooks/useAuth';
+import { useLoads, type Load } from '@/hooks/useLoads';
+import { useExpenses, EXPENSE_CATEGORIES } from '@/hooks/useExpenses';
+import {
+  driverMoneySummary, driverNextStatus, driverStatusLabel, loadAgreedPay,
+  loadMiles, loadRpm, nextDriverLoad, splitDriverLoads,
+} from '@/lib/driverMiniApp';
+import { DRIVER_PRIVACY_LINE, openMiniAppWebsite, type DriverMiniAppView, type MiniAppView } from '@/lib/telegramMiniApp';
+import { MiniAppNotice } from './MiniAppNotice';
+
+const money = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const todayLocal = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+function LoadCard({ load, onStatus, busy }: { load: Load; onStatus: (load: Load) => void; busy: boolean }) {
+  const next = driverNextStatus(load.status);
+  const rpm = loadRpm(load);
+  return <article className="rounded-2xl border border-border/60 bg-card p-4">
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <p className="break-words font-bold">{load.pickup_location} to {load.dropoff_location}</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          {load.load_reference ? `${load.load_reference} · ` : ''}Pickup {load.load_date}
+          {load.dispatch_company_name ? ` · ${load.dispatch_company_name}` : ''}
+        </p>
+      </div>
+      <span className="shrink-0 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">{driverStatusLabel(load.status)}</span>
+    </div>
+    <p className="mt-3 text-sm text-muted-foreground">
+      Agreed pay <span className="font-semibold text-foreground">{money(loadAgreedPay(load))}</span>
+      {' · '}{loadMiles(load).toLocaleString()} mi{rpm !== null ? ` · $${rpm.toFixed(2)}/mi` : ''}
+    </p>
+    {next && <Button className="mt-3 min-h-11 w-full" disabled={busy} onClick={() => onStatus(load)}>
+      {next === 'en_route' ? 'Start load' : 'Mark delivered'}
+    </Button>}
+  </article>;
+}
+
+function ExpenseQuickAdd({ linkedLoadId }: { linkedLoadId: string | null }) {
+  const { addExpense } = useExpenses();
+  const [amount, setAmount] = useState('');
+  const [category, setCategory] = useState<string>('Fuel');
+  const [note, setNote] = useState('');
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const submit = async () => {
+    const value = Number(amount);
+    if (!Number.isFinite(value) || value <= 0) { setFeedback('Enter an amount above $0.'); return; }
+    try {
+      await addExpense.mutateAsync({
+        expense_date: todayLocal(), category, amount: Math.round(value * 100) / 100,
+        linked_load_id: linkedLoadId, notes: note.trim() || null, expense_type: 'variable',
+      });
+      setAmount(''); setNote(''); setFeedback('Expense saved to your private records.');
+    } catch { setFeedback('Expense could not be saved. Try again.'); }
+  };
+  return <section className="rounded-2xl border border-border/60 bg-card p-4" aria-label="Add expense">
+    <p className="font-bold">Add expense</p>
+    <p className="mt-1 text-xs text-muted-foreground">Private to you. It never posts to the group.</p>
+    <div className="mt-3 grid grid-cols-2 gap-3">
+      <div><Label htmlFor="driver-expense-amount">Amount ($)</Label>
+        <Input id="driver-expense-amount" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0.00" /></div>
+      <div><Label htmlFor="driver-expense-category">Category</Label>
+        <select id="driver-expense-category" className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm" value={category} onChange={e => setCategory(e.target.value)}>
+          {EXPENSE_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+        </select></div>
+    </div>
+    <div className="mt-3"><Label htmlFor="driver-expense-note">Note (optional)</Label>
+      <Input id="driver-expense-note" value={note} onChange={e => setNote(e.target.value)} placeholder="Fuel stop, toll, scale" /></div>
+    {feedback && <p role="status" className="mt-3 text-sm">{feedback}</p>}
+    <Button className="mt-3 min-h-11 w-full" disabled={addExpense.isPending} onClick={() => { void submit(); }}>
+      <Plus className="mr-2 h-4 w-4" />{addExpense.isPending ? 'Saving…' : 'Save expense'}
+    </Button>
+  </section>;
+}
+
+export function DriverMiniAppWorkspace({ view, navigate }: {
+  view: DriverMiniAppView;
+  navigate: (view: MiniAppView) => void;
+}) {
+  const { user } = useAuth();
+  const { loads, isLoading, error, updateLoad } = useLoads(undefined, undefined, { watchDispatch: true });
+  const { expenses, isLoading: expensesLoading } = useExpenses();
+  const [confirm, setConfirm] = useState<Load | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const next = useMemo(() => nextDriverLoad(loads), [loads]);
+  const split = useMemo(() => splitDriverLoads(loads), [loads]);
+  const summary = useMemo(() => driverMoneySummary(loads, expenses, todayLocal()), [loads, expenses]);
+
+  const applyStatus = async (load: Load) => {
+    const target = driverNextStatus(load.status);
+    if (!target) return;
+    try {
+      await updateLoad.mutateAsync({ id: load.id, data: { status: target }, expectedStatus: load.status });
+      setFeedback(target === 'en_route' ? 'Load started. Drive safe.' : 'Delivered. Nice work.');
+    } catch { setFeedback('That status could not be saved. The load may have changed; reopen it and try again.'); }
+    setConfirm(null);
+  };
+
+  const tabs: { view: DriverMiniAppView; label: string; Icon: typeof Home }[] = [
+    { view: 'today', label: 'Today', Icon: Home },
+    { view: 'loads', label: 'Loads', Icon: ListChecks },
+    { view: 'money', label: 'Money', Icon: DollarSign },
+    { view: 'more', label: 'More', Icon: MoreHorizontal },
+  ];
+
+  let content: React.ReactNode;
+  if (isLoading || expensesLoading) content = <MiniAppNotice title="Loading your loads…" />;
+  else if (error) content = <MiniAppNotice title="Your loads could not be loaded">Check your connection and reopen the Mini App.</MiniAppNotice>;
+  else if (view === 'today') content = <div className="space-y-4">
+    <div><h1 className="text-2xl font-bold">Today</h1>
+      <p className="mt-1 text-sm text-muted-foreground">Your next load and one-tap status.</p></div>
+    {next ? <LoadCard load={next} busy={updateLoad.isPending} onStatus={setConfirm} />
+      : <MiniAppNotice title="No load assigned right now">When dispatch assigns a load, it appears here and on your board. No double entry.</MiniAppNotice>}
+    <ExpenseQuickAdd linkedLoadId={next?.id ?? null} />
+  </div>;
+  else if (view === 'loads') content = <div className="space-y-5">
+    <div><h1 className="text-2xl font-bold">Loads</h1>
+      <p className="mt-1 text-sm text-muted-foreground">Assigned, on the road and history. Agreed pay, miles and rate per mile.</p></div>
+    {([['Assigned', split.assigned], ['On the road', split.active], ['History', split.history]] as const).map(([label, list]) =>
+      <section key={label} className="space-y-3" aria-label={label}>
+        <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">{label} ({list.length})</h2>
+        {list.length === 0 ? <p className="text-sm text-muted-foreground">Nothing here yet.</p>
+          : list.map(load => <LoadCard key={load.id} load={load} busy={updateLoad.isPending} onStatus={setConfirm} />)}
+      </section>)}
+  </div>;
+  else if (view === 'money') content = <div className="space-y-4">
+    <div><h1 className="text-2xl font-bold">Money</h1>
+      <p className="mt-1 text-sm text-muted-foreground">This week, from your own records only.</p></div>
+    <div className="grid grid-cols-2 gap-3">
+      {([['Week gross', summary.weekGross], ['Week expenses', summary.weekExpenses], ['Week net', summary.weekNet], ['Settlement pending', summary.settlementPending]] as const)
+        .map(([label, value]) => <div key={label} className="rounded-2xl border border-border/60 bg-card p-4">
+          <p className="text-xs text-muted-foreground">{label}</p>
+          <p className="mt-1 text-xl font-extrabold">{money(value)}</p>
+          {label === 'Settlement pending' && <p className="mt-1 text-xs text-muted-foreground">{summary.settlementPendingCount} delivered load{summary.settlementPendingCount === 1 ? '' : 's'} not marked paid</p>}
+        </div>)}
+    </div>
+    <p className="flex gap-2 text-xs text-muted-foreground"><ShieldCheck className="h-4 w-4 shrink-0" />{DRIVER_PRIVACY_LINE}</p>
+  </div>;
+  else content = <div className="space-y-4">
+    <div><h1 className="text-2xl font-bold">More</h1>
+      <p className="mt-1 break-all text-sm text-muted-foreground">{user?.email ?? 'HaulTracker account'}</p></div>
+    <div className="rounded-2xl border border-border/60 bg-card p-4">
+      <p className="flex items-center gap-2 font-bold"><ShieldCheck className="h-5 w-5 text-primary" />Your privacy</p>
+      <p className="mt-2 text-sm text-muted-foreground">{DRIVER_PRIVACY_LINE}</p>
+      <p className="mt-2 text-sm text-muted-foreground">The bot stays quiet: it speaks only for confirm cards, alerts and errors. Buttons over typing.</p>
+    </div>
+    <Button variant="outline" className="min-h-11 w-full" onClick={() => openMiniAppWebsite('more')}>
+      <Truck className="mr-2 h-4 w-4" />Open full HaulTrackerPro
+    </Button>
+    <p className="flex items-center gap-2 text-xs text-muted-foreground"><CalendarDays className="h-4 w-4" />Reports, settlements and documents live on the full website.</p>
+  </div>;
+
+  return <section className="min-w-0 space-y-5">
+    {feedback && <p role="status" className="rounded-xl border border-border/60 bg-card px-4 py-3 text-sm">{feedback}</p>}
+    {confirm && <div className="rounded-2xl border border-primary/40 bg-card p-4" role="alertdialog" aria-label="Confirm status change">
+      <p className="font-bold">{driverNextStatus(confirm.status) === 'en_route' ? 'Start this load?' : 'Mark this load delivered?'}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{confirm.pickup_location} to {confirm.dropoff_location}. Nothing changes until you confirm.</p>
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <Button variant="outline" className="min-h-11" disabled={updateLoad.isPending} onClick={() => setConfirm(null)}>Cancel</Button>
+        <Button className="min-h-11" disabled={updateLoad.isPending} onClick={() => { void applyStatus(confirm); }}>Confirm</Button>
+      </div>
+    </div>}
+    {content}
+    <nav aria-label="Driver Mini App navigation" className="mini-app-navigation">
+      <div className="mx-auto grid w-full max-w-4xl grid-cols-4 gap-1 px-2">
+        {tabs.map(({ view: target, label, Icon }) => <button key={target} type="button"
+          aria-current={view === target ? 'page' : undefined} onClick={() => navigate(target)}
+          className="flex min-h-[60px] min-w-0 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-xl text-[11px] font-medium text-muted-foreground aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary">
+          <Icon className="h-5 w-5" aria-hidden="true" />{label}
+        </button>)}
+      </div>
+    </nav>
+  </section>;
+}

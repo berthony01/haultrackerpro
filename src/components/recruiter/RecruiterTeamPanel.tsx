@@ -38,6 +38,7 @@ import {
   type ParsedRecruiterStaffPermissions,
   type RecruiterStaffPermissionKey,
 } from '@/lib/recruiterStaffPermissions';
+import { STAFF_ROLE_PRESETS, applyStaffRolePreset } from '@/lib/staffRolePresets';
 import {
   useRecruiterTeam,
   type RecruiterTeamMember,
@@ -98,6 +99,37 @@ function PermissionEditor({
 }: PermissionEditorProps) {
   return (
     <div className="space-y-2" data-testid="team-permission-editor">
+      <div className="rounded-md border border-border/50 p-2.5">
+        <p className="text-sm font-medium text-foreground">Role preset</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Safety can see loads, update status and get alerts. Safety cannot dispatch or edit pay.
+          Picking a preset sets the load and settlement permissions exactly; you can still adjust below.
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {STAFF_ROLE_PRESETS.map((preset) => (
+            <Button
+              key={preset.id}
+              type="button"
+              size="sm"
+              variant="outline"
+              data-testid={`team-preset-${preset.id}`}
+              title={preset.description}
+              onClick={() => {
+                const next = applyStaffRolePreset(preset.id, value);
+                // Anti-escalation: never grant a permission the actor lacks.
+                if (!isOwnerActor) {
+                  for (const key of RECRUITER_STAFF_PERMISSION_KEYS) {
+                    if (next[key] && !value[key] && actorPermissions?.[key] !== true) next[key] = false;
+                  }
+                }
+                onChange(next);
+              }}
+            >
+              {preset.label}
+            </Button>
+          ))}
+        </div>
+      </div>
       {RECRUITER_STAFF_PERMISSION_KEYS.map((key) => {
         const dormant = DORMANT_PERMISSIONS.includes(key);
         const actorHolds = isOwnerActor || actorPermissions?.[key] === true;

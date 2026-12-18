@@ -878,6 +878,8 @@ describe("TG-2D edge function shell", () => {
       "telegram_claim_conversation_alerts",
       "telegram_claim_conversation_message_deliveries",
       "telegram_claim_dispatch_review_delivery",
+      // Locked Batch A: assigned/status load alert drain.
+      "telegram_claim_load_alerts",
       "telegram_claim_poll_lease",
       "telegram_complete_quick_post_extraction",
       "telegram_dispatch_group_is_connected",
@@ -887,6 +889,8 @@ describe("TG-2D edge function shell", () => {
       "telegram_mark_conversation_alert_sent",
       "telegram_mark_conversation_message_delivery_failed",
       "telegram_mark_conversation_message_delivery_sent",
+      "telegram_mark_load_alert_failed",
+      "telegram_mark_load_alert_sent",
       "telegram_process_bind_update",
       "telegram_process_conversation_action_update",
       "telegram_process_conversation_reply_update",
