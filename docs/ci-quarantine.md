@@ -18,9 +18,20 @@ root. It was a stale test, not a product bug: Locked Batch C and pricing
 truth make CSV export of your own data free on every plan and PDF Pro, and
 MonthlySummary already implements exactly that. The test now asserts CSV
 enabled and PDF disabled for a non-Pro managed driver, while the
-canExport=false test still asserts both disabled. The launch-candidate
-workflow now also triggers on public, vite, scripts and package.json
-changes and runs the SEO sitemap audit before the suite.
+canExport=false test still asserts both disabled.
+
+Workflow trigger gap, honest status: the launch-candidate workflow still
+triggers only on src, supabase, tests and its own file, so a public,
+vite, scripts or package.json only change can merge without CI. Fix
+Batch 3 prepared the exact workflow change (add public/**, vite/**,
+scripts/**, package.json and the two drift docs to the pull_request
+paths, and add a bun run seo:audit step before the suite) but the GitHub
+connector integration cannot write .github/workflows files: the push was
+rejected 403 Resource not accessible by integration, and the rest of the
+batch pushed without it. Bert or a repo admin with workflows permission
+must apply that small workflow edit, or grant the integration workflows
+permission and let Flex re-push it. Until then run bun run seo:audit
+locally on any SEO-surface change, as Fix Batch 3 did.
 
 CI required gate, honest status: CI is still NOT a required gate on main.
 No tool available to Flex can set branch protection (the GitHub connector
