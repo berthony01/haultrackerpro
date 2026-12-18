@@ -212,3 +212,37 @@ export function WeeklyMoneySummary({ input }: { input: WeeklyMoneyInput }) {
     </section>
   );
 }
+
+import { PLATFORM_REFERRAL_COPY, PLATFORM_REFERRAL_GATE } from '@/lib/lockedBatchC';
+
+export function PlatformReferralPanel() {
+  const [email, setEmail] = useState('');
+  const [family, setFamily] = useState('driver');
+  const [done, setDone] = useState(false);
+  async function invite() {
+    const { error } = await (supabase as any).rpc('create_platform_referral', {
+      _email: email, _plan_family: family,
+    });
+    if (!error) { setDone(true); setEmail(''); }
+  }
+  return (
+    <section aria-label="Invite and earn credit" className="rounded-2xl border p-4 space-y-3">
+      <h2 className="text-base font-black">Invite and earn credit</h2>
+      <p className="text-sm text-muted-foreground">{PLATFORM_REFERRAL_COPY}</p>
+      <div className="flex flex-wrap gap-2">
+        <input aria-label="Referred email" value={email} onChange={(e) => setEmail(e.target.value)}
+          placeholder="Their email" className="min-h-[48px] flex-1 rounded-xl border px-3 text-base" />
+        <select aria-label="Plan family" value={family} onChange={(e) => setFamily(e.target.value)}
+          className="min-h-[48px] rounded-xl border px-3 text-base">
+          <option value="driver">Driver</option>
+          <option value="recruiter">Recruiter</option>
+          <option value="agency">Agency</option>
+        </select>
+        <button type="button" disabled={!email.includes('@')} onClick={() => void invite()}
+          className={`${easeButtonClass} border`}>Save invite</button>
+      </div>
+      {done && <p className="text-sm font-bold">Invite saved. Credit only after they pay.</p>}
+      <p className="text-xs text-muted-foreground">{PLATFORM_REFERRAL_GATE}</p>
+    </section>
+  );
+}
