@@ -249,3 +249,13 @@ export function referralTransitionAllowed(from: string, to: string): boolean {
 export function bonusDueDate(hiredAt: string, waitingDays: number): string {
   return new Date(new Date(hiredAt).getTime() + waitingDays * 86400000).toISOString();
 }
+
+// ---- Platform referral (Bert lock): prepare only, Stripe gate ----
+export const PLATFORM_REFERRAL_COPY =
+  'Invite a driver, recruiter or agency. If they become a paying customer, you earn credit toward your next bill. Credit is applied only after they pay. This is separate from hiring referrals, where carriers pay bonuses outside HaulTrackerPro.';
+export const PLATFORM_REFERRAL_GATE =
+  'Prepare only: tracking is live, but no Stripe credit is issued until Bert approves the exact credit amount and issuing step.';
+export type PlatformReferralStatus = 'invited' | 'signed_up' | 'paid' | 'credit_pending' | 'credit_applied' | 'declined';
+export function platformCreditReady(status: string, referredPaid: boolean): boolean {
+  return referredPaid && status === 'credit_pending';
+}

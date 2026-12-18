@@ -3,6 +3,7 @@ import { useUserSettings } from '@/hooks/useUserSettings';
 import { useAuth } from '@/hooks/useAuth';
 import { useSubscription } from '@/hooks/useSubscription';
 import { Button } from '@/components/ui/button';
+import { PlatformReferralPanel } from '@/components/LockedBatchCPanels';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -601,6 +602,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
       {/* CSV Import */}
       <CSVImport isPro={isPro ?? false} />
 
+      <PlatformReferralPanel />
       {/* Data Management */}
       <div className="premium-card p-4 space-y-3">
           <p className="text-label">Data</p>

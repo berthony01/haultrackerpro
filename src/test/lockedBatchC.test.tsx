@@ -10,7 +10,7 @@ import {
   agencyAgreementTemplate, agencyCapacity, agencyOnboardingChecklist, AGENCY_OUTSIDE_PAYMENT_COPY,
   DISPATCHER_LOCK_COPY, dispatcherAccessAllowed,
   EXPORT_TRUST_COPY, REFERRAL_STAGES, referralStageIndex, weeklyMoneySummary, driverOnboardingChecklist, PARKING_PRIVATE_COPY,
-  referralTransitionAllowed, bonusDueDate,
+  referralTransitionAllowed, bonusDueDate, platformCreditReady, PLATFORM_REFERRAL_GATE,
 } from '@/lib/lockedBatchC';
 import { AdminScopeNote } from '@/components/LockedBatchCPanels';
 
@@ -236,5 +236,18 @@ describe('referral bonus fixes (Bert locked)', () => {
     expect(bonusDueDate('2026-12-01T00:00:00Z', 30)).toContain('2026-12-31');
     expect(read('src/components/opportunities/ReferDriverDialog.tsx')).toContain('knows I am referring them');
     expect(read('src/components/opportunities/DriverReferralsPanel.tsx')).toContain('I received the bonus');
+  });
+});
+
+describe('platform referral prepare only (Bert lock)', () => {
+  it('all families, credit after referred pays, no Stripe credit issued', () => {
+    const m = read('supabase/migrations/20261218070000_platform_referral_prepare.sql');
+    expect(m).toContain("'driver','recruiter','agency'");
+    expect(m).toContain('credit_pending');
+    expect(m).not.toContain("status = 'credit_applied'");
+    expect(platformCreditReady('credit_pending', true)).toBe(true);
+    expect(platformCreditReady('invited', false)).toBe(false);
+    expect(PLATFORM_REFERRAL_GATE).toContain('Bert approves');
+    expect(read('src/components/SettingsView.tsx')).toContain('PlatformReferralPanel');
   });
 });
