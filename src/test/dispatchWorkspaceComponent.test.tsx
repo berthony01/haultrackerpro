@@ -4,6 +4,7 @@ import { DispatchLoadForm } from '@/components/telegram/dispatch/DispatchLoadFor
 import { DispatchWorkspace } from '@/components/telegram/DispatchWorkspace';
 const h=vi.hoisted(()=>({state:{} as any,rpc:vi.fn(),refresh:vi.fn()}));
 vi.mock('@/hooks/useDispatchWorkspace',()=>({useDispatchWorkspace:()=>h.state,dispatchRpc:(...args:unknown[])=>h.rpc(...args)}));
+vi.mock('@/hooks/useTelegramDispatchGroups',()=>({fetchDispatchPreselect:async()=>null}));
 const driver={relationship_id:'rel-1',display_name:'QA Driver'};
 const load={id:'load-1',relationship_id:'rel-1',display_name:'QA Driver',load_reference:'QA1234',pickup_location:'Dallas, TX',dropoff_location:'Austin, TX',load_date:'2026-11-01',dropoff_date:'2026-11-03',status:'pending',loaded_miles:200,deadhead_miles:10,total_miles:210,estimated_pay:400,actual_delivery_date:null};
 beforeEach(()=>{vi.clearAllMocks();h.state={scope:'user:company',permissions:{view:true,create:true,status:true},page:{loads:[load],drivers:[driver],total:51,driver_total:1,summaries:[],week_start:'2026-11-01'},verified:true,loading:false,error:null,refresh:h.refresh};});

@@ -200,7 +200,7 @@ describe("TG-2F-C UI E — owner settings mount and permission gating", () => {
     expect(SECTION_SOURCE).toMatch(
       /canGenerate\s*=\s*!!recruiterId && personalTelegramConnected && canDispatchLoads/,
     );
-    expect(SECTION_SOURCE).toContain("disabled={!canGenerate || isGenerating}");
+    expect(SECTION_SOURCE).toContain("disabled={!canGenerate || isGenerating || !selectedDriver}");
   });
 
   it("does not claim the group is connected", () => {
@@ -242,6 +242,30 @@ vi.mock("sonner", () => ({
 const writeText = vi.fn(async () => {});
 
 describe("TG-2F-C UI F — generate and copy behaviour", () => {
+  const DRIVER_RELATIONSHIP_ID = "11111111-1111-4111-8111-111111111111";
+  const mockRpc = (issueResult: unknown) => {
+    rpc.mockImplementation(async (fn: string) =>
+      fn === "list_telegram_dispatch_groups"
+        ? {
+            data: {
+              groups: [],
+              drivers: [
+                { relationship_id: DRIVER_RELATIONSHIP_ID, driver_name: "Driver One", has_group: false },
+              ],
+            },
+            error: null,
+          }
+        : issueResult,
+    );
+  };
+  const selectDriver = async () => {
+    await screen.findByRole("option", { name: /driver one/i });
+    await userEvent.selectOptions(
+      screen.getByLabelText(/connect group for driver/i),
+      DRIVER_RELATIONSHIP_ID,
+    );
+  };
+
   beforeEach(() => {
     rpc.mockReset();
     writeText.mockClear();
@@ -266,24 +290,31 @@ describe("TG-2F-C UI F — generate and copy behaviour", () => {
   };
 
   it("issues a code and renders the exact command", async () => {
-    rpc.mockResolvedValue({ data: HEX64, error: null });
+    mockRpc({ data: HEX64, error: null });
     await renderSection();
+    await selectDriver();
 
-    await userEvent.click(screen.getByRole("button", { name: /generate connection command/i }));
+    await userEvent.click(
+      screen.getByRole("button", { name: /generate connection command for driver one/i }),
+    );
 
     await waitFor(() =>
       expect(screen.getByTestId("dispatch-bind-command")).toHaveTextContent(`/bind ${HEX64}`),
     );
     expect(rpc).toHaveBeenCalledWith("issue_telegram_dispatch_bind_token", {
       _recruiter_id: "rec-1",
+      _carrier_driver_relationship_id: DRIVER_RELATIONSHIP_ID,
     });
   });
 
   it("copies the command through the clipboard seam", async () => {
-    rpc.mockResolvedValue({ data: HEX64, error: null });
+    mockRpc({ data: HEX64, error: null });
     await renderSection();
+    await selectDriver();
 
-    await userEvent.click(screen.getByRole("button", { name: /generate connection command/i }));
+    await userEvent.click(
+      screen.getByRole("button", { name: /generate connection command for driver one/i }),
+    );
     await waitFor(() => screen.getByTestId("dispatch-bind-command"));
     await userEvent.click(screen.getByRole("button", { name: /copy connection command/i }));
 
@@ -291,22 +322,32 @@ describe("TG-2F-C UI F — generate and copy behaviour", () => {
   });
 
   it("renders no command when the RPC rejects", async () => {
-    rpc.mockResolvedValue({ data: null, error: { message: "telegram_dispatch_not_authorized" } });
+    mockRpc({ data: null, error: { message: "telegram_dispatch_not_authorized" } });
     await renderSection();
+    await selectDriver();
 
-    await userEvent.click(screen.getByRole("button", { name: /generate connection command/i }));
+    await userEvent.click(
+      screen.getByRole("button", { name: /generate connection command for driver one/i }),
+    );
 
-    await waitFor(() => expect(rpc).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith("issue_telegram_dispatch_bind_token", expect.anything()),
+    );
     expect(screen.queryByTestId("dispatch-bind-command")).toBeNull();
   });
 
   it("rejects a malformed token from the server", async () => {
-    rpc.mockResolvedValue({ data: "not-a-token", error: null });
+    mockRpc({ data: "not-a-token", error: null });
     await renderSection();
+    await selectDriver();
 
-    await userEvent.click(screen.getByRole("button", { name: /generate connection command/i }));
+    await userEvent.click(
+      screen.getByRole("button", { name: /generate connection command for driver one/i }),
+    );
 
-    await waitFor(() => expect(rpc).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith("issue_telegram_dispatch_bind_token", expect.anything()),
+    );
     expect(screen.queryByTestId("dispatch-bind-command")).toBeNull();
   });
 
@@ -315,7 +356,7 @@ describe("TG-2F-C UI F — generate and copy behaviour", () => {
     await renderSection();
 
     expect(screen.getByRole("button", { name: /generate connection command/i })).toBeDisabled();
-    expect(rpc).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalledWith("issue_telegram_dispatch_bind_token", expect.anything());
   });
 
   it("gates generation without dispatch permission", async () => {
@@ -327,11 +368,14 @@ describe("TG-2F-C UI F — generate and copy behaviour", () => {
   });
 
   it("writes nothing to browser storage while a code is live", async () => {
-    rpc.mockResolvedValue({ data: HEX64, error: null });
+    mockRpc({ data: HEX64, error: null });
     const setItem = vi.spyOn(Storage.prototype, "setItem");
     await renderSection();
+    await selectDriver();
 
-    await userEvent.click(screen.getByRole("button", { name: /generate connection command/i }));
+    await userEvent.click(
+      screen.getByRole("button", { name: /generate connection command for driver one/i }),
+    );
     await waitFor(() => screen.getByTestId("dispatch-bind-command"));
 
     const persisted = setItem.mock.calls.filter(([, value]) =>

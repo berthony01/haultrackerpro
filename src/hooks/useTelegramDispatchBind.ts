@@ -36,6 +36,10 @@ const FRIENDLY_ERRORS: Record<string, string> = {
   telegram_workspace_not_available: 'This recruiter workspace is not available.',
   telegram_dispatch_not_authorized:
     'You do not have dispatch permission for this recruiter workspace.',
+  telegram_dispatch_driver_not_connected:
+    'That driver is not connected to this workspace anymore. Refresh and pick a connected driver.',
+  telegram_driver_group_already_connected:
+    'That driver already has a Telegram group connected. Disconnect it before connecting another.',
 };
 
 export function friendlyDispatchBindError(raw: unknown, fallback: string): string {
@@ -61,7 +65,9 @@ export function formatRemaining(seconds: number): string {
 // Narrow RPC adapter — generated Supabase types are NOT edited in this phase.
 type DispatchBindRpc = (
   fn: 'issue_telegram_dispatch_bind_token',
-  args: { _recruiter_id: string },
+  args:
+    | { _recruiter_id: string }
+    | { _recruiter_id: string; _carrier_driver_relationship_id: string },
 ) => PromiseLike<{ data: unknown; error: unknown }>;
 
 const callDispatchBindRpc = supabase.rpc.bind(supabase) as unknown as DispatchBindRpc;
@@ -74,7 +80,9 @@ export interface UseTelegramDispatchBindResult {
   secondsRemaining: number;
   isExpired: boolean;
   isGenerating: boolean;
-  generate: () => Promise<{ ok: true } | { ok: false; message: string }>;
+  generate: (
+    carrierDriverRelationshipId?: string | null,
+  ) => Promise<{ ok: true } | { ok: false; message: string }>;
   clear: () => void;
 }
 
@@ -115,15 +123,24 @@ export function useTelegramDispatchBind(
     };
   }, [expiresAt]);
 
-  const generate = useCallback(async () => {
+  const generate = useCallback(async (carrierDriverRelationshipId?: string | null) => {
     if (!recruiterId) {
       return { ok: false as const, message: 'Could not generate a connection code.' };
     }
     setIsGenerating(true);
     try {
-      const { data, error } = await callDispatchBindRpc('issue_telegram_dispatch_bind_token', {
-        _recruiter_id: recruiterId,
-      });
+      // With a driver selected, the token carries that relationship and the
+      // group binds to that driver. Without one, the original 1-argument RPC
+      // keeps issuing an unmapped workspace code (backward compatible).
+      const { data, error } = await callDispatchBindRpc(
+        'issue_telegram_dispatch_bind_token',
+        carrierDriverRelationshipId
+          ? {
+              _recruiter_id: recruiterId,
+              _carrier_driver_relationship_id: carrierDriverRelationshipId,
+            }
+          : { _recruiter_id: recruiterId },
+      );
       if (error) {
         // Generating a new code replaces any earlier one; a failure must not
         // leave a stale code visible.
