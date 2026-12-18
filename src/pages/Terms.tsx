@@ -94,13 +94,13 @@ export default function Terms() {
         </section>
 
         <section className="space-y-2">
-          <h3 className="text-base font-bold">13. AI Contract Analysis Disclaimer</h3>
-          <p className="text-muted-foreground">HaulTrackerPro provides AI-assisted contract summaries, plain-English explanations, and risk flags as an <span className="font-semibold text-foreground">informational tool only</span>. HaulTrackerPro is not a law firm, does not provide legal advice, and using the AI contract review feature does not create an attorney-client relationship. AI analysis may miss risks, misinterpret clauses, omit important terms, or produce incomplete or inaccurate output. Drivers and other users should always read the full contract themselves and consider consulting a qualified attorney before signing any meaningful agreement.</p>
+          <h3 className="text-base font-bold">13. Contract Check Disclaimer</h3>
+          <p className="text-muted-foreground">HaulTrackerPro provides rule-based contract check summaries, plain-English explanations, and risk flags as an <span className="font-semibold text-foreground">informational tool only</span>. HaulTrackerPro is not a law firm, does not provide legal advice, and using the contract check feature does not create an attorney-client relationship. Check analysis may miss risks, misinterpret clauses, omit important terms, or produce incomplete or inaccurate output. Drivers and other users should always read the full contract themselves and consider consulting a qualified attorney before signing any meaningful agreement.</p>
         </section>
 
         <section className="space-y-2">
           <h3 className="text-base font-bold">14. Driver Responsibility</h3>
-          <p className="text-muted-foreground">Drivers are solely responsible for reading the full contract document and for deciding whether to approve, request changes to, reject, or sign any contract presented through HaulTrackerPro. AI summaries and risk flags are not a substitute for reviewing the original document or for getting independent legal advice.</p>
+          <p className="text-muted-foreground">Drivers are solely responsible for reading the full contract document and for deciding whether to approve, request changes to, reject, or sign any contract presented through HaulTrackerPro. Check summaries and risk flags are not a substitute for reviewing the original document or for getting independent legal advice.</p>
         </section>
 
         <section className="space-y-2">

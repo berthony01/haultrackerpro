@@ -118,13 +118,13 @@ export default function Privacy() {
         </section>
 
         <section className="space-y-2">
-          <h3 className="text-base font-bold">10. AI Processing of Contracts</h3>
-          <p className="text-muted-foreground">To generate contract summaries, risk flags, and plain-English explanations, contract text or extracted content may be sent to third-party AI providers or AI processing services through HaulTrackerPro's AI processing layer. Those providers process the content in order to return the requested output. AI contract analysis is informational only, is not legal advice, and may be incomplete or inaccurate. Drivers should always read the full contract themselves and consider consulting a qualified attorney before signing.</p>
+          <h3 className="text-base font-bold">10. Contract Checks and Optional AI Processing</h3>
+          <p className="text-muted-foreground">Contract summaries, risk flags, and plain-English explanations are generated with built-in rule-based checks by default. If optional AI processing is enabled for a feature, contract text or extracted content may be sent to third-party AI providers through HaulTrackerPro's processing layer so the requested output can be returned. Contract check analysis is informational only, is not legal advice, and may be incomplete or inaccurate. Drivers should always read the full contract themselves and consider consulting a qualified attorney before signing.</p>
         </section>
 
         <section className="space-y-2">
           <h3 className="text-base font-bold">11. Admin &amp; Moderator Access to Contract Records</h3>
-          <p className="text-muted-foreground">HaulTrackerPro administrators and moderators may access contract files, extracted text, AI output, driver decisions, signature records, and audit logs only for moderation, support, security, abuse prevention, troubleshooting, or dispute review. Admin access is logged and is not used to share contract content publicly or with unrelated third parties.</p>
+          <p className="text-muted-foreground">HaulTrackerPro administrators and moderators may access contract files, extracted text, check output, driver decisions, signature records, and audit logs only for moderation, support, security, abuse prevention, troubleshooting, or dispute review. Admin access is logged and is not used to share contract content publicly or with unrelated third parties.</p>
         </section>
 
         <section className="space-y-2">
@@ -220,14 +220,14 @@ export default function Privacy() {
         </section>
 
         <section className="space-y-2">
-          <h3 className="text-base font-bold">AI, OCR &amp; Automated Extraction Data</h3>
+          <h3 className="text-base font-bold">Optional AI, OCR &amp; Automated Extraction Data</h3>
           <p className="text-muted-foreground">Optional AI, OCR, and automated extraction features — voice expense capture, receipt and screenshot scanning, rate confirmations, pasted load text, pasted opportunity text, clause and contract text, AI summaries, and other inputs you submit when extraction is invoked — send the content you submit to third-party AI or OCR processing services through HaulTrackerPro's processing layer so the requested output can be returned. Output may be incomplete or inaccurate and should be compared against the original document before you rely on it. The opportunity paste extractor does not save the pasted text as an opportunity until you submit the form.</p>
         </section>
 
         <section className="space-y-2">
-          <h3 className="text-base font-bold">AI Assistant Conversation Data</h3>
-          <p className="text-muted-foreground">The AI Assistant's reply generation is currently disabled, so no conversation content is sent to an AI provider at this time. If generation is enabled, the messages you send to the AI Assistant, together with limited workspace data you have authorized it to use, will be transmitted through HaulTrackerPro's processing layer to an external AI processing provider so it can generate a reply.</p>
-          <p className="text-muted-foreground">AI Assistant conversation history stored in HaulTrackerPro expires automatically after 30 days, and you can delete your conversation history earlier at any time from the AI Assistant page. An automated cleanup job runs every hour to remove expired conversation records.</p>
+          <h3 className="text-base font-bold">Optional AI Conversation Data</h3>
+          <p className="text-muted-foreground">Optional AI reply generation is currently disabled, so no conversation content is sent to an AI provider at this time. If generation is enabled, the messages you send to optional AI, together with limited workspace data you have authorized it to use, will be transmitted through HaulTrackerPro's processing layer to an external AI processing provider so it can generate a reply.</p>
+          <p className="text-muted-foreground">Optional AI conversation history stored in HaulTrackerPro expires automatically after 30 days, and you can delete your conversation history earlier at any time from the Guided Help page. An automated cleanup job runs every hour to remove expired conversation records.</p>
           <p className="text-muted-foreground">HaulTrackerPro cannot guarantee the external AI provider's own logging, retention, or training practices. Those practices are governed by the provider and should be verified with the provider directly.</p>
         </section>
 

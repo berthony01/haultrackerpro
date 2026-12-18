@@ -40,7 +40,7 @@ export default function Recruiters() {
   const plans = [
     { name: 'Recruiter Standard', price: 'Free', tagline: '1 active opportunity, unlimited drafts' },
     { name: 'Starter', price: '$19', tagline: 'Up to 5 active opportunities plus enhanced applicant tracking' },
-    { name: 'Growth', price: '$49', tagline: 'Up to 15 active opportunities, reports, and contract-management + AI risk review', highlight: true },
+    { name: 'Growth', price: '$49', tagline: 'Up to 15 active opportunities, reports, and contract-management + rule-based risk checks', highlight: true },
     { name: 'Fleet', price: '$149', tagline: 'Up to 25 active opportunities for existing or included Fleet access. New standalone Fleet checkout unavailable.' },
   ];
 
@@ -58,7 +58,7 @@ export default function Recruiters() {
     <div className="min-h-screen" style={{ background: 'hsl(220, 20%, 8%)' }}>
       <SEOHead
         title="For Recruiters — Truck Driver Recruiter Platform | HaulTrackerPro"
-        description="Trucking recruiter platform: complete, active recruiter workspaces can post 1 active standard driver opportunity free with unlimited drafts, without badge approval. Verified Recruiter badge review is separate. Paid plans add premium visibility, recruiter reports, and contract-management with AI risk review."
+        description="Trucking recruiter platform: complete, active recruiter workspaces can post 1 active standard driver opportunity free with unlimited drafts, without badge approval. Verified Recruiter badge review is separate. Paid plans add premium visibility, recruiter reports, and contract-management with rule-based risk checks."
         path="/recruiters"
         jsonLd={buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'For Recruiters', path: '/recruiters' }])}
       />

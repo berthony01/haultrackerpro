@@ -103,7 +103,7 @@ const Docs = () => {
           <p className="max-w-3xl text-base sm:text-lg text-muted-foreground leading-relaxed">
             Guides are organized by workspace and audience — <strong>drivers</strong>,{' '}
             <strong>recruiters</strong>, <strong>driver assistants</strong> and{' '}
-            <strong>agencies</strong> — plus billing, account, AI/OCR,{' '}
+            <strong>agencies</strong> — plus billing, account, smart tools and OCR,{' '}
             <strong>settlement statements and reconciliation</strong>, and opportunity topics.
             Live guides link directly to the product. Items marked{' '}
             <em>Coming soon</em> are being prepared and are not clickable yet.
@@ -194,7 +194,7 @@ const Docs = () => {
               </h2>
               <p className="text-sm text-muted-foreground leading-relaxed mb-3">
                 HaulTrackerPro is a productivity and record-keeping tool. Calculations,
-                AI and OCR output, extracted opportunities, contract review results,
+                Smart-tool and OCR output, extracted opportunities, contract check results,
                 parking reports and tax estimates are provided for convenience only and
                 must be independently reviewed by you before you rely on them for
                 financial, legal, safety or tax decisions.

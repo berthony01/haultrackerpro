@@ -13,7 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ArrowLeft, Users, Shield, CreditCard, BarChart3, Search, UserPlus, Trash2, Crown, MessageSquare, Mail, RefreshCw, TrendingUp, ParkingCircle, Trophy, Gift, Sparkles, Briefcase, Building2, Truck, Share2, ScrollText, Inbox } from 'lucide-react';
+import { ArrowLeft, Users, Shield, CreditCard, BarChart3, Search, UserPlus, Trash2, Crown, MessageSquare, Mail, RefreshCw, TrendingUp, Trophy, Gift, Sparkles, Briefcase, Building2, Truck, Share2, ScrollText, Inbox } from 'lucide-react';
 import { toast } from 'sonner';
 import { AdminOpportunitiesPanel } from '@/components/admin/opportunities/AdminOpportunitiesPanel';
 import { AdminRecruitersPanel } from '@/components/admin/opportunities/AdminRecruitersPanel';
@@ -142,45 +142,13 @@ interface UserRow {
   recruiter_capability_status?: string | null;
 }
 
-interface ParkingOverviewData {
-  total_locations: number;
-  reports_7d: number;
-  verifications_7d: number;
-  top_locations: Array<{ id: string; name: string; address: string | null; type: string; report_count: number }>;
-}
-interface ParkingReportRow {
-  id: string;
-  parking_id: string;
-  user_id: string;
-  status: string;
-  safety_rating: number | null;
-  notes: string | null;
-  created_at: string;
-  location_name: string;
-  reporter_handle: string;
-}
 interface DriverOverviewData {
   active_drivers_week: number;
-  total_points_awarded: number;
-  top_streak: number;
   total_drivers: number;
-  leaderboard_participants?: number;
   driver_signup_intent_count?: number;
   recruiter_signup_intent_count?: number;
   active_driver_capability_count?: number;
   distinct_load_owners?: number;
-  tiers: { Bronze: number; Silver: number; Gold: number; Platinum: number };
-}
-interface LeaderboardRow {
-  user_id: string;
-  weekly_points: number;
-  total_points: number;
-  parking_points: number;
-  load_points: number;
-  streak_days: number;
-  tier: string;
-  rank: number;
-  masked_display_name: string;
 }
 interface LeadOverviewData {
   total: number;
@@ -396,14 +364,9 @@ export default function Admin() {
   const [removeSuppressionConfirm, setRemoveSuppressionConfirm] = useState<SuppressedRow | null>(null);
   const [retryingId, setRetryingId] = useState<string | null>(null);
 
-  // Parking
-  const [parkingOverview, setParkingOverview] = useState<ParkingOverviewData | null>(null);
-  const [parkingReports, setParkingReports] = useState<ParkingReportRow[]>([]);
-  const [parkingLoading, setParkingLoading] = useState(false);
 
-  // Drivers / leaderboard
+  // Drivers
   const [driverOverview, setDriverOverview] = useState<DriverOverviewData | null>(null);
-  const [leaderboard, setLeaderboard] = useState<LeaderboardRow[]>([]);
   const [driversLoading, setDriversLoading] = useState(false);
 
   // Lead magnet / starter kit
@@ -505,25 +468,10 @@ export default function Admin() {
     setSuppressedLoading(false);
   }, [api]);
 
-  const fetchParking = useCallback(async () => {
-    setParkingLoading(true);
-    const [overviewData, reportsData] = await Promise.all([
-      api.get('parking-overview'),
-      api.get('list-parking-reports', { limit: '50' }),
-    ]);
-    if (overviewData) setParkingOverview(overviewData);
-    if (reportsData?.reports) setParkingReports(reportsData.reports);
-    setParkingLoading(false);
-  }, [api]);
-
   const fetchDrivers = useCallback(async () => {
     setDriversLoading(true);
-    const [overviewData, lbData] = await Promise.all([
-      api.get('driver-points-overview'),
-      api.get('driver-leaderboard', { limit: '25' }),
-    ]);
+    const overviewData = await api.get('driver-points-overview');
     if (overviewData) setDriverOverview(overviewData);
-    if (lbData?.rows) setLeaderboard(lbData.rows);
     setDriversLoading(false);
   }, [api]);
 
@@ -572,11 +520,10 @@ export default function Admin() {
       fetchEmails();
       fetchActivation();
       fetchSuppressed();
-      fetchParking();
       fetchDrivers();
       fetchLeads();
     }
-  }, [isAdmin, api, fetchFeedback, fetchUsers, fetchEmails, fetchActivation, fetchSuppressed, fetchParking, fetchDrivers, fetchLeads]);
+  }, [isAdmin, api, fetchFeedback, fetchUsers, fetchEmails, fetchActivation, fetchSuppressed, fetchDrivers, fetchLeads]);
 
   const searchUsers = async () => {
     setUsersPage(1);
@@ -657,13 +604,12 @@ export default function Admin() {
               <TabsTrigger value="overview"><BarChart3 className="h-4 w-4 mr-1" />Overview</TabsTrigger>
               <TabsTrigger value="activation"><TrendingUp className="h-4 w-4 mr-1" />Activation</TabsTrigger>
               <TabsTrigger value="users"><Users className="h-4 w-4 mr-1" />Users</TabsTrigger>
-              <TabsTrigger value="parking"><ParkingCircle className="h-4 w-4 mr-1" />Parking</TabsTrigger>
               <TabsTrigger value="drivers"><Trophy className="h-4 w-4 mr-1" />Drivers</TabsTrigger>
               <TabsTrigger value="leads"><Gift className="h-4 w-4 mr-1" />Starter Kit</TabsTrigger>
               <TabsTrigger value="opportunities"><Briefcase className="h-4 w-4 mr-1" />Opportunities</TabsTrigger>
               <TabsTrigger value="applications"><Inbox className="h-4 w-4 mr-1" />Applications</TabsTrigger>
               <TabsTrigger value="recruiters"><Building2 className="h-4 w-4 mr-1" />Recruiters</TabsTrigger>
-              <TabsTrigger value="recruiter-leaderboard"><Trophy className="h-4 w-4 mr-1" />Leaderboard</TabsTrigger>
+              <TabsTrigger value="recruiter-leaderboard"><Trophy className="h-4 w-4 mr-1" />Recruiter Activity</TabsTrigger>
               <TabsTrigger value="referrals"><Share2 className="h-4 w-4 mr-1" />Referral Oversight</TabsTrigger>
               <TabsTrigger value="contracts"><Shield className="h-4 w-4 mr-1" />Contracts</TabsTrigger>
               <TabsTrigger value="admins"><Shield className="h-4 w-4 mr-1" />Admins</TabsTrigger>
@@ -681,13 +627,12 @@ export default function Admin() {
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="activation">Activation</TabsTrigger>
             <TabsTrigger value="users">Users</TabsTrigger>
-            <TabsTrigger value="parking">Parking</TabsTrigger>
             <TabsTrigger value="drivers">Drivers</TabsTrigger>
             <TabsTrigger value="leads">Starter Kit</TabsTrigger>
             <TabsTrigger value="opportunities">Opportunities</TabsTrigger>
             <TabsTrigger value="applications">Applications</TabsTrigger>
             <TabsTrigger value="recruiters">Recruiters</TabsTrigger>
-            <TabsTrigger value="recruiter-leaderboard">Leaderboard</TabsTrigger>
+            <TabsTrigger value="recruiter-leaderboard">Recruiter Activity</TabsTrigger>
             <TabsTrigger value="referrals">Referral Oversight</TabsTrigger>
             <TabsTrigger value="contracts">Contracts</TabsTrigger>
             <TabsTrigger value="admins">Admins</TabsTrigger>
@@ -1000,81 +945,10 @@ export default function Admin() {
           </TabsContent>
 
           {/* ADMINS */}
-          {/* PARKING */}
-          <TabsContent value="parking" className="space-y-3">
-            <div className="flex items-center justify-between">
-              <p className="text-xs text-muted-foreground">Parking reports, admin read-only view. Public claim removed: private spots only.</p>
-              <Button variant="outline" size="sm" className="gap-1" onClick={fetchParking} disabled={parkingLoading}>
-                <RefreshCw className={`h-4 w-4 ${parkingLoading ? 'animate-spin' : ''}`} /> Refresh
-              </Button>
-            </div>
-            {parkingOverview && (
-              <div className="grid grid-cols-2 gap-3">
-                {[
-                  { label: 'Total Locations', value: parkingOverview.total_locations },
-                  { label: 'Reports (7d)', value: parkingOverview.reports_7d },
-                  { label: 'Verifications (7d)', value: parkingOverview.verifications_7d },
-                  { label: 'Top Reports/Loc', value: parkingOverview.top_locations[0]?.report_count ?? 0 },
-                ].map((s) => (
-                  <Card key={s.label} className="shadow-card">
-                    <CardContent className="p-4">
-                      <div className="flex items-center gap-2 mb-1">
-                        <ParkingCircle className="h-4 w-4 text-muted-foreground" />
-                        <p className="text-xs text-muted-foreground">{s.label}</p>
-                      </div>
-                      <p className="text-2xl font-bold">{s.value}</p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-            {parkingOverview && parkingOverview.top_locations.length > 0 && (
-              <Card>
-                <CardHeader className="pb-2"><CardTitle className="text-sm">Top 10 Most-Reported Locations</CardTitle></CardHeader>
-                <Table>
-                  <TableHeader><TableRow>
-                    <TableHead>Name</TableHead><TableHead>Type</TableHead><TableHead className="text-right">Reports</TableHead>
-                  </TableRow></TableHeader>
-                  <TableBody>
-                    {parkingOverview.top_locations.map((l) => (
-                      <TableRow key={l.id}>
-                        <TableCell className="text-xs">{l.name}<div className="text-[10px] text-muted-foreground">{l.address ?? ''}</div></TableCell>
-                        <TableCell><Badge variant="secondary" className="text-xs">{l.type}</Badge></TableCell>
-                        <TableCell className="text-right text-xs font-semibold">{l.report_count}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </Card>
-            )}
-            <Card>
-              <CardHeader className="pb-2"><CardTitle className="text-sm">Recent Reports ({parkingReports.length})</CardTitle></CardHeader>
-              {parkingReports.length === 0 ? (
-                <CardContent><p className="text-xs text-muted-foreground py-2">No reports yet.</p></CardContent>
-              ) : (
-                <Table>
-                  <TableHeader><TableRow>
-                    <TableHead>Time</TableHead><TableHead>Location</TableHead><TableHead>Reporter</TableHead><TableHead>Status</TableHead>
-                  </TableRow></TableHeader>
-                  <TableBody>
-                    {parkingReports.map((r) => (
-                      <TableRow key={r.id}>
-                        <TableCell className="text-xs whitespace-nowrap">{new Date(r.created_at).toLocaleString()}</TableCell>
-                        <TableCell className="text-xs">{r.location_name}</TableCell>
-                        <TableCell className="text-xs">{r.reporter_handle}</TableCell>
-                        <TableCell><Badge variant={r.status === 'available' ? 'default' : r.status === 'full' ? 'destructive' : 'secondary'} className="text-xs">{r.status}</Badge></TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              )}
-            </Card>
-          </TabsContent>
-
           {/* DRIVERS */}
           <TabsContent value="drivers" className="space-y-3">
             <div className="flex items-center justify-between">
-              <p className="text-xs text-muted-foreground">Driver points & weekly leaderboard.</p>
+              <p className="text-xs text-muted-foreground">Driver activity and access counts.</p>
               <Button variant="outline" size="sm" className="gap-1" onClick={fetchDrivers} disabled={driversLoading}>
                 <RefreshCw className={`h-4 w-4 ${driversLoading ? 'animate-spin' : ''}`} /> Refresh
               </Button>
@@ -1084,12 +958,9 @@ export default function Admin() {
                 <div className="grid grid-cols-2 gap-3">
                   {[
                     { label: 'Active This Week', value: driverOverview.active_drivers_week },
-                    { label: 'Total Points Awarded', value: driverOverview.total_points_awarded },
-                    { label: 'Top Streak (days)', value: driverOverview.top_streak },
                     { label: 'Driver role intent (legacy)', value: driverOverview.driver_signup_intent_count ?? '—' },
                     { label: 'Active Driver access', value: driverOverview.active_driver_capability_count ?? '—' },
                     { label: 'Accounts with loads', value: driverOverview.distinct_load_owners ?? '—' },
-                    { label: 'Leaderboard members', value: driverOverview.leaderboard_participants ?? driverOverview.total_drivers },
                     { label: 'Recruiter role intent', value: driverOverview.recruiter_signup_intent_count ?? '—' },
                   ].map((s) => (
                     <Card key={s.label} className="shadow-card">
@@ -1104,45 +975,8 @@ export default function Admin() {
                   ))}
                 </div>
                 <p className="text-xs text-muted-foreground">Legacy Assistant/Agency signups may also have Driver intent; active Driver access is counted separately.</p>
-                <Card>
-                  <CardHeader className="pb-2"><CardTitle className="text-sm">Tier Distribution</CardTitle></CardHeader>
-                  <CardContent className="grid grid-cols-4 gap-2">
-                    {(['Bronze', 'Silver', 'Gold', 'Platinum'] as const).map((t) => (
-                      <div key={t} className="rounded-lg bg-muted/40 px-3 py-2 text-center">
-                        <p className="text-[10px] text-muted-foreground uppercase">{t}</p>
-                        <p className="text-lg font-bold">{driverOverview.tiers[t]}</p>
-                      </div>
-                    ))}
-                  </CardContent>
-                </Card>
               </>
             )}
-            <Card>
-              <CardHeader className="pb-2"><CardTitle className="text-sm">Weekly Leaderboard ({leaderboard.length})</CardTitle></CardHeader>
-              {leaderboard.length === 0 ? (
-                <CardContent><p className="text-xs text-muted-foreground py-2">No leaderboard activity yet.</p></CardContent>
-              ) : (
-                <Table>
-                  <TableHeader><TableRow>
-                    <TableHead className="w-12">#</TableHead><TableHead>Handle</TableHead>
-                    <TableHead className="text-right">Week</TableHead><TableHead className="text-right">Total</TableHead>
-                    <TableHead className="text-right">Streak</TableHead><TableHead>Tier</TableHead>
-                  </TableRow></TableHeader>
-                  <TableBody>
-                    {leaderboard.map((r) => (
-                      <TableRow key={r.user_id}>
-                        <TableCell className="text-xs">{r.rank}</TableCell>
-                        <TableCell className="text-xs">{r.masked_display_name}</TableCell>
-                        <TableCell className="text-right text-xs font-semibold">{r.weekly_points}</TableCell>
-                        <TableCell className="text-right text-xs">{r.total_points}</TableCell>
-                        <TableCell className="text-right text-xs">{r.streak_days}</TableCell>
-                        <TableCell><Badge variant="secondary" className="text-xs">{r.tier}</Badge></TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              )}
-            </Card>
           </TabsContent>
 
           {/* STARTER KIT / LEAD MAGNET */}

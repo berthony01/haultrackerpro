@@ -3,9 +3,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { ArrowLeft, Trophy, TrendingUp, Route, DollarSign, Flame, Target, Lock, Lightbulb } from 'lucide-react';
+import { ArrowLeft, Trophy, TrendingUp, Route, DollarSign, Target, Lock, Lightbulb } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { DriverLeaderboardCard } from '@/components/DriverLeaderboardCard';
 
 interface DriverScorecardProps {
   scorecard: ScorecardResult;
@@ -20,7 +19,7 @@ const tierConfig: Record<Tier, { color: string; bg: string; emoji: string }> = {
   Platinum: { color: 'text-primary', bg: 'bg-primary/10', emoji: '💎' },
 };
 
-const metricIcons = [TrendingUp, Route, DollarSign, Target, Flame];
+const metricIcons = [TrendingUp, Route, DollarSign, Target];
 
 export function DriverScorecard({ scorecard, onBack, isPro = false }: DriverScorecardProps) {
   const navigate = useNavigate();
@@ -44,10 +43,10 @@ export function DriverScorecard({ scorecard, onBack, isPro = false }: DriverScor
             <Lock className="h-12 w-12 text-muted-foreground/20 mx-auto mb-4" />
             <p className="text-lg font-bold">Unlock Your Scorecard</p>
             <p className="text-sm text-muted-foreground mt-1 max-w-xs mx-auto">
-              See your overall driver score, tier ranking, and detailed performance metrics across 5 categories.
+              See your overall driver score, tier ranking, and detailed performance metrics across 4 money categories.
             </p>
             <div className="flex flex-wrap justify-center gap-2 mt-4">
-              {['RPM', 'Deadhead', 'Expenses', 'Profit', 'Streak'].map(m => (
+              {['RPM', 'Deadhead', 'Expenses', 'Profit'].map(m => (
                 <Badge key={m} variant="outline" className="text-[10px] text-muted-foreground">
                   {m}
                 </Badge>
@@ -153,8 +152,6 @@ export function DriverScorecard({ scorecard, onBack, isPro = false }: DriverScor
         </CardContent>
       </Card>
 
-      {/* Weekly Leaderboard */}
-      <DriverLeaderboardCard limit={10} title="Weekly Leaderboard" />
     </div>
   );
 }

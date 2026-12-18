@@ -165,7 +165,7 @@ interface PresetDef {
 }
 
 const WORKFLOW_PRESETS: PresetDef[] = [
-  { key: 'all', label: 'All Recruiters', description: 'Clear preset-driven filters and show the full leaderboard.' },
+  { key: 'all', label: 'All Recruiters', description: 'Clear preset-driven filters and show all recruiters.' },
   { key: 'overdue_followups', label: 'Overdue Follow-Ups', description: 'Recruiters with follow-up dates in the past.' },
   { key: 'due_today', label: 'Due Today', description: 'Follow-ups scheduled for today.' },
   { key: 'upcoming_followups', label: 'Upcoming Follow-Ups', description: 'Future follow-ups, soonest first.' },
@@ -294,8 +294,8 @@ const LEADERBOARD_CSV_HEADERS = [
   'Total Applications', 'Applications 30d', 'Applications Per Active Opportunity',
   'Total Contact Requests', 'Contact Requests 30d', 'Responded Contact Requests',
   'Contact Requests Per Application', 'Response Rate',
-  'Listing Activity Points', 'Active Listings Points', 'Driver Interest Points',
-  'Contact Conversion Points', 'Account Billing Points',
+  'Listing Activity Score', 'Active Listings Score', 'Driver Interest Score',
+  'Contact Conversion Score', 'Account Billing Score',
 ];
 
 function leaderboardRowToCsv(r: LeaderboardRow, rank: number): string {
@@ -326,7 +326,7 @@ function downloadLeaderboardCsv(rows: LeaderboardRow[], perfFilter: string, stat
   const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const date = new Date().toISOString().slice(0, 10);
-  const slugParts = ['haultrackerpro-recruiter-leaderboard'];
+  const slugParts = ['haultrackerpro-recruiter-activity'];
   if (perfFilter !== 'all') slugParts.push(perfFilter.toLowerCase().replace(/\s+/g, '-'));
   else if (statusFilter !== 'all') slugParts.push(statusFilter);
   slugParts.push(date);
@@ -632,10 +632,10 @@ export function AdminRecruiterLeaderboardPanel() {
           <div>
             <div className="flex items-center gap-2">
               <Trophy className="h-5 w-5 text-primary" />
-              <h2 className="text-lg font-bold text-white">Recruiter Performance Leaderboard</h2>
+              <h2 className="text-lg font-bold text-white">Recruiter Activity</h2>
             </div>
             <p className="mt-1 text-xs text-white/60">
-              Rank recruiters by marketplace activity, listings, applications, contact requests, and
+              Review recruiters by marketplace activity, listings, applications, contact requests, and
               billing status.
             </p>
             <p className="mt-2 text-[11px] text-white/40">
@@ -648,7 +648,7 @@ export function AdminRecruiterLeaderboardPanel() {
               type="button"
               onClick={() => {
                 if (sorted.length === 0) {
-                  toast.error('No leaderboard rows to export');
+                  toast.error('No recruiter rows to export');
                   return;
                 }
                 try {
@@ -659,7 +659,7 @@ export function AdminRecruiterLeaderboardPanel() {
                 }
               }}
               disabled={sorted.length === 0}
-              title="Export current leaderboard view to CSV"
+              title="Export current recruiter activity view to CSV"
               className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/15 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Download className="h-3.5 w-3.5" />
@@ -683,7 +683,7 @@ export function AdminRecruiterLeaderboardPanel() {
       {/* Summary cards */}
       <section>
         <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">
-          Loaded Leaderboard Summary
+          Loaded Recruiter Activity Summary
         </p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
           {[
@@ -924,12 +924,12 @@ export function AdminRecruiterLeaderboardPanel() {
       {/* States */}
       {isLoading && (
         <div className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-8 text-center text-sm text-white/60">
-          Loading recruiter leaderboard…
+          Loading recruiter activity…
         </div>
       )}
       {isError && (
         <div className="rounded-2xl border border-red-500/20 bg-red-500/5 p-4 text-xs text-red-300">
-          Failed to load leaderboard: {(error as Error)?.message ?? 'Unknown error'}
+          Failed to load recruiter activity: {(error as Error)?.message ?? 'Unknown error'}
         </div>
       )}
       {!isLoading && !isError && sorted.length === 0 && (
@@ -1419,7 +1419,7 @@ function RecruiterDetailDrawer({
                 <p className="mt-2 text-[10px] text-white/40">
                   Showing up to {RECENT_OPPORTUNITY_DISPLAY_CAP} recent listings. Totals above may
                   include more opportunities. Recent list is informational and does not recalculate
-                  leaderboard totals.
+                  recruiter activity totals.
                 </p>
               </Section>
 
@@ -2550,7 +2550,7 @@ function OutreachRemindersSummary({
         ))}
       </div>
       <p className="mt-1 text-[10px] text-white/40">
-        Reminder counts reflect the current leaderboard view after presets and filters.
+        Reminder counts reflect the current recruiter activity view after presets and filters.
       </p>
 
       {topReminders.length > 0 && (
@@ -2767,7 +2767,7 @@ function OutreachWorkflowAnalyticsSection({
             Outreach Workflow Analytics
           </p>
           <p className="mt-1 text-[11px] text-white/60">
-            Manual outreach progress based on the current leaderboard view. No emails or notifications are sent.
+            Manual outreach progress based on the current recruiter activity view. No emails or notifications are sent.
           </p>
         </div>
         <span className="shrink-0 rounded-full bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold text-white/60">
@@ -2824,7 +2824,7 @@ function OutreachWorkflowAnalyticsSection({
       )}
 
       <p className="mt-2 text-[10px] text-white/40">
-        Analytics reflect the current leaderboard view after presets, search, filters, and sorting. Counts and rates are derived at runtime — nothing is stored, and no emails or notifications are sent.
+        Analytics reflect the current recruiter activity view after presets, search, filters, and sorting. Counts and rates are derived at runtime — nothing is stored, and no emails or notifications are sent.
       </p>
     </section>
   );
@@ -2974,7 +2974,7 @@ function OutreachProgressVisuals({ a }: { a: OutreachWorkflowAnalytics }) {
       </div>
 
       <p className="mt-3 text-[10px] text-white/40">
-        Visuals are based on the current leaderboard view. Nothing is stored; no emails or notifications are sent.
+        Visuals are based on the current recruiter activity view. Nothing is stored; no emails or notifications are sent.
       </p>
     </section>
   );
@@ -3054,7 +3054,7 @@ function OutreachMiniKanbanSection({
             Outreach Mini Kanban
           </p>
           <p className="mt-1 text-[11px] text-white/60">
-            Visual workflow board based on the current leaderboard view. No emails, notifications, or automation are sent.
+            Visual workflow board based on the current recruiter activity view. No emails, notifications, or automation are sent.
           </p>
         </div>
         <button
@@ -3163,7 +3163,7 @@ function OutreachMiniKanbanSection({
             </div>
           )}
           <p className="mt-2 text-[10px] text-white/40">
-            Kanban cards reflect the current leaderboard view after presets, search, filters, and sorting. Each recruiter appears in exactly one column.
+            Kanban cards reflect the current recruiter activity view after presets, search, filters, and sorting. Each recruiter appears in exactly one column.
           </p>
         </>
       )}

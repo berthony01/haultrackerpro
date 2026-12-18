@@ -34,19 +34,19 @@ export default function TenNinetyNineTruckDriverContractProtection() {
         },
         {
           q: 'How does HaulTrackerPro protect 1099 drivers?',
-          a: 'Recruiters upload contracts, AI produces a plain-English summary and risk flags, drivers can approve or request changes, and drivers can record approval or signature when required. Recruiters cannot move forward to hired status until required contract steps are completed.',
+          a: 'Recruiters upload contracts, built-in checks produce a plain-English summary and risk flags, drivers can approve or request changes, and drivers can record approval or signature when required. Recruiters cannot move forward to hired status until required contract steps are completed.',
         },
         {
           q: 'Is this legal advice for independent contractors?',
-          a: 'No. HaulTrackerPro is not a law firm and does not provide legal advice. AI-assisted contract review is informational only. Consider speaking with a qualified attorney before signing important agreements.',
+          a: 'No. HaulTrackerPro is not a law firm and does not provide legal advice. rule-based contract checks is informational only. Consider speaking with a qualified attorney before signing important agreements.',
         },
         {
-          q: 'Can the AI guarantee my contract is safe?',
-          a: 'No. AI flags help drivers focus on common risk areas, but no automated tool catches every issue. Always read the full contract yourself.',
+          q: 'Can the checks guarantee my contract is safe?',
+          a: 'No. Risk flags help drivers focus on common risk areas, but no automated tool catches every issue. Always read the full contract yourself.',
         },
         {
           q: 'Are these protections free for 1099 drivers?',
-          a: 'Basic contract viewing, risk flags, and approval decisions can be available to help drivers get started. Advanced clause analysis, contract history, downloadable records, and AI follow-up explanations may be part of Pro as the feature expands.',
+          a: 'Basic contract viewing, risk flags, and approval decisions can be available to help drivers get started. Advanced clause analysis, contract history, downloadable records, and follow-up help may be part of Pro as the feature expands.',
         },
       ]}
     />

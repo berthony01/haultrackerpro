@@ -5,7 +5,7 @@ export default function TruckingEscrowAgreementReview() {
     <ContractSeoPage
       path="/trucking-escrow-agreement-review"
       title="Trucking Escrow Agreement Review"
-      description="Review trucking escrow terms, deductions, refund conditions, and holdback language with AI-assisted summaries and plain-English explanations."
+      description="Review trucking escrow terms, deductions, refund conditions, and holdback language with rule-based checks and plain-English explanations."
       h1="Trucking Escrow Agreement Review for Drivers"
       headerLabel="Escrow Agreement Review"
       breadcrumbName="Trucking Escrow Agreement Review"
@@ -37,7 +37,7 @@ export default function TruckingEscrowAgreementReview() {
         },
         {
           q: 'Does HaulTrackerPro tell me if escrow terms are legal?',
-          a: 'No. HaulTrackerPro provides AI-assisted contract review and risk flags. It is informational only and is not legal advice. Consider speaking with a qualified attorney for legal questions about escrow.',
+          a: 'No. HaulTrackerPro provides rule-based contract checks and risk flags. It is informational only and is not legal advice. Consider speaking with a qualified attorney for legal questions about escrow.',
         },
         {
           q: 'Are escrow review tools free or Pro?',

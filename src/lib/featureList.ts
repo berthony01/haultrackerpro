@@ -63,12 +63,10 @@ export const featureList: FeatureCategory[] = [
     ],
   },
   {
-    category: 'Driver Community & Parking (Pro)',
+    category: 'Your Private Tools',
     features: [
       { icon: ParkingCircle, title: 'Private Parking Spots', description: 'Save parking spots you trust and only you see them. HaulTrackerPro does not promise live public parking availability.', pro: false },
-      { icon: AlertCircle, title: 'Report & Verify Spots', description: 'Tap any lot to report status (available / limited / full) and rate safety 1–5. One report per lot per hour keeps the data fresh and trustworthy.', pro: true },
-      { icon: Trophy, title: 'Driver Points & Leaderboard', description: 'Earn 5 points for every verified parking report, build daily streaks, and climb the driver leaderboard. Help fellow truckers and get recognized for it.', pro: true },
-      { icon: Download, title: 'Parking Log Export (CSV + PDF)', description: 'Export your logged parking stops weekly or monthly to submit with load paperwork or share with your dispatcher.', pro: true },
+      { icon: Download, title: 'Parking Expense Export (CSV + PDF)', description: 'Export your own logged parking expenses weekly or monthly to submit with load paperwork.', pro: true },
     ],
   },
   {
@@ -77,7 +75,7 @@ export const featureList: FeatureCategory[] = [
       { icon: TrendingUp, title: 'RPM Trend Analysis', description: 'Track your rate per mile over time to spot pricing trends and negotiate better rates.', pro: true },
       { icon: BarChart3, title: 'Deadhead % Tracking', description: 'Visualize your deadhead percentage trend to minimize empty miles and maximize efficiency.', pro: true },
       { icon: Receipt, title: 'Expense Breakdown by Category', description: 'See where your money goes with a detailed category-by-category expense breakdown chart.', pro: true },
-      { icon: Trophy, title: 'Driver Performance Scorecard', description: 'Overall performance score (0–100) with tier badges, 5 metric breakdowns, and personalized coaching recommendations to improve each area.', pro: true },
+      { icon: Trophy, title: 'Driver Performance Scorecard', description: 'Overall performance score (0–100) with tier badges, 4 money metric breakdowns (RPM, deadhead, expenses, profit trend), and personalized coaching recommendations to improve each area.', pro: true },
       { icon: CalendarDays, title: 'Weekly Closeout Snapshots', description: 'Close out each week with a snapshot of loads, miles, revenue, and profit — plus a Week in Review that flags your best/worst loads, deadhead issues, and missing payments.', pro: true },
       { icon: AlertCircle, title: 'Smart Alerts 2.0', description: 'Advanced alerts with dollar impact for profit drops, RPM dips, and expense ratio warnings — so you see exactly how much each issue is costing you.', pro: true },
     ],
@@ -136,8 +134,8 @@ export const featureList: FeatureCategory[] = [
     category: 'Account & Security',
     features: [
       { icon: Shield, title: 'Secure Authentication', description: 'Email-based authentication with mandatory verification and leaked-password protection — your financial data stays private and encrypted.' },
-      { icon: DatabaseBackup, title: 'Full Data Export', description: 'Download all of your account and operational data as a single JSON file — profile, settings, subscription plan, loads, load stops, expenses, fuel logs, brokers, recurring expense templates, weekly snapshots, feedback, parse usage, alerts, automation logs, and AI insights (15 datasets). Derived analytics (lane, broker, and operating metrics) are excluded because they regenerate automatically from your raw data. You always own your information.' },
-      { icon: Trash2, title: 'Complete Account Deletion', description: 'Permanently delete your account and all associated data across 18 tables in one click — loads, expenses, fuel logs, snapshots, AI insights, brokers, alerts, settings, subscription records, and your auth account. No hoops, no retention.' },
+      { icon: DatabaseBackup, title: 'Full Data Export', description: 'Download all of your account and operational data as a single JSON file — profile, settings, subscription plan, loads, load stops, expenses, fuel logs, brokers, recurring expense templates, weekly snapshots, feedback, parse usage, alerts, and automation logs (15 datasets). Derived analytics (lane, broker, and operating metrics) are excluded because they regenerate automatically from your raw data. You always own your information.' },
+      { icon: Trash2, title: 'Complete Account Deletion', description: 'Permanently delete your account and all associated data across 18 tables in one click — loads, expenses, fuel logs, snapshots, brokers, alerts, settings, subscription records, and your auth account. No hoops, no retention.' },
     ],
   },
   {

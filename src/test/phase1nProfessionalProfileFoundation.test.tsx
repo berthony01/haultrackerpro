@@ -129,7 +129,7 @@ describe('Phase 1N-D · shared Professional Profile page', () => {
     expect(screen.getByText(/one reusable professional identity/i)).toBeInTheDocument();
     expect(screen.getByText(/agency's business profile/i)).toBeInTheDocument();
     expect(screen.getByText(/sign-in or account information/i)).toBeInTheDocument();
-    expect(screen.getByText(/Leaderboard Identity/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Leaderboard Identity/i)).toBeNull();
     expect(screen.getByText(/Opportunity Preferences/i)).toBeInTheDocument();
     expect(screen.getByText(/never grants access to a driver or agency/i)).toBeInTheDocument();
   });

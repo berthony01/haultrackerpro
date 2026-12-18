@@ -321,13 +321,13 @@ const ARTICLE_ROLES: DocsArticle = {
 };
 
 // ---------------------------------------------------------------------------
-// Article 4 — AI, OCR, contract analysis, and calculation limitations
+// Article 4 — Smart tools, OCR, contract checks, and calculation limitations
 // ---------------------------------------------------------------------------
 const ARTICLE_AI: DocsArticle = {
   slug: 'ai-ocr-calculation-limitations',
-  title: 'AI, OCR, contract analysis, and calculation limitations',
+  title: 'Smart tools, OCR, contract checks, and calculation limitations',
   summary:
-    'How to interpret automated output — including OCR imports, AI summaries, contract review, and calculated reports — and where independent review is required before you rely on any of it.',
+    'How to interpret automated output — including OCR imports, check summaries, contract review, and calculated reports — and where independent review is required before you rely on any of it.',
   category: 'ai_ocr_calculations',
   audiences: ['all'],
   reviewedForProductAccuracy: REVIEWED,
@@ -347,9 +347,9 @@ const ARTICLE_AI: DocsArticle = {
       ],
     },
     {
-      heading: 'AI summaries and insights',
+      heading: 'Check summaries and insights',
       paragraphs: [
-        'AI-generated summaries, insights, contract analyses, and suggestions may be incomplete, outdated, or incorrect. They are informational assistance, not a substitute for reading the underlying document yourself.',
+        'Check summaries, insights, contract analyses, and suggestions may be incomplete, outdated, or incorrect. They are informational assistance, not a substitute for reading the underlying document yourself.',
       ],
     },
     {
@@ -471,7 +471,7 @@ const ARTICLE_OPPORTUNITY: DocsArticle = {
     },
   ],
   relatedRoutes: [
-    { label: 'AI, OCR & calculation limitations', route: '/docs/ai-ocr-calculation-limitations' },
+    { label: 'Smart tools, OCR & calculation limitations', route: '/docs/ai-ocr-calculation-limitations' },
     { label: 'Terms of Service', route: '/terms' },
   ],
 };

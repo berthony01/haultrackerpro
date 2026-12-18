@@ -51,10 +51,10 @@ export const RECRUITER_RELEASE_NOTES: ReleaseNote[] = [
     date: '2026-04-26',
     title: 'Contract Protection for recruiters',
     summary:
-      'Upload the contract you want a driver to sign directly inside the application. Drivers get AI-assisted clarity; you get a clean audit trail.',
+      'Upload the contract you want a driver to sign directly inside the application. Drivers get plain-English clarity; you get a clean audit trail.',
     highlights: [
       'Attach contracts (PDF or image) to any opportunity application.',
-      'AI parsing + risk review surfaces key terms to the driver in plain English.',
+      'Built-in parsing and risk checks surface key terms to the driver in plain English.',
       'Drivers can approve, request changes, reject, or sign — every step logged.',
       'Hired-status workflow protection: required steps must be complete before marking hired.',
     ],

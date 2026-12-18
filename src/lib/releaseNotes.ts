@@ -32,8 +32,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     highlights: [
       'Simpler pricing: start Free, upgrade to Pro anytime — no time-limited windows.',
       'New Free Trucker Starter Kit — downloadable templates and guides for new drivers.',
-      'Parking Finder: real-time truck parking with driver verifications and reports.',
-      'Driver Points & Streaks for logging loads and parking activity consistently.',
+      'Private parking spots: save spots you trust, only you see them.',
       'Smarter Pro insights: lane intelligence, broker reliability, margin leak alerts.',
       'Weekly Pulse recap — what to repeat, what to avoid, who paid late.',
       'Better paste-load parsing for deadhead miles and mixed dispatch formats.',

@@ -33,11 +33,11 @@ type NavItem = {
    *  of onNavigate(id). Used for cross-shell destinations like /start and
    *  /driver/assistant-control that live outside the page-state router. */
   href?: string;
-  /** Opens the floating HaulTracker Assistant on the current page instead of navigating. */
+  /** Opens Guided Help on the current page instead of navigating. */
   opensAssistant?: boolean;
 };
 
-const ASSISTANT_ITEM: NavItem = { id: 'nav:haultracker-assistant', label: 'HaulTracker Assistant', icon: Sparkles, opensAssistant: true };
+const ASSISTANT_ITEM: NavItem = { id: 'nav:haultracker-assistant', label: 'Guided Help', icon: Sparkles, opensAssistant: true };
 
 const driverItems: NavItem[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },

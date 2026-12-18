@@ -301,8 +301,7 @@ export default function ProfessionalProfilePage() {
               sign-in or account information.
             </p>
             <p>
-              It is also separate from a driver&apos;s Leaderboard Identity and
-              Opportunity Preferences. A professional profile never grants access to
+              It is also separate from a driver&apos;s Opportunity Preferences. A professional profile never grants access to
               a driver or agency; memberships, invitations, and permissions remain
               separate approvals.
             </p>

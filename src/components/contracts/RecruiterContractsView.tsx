@@ -24,7 +24,7 @@ interface Props {
 const TABS: { id: RecruiterContractsFilter; label: string }[] = [
   { id: 'awaiting_upload', label: 'Awaiting Upload' },
   { id: 'uploaded', label: 'Uploaded' },
-  { id: 'ai_reviewed', label: 'AI Reviewed' },
+  { id: 'ai_reviewed', label: 'Checked' },
   { id: 'needs_driver_review', label: 'Needs Driver Review' },
   { id: 'approved', label: 'Approved' },
   { id: 'changes_requested', label: 'Changes Requested' },
@@ -153,12 +153,12 @@ export function RecruiterContractsView({ onOpenApplications }: Props) {
             </div>
             <p className="text-sm text-muted-foreground mb-3">
               Contract Protection is included with the Growth and Fleet recruiter plans. Upgrade to
-              attach contracts to applications, run AI-assisted risk review, and require driver
+              attach contracts to applications, run rule-based risk checks, and require driver
               approval before marking a hire.
             </p>
             <ul className="text-sm text-muted-foreground space-y-1 mb-4">
               <li className="flex items-center gap-2"><Upload className="h-4 w-4 text-primary" /> Upload contracts to any application</li>
-              <li className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /> AI-assisted risk review &amp; plain-English flags</li>
+              <li className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /> Rule-based risk checks &amp; plain-English flags</li>
               <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-green-400" /> Driver approval gate before hire</li>
             </ul>
             <Button
@@ -192,7 +192,7 @@ export function RecruiterContractsView({ onOpenApplications }: Props) {
               Contracts
             </h1>
             <p className="text-sm text-muted-foreground">
-              Attach contracts to applications, run AI risk review, and track driver approval before hire.
+              Attach contracts to applications, run rule-based risk checks, and track driver approval before hire.
             </p>
           </div>
         </div>
@@ -335,7 +335,7 @@ function EducationalEmptyState({ onOpenApplications }: { onOpenApplications?: ()
           </p>
           <ul className="text-sm text-muted-foreground space-y-1 mb-4">
             <li className="flex items-center gap-2"><Upload className="h-4 w-4 text-primary" /> Upload the contract for an applicant</li>
-            <li className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /> Run AI-assisted risk review</li>
+            <li className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /> Run rule-based risk checks</li>
             <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-green-400" /> Track driver approval before finalizing the hire</li>
           </ul>
           {onOpenApplications && (

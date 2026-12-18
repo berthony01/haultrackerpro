@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BookOpen, TrendingUp, Calculator, Gauge, Receipt, FileSignature, ParkingCircle, Users, Briefcase, Truck, FileText } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, TrendingUp, Calculator, Gauge, Receipt, FileSignature, Users, Briefcase, Truck, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SEOHead from '@/components/SEOHead';
 import { buildBreadcrumbSchema } from '@/lib/breadcrumbSchema';
@@ -16,7 +16,6 @@ export const RESOURCE_GUIDES = [
   { to: '/resources/real-rpm-trucking', title: 'Real RPM in Trucking', desc: 'Loaded miles, deadhead, and expenses — your true rate per mile.', icon: Gauge },
   { to: '/resources/1099-truck-driver-expenses', title: '1099 Truck Driver Expenses', desc: 'Organize expenses and receipts for cleaner records.', icon: Receipt },
   { to: '/resources/trucking-contract-clarity', title: 'Trucking Contract Clarity', desc: 'Spot risks in carrier and lease contracts before signing.', icon: FileSignature },
-  { to: '/resources/truck-parking-tracker', title: 'Truck Parking Tracker', desc: 'Use driver reports to plan stops with better visibility.', icon: ParkingCircle },
   { to: '/resources/driver-referral-tracking', title: 'Driver Referral Tracking', desc: 'Track recruiter referrals and recruiter-stated terms.', icon: Users },
   { to: '/resources/trucking-recruiter-tools', title: 'Trucking Recruiter Tools', desc: 'Verified recruiter access, applicants, and premium visibility.', icon: Briefcase },
 ];
@@ -42,7 +41,7 @@ export default function ResourcesHub() {
     <div className="min-h-screen bg-background">
       <SEOHead
         title="Trucking Resources for Profit, Expenses, Contracts & Recruiting | HaulTrackerPro"
-        description="Free trucking guides for owner-operators, 1099 drivers, and recruiters — load profit, real RPM, expenses, contracts, parking, and referral tracking."
+        description="Free trucking guides for owner-operators, 1099 drivers, and recruiters — load profit, real RPM, expenses, contracts and referral tracking."
         path="/resources"
         jsonLd={[
           {
@@ -74,7 +73,7 @@ export default function ResourcesHub() {
             Trucking Resources for Profit, Expenses, Contracts, Referrals, and Recruiting
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            Practical guides to help truck drivers and recruiters understand trucking business workflows — from load profit and real RPM to expenses, contracts, parking, and referral tracking.
+            Practical guides to help truck drivers and recruiters understand trucking business workflows — from load profit and real RPM to expenses, contracts and referral tracking.
           </p>
         </section>
 

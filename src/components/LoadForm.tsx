@@ -1618,7 +1618,7 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
               <div className="space-y-1">
                 <h3 className="text-lg font-bold">Scan Rate Confirmations</h3>
                 <p className="text-sm text-muted-foreground">
-                  Upload a screenshot of your rate con and auto-fill the load form with AI-powered OCR. Available on Pro.
+                  Upload a screenshot of your rate con and auto-fill the load form with OCR text reading. Available on Pro.
                 </p>
               </div>
               <Button

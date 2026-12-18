@@ -5,7 +5,7 @@ export default function OwnerOperatorContractReview() {
     <ContractSeoPage
       path="/owner-operator-contract-review"
       title="Owner-Operator Contract Review Tool"
-      description="Understand owner-operator agreements with AI-assisted contract summaries, risk flags, and approval workflow protection before moving forward."
+      description="Understand owner-operator agreements with rule-based contract checks, risk flags, and approval workflow protection before moving forward."
       h1="Owner-Operator Contract Review Made Easier"
       headerLabel="Owner-Operator Contract Review"
       breadcrumbName="Owner-Operator Contract Review"
@@ -35,15 +35,15 @@ export default function OwnerOperatorContractReview() {
         },
         {
           q: 'Is this the same as having a lawyer review my contract?',
-          a: 'No. AI-assisted review is informational only and is not a substitute for an attorney. HaulTrackerPro is not a law firm and does not provide legal advice. Consider speaking with a qualified attorney before signing important agreements.',
+          a: 'No. rule-based review is informational only and is not a substitute for an attorney. HaulTrackerPro is not a law firm and does not provide legal advice. Consider speaking with a qualified attorney before signing important agreements.',
         },
         {
-          q: 'Can AI catch every risky clause in an owner-operator agreement?',
-          a: 'No. AI flags help drivers focus on common risk areas, but no automated tool catches everything. Always read the full contract yourself.',
+          q: 'Can the checks catch every risky clause in an owner-operator agreement?',
+          a: 'No. Risk flags help drivers focus on common risk areas, but no automated tool catches everything. Always read the full contract yourself.',
         },
         {
           q: 'Are owner-operator review tools free or Pro?',
-          a: 'Basic contract viewing, risk flags, and approval decisions can be available to help drivers get started. Deeper clause-by-clause review, saved history, downloadable records, and AI follow-up explanations may be part of Pro as the feature expands.',
+          a: 'Basic contract viewing, risk flags, and approval decisions can be available to help drivers get started. Deeper clause-by-clause review, saved history, downloadable records, and follow-up help may be part of Pro as the feature expands.',
         },
         {
           q: 'How does HaulTrackerPro fit into the hiring workflow?',

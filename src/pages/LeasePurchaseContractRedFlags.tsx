@@ -31,7 +31,7 @@ export default function LeasePurchaseContractRedFlags() {
       faqs={[
         {
           q: 'Are lease-purchase trucking contracts a scam?',
-          a: 'Not all of them, but many lease-purchase agreements transfer cost and risk to the driver in ways that make ownership unrealistic. Reading the full contract is the only way to tell, and an AI-assisted review can help you focus on the high-risk clauses.',
+          a: 'Not all of them, but many lease-purchase agreements transfer cost and risk to the driver in ways that make ownership unrealistic. Reading the full contract is the only way to tell, and an rule-based review can help you focus on the high-risk clauses.',
         },
         {
           q: 'What is the biggest red flag in a lease-purchase contract?',
@@ -39,11 +39,11 @@ export default function LeasePurchaseContractRedFlags() {
         },
         {
           q: 'Can HaulTrackerPro tell me whether to take a lease-purchase deal?',
-          a: 'No. HaulTrackerPro provides AI-assisted contract review, risk flags, and a plain-English summary — informational only. It is not legal advice and does not decide whether a deal is right for you. Consider speaking with a qualified attorney before signing.',
+          a: 'No. HaulTrackerPro provides rule-based contract checks, risk flags, and a plain-English summary — informational only. It is not legal advice and does not decide whether a deal is right for you. Consider speaking with a qualified attorney before signing.',
         },
         {
           q: 'Are lease-purchase review tools free?',
-          a: 'Basic risk flags, contract viewing, and approval decisions can be available to help drivers get started. Deeper clause analysis, saved history, downloadable records, and AI follow-up explanations may be part of Pro.',
+          a: 'Basic risk flags, contract viewing, and approval decisions can be available to help drivers get started. Deeper clause analysis, saved history, downloadable records, and follow-up help may be part of Pro.',
         },
         {
           q: 'Should I sign a lease-purchase contract on the spot?',

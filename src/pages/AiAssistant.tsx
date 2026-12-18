@@ -31,14 +31,14 @@ const PROMPTS: Record<string, string[]> = {
   client_requests: ['How many client requests are pending?'],
 };
 const NOTICE: Record<string, string> = {
-  limit: 'You have reached the current AI assistant limit. Please try again later.',
+  limit: 'You have reached the current optional AI limit. Please try again later.',
   busy: 'A reply is still being prepared. Please wait for it before sending another message.',
-  failed: 'The AI assistant could not answer that right now. Your message was not answered; you can try again.',
-  forbidden: 'This workspace is no longer available to the AI assistant for your account.',
+  failed: 'Optional AI could not answer that right now. Your message was not answered; you can try again.',
+  forbidden: 'This workspace is no longer available to optional AI for your account.',
   disabled: 'AI replies are not turned on in this environment yet.',
-  unavailable: 'The AI assistant is temporarily unavailable.',
+  unavailable: 'Optional AI is temporarily unavailable.',
   pending: 'This message is still being answered. Refresh history in a moment.',
-  delete_failed: 'That conversation could not be deleted. It may already be gone, or the AI assistant is unavailable right now.',
+  delete_failed: 'That conversation could not be deleted. It may already be gone, or optional AI is unavailable right now.',
   clear_failed: 'Your history could not be cleared right now. Nothing was deleted; please try again.',
 };
 
@@ -116,7 +116,7 @@ export default function AiAssistant() {
       <div className="mx-auto flex h-[100dvh] max-w-6xl flex-col px-3 py-3 sm:px-4">
         <header className="flex flex-wrap items-center gap-2 border-b border-border/60 pb-3">
           <Sparkles className="h-5 w-5 text-primary" aria-hidden />
-          <h1 className="text-xl font-semibold">AI assistant</h1>
+          <h1 className="text-xl font-semibold">Guided Help</h1>
           <div className="ml-auto flex flex-wrap items-center gap-1.5">
             <Button asChild variant="ghost" size="sm"><Link to="/dashboard"><LayoutDashboard className="mr-1 h-4 w-4" />Dashboard</Link></Button>
             <Button asChild variant="ghost" size="sm"><Link to="/find-work"><Compass className="mr-1 h-4 w-4" />Find Work (free)</Link></Button>
@@ -130,9 +130,9 @@ export default function AiAssistant() {
         {s.availability === 'unavailable' ? (
           <div role="status" className="m-auto max-w-md space-y-3 rounded-lg border border-border/60 bg-card/40 p-6 text-center">
             <Sparkles className="mx-auto h-8 w-8 text-primary" aria-hidden />
-            <p className="font-medium">AI assistant is not enabled in this environment yet.</p>
+            <p className="font-medium">Optional AI is off and not enabled yet. Guided Help in the app stays free.</p>
             <p className="text-sm text-muted-foreground">You can still use the free Find Work guide or your Conversations inbox.</p>
-            <Textarea aria-label="Message the AI assistant" disabled placeholder="Unavailable" className="min-h-[44px]" />
+            <Textarea aria-label="Message optional AI" disabled placeholder="Unavailable" className="min-h-[44px]" />
             <Button disabled className="w-full"><Send className="mr-1.5 h-4 w-4" />Send</Button>
           </div>
         ) : (
@@ -154,7 +154,7 @@ export default function AiAssistant() {
                 <label className="flex items-center gap-2 text-sm">
                   <span className="text-muted-foreground">Workspace</span>
                   <select
-                    aria-label="AI assistant workspace"
+                    aria-label="Optional AI workspace"
                     className="h-9 rounded-md border border-input bg-background px-2 text-sm"
                     value={s.contextKey ?? ''}
                     disabled={s.availability !== 'ready' || s.contexts.length < 2 || !!a.pinnedDriverId}
@@ -196,7 +196,7 @@ export default function AiAssistant() {
                   </div>
                 ) : s.contexts.length === 0 ? (
                   <div className="m-auto max-w-md space-y-2 py-10 text-center">
-                    <p className="font-medium">{pinnedMissing ? 'The AI assistant is not available for this driver.' : 'The AI assistant is included with paid plans.'}</p>
+                    <p className="font-medium">{pinnedMissing ? 'Optional AI is not available for this driver.' : 'Optional AI is a capped paid extra. Guided Help stays free.'}</p>
                     <p className="text-sm text-muted-foreground">Driver Pro, paid Recruiter and paid Agency plans include it, within the access you already have. The free Find Work guide stays available.</p>
                   </div>
                 ) : s.messages.length === 0 && !s.messagesLoading ? (
@@ -240,7 +240,7 @@ export default function AiAssistant() {
                 )}
                 <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (canSend) void a.send(); }}>
                   <Textarea
-                    aria-label="Message the AI assistant"
+                    aria-label="Message optional AI"
                     value={s.draft}
                     maxLength={s.maxChars}
                     onChange={(e) => a.setDraft(e.target.value)}
@@ -268,10 +268,10 @@ export default function AiAssistant() {
       <AlertDialog open={!!confirm} onOpenChange={(o) => { if (!o) setConfirm(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{confirm?.kind === 'clear' ? 'Clear all AI assistant history?' : 'Delete this conversation?'}</AlertDialogTitle>
+            <AlertDialogTitle>{confirm?.kind === 'clear' ? 'Clear all optional AI history?' : 'Delete this conversation?'}</AlertDialogTitle>
             <AlertDialogDescription>
               {confirm?.kind === 'clear'
-                ? 'This permanently deletes every AI assistant conversation saved for your account, in every workspace. Usage limits are not reset.'
+                ? 'This permanently deletes every optional AI conversation saved for your account, in every workspace. Usage limits are not reset.'
                 : `This permanently deletes “${confirm?.kind === 'delete' ? confirm.thread.preview || 'Conversation' : ''}” and its messages.`}
             </AlertDialogDescription>
           </AlertDialogHeader>

@@ -573,14 +573,14 @@ const faqs: Faq[] = [
   { id: 'weekly-closeout', question: 'What is the Weekly Closeout?', answer: 'The Weekly Closeout lets you finalize your week\'s data. It creates a snapshot of your earnings, miles, and deadhead percentage so you can track performance week over week.' },
   { id: 'multi-stop', question: 'How does multi-stop tracking work?', answer: 'Toggle "Multi-stop load?" to add route stops between pickup and final delivery. Each stop can have a type (Pickup, Stop, Drop), an optional stop date, and optional detention minutes. The top-level Pickup and Drop-off fields stay canonical — your manual Drop-off Date stays in control unless you enter a date on the final Drop stop, which then drives dashboard/reports/exports.' },
   { id: 'rate-con-scanner', question: 'How does the Rate Con Screenshot Scanner work?', answer: 'Open the load form and tap "Scan Rate Con Screenshot" (Pro feature). Upload or snap a photo of your rate confirmation. The app uses OCR to extract text from the image, then parses pickup, dropoff, miles, rate, and revenue from the text. You always review the extracted fields before saving — accuracy depends on image quality and format.' },
-  { id: 'driver-scorecard', question: 'What does the Driver Scorecard measure?', answer: 'The Driver Scorecard grades you across 5 metrics: Rate Per Mile performance, Deadhead Efficiency, Expense Control, Profit Trend (week over week), and Logging Streak (consecutive weeks of activity). Each metric includes a specific coaching recommendation to help you improve. Scores range from 0–100 with tier rankings from Bronze to Platinum.' },
-  { id: 'free-plan', question: 'What\'s included in the Free plan?', answer: 'The Free plan lets you log loads, expenses, and fuel, see your weekly profit, and use core dashboard tools — no credit card required. Upgrade to Pro to unlock AI Voice Logging, AI Receipt Scanning, Rate Con Screenshot Scanner, Driver Scorecard, Weekly Closeout with anomaly detection, all 5 performance charts, dollar-impact Smart Alerts, branded PDF reports, and full tax breakdowns. You can also grab the Free Starter Kit (templates + guides) any time.' },
+  { id: 'driver-scorecard', question: 'What does the Driver Scorecard measure?', answer: 'The Driver Scorecard grades you across 4 money metrics: Rate Per Mile performance, Deadhead Efficiency, Expense Control, and Profit Trend (week over week). Each metric includes a specific coaching recommendation to help you improve. Scores range from 0–100 with tier rankings from Bronze to Platinum.' },
+  { id: 'free-plan', question: 'What\'s included in the Free plan?', answer: 'The Free plan lets you log loads, expenses, and fuel, see your weekly profit, and use core dashboard tools — no credit card required. Upgrade to Pro to unlock Voice expense logging, receipt scanning, rate con screenshot scanning, Driver Scorecard, Weekly Closeout with anomaly detection, all 5 performance charts, dollar-impact Smart Alerts, branded PDF reports, and full tax breakdowns. You can also grab the Free Starter Kit (templates + guides) any time.' },
   { id: 'upgrade-pro', question: 'How do I upgrade to Pro?', answer: 'Go to Settings → tap "Upgrade to Pro" or visit the Pricing page. You can choose monthly ($19.99/mo) or annual ($179.88/yr — save $60). Payment is handled securely through Stripe and you can cancel any time.' },
   { id: 'cancel-pro', question: 'Can I cancel my Pro subscription?', answer: 'Yes, anytime. Go to Settings → Billing → Manage Billing to open your billing portal. Cancel there and you\'ll keep Pro access until the end of your current billing period. You can always re-subscribe later.' },
   { id: 'net-profit', question: 'How is net profit calculated?', answer: 'Net Profit = Gross Revenue − Total Expenses. Gross revenue uses actual pay received when available, and falls back to estimated pay (rate per mile × loaded miles + fees) for unpaid loads. Expenses include everything you\'ve logged across all categories. Net $/Mile divides net profit by total miles to show your true earning rate.' },
   { id: 'tax-estimator', question: 'How does the tax estimator work?', answer: 'The Tax Set-Aside Planner uses the IRS method for self-employment tax: your income is first multiplied by 92.35%, then the SE tax rate (typically 15.3%) is applied. Half of SE tax is deducted from your income before calculating federal and state income tax. Pro users see a full breakdown by tax type. You can configure your federal rate, state rate, SE rate, and add a safety buffer in Settings. This is an estimate — always verify with a tax professional.' },
   { id: 'parking-private', question: 'How do private parking spots work?', answer: 'Save parking spots you trust and only you see them. HaulTrackerPro does not promise live public parking availability, so always confirm a spot is legal and safe before you stop.' },
-  { id: 'parking-export', question: 'Can I export my parking stops?', answer: 'Yes — Pro users can export logged parking stops as CSV or PDF for any date range. Useful for paperwork, dispatcher reports, or HOS records. Export is available from the Parking page header.' },
+  { id: 'parking-export', question: 'Can I export my parking expenses?', answer: 'Yes — Pro users can export their own logged parking expenses as CSV or PDF for paperwork. Your saved parking spots stay private and are never shared.' },
   { id: 'starter-kit', question: 'What\'s in the Free Trucker Starter Kit?', answer: 'Six free PDFs for new and aspiring truckers: CDL study notes, test-day checklist, owner-operator paperwork basics, expense tracker template, profit cheat sheet, and a load-board quickstart. No credit card, no spam — just enter your email at /starter-kit and download instantly.' },
   {
     id: 'what-are-opportunities',
@@ -600,13 +600,13 @@ const faqs: Faq[] = [
   {
     id: 'recruiter-paste-autofill',
     question: 'Can recruiters paste an existing job post to fill the opportunity form?',
-    answer: 'Yes. A recruiter can paste an existing job post, recruiter pitch, or rate sheet, AI extracts the structured opportunity fields, and the recruiter reviews and edits those fields before submitting. The extractor itself does not save anything — nothing is saved as an opportunity until the recruiter submits the form.',
+    answer: 'Yes. A recruiter can paste an existing job post, recruiter pitch, or rate sheet, built-in tools extract the structured opportunity fields, and the recruiter reviews and edits those fields before submitting. The extractor itself does not save anything — nothing is saved as an opportunity until the recruiter submits the form.',
     keywords: 'recruiter paste opportunity auto-fill extract',
   },
   {
     id: 'recruiter-plans',
     question: 'What are recruiter plans?',
-    answer: 'Recruiter Standard is free and includes 1 active opportunity with unlimited drafts. Starter ($19/month) allows up to 5 active opportunities and adds applicant status history, a basic referral tracking view, and carrier settlement issuance. Growth ($49/month) allows up to 15 active opportunities and adds priority placement, featured listing eligibility, recruiter reports, the contract-management dashboard with AI-assisted risk review, and pipeline analytics. Fleet ($149/month) allows up to 25 active opportunities for existing or included Fleet access — new standalone Fleet checkout is unavailable. Drafts are unlimited on every plan.',
+    answer: 'Recruiter Standard is free and includes 1 active opportunity with unlimited drafts. Starter ($19/month) allows up to 5 active opportunities and adds applicant status history, a basic referral tracking view, and carrier settlement issuance. Growth ($49/month) allows up to 15 active opportunities and adds priority placement, featured listing eligibility, recruiter reports, the contract-management dashboard with rule-based risk checks, and pipeline analytics. Fleet ($149/month) allows up to 25 active opportunities for existing or included Fleet access — new standalone Fleet checkout is unavailable. Drafts are unlimited on every plan.',
   },
   {
     id: 'settlement-statements',
@@ -677,18 +677,18 @@ const faqs: Faq[] = [
   {
     id: 'contract-protection-overview',
     question: 'What is Contract Protection?',
-    answer: "Contract Protection helps drivers review recruiter-sent contracts using AI-assisted summaries and risk flags. Recruiters can't mark a driver hired until the driver approves the current contract. If the driver also signs, HaulTrackerPro stores an in-app signature record. The recruiter-side workflow is included with the Growth and Fleet recruiter plans.",
+    answer: "Contract Protection helps drivers review recruiter-sent contracts using rule-based checks and risk flags. Recruiters can't mark a driver hired until the driver approves the current contract. If the driver also signs, HaulTrackerPro stores an in-app signature record. The recruiter-side workflow is included with the Growth and Fleet recruiter plans.",
   },
   {
     id: 'contract-free-tools',
     question: 'What contract tools are free?',
-    answer: 'Free drivers can view recruiter-sent contracts, see basic AI-assisted risk flags or summaries when available, approve, reject, request changes, and record approval/signature when required.',
+    answer: 'Free drivers can view recruiter-sent contracts, see basic rule-based risk flags or summaries when available, approve, reject, request changes, and record approval/signature when required.',
     keywords: 'free contract tools driver',
   },
   {
     id: 'contract-pro-tools',
     question: 'What contract tools are included with Driver Pro?',
-    answer: 'Driver Pro includes the Plain-English Clause Rewrite tool, which lets drivers paste a confusing clause and receive a plain-English explanation, concern points, and questions to ask the recruiter. Additional tools such as saved history, downloadable records, and AI follow-up support may be added later.',
+    answer: 'Driver Pro includes the Plain-English Clause Rewrite tool, which lets drivers paste a confusing clause and receive a plain-English explanation, concern points, and questions to ask the recruiter. Additional tools such as saved history, downloadable records, and follow-up help may be added later.',
     keywords: 'driver pro contract clause rewrite',
   },
   {
@@ -706,13 +706,13 @@ const faqs: Faq[] = [
   {
     id: 'contract-legal-advice',
     question: 'Does HaulTrackerPro give legal advice?',
-    answer: 'No. AI contract review is informational only. HaulTrackerPro is not a law firm and does not create an attorney-client relationship. Drivers should read the full contract and speak with a qualified attorney for legal advice.',
+    answer: 'No. contract checks is informational only. HaulTrackerPro is not a law firm and does not create an attorney-client relationship. Drivers should read the full contract and speak with a qualified attorney for legal advice.',
     keywords: 'contract legal advice attorney lawyer',
   },
   {
     id: 'contract-recruiter-upload',
     question: 'How do recruiters upload a contract?',
-    answer: 'Recruiters can upload a contract as part of the opportunity workflow. The driver can then review the contract, see the AI-assisted summary, and decide whether to approve, reject, or request changes.',
+    answer: 'Recruiters can upload a contract as part of the opportunity workflow. The driver can then review the contract, see the rule-based check summary, and decide whether to approve, reject, or request changes.',
     keywords: 'contract upload recruiter',
   },
   {
@@ -753,9 +753,9 @@ const faqs: Faq[] = [
   },
   {
     id: 'contract-ai-misses',
-    question: 'Can AI miss something important?',
-    answer: 'Yes. AI can misunderstand or miss contract terms. Drivers should always read the full document before signing and should consider legal help for important agreements.',
-    keywords: 'ai limitations contract miss',
+    question: 'Can the checks miss something important?',
+    answer: 'Yes. Rule-based checks can miss contract terms. Drivers should always read the full document before signing and should consider legal help for important agreements.',
+    keywords: 'contract check limitations miss',
   },
 ];
 

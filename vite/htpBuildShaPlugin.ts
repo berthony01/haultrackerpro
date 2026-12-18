@@ -6,6 +6,7 @@
 // Node standard library only. No dependencies. No secrets exposed.
 
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import type { Plugin } from "vite";
 import { injectMiniAppPrivacyGuard } from './htpMiniAppPrivacy';
 
@@ -18,10 +19,14 @@ export const HTP_SHA_ENV_PRECEDENCE = [
   "HTP_BUILD_SHA",
   "GITHUB_SHA",
   "VERCEL_GIT_COMMIT_SHA",
+  "CF_PAGES_COMMIT_SHA",
+  "COMMIT_SHA",
+  "SOURCE_VERSION",
 ] as const;
 
 export type ShaEnv = Partial<Record<string, string | undefined>>;
 export type GitReader = () => string | null;
+export type StampReader = () => string | null;
 
 function normalizeCandidate(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
@@ -43,9 +48,19 @@ function defaultGitReader(): string | null {
   }
 }
 
+function defaultStampReader(): string | null {
+  try {
+    const stamp = JSON.parse(readFileSync("build-sha.json", "utf8")) as { sha?: unknown };
+    return typeof stamp.sha === "string" ? stamp.sha : null;
+  } catch {
+    return null;
+  }
+}
+
 export function resolveBuildSha(
   env: ShaEnv = process.env as ShaEnv,
   gitReader: GitReader = defaultGitReader,
+  stampReader: StampReader = defaultStampReader,
 ): string {
   for (const key of HTP_SHA_ENV_PRECEDENCE) {
     const candidate = normalizeCandidate(env[key]);
@@ -53,6 +68,11 @@ export function resolveBuildSha(
   }
   const gitCandidate = normalizeCandidate(gitReader());
   if (gitCandidate) return gitCandidate;
+  // Lovable builds have no git checkout and no commit env var, so the
+  // batch stamp file is the fallback: it records the merged batch commit
+  // the published tree was built from. Env and git always win over it.
+  const stampCandidate = normalizeCandidate(stampReader());
+  if (stampCandidate) return stampCandidate;
   return "unknown";
 }
 

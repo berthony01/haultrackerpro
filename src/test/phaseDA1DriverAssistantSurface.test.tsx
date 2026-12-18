@@ -11,7 +11,7 @@
  * 11-13. Driver Pro pricing truth for the single direct Driver Assistant.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, within, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import * as fs from 'node:fs';
@@ -428,8 +428,6 @@ vi.mock('@/components/premium/ProfitByLoadTable', () => ({
 import { DashboardView } from '@/components/DashboardView';
 
 const PERSONAL_WIDGETS = [
-  'w-driver-intelligence',
-  'w-leaderboard',
   'w-home-time',
   'w-weekly-pulse',
   'w-personal-intel',
@@ -482,21 +480,23 @@ describe('DA-1 · dashboard assistant-context sanitation', () => {
   });
 
   it('self mode renders every personal widget/control and the action zone', () => {
-    tierUpSpy.mockClear();
     render(<DashboardView {...dashboardProps} />);
     for (const id of PERSONAL_WIDGETS) expect(screen.queryByTestId(id)).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Finalize Weekly Summary/i })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /^Parking$/i })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Parking$/i })).toBeNull();
+    expect(screen.queryByTestId('money-first-home')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Add load/i })).toBeTruthy();
   });
 
-  it('runs useTierUpDetector in self mode only', () => {
-    tierUpSpy.mockClear();
+  it('money-first home shows week net, pending, and short flags in both modes; Add load is self-only', () => {
     render(<DashboardView {...dashboardProps} />);
-    expect(tierUpSpy).toHaveBeenCalled();
-
-    tierUpSpy.mockClear();
+    expect(screen.queryByTestId('week-net')).toBeTruthy();
+    expect(screen.queryByTestId('pending-payment-first')).toBeTruthy();
+    expect(screen.queryByTestId('short-pay-first')).toBeTruthy();
+    cleanup();
     render(<DashboardView {...dashboardProps} isAssistantView />);
-    expect(tierUpSpy).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('week-net')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Add load/i })).toBeNull();
   });
 
   it('assistant mode mounts none of the signed-in-user personal widgets/controls', () => {

@@ -25,7 +25,6 @@ import { CostProfileSettings } from '@/components/CostProfileSettings';
 import { NotificationPreferencesPanel } from '@/components/notifications/NotificationPreferencesPanel';
 import { QuarterlyReminderSettings } from '@/components/QuarterlyReminderSettings';
 import { CSVImport } from '@/components/CSVImport';
-import { PublicProfileSection } from '@/components/PublicProfileSection';
 import { TelegramConnectionSection } from '@/components/TelegramConnectionSection';
 import { SettingsSectionsNav, SupportDoor } from '@/components/LockedBatchB2Panels';
 
@@ -39,7 +38,7 @@ interface SettingsViewProps {
 
 const proFeatures = [
   { label: 'Smart Alerts 2.0', desc: 'Advanced alerts: profit drops, RPM dips, high expense ratio warnings' },
-  { label: 'Driver Scorecard', desc: 'Performance grade across RPM, deadhead, expenses, profit trend & streak' },
+  { label: 'Driver Scorecard', desc: 'Performance grade across RPM, deadhead, expenses, and profit trend' },
   { label: 'Weekly Closeout', desc: 'Finalize weekly summaries with pay variance and deadhead tracking' },
   { label: 'Advanced Exports', desc: 'PDF exports and profit reports with expense breakdowns' },
   { label: 'Unlimited Paste Load Parser', desc: 'Unlimited auto-fill from pasted load details (free: 5/week)' },
@@ -87,28 +86,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
-  const publicProfileRef = useRef<HTMLDivElement | null>(null);
 
-  // Auto-scroll + focus Public Profile when arriving via "Customize handle" link
-  useEffect(() => {
-    let flag: string | null = null;
-    try { flag = sessionStorage.getItem('settings.focusSection'); } catch {}
-    if (flag !== 'public-profile') return;
-    try { sessionStorage.removeItem('settings.focusSection'); } catch {}
-    const raf = window.requestAnimationFrame(() => {
-      const el = publicProfileRef.current;
-      if (!el) return;
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      // Brief highlight + focus for clear affordance
-      el.classList.add('ring-2', 'ring-primary', 'rounded-xl', 'transition-shadow');
-      try { el.focus({ preventScroll: true }); } catch {}
-      window.setTimeout(() => {
-        el.classList.remove('ring-2', 'ring-primary');
-      }, 1600);
-      toast.success('Customization options opened');
-    });
-    return () => window.cancelAnimationFrame(raf);
-  }, []);
   const { isAdmin, isLoading: isAdminLoading } = useAdmin();
   const subscription = useSubscription();
   const isPro = subscription.isPro;
@@ -316,10 +294,6 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           )}
       </div>
 
-      {/* Public Profile (leaderboard handle) */}
-      <div ref={publicProfileRef} tabIndex={-1} className="outline-none scroll-mt-20">
-        <PublicProfileSection />
-      </div>
 
       {/* Billing */}
       <div className="premium-card p-4 space-y-3">
@@ -771,7 +745,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
             <p className="text-label text-primary">Pro Plan Features</p>
           </div>
           <p className="text-[10px] text-muted-foreground mt-1">
-            Unlock AI-powered insights for <span className="font-mono">$19.99</span>/month or <span className="font-mono">$179.88</span>/year.
+            Unlock smart insights for <span className="font-mono">$19.99</span>/month or <span className="font-mono">$179.88</span>/year.
           </p>
         </div>
         <div className="p-4 space-y-2">

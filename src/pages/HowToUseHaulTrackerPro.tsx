@@ -57,7 +57,7 @@ const features = [
   { title: 'Fuel Tracking', icon: Fuel, description: 'Dedicated fuel log with gallons, price, station, and odometer tracking. See fuel analytics on your dashboard.' },
   { title: 'Smart Alerts', icon: Bell, description: 'Get notified about high deadhead, missing pay, expense spikes, profit drops, and RPM dips — with dollar-impact amounts so you see exactly how much each issue costs you.' },
   { title: 'Weekly Closeout', icon: CheckCircle, description: 'Finalize each week with a snapshot of earnings, miles, and deadhead percentage. Includes a Week in Review that flags your best/worst loads, deadhead issues, and missing payments.' },
-  { title: 'Driver Scorecard', icon: Award, description: 'See your overall performance score (0–100) with tier rankings, 5 metric breakdowns (RPM, deadhead, expenses, profit trend, streak), and personalized coaching recommendations for each area.' },
+  { title: 'Driver Scorecard', icon: Award, description: 'See your overall performance score (0–100) with tier rankings, 4 money metric breakdowns (RPM, deadhead, expenses, profit trend), and personalized coaching recommendations for each area.' },
   { title: 'Reports & Exports', icon: FileText, description: 'Export your data as CSV, PDF summary, or full profit report. Download everything for your accountant or records.' },
   { title: 'Tax Set-Aside Planner', icon: Calculator, description: 'Configure federal, state, and self-employment tax rates. Uses the IRS method for SE tax (92.35% adjustment) and deducts half of SE tax before income tax — more accurate than a flat percentage estimate.' },
   { title: 'Private Parking Spots', icon: ParkingCircle, description: 'Save parking spots you trust and only you see them. No live public availability promise.' },
@@ -76,7 +76,7 @@ const freePlan = [
 ];
 
 const proPlan = [
-  'AI Voice Expense Logging',
+  'Voice expense logging',
   'Receipt & screenshot scanning (OCR text extraction)',
   'Scan Rate Con Screenshots (OCR)',
   'Driver Scorecard with coaching advice',
@@ -88,7 +88,6 @@ const proPlan = [
   'Unlimited Paste Load Parser',
   '"Pro Saved You Time" dashboard card',
   'Private parking spots only you can see',
-  'Driver points, streaks & community leaderboard',
   'Advanced settlement reconciliation and manual outside-settlement records',
 ];
 
@@ -102,7 +101,7 @@ const checklist = [
 ];
 
 const faqs = [
-  { q: 'Is HaulTrackerPro free to start?', a: 'Yes. You can create an account and start logging loads, expenses, and fuel at no cost. Upgrade to Pro any time to unlock advanced analytics, AI tools, and exports.' },
+  { q: 'Is HaulTrackerPro free to start?', a: 'Yes. You can create an account and start logging loads, expenses, and fuel at no cost. Upgrade to Pro any time to unlock advanced analytics, smart tools, and exports.' },
   { q: 'Can I track fuel and expenses?', a: 'Absolutely. HaulTrackerPro has dedicated fuel logging and categorized expense tracking built in. Both are available on the free plan.' },
   { q: 'Can I use it if I\'m a lease driver?', a: 'Yes. Lease operators can track truck payments, insurance, and all other expenses alongside load revenue to understand true profitability.' },
   { q: 'How is profit calculated?', a: 'Net Profit = Gross Revenue − Total Expenses. Gross revenue uses actual pay received when available, and falls back to estimated pay (rate per mile × loaded miles + fees) for unpaid loads. Expenses include everything you\'ve logged: fuel, tolls, maintenance, insurance, repairs, permits, and other costs. Net $/Mile divides your net profit by total miles (loaded + deadhead) to show your true earning rate.' },
@@ -312,8 +311,8 @@ export default function HowToUseHaulTrackerPro() {
           <div className="grid gap-5 sm:grid-cols-2">
             {[
               { num: '01', title: 'Recruiter uploads the contract', desc: 'The recruiter adds the contract document to the opportunity workflow so the driver can review it.' },
-              { num: '02', title: 'AI parses the document', desc: 'HaulTrackerPro extracts text and key details to make the contract easier to review at a glance.' },
-              { num: '03', title: 'AI creates a plain-English risk summary', desc: 'Drivers see possible red flags and key points in plain language. This is informational only — not legal advice.' },
+              { num: '02', title: 'Built-in checks read the document', desc: 'HaulTrackerPro extracts text and key details with rule-based checks to make the contract easier to review at a glance.' },
+              { num: '03', title: 'Plain-English risk flags', desc: 'Drivers see possible red flags and key points in plain language. This is informational only — not legal advice.' },
               { num: '03b', title: 'Optional: Plain-English Clause Rewrite (Driver Pro)', desc: 'Driver Pro users can paste a confusing clause into the Plain-English Clause Rewrite tool to get a clearer explanation, concern points, and questions to ask the recruiter. Informational only — not legal advice.' },
               { num: '04', title: 'Driver reviews and decides', desc: 'The driver can approve the contract, reject it, or request changes before moving forward.' },
               { num: '05', title: 'Driver records approval / signature', desc: 'When the driver approves, HaulTrackerPro stores a platform record of consent tied to that contract version. It is not a DocuSign-equivalent or qualified electronic signature.' },
@@ -327,7 +326,7 @@ export default function HowToUseHaulTrackerPro() {
             ))}
           </div>
           <p className="text-xs text-muted-foreground text-center mt-8 max-w-2xl mx-auto">
-            AI summaries are informational only. Always read the full contract before approving or signing.
+            Contract checks are rule-based and informational only. Always read the full contract before approving or signing.
           </p>
         </div>
       </section>
