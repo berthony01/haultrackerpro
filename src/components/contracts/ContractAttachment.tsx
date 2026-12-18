@@ -23,7 +23,7 @@ interface Props {
    * driver behavior are byte-for-byte unchanged. Recruiter STAFF mount this
    * with the RC-1B `contracts_manage` boolean: `contracts_view` staff still
    * see and open the document, but Attach/Upload New Version, Prepare AI
-   * Review, and Run AI Risk Review are withheld. UX only — PostgreSQL and the
+   * Review, and Run Risk Review are withheld. UX only — PostgreSQL and the
    * contract Edge Functions remain authoritative.
    */
   canManageRecruiterContract?: boolean;
@@ -260,10 +260,10 @@ export function ContractAttachment({
   const handleAnalyze = async () => {
     try {
       const res = await analyzeContract.mutateAsync({});
-      if (res?.already) toast.success('Loaded existing AI review');
-      else toast.success('AI risk review complete');
+      if (res?.already) toast.success('Loaded existing risk review');
+      else toast.success('Risk review complete');
     } catch (e) {
-      toast.error((e as Error).message || 'AI review failed');
+      toast.error((e as Error).message || 'Risk review failed');
     }
   };
 
@@ -302,7 +302,7 @@ export function ContractAttachment({
     !!status &&
     ['ai_reviewed', 'driver_reviewing', 'changes_requested'].includes(status);
   // True when the driver is looking at a not-yet-reviewable contract (uploaded/parsing/parsed)
-  // and hasn't submitted any decision yet — show "Waiting for AI review" panel instead of buttons.
+  // and hasn't submitted any decision yet — show "Waiting for risk review" panel instead of buttons.
   const driverWaitingForAi =
     role === 'driver' &&
     hasContract &&
@@ -415,7 +415,7 @@ export function ContractAttachment({
           Upload an accurate, authorized contract. You can't mark a driver hired until they approve
           the current contract. If they also sign, HaulTrackerPro stores an in-app signature record
           (platform record of consent — not a DocuSign-equivalent or qualified electronic signature).
-          AI review is informational, not legal advice.
+          Risk review is informational, not legal advice.
         </p>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -434,7 +434,7 @@ export function ContractAttachment({
           )}
           {hasContract && !aiReview && parseStatus === 'parsed' && (
             <Badge variant="outline" className="bg-muted text-muted-foreground border-border gap-1">
-              AI review not run yet
+              Risk review not run yet
             </Badge>
           )}
           {hasContract && decision && (
@@ -486,7 +486,7 @@ export function ContractAttachment({
                 ) : (
                   <Sparkles className="h-4 w-4" />
                 )}
-                {parseStatus === 'failed' ? 'Retry Extraction' : 'Prepare AI Review'}
+                {parseStatus === 'failed' ? 'Retry Extraction' : 'Prepare Risk Review'}
               </Button>
             )}
 
@@ -502,7 +502,7 @@ export function ContractAttachment({
                 ) : (
                   <Sparkles className="h-4 w-4" />
                 )}
-                Run AI Risk Review
+                Run Risk Review
               </Button>
             )}
             <input
@@ -532,7 +532,7 @@ export function ContractAttachment({
         </p>
       )}
       {hasContract && !aiReview && isParsing && (
-        <ParsingSkeleton label="Preparing contract for AI review…" />
+        <ParsingSkeleton label="Preparing contract for risk review…" />
       )}
       {hasContract && !aiReview && !isParsing && isAnalyzing && (
         <ParsingSkeleton label="Analyzing contract details…" />
@@ -542,12 +542,12 @@ export function ContractAttachment({
           <div className="flex items-center gap-2">
             <Sparkles className="h-3.5 w-3.5 text-primary" />
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              AI Risk Summary
+              Contract Risk Summary
             </span>
           </div>
           <div className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-2">
             <p className="text-[11px] leading-relaxed text-amber-200/90">
-              AI contract review is for informational purposes only. It is not legal advice, does
+              Contract risk review is for informational purposes only. It is not legal advice, does
               not create an attorney-client relationship, and may miss or misunderstand contract
               terms. Always read the full contract and consider speaking with a qualified attorney
               before signing.
@@ -611,11 +611,11 @@ export function ContractAttachment({
             </div>
           ) : driverWaitingForAi ? (
             <p className="text-[11px] text-muted-foreground">
-              Waiting for AI review. The recruiter must run AI review before you can approve, reject, or request changes.
+              Waiting for risk review. The recruiter must run the risk review before you can approve, reject, or request changes.
             </p>
           ) : (
             <p className="text-[11px] text-muted-foreground">
-              Review the contract and AI risk summary above, then choose:
+              Review the contract and risk summary above, then choose:
             </p>
           )}
 

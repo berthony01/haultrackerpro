@@ -1,4 +1,7 @@
 import { EXPENSE_CATEGORIES } from '@/hooks/useExpenses';
+import { parseExpensesDeterministic, parseNumberWords } from '../../supabase/functions/_shared/deterministic';
+
+export { parseNumberWords };
 import { format, subDays, previousMonday, previousTuesday, previousWednesday, previousThursday, previousFriday, previousSaturday, previousSunday } from 'date-fns';
 
 export interface ParsedExpense {
@@ -145,6 +148,10 @@ export function parseExpenseText(text: string): ParsedExpense {
     if (dollarWord) {
       amount = parseFloat(dollarWord[1].replace(/,/g, ''));
       confidence += 0.3;
+    } else if (/\b(dollars?|bucks?)\b/i.test(text) && parseNumberWords(text.replace(/\b(dollars?|bucks?|for|spent|paid)\b/gi, ' ')) != null) {
+      // "forty five dollars for fuel"
+      amount = parseNumberWords(text.replace(/\b(dollars?|bucks?|for|spent|paid)\b/gi, ' '));
+      confidence += 0.3;
     } else {
       const numbers = text.match(/\b(\d+\.?\d{0,2})\b/g);
       if (numbers && numbers.length === 1) {
@@ -261,4 +268,23 @@ export function parseReceiptText(text: string): ParsedExpense {
     notes: null,
     confidence: Math.min(confidence, 1),
   };
+}
+
+
+/**
+ * Multi-expense deterministic parse: "forty five dollars fuel and 12 lunch"
+ * returns two expenses. Dictionary + number-word aware, zero AI spend.
+ */
+export function parseExpensesText(text: string): ParsedExpense[] {
+  const multi = parseExpensesDeterministic(text);
+  if (multi.length > 1) {
+    return multi.map((e) => ({
+      amount: e.amount,
+      category: (EXPENSE_CATEGORIES as readonly string[]).includes(e.category) ? e.category : 'Other',
+      date: format(new Date(), 'yyyy-MM-dd'),
+      notes: e.notes,
+      confidence: e.confidence,
+    }));
+  }
+  return [parseExpenseText(text)];
 }

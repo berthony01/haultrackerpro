@@ -22,7 +22,7 @@ import { DollarSign, Truck, AlertTriangle, CheckCircle2, ArrowLeft, Route, MapPi
 import { startOfWeek, endOfWeek, format } from 'date-fns';
 import { generateWeeklySummary } from '@/lib/generateWeeklySummary';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '@/integrations/supabase/client';
+import { weeklyReportText } from '../../supabase/functions/_shared/deterministic';
 import { toast } from 'sonner';
 import { usePersonalIntelligence } from '@/hooks/usePersonalIntelligence';
 import { buildWeeklyRecommendations } from '@/lib/profitDefenseAlerts';
@@ -104,49 +104,15 @@ export function WeeklyCloseout({ loads, expenses = [], onNavigate, onBack, isPro
 
   const avgRPM = fleetEffectiveRPM(weekLoads);
 
-  // Fetch AI weekly report after finalization
-  const fetchAiReport = async () => {
-    setAiLoading(true);
-    try {
-      const context = {
-        weekRange: `${format(weekStart, 'MMM d')} – ${format(weekEnd, 'MMM d, yyyy')}`,
-        totalLoads: weekLoads.length,
-        loadedMiles,
-        deadheadMiles,
-        deadheadPct: deadheadPct.toFixed(1),
-        estimatedRevenue: estimated.toFixed(0),
-        actualRevenue: actual.toFixed(0),
-        paidLoads: paidLoads.length,
-        unpaidLoads: unpaidLoads.length,
-        unpaidEstimated: unpaidEstimated.toFixed(0),
-        knownDifference: knownDifference.toFixed(0),
-        avgRPM: avgRPM.toFixed(2),
-        weekExpenses: weekExpenseTotal.toFixed(0),
-        bestLoad: weekLoads.length > 0
-          ? (() => {
-              const best = weekLoads.reduce((a, b) =>
-                getLoadEffectiveRPM(b) > getLoadEffectiveRPM(a) ? b : a,
-              );
-              return `${best.pickup_location} → ${best.dropoff_location} at $${getLoadEffectiveRPM(best).toFixed(2)}/mi`;
-            })()
-          : null,
-      };
-
-      const { data, error } = await supabase.functions.invoke('ai-insight', {
-        body: {
-          type: 'weekly_report',
-          context,
-          weekStart: format(weekStart, 'yyyy-MM-dd'),
-        },
-      });
-
-      if (error) throw error;
-      if (data?.content) setAiReport(data.content);
-    } catch (err) {
-      console.error('AI weekly report error:', err);
-    } finally {
-      setAiLoading(false);
-    }
+  const buildWeekReport = () => {
+    const best = weekLoads.length > 0 ? weekLoads.reduce((x, y) => getLoadEffectiveRPM(y) > getLoadEffectiveRPM(x) ? y : x) : null;
+    setAiReport(weeklyReportText({
+      weekRange: `${format(weekStart, 'MMM d')} - ${format(weekEnd, 'MMM d, yyyy')}`,
+      totalLoads: weekLoads.length, estimatedRevenue: estimated, actualRevenue: actual,
+      unpaidLoads: unpaidLoads.length, unpaidEstimated, knownDifference,
+      avgRPM, deadheadPct, weekExpenses: weekExpenseTotal,
+      bestLoad: best ? `${best.pickup_location} to ${best.dropoff_location} at $${getLoadEffectiveRPM(best).toFixed(2)}/mi` : null,
+    }));
   };
 
   const handleFinalize = () => {
@@ -167,7 +133,7 @@ export function WeeklyCloseout({ loads, expenses = [], onNavigate, onBack, isPro
       onSuccess: () => {
         setFinalized(true);
         toast.success('Weekly summary finalized!');
-        fetchAiReport();
+        buildWeekReport();
       },
       onError: (e) => toast.error(e.message),
     });
@@ -194,11 +160,11 @@ export function WeeklyCloseout({ loads, expenses = [], onNavigate, onBack, isPro
           </CardContent></Card>
         </div>
 
-        {/* AI Weekly Report */}
+        {/* Week in Review */}
         {aiLoading && (
           <div className="flex items-center justify-center gap-2 py-4">
             <Loader2 className="h-4 w-4 text-primary animate-spin" />
-            <p className="text-xs text-muted-foreground">Generating your AI Week in Review...</p>
+            <p className="text-xs text-muted-foreground">Building your Week in Review...</p>
           </div>
         )}
         {aiReport && !aiLoading && (
@@ -209,7 +175,7 @@ export function WeeklyCloseout({ loads, expenses = [], onNavigate, onBack, isPro
                 className="flex items-center gap-2 px-4 py-2.5 bg-primary/5 w-full text-left"
               >
                 <Sparkles className="h-3.5 w-3.5 text-primary" />
-                <span className="text-[11px] font-bold uppercase tracking-wider text-primary flex-1">AI Week in Review</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-primary flex-1">Week in Review</span>
                 {aiExpanded ? <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" /> : <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />}
               </button>
               {aiExpanded && (
@@ -332,16 +298,16 @@ export function WeeklyCloseout({ loads, expenses = [], onNavigate, onBack, isPro
             );
           })()}
 
-          {/* AI Weekly Summary */}
+          {/* Weekly Summary */}
           {weekLoads.length > 0 && (() => {
-            const summaryLines = generateWeeklySummary({ weekLoads, allLoads: loads, weekStartsOn });
+            const summaryLines = generateWeeklySummary({ weekLoads, allLoads: loads, weekStartsOn, weekExpenseTotal });
             if (summaryLines.length === 0) return null;
             return (
               <Card className="shadow-card overflow-hidden">
                 <CardContent className="p-0">
                   <div className="flex items-center gap-2 px-4 py-2.5 bg-primary/5">
                     <Sparkles className="h-3.5 w-3.5 text-primary" />
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-primary">AI Weekly Summary</span>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-primary">Weekly Summary</span>
                   </div>
                   <div className="p-4 space-y-2">
                     {summaryLines.map((line, i) => (

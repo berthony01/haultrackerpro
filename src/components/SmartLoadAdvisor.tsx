@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import { Load } from '@/hooks/useLoads';
 import { Expense } from '@/hooks/useExpenses';
 import { getEffectiveDate, formatCurrency } from '@/lib/loadUtils';
@@ -14,9 +14,9 @@ import {
 import { parseISO } from 'date-fns';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { TrendingUp, TrendingDown, Map, Lock, Crown, Sparkles, Loader2 } from 'lucide-react';
+import { TrendingUp, TrendingDown, Map, Lock, Crown, Sparkles } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '@/integrations/supabase/client';
+import { laneAdviceText } from '../../supabase/functions/_shared/deterministic';
 import { toast } from 'sonner';
 
 interface SmartLoadAdvisorProps {
@@ -43,8 +43,6 @@ function normalizeCityName(location: string): string {
 export function SmartLoadAdvisor({ loads, isPro }: SmartLoadAdvisorProps) {
   const navigate = useNavigate();
   const isProAccess = isPro;
-  const [aiAdvice, setAiAdvice] = useState<string | null>(null);
-  const [aiLoading, setAiLoading] = useState(false);
 
   const analysis = useMemo(() => {
     const now = new Date();
@@ -103,55 +101,18 @@ export function SmartLoadAdvisor({ loads, isPro }: SmartLoadAdvisorProps) {
     return { lanes, bestLane, worstLane, avgRPM, potentialWeeklyGain, totalLoadsAnalyzed: recentLoads.length, overallDeadheadPct };
   }, [loads]);
 
-  // Fetch AI advice when analysis is ready and user is Pro
-  useEffect(() => {
-    if (!analysis || !isProAccess) return;
-
-    const fetchAiAdvice = async () => {
-      setAiLoading(true);
-      try {
-        const context = {
-          totalLoads: analysis.totalLoadsAnalyzed,
-          totalLanes: analysis.lanes.length,
-          avgRPM: analysis.avgRPM.toFixed(2),
-          overallDeadheadPct: analysis.overallDeadheadPct.toFixed(1),
-          bestLane: {
-            route: analysis.bestLane.lane,
-            avgRPM: analysis.bestLane.avgRPM.toFixed(2),
-            count: analysis.bestLane.count,
-            totalRevenue: analysis.bestLane.totalRevenue.toFixed(0),
-            deadheadPct: analysis.bestLane.avgDeadheadPct.toFixed(1),
-          },
-          worstLane: {
-            route: analysis.worstLane.lane,
-            avgRPM: analysis.worstLane.avgRPM.toFixed(2),
-            count: analysis.worstLane.count,
-            totalRevenue: analysis.worstLane.totalRevenue.toFixed(0),
-            deadheadPct: analysis.worstLane.avgDeadheadPct.toFixed(1),
-          },
-          topLanes: analysis.lanes.slice(0, 5).map(l => ({
-            route: l.lane,
-            avgRPM: l.avgRPM.toFixed(2),
-            count: l.count,
-          })),
-          potentialWeeklyGain: analysis.potentialWeeklyGain.toFixed(0),
-        };
-
-        const { data, error } = await supabase.functions.invoke('ai-insight', {
-          body: { type: 'lane_advice', context },
-        });
-
-        if (error) throw error;
-        if (data?.content) setAiAdvice(data.content);
-      } catch (err) {
-        console.error('AI advice error:', err);
-        // Silently fail — the static tip is still shown
-      } finally {
-        setAiLoading(false);
-      }
-    };
-
-    fetchAiAdvice();
+  // Lane insights: deterministic templates from the driver's own numbers.
+  // No AI call, no spend, works offline.
+  const laneAdvice = useMemo(() => {
+    if (!analysis || !isProAccess) return null;
+    return laneAdviceText({
+      totalLoads: analysis.totalLoadsAnalyzed,
+      avgRPM: analysis.avgRPM,
+      overallDeadheadPct: analysis.overallDeadheadPct,
+      potentialWeeklyGain: analysis.potentialWeeklyGain,
+      bestLane: { route: analysis.bestLane.lane, avgRPM: analysis.bestLane.avgRPM, count: analysis.bestLane.count },
+      worstLane: { route: analysis.worstLane.lane, avgRPM: analysis.worstLane.avgRPM, count: analysis.worstLane.count },
+    });
   }, [analysis, isProAccess]);
 
   if (!analysis) return null;
@@ -163,7 +124,7 @@ export function SmartLoadAdvisor({ loads, isPro }: SmartLoadAdvisorProps) {
           <div className="flex items-center gap-2 px-4 py-2.5 bg-primary/5">
             <Map className="h-3.5 w-3.5 text-primary" />
             <span className="text-[11px] font-bold uppercase tracking-wider text-primary">Smart Load Advisor</span>
-            <span className="ai-badge ml-1"><Sparkles className="h-2.5 w-2.5" />AI</span>
+            <span className="ai-badge ml-1"><Sparkles className="h-2.5 w-2.5" />Insights</span>
             <span className="ml-auto">
               <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-primary/10 text-primary">Pro</span>
             </span>
@@ -191,7 +152,7 @@ export function SmartLoadAdvisor({ loads, isPro }: SmartLoadAdvisorProps) {
         <div className="flex items-center gap-2 px-4 py-2.5 bg-primary/5">
           <Map className="h-3.5 w-3.5 text-primary" />
           <span className="text-[11px] font-bold uppercase tracking-wider text-primary">Smart Load Advisor</span>
-          <span className="ai-badge ml-1"><Sparkles className="h-2.5 w-2.5" />AI</span>
+          <span className="ai-badge ml-1"><Sparkles className="h-2.5 w-2.5" />Insights</span>
           <span className="text-[10px] text-muted-foreground ml-auto">{analysis.totalLoadsAnalyzed} loads · 60 days</span>
         </div>
         <div className="p-4 space-y-3">
@@ -220,32 +181,15 @@ export function SmartLoadAdvisor({ loads, isPro }: SmartLoadAdvisorProps) {
             </div>
           </div>
 
-          {/* AI Advice */}
-          {aiLoading && (
-            <div className="rounded-xl bg-primary/5 p-3 flex items-center gap-2">
-              <Loader2 className="h-3.5 w-3.5 text-primary animate-spin" />
-              <p className="text-xs text-muted-foreground">Generating AI advice...</p>
-            </div>
-          )}
-          {aiAdvice && !aiLoading && (
+          {/* Lane insights (deterministic) */}
+          {laneAdvice && (
             <div className="rounded-xl bg-primary/5 p-3">
               <div className="flex items-center gap-1.5 mb-1.5">
                 <Sparkles className="h-3 w-3 text-primary" />
-                <span className="text-[10px] font-bold uppercase tracking-wider text-primary">AI Insight</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-primary">Lane Insights</span>
               </div>
-              <p className="text-xs leading-relaxed">{aiAdvice}</p>
-            </div>
-          )}
-
-          {/* Static Recommendation (shown when no AI advice) */}
-          {!aiAdvice && !aiLoading && analysis.potentialWeeklyGain > 10 && (
-            <div className="rounded-xl bg-primary/5 p-3">
-              <p className="text-xs leading-relaxed">
-                <span className="font-bold">💡 Tip:</span> If you replaced your{' '}
-                <span className="font-semibold">{analysis.worstLane.pickup} → {analysis.worstLane.dropoff}</span>{' '}
-                loads with runs at your average RPM (${analysis.avgRPM.toFixed(2)}/mi), you could earn an estimated{' '}
-                <span className="font-bold text-success">~{formatCurrency(analysis.potentialWeeklyGain)}/week</span> more.
-              </p>
+              <p className="text-xs leading-relaxed">{laneAdvice}</p>
+              <p className="text-[10px] text-muted-foreground mt-1">From your own numbers. Not AI-generated.</p>
             </div>
           )}
 

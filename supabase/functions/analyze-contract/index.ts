@@ -8,6 +8,8 @@
 // - Idempotent: re-call returns existing analysis unless force=true (admin only).
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { aiSpendAllowed, reserveAiUsage, finalizeAiUsage, callGatewayBounded } from "../_shared/ai-guard.ts";
+import { analyzeContractDeterministic } from "../_shared/deterministic.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -251,49 +253,47 @@ serve(async (req) => {
     const prompt = truncated ? text.slice(0, MAX_PROMPT_CHARS) : text;
 
     let parsed: any = null;
-    try {
-      const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${LOVABLE_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "google/gemini-2.5-pro",
-          messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            {
-              role: "user",
-              content: `Review the following contract text for an owner-operator truck driver.${
-                truncated ? " (Text was truncated for length.)" : ""
-              }\n\n---BEGIN CONTRACT---\n${prompt}\n---END CONTRACT---`,
-            },
-          ],
-          tools: [TOOL],
-          tool_choice: { type: "function", function: { name: "report_contract_risk" } },
-        }),
+    const envGet = (n: string) => Deno.env.get(n) ?? undefined;
+    const useAi = aiSpendAllowed("analyze_contract", envGet) && !!LOVABLE_API_KEY;
+    let usageId: string | undefined;
+    if (!useAi) {
+      // Deterministic baseline: rule-based risk flags, zero spend.
+      parsed = analyzeContractDeterministic(prompt);
+    } else {
+      const reservation = await reserveAiUsage(admin as never, {
+        userId, workspaceId: c.recruiter_id ?? null, feature: "analyze_contract",
+        inputChars: prompt.length, model: "google/gemini-2.5-pro",
+        idempotencyKey: force ? null : `analyze:${version_id}`,
       });
-      if (!aiRes.ok) {
-        const errText = await aiRes.text();
-        if (aiRes.status === 429) throw new Error("AI rate limit exceeded. Please try again shortly.");
-        if (aiRes.status === 402) throw new Error("AI credits exhausted. Please contact support.");
-        throw new Error(`AI gateway error ${aiRes.status}: ${errText.slice(0, 300)}`);
+      if (!reservation.allowed && reservation.reason !== "duplicate") {
+        console.log(JSON.stringify({ fn: "analyze-contract", event: "ai_cap_fallback", reason: reservation.reason }));
+        parsed = analyzeContractDeterministic(prompt);
+      } else if (reservation.reason === "duplicate") {
+        parsed = analyzeContractDeterministic(prompt);
+      } else {
+        usageId = reservation.usage_id;
+        if (reservation.alert_80) console.log(JSON.stringify({ fn: "analyze-contract", event: "ai_budget_80_alert", month_used: reservation.month_used, month_ceiling: reservation.month_ceiling }));
+        try {
+          const ai = await callGatewayBounded({
+            apiKey: LOVABLE_API_KEY, feature: "analyze_contract", model: "google/gemini-2.5-pro",
+            systemPrompt: SYSTEM_PROMPT,
+            userPrompt: `Review the following contract text for an owner-operator truck driver.${truncated ? " (Text was truncated for length.)" : ""}\n\n---BEGIN CONTRACT---\n${prompt}\n---END CONTRACT---`,
+            tools: [TOOL], toolChoice: { type: "function", function: { name: "report_contract_risk" } },
+          });
+          const tc: any = ai.toolCalls?.[0];
+          if (!tc?.function?.arguments) throw new Error("AI did not return structured findings");
+          parsed = JSON.parse(tc.function.arguments);
+          await finalizeAiUsage(admin as never, usageId, "completed");
+        } catch (e) {
+          await finalizeAiUsage(admin as never, usageId, "failed");
+          const msg = (e as Error).message || "AI analysis failed";
+          await admin.from("contract_audit_log").insert({
+            contract_id: version.contract_id, version_id, actor_user_id: userId,
+            actor_role: actorRole, action: "ai_review_failed", metadata: { reason: msg },
+          });
+          return json({ error: msg }, 502);
+        }
       }
-      const data = await aiRes.json();
-      const tc = data?.choices?.[0]?.message?.tool_calls?.[0];
-      if (!tc?.function?.arguments) throw new Error("AI did not return structured findings");
-      parsed = JSON.parse(tc.function.arguments);
-    } catch (e) {
-      const msg = (e as Error).message || "AI analysis failed";
-      await admin.from("contract_audit_log").insert({
-        contract_id: version.contract_id,
-        version_id,
-        actor_user_id: userId,
-        actor_role: actorRole,
-        action: "ai_review_failed",
-        metadata: { reason: msg },
-      });
-      return json({ error: msg }, 502);
     }
 
     // Sanitize
@@ -341,7 +341,8 @@ serve(async (req) => {
       top_red_flags: redFlags,
       clause_count: clauseRows.length,
       truncated,
-      model: "google/gemini-2.5-pro",
+      model: parsed?.clauses && !useAi ? "deterministic-rules-v1" : "google/gemini-2.5-pro",
+      generated_by: useAi && usageId ? "ai" : "deterministic",
       generated_at: new Date().toISOString(),
     };
 

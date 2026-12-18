@@ -227,7 +227,7 @@ function EducationalEmptyState({ onOpenApplications }: { onOpenApplications?: ()
           <h3 className="text-base font-bold text-foreground mb-1">No contracts yet</h3>
           <p className="text-sm text-muted-foreground mb-3">
             When a recruiter sends you a contract for one of your applications, it will appear here.
-            You can review the AI-flagged risks and then:
+            You can review the flagged risks and then:
           </p>
           <ul className="text-sm text-muted-foreground space-y-1 mb-4">
             <li className="flex items-center gap-2"><ThumbsUp className="h-4 w-4 text-green-400" /> Approve the contract</li>

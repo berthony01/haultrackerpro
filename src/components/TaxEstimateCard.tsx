@@ -1,11 +1,11 @@
-import { useMemo, useState, useEffect, forwardRef } from 'react';
+import { useMemo, useState, forwardRef } from 'react';
 import { Load } from '@/hooks/useLoads';
 import { Expense } from '@/hooks/useExpenses';
 import { UserSettings } from '@/hooks/useUserSettings';
 import { formatCurrency } from '@/lib/loadUtils';
 import { computeTaxEstimate } from '@/lib/reportTax';
 import { Card, CardContent } from '@/components/ui/card';
-import { Calculator, Info, Sparkles, Loader2, ChevronDown } from 'lucide-react';
+import { Calculator, Info, Sparkles, ChevronDown } from 'lucide-react';
 
 const TaxTipCollapsible = forwardRef<HTMLDivElement, { tip: string }>(function TaxTipCollapsible({ tip }, ref) {
   const [expanded, setExpanded] = useState(false);
@@ -18,7 +18,7 @@ const TaxTipCollapsible = forwardRef<HTMLDivElement, { tip: string }>(function T
       <div className="rounded-lg bg-primary/5 p-2.5">
         <div className="flex items-center gap-1 mb-1">
           <Sparkles className="h-2.5 w-2.5 text-primary" />
-          <span className="text-[9px] font-bold uppercase tracking-wider text-primary">AI Tax Tip</span>
+          <span className="text-[9px] font-bold uppercase tracking-wider text-primary">Tax Checklist</span>
         </div>
         <p className="text-[11px] leading-relaxed text-muted-foreground whitespace-pre-wrap">{displayText}</p>
         {needsTruncation && (
@@ -35,7 +35,7 @@ const TaxTipCollapsible = forwardRef<HTMLDivElement, { tip: string }>(function T
   );
 });
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { supabase } from '@/integrations/supabase/client';
+import { taxTipsText } from '../../supabase/functions/_shared/deterministic';
 
 interface TaxEstimateCardProps {
   loads: Load[];
@@ -45,8 +45,6 @@ interface TaxEstimateCardProps {
 }
 
 export function TaxEstimateCard({ loads, expenses, settings, isPro = false }: TaxEstimateCardProps) {
-  const [aiTip, setAiTip] = useState<string | null>(null);
-  const [aiLoading, setAiLoading] = useState(false);
 
   const result = useMemo(() => {
     // Canonical source of truth — same helper used by reports/exports.
@@ -56,46 +54,12 @@ export function TaxEstimateCard({ loads, expenses, settings, isPro = false }: Ta
     return r;
   }, [loads, expenses, settings]);
 
-  // Fetch AI tax tips for Pro users (quarterly)
-  useEffect(() => {
-    if (!isPro || !result || result.totalTax <= 0) return;
-
-    const fetchTaxTips = async () => {
-      setAiLoading(true);
-      try {
-        // Build expense category summary
-        const categoryTotals: Record<string, number> = {};
-        expenses.forEach(e => {
-          categoryTotals[e.category] = (categoryTotals[e.category] || 0) + Number(e.amount);
-        });
-
-        const context = {
-          grossRevenue: result.grossRevenue.toFixed(0),
-          totalExpenses: result.totalExpenses.toFixed(0),
-          netProfit: result.netProfit.toFixed(0),
-          estimatedTax: result.totalTax.toFixed(0),
-          expenseCategories: categoryTotals,
-          totalLoads: loads.length,
-          includeSE: settings?.include_se_tax ?? false,
-          federalRate: settings?.federal_tax_percent ?? 0,
-          stateRate: settings?.state_tax_percent ?? 0,
-        };
-
-        const { data, error } = await supabase.functions.invoke('ai-insight', {
-          body: { type: 'tax_tips', context },
-        });
-
-        if (error) throw error;
-        if (data?.content) setAiTip(data.content);
-      } catch (err) {
-        console.error('AI tax tips error:', err);
-      } finally {
-        setAiLoading(false);
-      }
-    };
-
-    fetchTaxTips();
-  }, [isPro, result?.totalTax]);
+  const taxTip = useMemo(() => {
+    if (!isPro || !result || result.totalTax <= 0) return null;
+    const categoryTotals: Record<string, number> = {};
+    expenses.forEach(e => { categoryTotals[e.category] = (categoryTotals[e.category] || 0) + Number(e.amount); });
+    return taxTipsText({ grossRevenue: result.grossRevenue, totalExpenses: result.totalExpenses, netProfit: result.netProfit, estimatedTax: result.totalTax, expenseCategories: categoryTotals });
+  }, [isPro, result, expenses]);
 
   if (!result) return null;
 
@@ -107,7 +71,7 @@ export function TaxEstimateCard({ loads, expenses, settings, isPro = false }: Ta
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
             Est. Tax Set-Aside
           </p>
-          {isPro && <span className="ai-badge ml-0.5"><Sparkles className="h-2.5 w-2.5" />AI</span>}
+          {isPro && <span className="ai-badge ml-0.5"><Sparkles className="h-2.5 w-2.5" />Checklist</span>}
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -167,16 +131,7 @@ export function TaxEstimateCard({ loads, expenses, settings, isPro = false }: Ta
           </div>
         )}
 
-        {/* AI Tax Tip — Pro only */}
-        {isPro && aiLoading && (
-          <div className="mt-2 pt-2 border-t border-border/50 flex items-center gap-2">
-            <Loader2 className="h-3 w-3 text-primary animate-spin" />
-            <p className="text-[10px] text-muted-foreground">Generating tax tips...</p>
-          </div>
-        )}
-        {isPro && aiTip && !aiLoading && (
-          <TaxTipCollapsible tip={aiTip} />
-        )}
+        {isPro && taxTip && <TaxTipCollapsible tip={taxTip} />}
 
         <p className="text-[9px] text-muted-foreground/50 mt-2">
           Uses IRS SE tax method (92.35% adjustment + half-SE deduction). Estimate only — not tax advice.
