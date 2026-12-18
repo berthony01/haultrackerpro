@@ -204,7 +204,7 @@ var profit_summary_default = defineTool3({
 // src/lib/mcp/index.ts
 var projectRef = "project-ref-unset";
 try {
-  projectRef = "isolated-stage-only";
+  projectRef = "pngptztxwbtozwxrtbwo";
 } catch {
 }
 var mcp_default = defineMcp({
