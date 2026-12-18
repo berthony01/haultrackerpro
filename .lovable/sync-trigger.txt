@@ -1,1 +1,1 @@
-sync 2026-12-17 gate-e manifest fix PR74 merge db286f9
+sync 2026-12-17 footer mobile premium PR75 merge 367f3a3
