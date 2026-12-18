@@ -90,7 +90,8 @@ describe("RB-3A.1 — bounded callback RPC error codes", () => {
   });
 
   it("applies the bounded wrapper to callback adapters and general or QA dispatch adapters", () => {
-    expect(EDGE_CODE.split("boundedRpcErrorCode(error)").length - 1).toBe(11);
+    // drop-load re-pin: +2 bounded adapters (intake + action), Bert approved Dec 17, 2026
+    expect(EDGE_CODE.split("boundedRpcErrorCode(error)").length - 1).toBe(13);
     for (const rpc of [
       "telegram_claim_dispatch_review_delivery",
       "telegram_ack_dispatch_review_delivery",

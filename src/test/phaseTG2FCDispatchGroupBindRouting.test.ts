@@ -290,7 +290,7 @@ describe("TG-2F-C C — orchestrator routes bind updates atomically", () => {
     await runTelegramPoll({ ledger, gateway, sha256 });
     expect(sendMessage).toHaveBeenCalledWith({
       chatId: -222,
-      text: "Connected · load updates on\nAuthorized dispatchers can submit /delivered@HaulTrackerBot LOAD-REF or /cancelled@HaulTrackerBot LOAD-REF. An authorized dispatcher must confirm each review before the load changes.",
+      text: "Connected · load updates on\nDrop a load in this driver's group with /load plus pickup, delivery, date, load ref and agreed pay, then confirm the review card. Status: /delivered@HaulTrackerBot LOAD-REF or /cancelled@HaulTrackerBot LOAD-REF. An authorized dispatcher must confirm each review before anything changes.",
     });
   });
 
@@ -358,7 +358,7 @@ describe("TG-2F-C C — orchestrator routes bind updates atomically", () => {
     });
     expect(sendMessage).toHaveBeenNthCalledWith(2, {
       chatId: -222,
-      text: "Connected · load updates on\nAuthorized dispatchers can submit /delivered@HaulTrackerBot LOAD-REF or /cancelled@HaulTrackerBot LOAD-REF. An authorized dispatcher must confirm each review before the load changes.",
+      text: "Connected · load updates on\nDrop a load in this driver's group with /load plus pickup, delivery, date, load ref and agreed pay, then confirm the review card. Status: /delivered@HaulTrackerBot LOAD-REF or /cancelled@HaulTrackerBot LOAD-REF. An authorized dispatcher must confirm each review before anything changes.",
     });
     expect(result).toMatchObject({
       kind: "ok",
@@ -417,6 +417,9 @@ describe("TG-2F-C E — edge adapter delegates to the atomic RPC only", () => {
       // TG-G1C staged (compile-time gated OFF): dispatch intake/review.
       "telegram_process_dispatch_group_update",
       "telegram_process_dispatch_review_action",
+      // Drop-load-in-group (Bert approved Dec 17, 2026): intake + review action.
+      "telegram_process_drop_load_action",
+      "telegram_process_drop_load_update",
       "telegram_process_menu_update",
       "telegram_process_start_update",
       "telegram_record_ignored_update",
@@ -481,13 +484,16 @@ describe("TG-2F-C F — shared orchestrator holds no token or command surface", 
   // property is that the orchestrator grows no ACTION command surface, so the
   // assertion is re-pinned to the current legitimate set rather than relaxed.
   // UX-1 re-pin: `/help` is a read-only private guide routed through the
-  // same menu RPC; no ACTION command (/load, /unbind) is ever added.
-  it("adds no command beyond /start, /bind, /status, /menu and /help", () => {
+  // same menu RPC.
+  // Drop-load re-pin (Bert approved Dec 17, 2026): `/load` is the one
+  // approved group action command (confirm-before-post review); /unbind
+  // remains forbidden.
+  it("adds no command beyond /start, /bind, /status, /menu, /help and /load", () => {
     const commands = [...new Set(INGEST_SOURCE.match(/\/(?:[a-z]{3,12})\b/g) ?? [])]
       .filter((c) => ["/start", "/bind", "/status", "/menu", "/load", "/help", "/unbind"].includes(c))
       .sort();
-    expect(commands).toEqual(["/bind", "/help", "/menu", "/start", "/status"]);
-    for (const forbidden of ["/load", "/unbind"]) {
+    expect(commands).toEqual(["/bind", "/help", "/load", "/menu", "/start", "/status"]);
+    for (const forbidden of ["/unbind"]) {
       expect(INGEST_SOURCE).not.toContain(forbidden);
     }
   });

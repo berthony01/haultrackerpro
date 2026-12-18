@@ -229,6 +229,12 @@ export function DispatchTelegramGroupSection({ recruiterId }: Props) {
               Paste that command into that driver's group from your connected Telegram account.
               The code works once and expires in 15 minutes.
             </li>
+            <li>
+              Then drop loads in that group with{' '}
+              <span className="font-mono font-semibold text-foreground">/load</span> plus pickup,
+              delivery, date, load ref and agreed pay. The bot posts a review card; nothing
+              reaches the driver's board until an authorized dispatcher taps Confirm.
+            </li>
           </ol>
 
           {canDispatchLoads && (

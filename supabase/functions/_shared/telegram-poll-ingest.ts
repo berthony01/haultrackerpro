@@ -40,6 +40,19 @@ import {
   parseDispatchStatusReportCommand,
   type DispatchTargetStatus,
 } from "./telegram-dispatch-group-proposals.ts";
+import {
+  DROP_LOAD_ANSWERS,
+  composeDropLoadReviewCard,
+  dropLoadReviewButtons,
+  extractDropLoadCommand,
+  isDetectedDispatchFormat,
+  isDropLoadCallbackData,
+  parseDropLoadData,
+  parseDropLoadText,
+  type DropLoadAction,
+  type DropLoadResultCode,
+  type ParsedDropLoad,
+} from "./telegram-drop-load.ts";
 
 export type TelegramIgnoredResultCode =
   | "non_private_message"
@@ -225,7 +238,8 @@ export type TelegramResultCode =
   | TelegramConversationReplyResultCode
   | TelegramQuickPostResultCode
   | DispatchIntakeResultCode
-  | DispatchReviewActionResultCode;
+  | DispatchReviewActionResultCode
+  | DropLoadResultCode;
 
 function isDispatchReviewActionResultCode(
   code: TelegramResultCode,
@@ -259,6 +273,11 @@ export interface TelegramTerminalResult {
   followUpText?: string | null;
   /** RB-3A. Adapter-composed buttons that accompany `followUpText`. */
   followUpButtons?: TelegramInlineButton[][] | null;
+  /** Drop-load. Review locator + bounded card data from the intake RPC. */
+  dropLoadProposalId?: string | null;
+  dropLoadDriverName?: string | null;
+  dropLoadParsed?: ParsedDropLoad | null;
+  dropLoadReference?: string | null;
 }
 
 /** Database side. Implemented by the Edge Function over the TG-2D RPCs, and
@@ -431,6 +450,31 @@ export interface TelegramPollLedger {
   processGenQaDispatchReviewActionUpdate?: TelegramPollLedger["processDispatchReviewActionUpdate"];
   processQaDispatchGroupUpdate?: TelegramPollLedger["processDispatchGroupUpdate"];
   processQaDispatchReviewActionUpdate?: TelegramPollLedger["processDispatchReviewActionUpdate"];
+  /** Drop-load intake. Receipt + review proposal atomically; never creates a
+   *  load. Absent = fail CLOSED for /load and detected dispatch drops. */
+  processDropLoadUpdate?(input: {
+    leaseToken: string;
+    updateId: number;
+    payloadHash: string;
+    telegramUserId: number;
+    telegramChatId: number;
+    chatType: string;
+    messageId: number | null;
+    explicitCommand: boolean;
+    parsed: ParsedDropLoad;
+  }): Promise<TelegramTerminalResult>;
+  /** Drop-load Confirm/Edit/Cancel tap. Authorization + canonical load
+   *  creation happen in the database transaction. */
+  processDropLoadActionUpdate?(input: {
+    leaseToken: string;
+    updateId: number;
+    payloadHash: string;
+    telegramUserId: number;
+    telegramChatId: number;
+    chatType: string;
+    action: DropLoadAction | null;
+    proposalId: string | null;
+  }): Promise<TelegramTerminalResult>;
 }
 
 /** RB-3A. The canonical extractor, reached through the ai-insight delegated
@@ -600,7 +644,7 @@ export async function getTelegramDispatchGuidance(
 }
 function connectedDispatchGroupText(enabled: boolean): string {
   return enabled
-    ? "Connected · load updates on\nAuthorized dispatchers can submit /delivered@HaulTrackerBot LOAD-REF or /cancelled@HaulTrackerBot LOAD-REF. An authorized dispatcher must confirm each review before the load changes."
+    ? "Connected · load updates on\nDrop a load in this driver's group with /load plus pickup, delivery, date, load ref and agreed pay, then confirm the review card. Status: /delivered@HaulTrackerBot LOAD-REF or /cancelled@HaulTrackerBot LOAD-REF. An authorized dispatcher must confirm each review before anything changes."
     : TELEGRAM_BIND_SUCCESS_MESSAGE;
 }
 
@@ -762,6 +806,8 @@ interface ParsedIdentity {
    *  locator: possession confers nothing and it is resolved server-side only
    *  against an alert actually delivered to the acting account. */
   replyToMessageId?: number | null;
+  /** Transport message id of the group message (drop-load dedupe context). */
+  messageId?: number | null;
   botJoinedGroup?: boolean;
   anonymousSender?: boolean;
 }
@@ -799,6 +845,7 @@ function parseIdentity(update: unknown, updateId: number): ParsedIdentity {
         typeof callback.id === "string" && callback.id.length > 0 ? callback.id : null,
       callbackData: typeof callback.data === "string" ? callback.data : null,
       replyToMessageId: null,
+      messageId: asFiniteInteger(cbMessage?.message_id),
     };
   }
 
@@ -828,6 +875,7 @@ function parseIdentity(update: unknown, updateId: number): ParsedIdentity {
     callbackQueryId: null,
     callbackData: null,
     replyToMessageId: replyToId !== null && replyToId > 0 ? replyToId : null,
+    messageId: asFiniteInteger(message?.message_id),
   };
 }
 
@@ -861,6 +909,13 @@ export type TelegramClassification =
       kind: "dispatch_review_action";
       qaOnly?: true; genQaOnly?: true;
       action: DispatchReviewAction | null;
+      proposalId: string | null;
+      chatType: string;
+    }
+  | { kind: "drop_load_message"; text: string; chatType: string; explicitCommand: boolean }
+  | {
+      kind: "drop_load_action";
+      action: DropLoadAction | null;
       proposalId: string | null;
       chatType: string;
     };
@@ -910,6 +965,17 @@ export function classifyUpdate(
         kind: "quick_post_action",
         action: quick?.action ?? null,
         draftId: quick?.draftId ?? null,
+        chatType: identity.chatType ?? "",
+      };
+    }
+    // Drop-load `l1:` is disjoint from `c1:`/`q1:`/`g1:`. A malformed l1
+    // payload stays in the drop-load processor, which records fail-closed.
+    if (isDropLoadCallbackData(identity.callbackData)) {
+      const drop = parseDropLoadData(identity.callbackData);
+      return {
+        kind: "drop_load_action",
+        action: drop?.action ?? null,
+        proposalId: drop?.proposalId ?? null,
         chatType: identity.chatType ?? "",
       };
     }
@@ -969,6 +1035,23 @@ export function classifyUpdate(
     (identity.chatType === "group" || identity.chatType === "supergroup")
   ) {
     return { kind: "dispatch_group_message", text: identity.text, chatType: identity.chatType };
+  }
+  // Drop-a-load-in-group. Explicit /load command (bare or addressed) in a
+  // group, or a strongly-signalled dispatch format the bot can see. Normal
+  // group chat never matches the detector. The database decides whether the
+  // group is mapped to a driver; nothing is created at intake.
+  if (
+    identity.text !== null &&
+    !identity.anonymousSender &&
+    (identity.chatType === "group" || identity.chatType === "supergroup")
+  ) {
+    const commandBody = extractDropLoadCommand(identity.text);
+    if (commandBody !== null) {
+      return { kind: "drop_load_message", text: commandBody, chatType: identity.chatType, explicitCommand: true };
+    }
+    if (isDetectedDispatchFormat(identity.text)) {
+      return { kind: "drop_load_message", text: identity.text, chatType: identity.chatType, explicitCommand: false };
+    }
   }
   if (identity.chatType !== "private") {
     return { kind: "ignored", resultCode: "non_private_message" };
@@ -1309,6 +1392,37 @@ export async function runTelegramPoll(
               });
             })()
             : Promise.reject(new Error("telegram_dispatch_review_processor_unavailable")))
+        // Drop-load intake: deterministic parse here, proposal + receipt in
+        // the database. Confirm-before-post: no load exists after this step.
+        : classification.kind === "drop_load_message"
+        ? await (ledger.processDropLoadUpdate
+            ? ledger.processDropLoadUpdate({
+                leaseToken: lease.leaseToken,
+                updateId,
+                payloadHash,
+                telegramUserId: identity.telegramUserId as number,
+                telegramChatId: identity.telegramChatId as number,
+                chatType: classification.chatType,
+                messageId: identity.messageId ?? null,
+                explicitCommand: classification.explicitCommand,
+                parsed: parseDropLoadText(classification.text),
+              })
+            : Promise.reject(new Error("telegram_drop_load_processor_unavailable")))
+        // Drop-load review tap: reviewer = callback_query.from.id; payload is
+        // an untrusted locator. Permission and duplicate checks are in the DB.
+        : classification.kind === "drop_load_action"
+        ? await (ledger.processDropLoadActionUpdate
+            ? ledger.processDropLoadActionUpdate({
+                leaseToken: lease.leaseToken,
+                updateId,
+                payloadHash,
+                telegramUserId: identity.telegramUserId as number,
+                telegramChatId: identity.telegramChatId as number,
+                chatType: classification.chatType,
+                action: classification.action,
+                proposalId: classification.proposalId,
+              })
+            : Promise.reject(new Error("telegram_drop_load_processor_unavailable")))
         : await ledger.recordIgnoredUpdate({
             leaseToken: lease.leaseToken,
             updateId,
@@ -1449,6 +1563,9 @@ export async function runTelegramPoll(
               : classification.kind === "dispatch_review_action" &&
                   isDispatchReviewActionResultCode(terminal.resultCode)
               ? DISPATCH_REVIEW_ANSWERS[terminal.resultCode]
+              : classification.kind === "drop_load_action" &&
+                  terminal.resultCode.startsWith("drop_load_")
+              ? DROP_LOAD_ANSWERS[terminal.resultCode as DropLoadResultCode]
               : composeConversationActionAnswer(terminal.resultCode),
           });
           if (!answered.ok) {
@@ -1548,13 +1665,54 @@ export async function runTelegramPoll(
           log("dispatch_review_ack_failed", { code: sanitizeErrorCode(error) });
         }
       }
+      // Drop-load decision acknowledgement. The RPC result is the authority;
+      // the reference comes from the RPC, never from callback data.
+      if (
+        classification.kind === "drop_load_action" &&
+        terminal.isNew === true &&
+        identity.telegramChatId !== null && identity.telegramChatId < 0 &&
+        (identity.chatType === "group" || identity.chatType === "supergroup") &&
+        ["drop_load_confirmed", "drop_load_cancelled", "drop_load_edit"].includes(terminal.resultCode)
+      ) {
+        try {
+          const ref = typeof terminal.dropLoadReference === "string" && terminal.dropLoadReference
+            ? ` ${terminal.dropLoadReference}` : "";
+          const sent = await gateway.sendMessage({
+            chatId: identity.telegramChatId,
+            text: terminal.resultCode === "drop_load_confirmed"
+              ? `✅ Load${ref} confirmed. It is on the driver's board as pending in HaulTrackerPro.`
+              : terminal.resultCode === "drop_load_cancelled"
+              ? "✖️ Load review cancelled. No load was created."
+              : DROP_LOAD_ANSWERS.drop_load_edit,
+          });
+          if (!sent.ok) log("drop_load_ack_failed", {
+            code: sanitizeErrorCode(sent.errorCode ?? "telegram_gateway_error"),
+          });
+        } catch (error) {
+          log("drop_load_ack_failed", { code: sanitizeErrorCode(error) });
+        }
+      }
     } else if (terminal.isNew && identity.telegramChatId !== null) {
       // Guidance uses the existing terminal receipt, so retries never send
       // twice. Read-only authorization failure cannot stall existing traffic.
       const groupFeedback = await getDispatchGroupFeedback(identity, deps.getDispatchGroupConnection);
       const dispatchGuidance = !groupFeedback && await getTelegramDispatchGuidance(identity,
         deps.authorizeDispatchGuidance, deps.dispatchGuidanceEnabled);
-      const feedback = terminal.resultCode === "link_success"
+      const dropLoadCard = classification.kind === "drop_load_message" &&
+          terminal.resultCode === "drop_load_proposed" &&
+          typeof terminal.dropLoadProposalId === "string" &&
+          terminal.dropLoadParsed
+        ? composeDropLoadReviewCard({
+            parsed: terminal.dropLoadParsed,
+            driverName: terminal.dropLoadDriverName ?? null,
+          })
+        : null;
+      const feedback = dropLoadCard
+        ? dropLoadCard
+        : classification.kind === "drop_load_message" &&
+            terminal.resultCode.startsWith("drop_load_")
+        ? DROP_LOAD_ANSWERS[terminal.resultCode as DropLoadResultCode]
+        : terminal.resultCode === "link_success"
         ? TELEGRAM_LINK_SUCCESS_MESSAGE
         : terminal.resultCode === "link_rejected" ||
             terminal.resultCode === "invalid_start_command"
@@ -1592,6 +1750,8 @@ export async function runTelegramPoll(
       const feedbackButtons =
         feedback === null
           ? null
+          : dropLoadCard && typeof terminal.dropLoadProposalId === "string"
+          ? dropLoadReviewButtons(terminal.dropLoadProposalId)
           : isMenuResultCode(terminal.resultCode) &&
               Array.isArray(terminal.menuButtons) && terminal.menuButtons.length > 0
           ? terminal.menuButtons
