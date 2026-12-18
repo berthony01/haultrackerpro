@@ -77,7 +77,8 @@ export const ASSISTANT_AGENCY_PLANS: Record<AssistantAgencyPlanKey, AssistantAge
       notifications: true,
     },
     publicBullets: [
-      'Free — no HaulTrackerPro fee just to assist a driver',
+      'Free — no HaulTrackerPro fee to assist one driver directly',
+      'Multiple driver clients as a business = paid Agency Workspace',
       'For direct assistance, the inviting driver needs an active Driver Pro plan',
       'Access begins only after a driver-approved delegation',
       'Help with loads, expenses, fuel logs, and reports (per-driver permissions)',

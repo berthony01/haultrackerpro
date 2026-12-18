@@ -55,28 +55,34 @@ const features = [
   { title: 'Load Logging', icon: ClipboardList, description: 'Log every load with full details — locations, miles, rate, fees, and pay. Support for multi-stop loads and paste parsing.' },
   { title: 'Expense Tracking', icon: DollarSign, description: 'Categorize expenses (fuel, tolls, food, maintenance, etc.), link them to loads, and see totals by category and date range.' },
   { title: 'Fuel Tracking', icon: Fuel, description: 'Dedicated fuel log with gallons, price, station, and odometer tracking. See fuel analytics on your dashboard.' },
-  { title: 'Smart Alerts', icon: Bell, description: 'Get notified about high deadhead, missing pay, expense spikes, profit drops, and RPM dips — with dollar-impact amounts so you see exactly how much each issue costs you.' },
-  { title: 'Weekly Closeout', icon: CheckCircle, description: 'Finalize each week with a snapshot of earnings, miles, and deadhead percentage. Includes a Week in Review that flags your best/worst loads, deadhead issues, and missing payments.' },
-  { title: 'Driver Scorecard', icon: Award, description: 'See your overall performance score (0–100) with tier rankings, 4 money metric breakdowns (RPM, deadhead, expenses, profit trend), and personalized coaching recommendations for each area.' },
-  { title: 'Reports & Exports', icon: FileText, description: 'Export your data as CSV, PDF summary, or full profit report. Download everything for your accountant or records.' },
+  { title: 'Smart Alerts', icon: Bell, description: 'Basic alerts are free. Driver Pro adds dollar-impact alerts for high deadhead, missing pay, expense spikes, profit drops, and RPM dips so you see exactly how much each issue costs you.' },
+  { title: 'Weekly Closeout (Driver Pro)', icon: CheckCircle, description: 'Finalize each week with a snapshot of earnings, miles, and deadhead percentage. Includes a Week in Review that flags your best/worst loads, deadhead issues, and missing payments.' },
+  { title: 'Driver Scorecard (Driver Pro)', icon: Award, description: 'See your overall performance score (0–100) with tier rankings, 4 money metric breakdowns (RPM, deadhead, expenses, profit trend), and personalized coaching recommendations for each area.' },
+  { title: 'Reports & Exports', icon: FileText, description: 'CSV exports and a full JSON export of your own data are free on every plan. Driver Pro adds PDF summaries and full profit reports for your accountant or records.' },
   { title: 'Tax Set-Aside Planner', icon: Calculator, description: 'Configure federal, state, and self-employment tax rates. Uses the IRS method for SE tax (92.35% adjustment) and deducts half of SE tax before income tax — more accurate than a flat percentage estimate.' },
   { title: 'Private Parking Spots', icon: ParkingCircle, description: 'Save parking spots you trust and only you see them. No live public availability promise.' },
   { title: 'Settlement Statements', icon: FileText, description: 'View finalized settlement statements issued to you by a carrier or agency you have an accepted relationship with, and reconcile the lines against your own loads. Basic reconciliation is on every driver plan; Driver Pro adds advanced reconciliation and manual records for settlements you received outside HaulTrackerPro. Recordkeeping only — HaulTrackerPro does not process payroll, send ACH or direct deposit, issue employer tax forms, or pay, hold, verify, or guarantee any settlement amount.' },
 ];
 
 const freePlan = [
-  'Load logging',
-  'Expense tracking',
+  'Load logging and editing',
+  'Expense tracking and editing',
+  'CSV exports and full JSON export of your own data',
+  'Basic reports',
   'Fuel logging',
   'Basic dashboard',
   'Basic profit visibility',
   'Basic monthly summary',
   'View finalized settlement statements issued to you',
   'Basic settlement reconciliation (confirm or clear a load match)',
+  'One settlement-short flag preview on your first short statement',
   'Private parking spots only you can see (free on every plan)',
 ];
 
 const proPlan = [
+  'Ongoing settlement-short protection: every short statement flagged',
+  'Invite 1 trusted Driver Assistant (the assistant pays no HaulTrackerPro fee)',
+  'Plain-English Clause Rewrite for recruiter contracts',
   'Voice expense logging',
   'Receipt & screenshot scanning (OCR text extraction)',
   'Scan Rate Con Screenshots (OCR)',
@@ -97,11 +103,11 @@ const checklist = [
   'Add your first expense',
   'Add fuel entries',
   'Review your dashboard',
-  'Finalize your week',
+  'Review your week (Weekly Closeout finalize is Driver Pro)',
 ];
 
 const faqs = [
-  { q: 'Is HaulTrackerPro free to start?', a: 'Yes. You can create an account and start logging loads, expenses, and fuel at no cost. Upgrade to Pro any time to unlock advanced analytics, smart tools, and exports.' },
+  { q: 'Is HaulTrackerPro free to start?', a: 'Yes. You can create an account and start logging loads, expenses, and fuel at no cost. Free includes editing your loads and expenses, basic reports, CSV exports, and a full JSON export of your own data. Upgrade to Pro any time to unlock advanced analytics, smart tools, PDF reports, and inviting a Driver Assistant.' },
   { q: 'Can I track fuel and expenses?', a: 'Absolutely. HaulTrackerPro has dedicated fuel logging and categorized expense tracking built in. Both are available on the free plan.' },
   { q: 'Can I use it if I\'m a lease driver?', a: 'Yes. Lease operators can track truck payments, insurance, and all other expenses alongside load revenue to understand true profitability.' },
   { q: 'How is profit calculated?', a: 'Net Profit = Gross Revenue − Total Expenses. Gross revenue uses actual pay received when available, and falls back to estimated pay (rate per mile × loaded miles + fees) for unpaid loads. Expenses include everything you\'ve logged: fuel, tolls, maintenance, insurance, repairs, permits, and other costs. Net $/Mile divides your net profit by total miles (loaded + deadhead) to show your true earning rate.' },

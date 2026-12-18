@@ -106,6 +106,7 @@ const freeFeatures = [
   'Custom week start day',
   'View finalized settlement statements issued to you',
   'Basic settlement reconciliation (confirm or clear a load match)',
+  'One settlement-short flag preview on your first short statement',
 ];
 
 const proFeatures = [
@@ -130,6 +131,7 @@ const proFeatures = [
   'PDF profit reports for taxes, bookkeepers, or disputes',
   'Parking expense export (CSV + PDF) for paperwork',
   'Driver-to-driver referral submissions (recruiters pay any bonuses externally)',
+  'Ongoing settlement-short protection: every short statement flagged',
   'Advanced settlement reconciliation (refresh or reject suggested load matches)',
   'Create manual records for settlements you received outside HaulTrackerPro',
 ];
@@ -174,6 +176,7 @@ const comparisonRows: { feature: string; free: string; pro: string }[] = [
   { feature: 'Contract history, downloads, version comparison, smart follow-ups', free: '—', pro: 'Coming soon — not included today' },
   { feature: 'View finalized settlement statements issued to you', free: '✓', pro: '✓' },
   { feature: 'Basic settlement reconciliation (confirm / clear load match)', free: '✓', pro: '✓' },
+  { feature: 'Settlement-short flag', free: 'One free preview', pro: 'Every statement' },
   { feature: 'Advanced reconciliation (refresh / reject suggested matches)', free: '—', pro: '✓' },
   { feature: 'Manual outside-settlement records', free: '—', pro: '✓' },
   { feature: 'Settlement payment processing by HaulTrackerPro', free: 'Not offered — recordkeeping only', pro: 'Not offered — recordkeeping only' },

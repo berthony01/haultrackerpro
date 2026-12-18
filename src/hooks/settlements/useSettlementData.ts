@@ -13,6 +13,7 @@ import {
   getVisibleSettlementHeader,
   listVisibleSettlementEvents,
   listVisibleSettlementItems,
+  listVisibleSettlementItemsForSettlements,
   listVisibleSettlementMatches,
   listVisibleSettlements,
 } from '@/lib/settlements/settlementReadService';
@@ -102,6 +103,14 @@ export function useVisibleSettlementItems(settlementId: string) {
   return useQuery({
     queryKey: settlementQueryKeys.items(settlementId),
     queryFn: () => listVisibleSettlementItems(settlementId),
+  });
+}
+
+export function useVisibleSettlementItemsForSettlements(settlementIds: readonly string[]) {
+  return useQuery({
+    queryKey: ['settlements', 'items-for', [...settlementIds].sort()],
+    queryFn: () => listVisibleSettlementItemsForSettlements(settlementIds),
+    enabled: settlementIds.length > 0,
   });
 }
 
