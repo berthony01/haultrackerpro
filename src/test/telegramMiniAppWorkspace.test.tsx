@@ -73,6 +73,20 @@ describe('Mini App workspace permissions', () => {
     expect(screen.queryByLabelText('Switch workspace')).not.toBeInTheDocument();
     expect(h.navigate).toHaveBeenCalledWith('dispatch');
   });
+  it('survives owner profile loading finishing on Open Dispatch', () => {
+    h.profile.isLoading = true;
+    const view = open('dispatch');
+    h.profile.isLoading = false;
+    view.rerender(<MiniAppWorkspace view="dispatch" thread={null} navigate={h.navigate} />);
+    expect(screen.getByTestId('dispatch-workspace')).toBeInTheDocument();
+  });
+  it('survives staff permissions loading finishing on Open Dispatch', () => {
+    staff(); h.perms.isLoading = true;
+    const view = open('dispatch');
+    h.perms.isLoading = false;
+    view.rerender(<MiniAppWorkspace view="dispatch" thread={null} navigate={h.navigate} />);
+    expect(screen.getByTestId('dispatch-workspace')).toBeInTheDocument();
+  });
   it('shows owner tasks and opens the selected destination directly', () => {
     open(); expect(screen.getByText('Synthetic QA Carrier')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Post opportunity Start/ })); expect(h.navigate).toHaveBeenCalledWith('post');

@@ -109,12 +109,14 @@ function OwnerWorkspace(props: MiniAppWorkspaceProps) {
   const { user } = useAuth();
   const { profile, isLoading, isSuspended, canPost } = useRecruiterProfile();
   const dispatchPerms = useRecruiterStaffPermissions(profile?.user_id === user?.id ? profile?.id : null);
+  // Hooks must run before loading early-returns: the first render is usually
+  // loading, and adding this hook on the loaded render crashes React.
+  useDispatchFirstLanding(props.view, !isLoading && !isSuspended && !!profile && profile.user_id === user?.id && !dispatchPerms.isLoading && !dispatchPerms.error && dispatchPerms.canViewLoads, props.navigate);
   if (isLoading) return <MiniAppNotice title="Loading your workspace…" />;
   if (isSuspended || (profile && profile.user_id !== user?.id)) return <MiniAppNotice title="Workspace unavailable">Your recruiter workspace cannot be opened right now.</MiniAppNotice>;
   const allowed: MiniAppView[] = ['home', 'post', 'opportunities', 'account', ...(canPost ? ['applications', 'conversations'] as const : [])];
   if (!dispatchPerms.isLoading && !dispatchPerms.error && dispatchPerms.canViewLoads) allowed.push('dispatch');
   const home = () => props.navigate('home');
-  useDispatchFirstLanding(props.view, allowed.includes('dispatch'), props.navigate);
   let content: React.ReactNode;
   if (props.view === 'dispatch') content = dispatchPerms.isLoading ? <MiniAppNotice title="Loading your dispatch permissions…" /> : allowed.includes('dispatch') && profile ? <DispatchWorkspace key={`${user?.id}:${profile.id}`} recruiterId={profile.id} /> : <MiniAppNotice title="Dispatch permission required"><Button variant="outline" onClick={home}>Return home</Button></MiniAppNotice>;
   else if (!allowed.includes(props.view)) content = <MiniAppNotice title="Complete your recruiter profile"><Button onClick={() => props.navigate('account')}>Open company profile</Button></MiniAppNotice>;
@@ -130,6 +132,7 @@ function OwnerWorkspace(props: MiniAppWorkspaceProps) {
 
 function StaffWorkspace({ workspace, changeWorkspace, ...props }: MiniAppWorkspaceProps & { workspace: RecruiterStaffWorkspace; changeWorkspace?: () => void }) {
   const perms = useRecruiterStaffPermissions(workspace.recruiterId);
+  useDispatchFirstLanding(props.view, !perms.isLoading && !perms.error && perms.canViewLoads, props.navigate);
   if (perms.isLoading) return <MiniAppNotice title="Loading your workspace permissions…" />;
   if (perms.error) return <MiniAppNotice title="Workspace unavailable">Your current permissions could not be verified.</MiniAppNotice>;
   const allowed: MiniAppView[] = ['home', 'account'];
@@ -139,7 +142,6 @@ function StaffWorkspace({ workspace, changeWorkspace, ...props }: MiniAppWorkspa
   if (perms.canViewConversations) allowed.push('conversations');
   if (perms.canViewLoads) allowed.push('dispatch');
   const home = () => props.navigate('home');
-  useDispatchFirstLanding(props.view, allowed.includes('dispatch'), props.navigate);
   let content: React.ReactNode;
   if (!allowed.includes(props.view)) content = <MiniAppNotice title="Permission required">This action has not been assigned to you in this workspace. <Button variant="outline" className="mt-3" onClick={home}>Return home</Button></MiniAppNotice>;
   else if (props.view === 'dispatch') content = <DispatchWorkspace key={`${workspace.membershipId}:${workspace.recruiterId}`} recruiterId={workspace.recruiterId} />;
