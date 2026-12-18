@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getInternalTestEmails } from "../_shared/internal-test-emails.ts";
 
 const corsHeaders = {
+  "x-htp-function-version": "batch5-2026-12-18",
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
@@ -668,9 +669,15 @@ Deno.serve(async (req) => {
       }));
 
       if (email) {
+        // Fix Batch 5 search-oracle fix: below super scope, search matches
+        // only what the caller may already see (display name, masked email).
+        // Matching the full email server-side let a support admin confirm a
+        // guessed address despite masking. Super scope may search full email.
+        const needle = email.toLowerCase();
         mapped = mapped.filter((p) =>
-          p._email_full.toLowerCase().includes(email.toLowerCase()) ||
-          (p.display_name || "").toLowerCase().includes(email.toLowerCase())
+          (adminScope === "super" && p._email_full.toLowerCase().includes(needle)) ||
+          p.email_masked.toLowerCase().includes(needle) ||
+          (p.display_name || "").toLowerCase().includes(needle)
         );
       }
 
@@ -752,8 +759,18 @@ Deno.serve(async (req) => {
     }
 
     if (action === "list-admins") {
-      const { data } = await adminDb.from("admin_users").select("*").order("created_at");
-      return json(data || []);
+      // Fix Batch 5: admin emails are masked below super scope. The full
+      // address is only needed by the super admin who manages admins.
+      const { data } = await adminDb
+        .from("admin_users")
+        .select("user_id, email, role, created_at")
+        .order("created_at");
+      const admins = (data || []).map((r: Record<string, unknown>) => ({
+        ...r,
+        email: adminScope === "super" ? r.email : maskEmail(String(r.email ?? "")),
+        email_masked: maskEmail(String(r.email ?? "")),
+      }));
+      return json(admins);
     }
 
     if (action === "add-admin" && req.method === "POST") {
@@ -804,7 +821,19 @@ Deno.serve(async (req) => {
         .select("subscription_status, subscription_plan, subscription_expires_at, stripe_customer_id, stripe_subscription_id")
         .eq("user_id", targetUserId)
         .maybeSingle();
-      return json(data || {});
+      if (!data) return json({});
+      // Fix Batch 5: Stripe IDs are finance identifiers. Below super scope
+      // they are masked to presence only; status and plan stay visible so
+      // support can answer billing questions without the identifiers.
+      if (adminScope !== "super") {
+        return json({
+          ...data,
+          stripe_customer_id: data.stripe_customer_id ? "hidden" : null,
+          stripe_subscription_id: data.stripe_subscription_id ? "hidden" : null,
+          stripe_ids_masked: true,
+        });
+      }
+      return json(data);
     }
 
     if (action === "list-feedback") {

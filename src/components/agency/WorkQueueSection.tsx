@@ -111,7 +111,7 @@ export function WorkQueueSection({
   }, [focusedWorkItemId, items]);
 
   return (
-    <Card>
+    <Card className="premium-card" data-testid="agency-work-queue-first">
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="text-base flex items-center gap-2">
@@ -136,7 +136,7 @@ export function WorkQueueSection({
 
 
           <Select value={status} onValueChange={(v) => setStatus(v as any)}>
-            <SelectTrigger className="h-8 text-xs">
+            <SelectTrigger className="min-h-11 text-xs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -151,7 +151,7 @@ export function WorkQueueSection({
           {canViewAllWorkItems && (
             <>
               <Select value={driverId} onValueChange={(v) => setDriverId(v as any)}>
-                <SelectTrigger className="h-8 text-xs">
+                <SelectTrigger className="min-h-11 text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -164,7 +164,7 @@ export function WorkQueueSection({
                 </SelectContent>
               </Select>
               <Select value={memberId} onValueChange={(v) => setMemberId(v as any)}>
-                <SelectTrigger className="h-8 text-xs">
+                <SelectTrigger className="min-h-11 text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -185,7 +185,7 @@ export function WorkQueueSection({
         {isLoading ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />Loading…</p>
         ) : !items || items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No work items.</p>
+          <p className="text-sm text-muted-foreground">No work waiting. New client tasks will land here first{canManageWorkItems ? ", or tap New task to add one" : ""}.</p>
         ) : (
           <div className="space-y-2">
             {items.map((it) => (

@@ -210,26 +210,6 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
 
   return (
     <div className="space-y-6 animate-fade-in pb-12">
-      {/* Top bar */}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button variant="ghost" size="sm" onClick={onBack} className="-ml-2">
-          <ArrowLeft className="h-4 w-4" /> Back to Driver Dashboard
-        </Button>
-        <div className="ml-auto flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => scrollTo(howRef)}>
-            <HelpCircle className="h-4 w-4" /> How It Works
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handlePost}
-            data-testid="post-opportunity-button"
-            className="min-h-11"
-          >
-            <PlusCircle className="h-4 w-4" /> Post an Opportunity
-          </Button>
-        </div>
-      </div>
 
       <RecruiterReadinessDialog
         open={readinessOpen}
@@ -243,8 +223,9 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
 
       {/* Page header */}
       <div>
+        <p className="text-sm font-semibold text-primary">Your recruiter home</p>
         <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground mb-1">
-          Your recruiter home
+          {snapshot.newReq > 0 ? 'Who is waiting on you?' : 'Ready to post your next opportunity?'}
         </h1>
         <p className="text-sm text-muted-foreground">
           Post structured opportunities and connect with professional drivers.
@@ -255,7 +236,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
           response and the hiring pipeline come before tools, billing, and
           any marketing copy. No hero stands between a recruiter and work. */}
       <section aria-label="Hiring pipeline and response" data-testid="recruiter-pipeline-first" className="space-y-4">
-        <Card className="p-5 border-primary/30">
+        <Card className="premium-card p-5 border-primary/30">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="text-lg font-black text-foreground">
@@ -270,9 +251,28 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <RecruiterTrustStatus profile={profile} intentRecruiter={!!intentRecruiter} />
-              <Button className="min-h-11" onClick={onApplications} disabled={!canPost}>
-                Review driver requests <ArrowRight className="h-4 w-4" />
-              </Button>
+              {/* Fix Batch 5: one primary follows the real job. Drivers
+                  waiting means Review is primary; nobody waiting means
+                  Post is primary (readiness dialog explains any blocker). */}
+              {snapshot.newReq > 0 ? (
+                <>
+                  <Button variant="outline" className="min-h-11" onClick={handlePost} data-testid="post-opportunity-button">
+                    <PlusCircle className="h-4 w-4" /> Post an Opportunity
+                  </Button>
+                  <Button className="min-h-11" onClick={onApplications} disabled={!canPost} data-testid="recruiter-primary-action">
+                    Review driver requests <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button variant="outline" className="min-h-11" onClick={onApplications} disabled={!canPost}>
+                    Review driver requests <ArrowRight className="h-4 w-4" />
+                  </Button>
+                  <Button className="min-h-11" onClick={handlePost} data-testid="post-opportunity-button">
+                    <PlusCircle className="h-4 w-4" /> Post an Opportunity
+                  </Button>
+                </>
+              )}
             </div>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
@@ -299,6 +299,15 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
           ]}
         />
       </section>
+
+      <div className="flex flex-wrap gap-2">
+        <Button variant="ghost" size="sm" onClick={onBack} className="min-h-11">
+          <ArrowLeft className="h-4 w-4" /> Back to Driver Dashboard
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => scrollTo(howRef)} className="min-h-11">
+          <HelpCircle className="h-4 w-4" /> How It Works
+        </Button>
+      </div>
 
       {/* State-specific status bar */}
       <StateCard

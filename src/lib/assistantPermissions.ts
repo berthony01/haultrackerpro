@@ -137,3 +137,25 @@ export function isAssistantPageAllowed(
 export function isLoadsViewOnly(perms: AssistantPermissions | null | undefined): boolean {
   return hasPerm(perms, 'view_loads') && !hasPerm(perms, 'manage_loads');
 }
+
+/**
+ * Fix Batch 5: Mini App granted-scope matrix, mirroring server RLS exactly.
+ * Loads RLS accepts view_loads (the safest default grant), manage_loads,
+ * view_dashboard, view_reports, and export_reports. Expenses RLS accepts
+ * manage_expenses only, so dashboard/reports grants must not open an
+ * always-empty expenses section.
+ */
+export function assistantMiniAppScopes(perms: AssistantPermissions | null | undefined): {
+  canLoads: boolean;
+  canExpenses: boolean;
+} {
+  return {
+    canLoads:
+      hasPerm(perms, 'view_loads') ||
+      hasPerm(perms, 'manage_loads') ||
+      hasPerm(perms, 'view_dashboard') ||
+      hasPerm(perms, 'view_reports') ||
+      hasPerm(perms, 'export_reports'),
+    canExpenses: hasPerm(perms, 'manage_expenses'),
+  };
+}

@@ -264,6 +264,7 @@ function makeBillingHookMock(
     canViewAdvancedRecruiterReports:
       capabilities.canViewAdvancedRecruiterReports,
     canUseContractWorkflowTools: capabilities.canUseContractWorkflowTools,
+    canUseApplicantStatusHistory: false,
     canUseReferralTracking: capabilities.canUseReferralTracking,
     canUseTeamSeats: capabilities.canUseTeamSeats,
     canUseBulkOpportunityTools: capabilities.canUseBulkOpportunityTools,

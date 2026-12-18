@@ -76,7 +76,7 @@ const log = (step: string, details?: Record<string, string | number | boolean>) 
 const json = (body: Record<string, unknown>, status: number) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "x-htp-function-version": "batch5-2026-12-18" },
   });
 
 async function sha256Hex(input: string): Promise<string> {

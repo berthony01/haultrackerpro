@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 import { useActingContext } from '@/hooks/useActingContext';
 import { useLoads } from '@/hooks/useLoads';
 import { useExpenses } from '@/hooks/useExpenses';
-import { hasPerm } from '@/lib/assistantPermissions';
+import { assistantMiniAppScopes } from '@/lib/assistantPermissions';
 import { MiniAppNotice } from './MiniAppNotice';
 
 /**
@@ -15,10 +15,10 @@ import { MiniAppNotice } from './MiniAppNotice';
 function GrantedRecords() {
   const acting = useActingContext();
   const perms = acting.permissions;
-  const canLoads = hasPerm(perms, 'manage_loads') || hasPerm(perms, 'view_dashboard') || hasPerm(perms, 'view_reports');
-  const canExpenses = hasPerm(perms, 'manage_expenses') || hasPerm(perms, 'view_dashboard') || hasPerm(perms, 'view_reports');
+  const { canLoads, canExpenses } = assistantMiniAppScopes(perms);
   const loadsQuery = useLoads(undefined, undefined, { enabled: canLoads });
-  const expensesQuery = useExpenses();
+  // Ungranted scopes make no request at all.
+  const expensesQuery = useExpenses(undefined, undefined, { enabled: canExpenses });
   const loads = canLoads ? (loadsQuery.loads ?? []).slice(0, 10) : [];
   const expenses = canExpenses ? (expensesQuery.expenses ?? []).slice(0, 10) : [];
 
@@ -79,7 +79,8 @@ function GrantedRecords() {
 export function AssistantMiniAppWorkspace() {
   const acting = useActingContext();
   if (acting.isLoadingManagedDrivers) return <MiniAppNotice title="Loading your assistant access…" />;
-  if (acting.managedDrivers.length === 0) {
+  const managedDrivers = acting.managedDrivers ?? [];
+  if (managedDrivers.length === 0) {
     return (
       <MiniAppNotice title="No driver has approved you yet">
         Assistant access starts only when a driver invites and approves you. There is no
@@ -97,7 +98,7 @@ export function AssistantMiniAppWorkspace() {
         </p>
       </div>
       <div className="grid gap-2">
-        {acting.managedDrivers.map((driver) => {
+        {managedDrivers.map((driver) => {
           const active = acting.actingDriver?.driver_user_id === driver.driver_user_id;
           return (
             <Button
@@ -107,7 +108,7 @@ export function AssistantMiniAppWorkspace() {
               aria-pressed={active}
               onClick={() => acting.beginActingAs(driver.driver_user_id)}
             >
-              {driver.driver_name || driver.driver_email}
+              {driver.driver_name || 'Approved driver'}
               {active ? ' (viewing)' : ''}
             </Button>
           );

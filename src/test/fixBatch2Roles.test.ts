@@ -41,11 +41,15 @@ describe('Fix Batch 2 role homes', () => {
 
   it('agency home is the work queue with setup after daily work', () => {
     const src = read('src/pages/AgencyDashboard.tsx');
-    expect(src).toContain("useState<string>('work')");
-    const workIdx = src.indexOf("{ value: 'work', label: 'Work queue'");
-    const setupIdx = src.indexOf("{ value: 'overview', label: 'Setup'");
+    // Fix Batch 5 supersedes the work tab: the queue itself mounts before
+    // header, lifecycle, and tabs, with no tab selected by default.
+    expect(src).toContain("useState<string>('')");
+    const workIdx = src.indexOf('<WorkQueueSection');
+    const tabsIdx = src.indexOf('<Tabs value={safeActive}');
+    const headerIdx = src.indexOf('premium-card space-y-2 p-4');
     expect(workIdx).toBeGreaterThan(-1);
-    expect(workIdx).toBeLessThan(setupIdx);
+    expect(workIdx).toBeLessThan(tabsIdx);
+    expect(tabsIdx).toBeLessThan(headerIdx);
     // Fix Batch 4 (Audit 2): work queue is the first screen; the setup
     // checklist mounts once, after the tabs.
     expect(src.match(/<AgencySetupChecklist/g)).toHaveLength(1);

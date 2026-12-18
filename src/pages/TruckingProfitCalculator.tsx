@@ -127,7 +127,7 @@ export default function TruckingProfitCalculator() {
             <h2 className="text-2xl font-black font-heading">Always Know Your Real Profit</h2>
           </div>
           <p className="text-muted-foreground leading-relaxed">
-            HaulTrackerPro automatically tracks your loads and expenses so you always know your real profit —
+            You log your loads and expenses, and HaulTrackerPro calculates your real profit from your records,
             not just your gross revenue. See per-load profitability, weekly summaries, and expense breakdowns
             without spreadsheets or guesswork.
           </p>

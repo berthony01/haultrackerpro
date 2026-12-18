@@ -65,24 +65,23 @@ export function NotificationPreferencesPanel() {
         <h3 className="text-base font-bold text-foreground">Notifications</h3>
       </div>
       <p className="text-xs text-muted-foreground mb-3">
-        Control which in-app notifications you receive. Turn off a category to silence those alerts.
+        Control which alerts you receive. Turn off a category to silence those alerts, even if the bell is off.
       </p>
 
       <div className="divide-y divide-border/60">
         <Row
           id="np-in-app"
           label="In-app notifications"
-          description="Master switch for the bell in the header."
+          description="Master switch for the bell in the header. Category switches below stay adjustable and also control private Telegram alerts where noted."
           checked={p.in_app_enabled}
           onChange={(v) => upsert.mutate({ in_app_enabled: v })}
         />
         <Row
           id="np-conversations"
           label="Conversation messages"
-          description="New messages and conversation requests in your inbox."
+          description="New messages and conversation requests in your inbox. Turning this off also stops private Telegram conversation alerts."
           checked={p.conversation_events}
           onChange={(v) => upsert.mutate({ conversation_events: v })}
-          disabled={!p.in_app_enabled}
         />
         <Row
           id="np-telegram"
@@ -97,7 +96,6 @@ export function NotificationPreferencesPanel() {
           description="A load was assigned to you, or its status changed. Turning this off also stops private Telegram load alerts."
           checked={p.load_events}
           onChange={(v) => upsert.mutate({ load_events: v })}
-          disabled={!p.in_app_enabled}
         />
         <Row
           id="np-settlements"
@@ -105,7 +103,6 @@ export function NotificationPreferencesPanel() {
           description="Settlement statements issued or updated for you."
           checked={p.settlement_events}
           onChange={(v) => upsert.mutate({ settlement_events: v })}
-          disabled={!p.in_app_enabled}
         />
         <Row
           id="np-job-matches"
@@ -113,7 +110,6 @@ export function NotificationPreferencesPanel() {
           description="Opportunities that match your preferences, and saved jobs about to expire."
           checked={p.job_match_events}
           onChange={(v) => upsert.mutate({ job_match_events: v })}
-          disabled={!p.in_app_enabled}
         />
         <Row
           id="np-applications"
@@ -121,7 +117,6 @@ export function NotificationPreferencesPanel() {
           description="New applications, status changes."
           checked={p.application_events}
           onChange={(v) => upsert.mutate({ application_events: v })}
-          disabled={!p.in_app_enabled}
         />
         <Row
           id="np-contact"
@@ -129,7 +124,6 @@ export function NotificationPreferencesPanel() {
           description="Recruiter contact requests and driver responses."
           checked={p.contact_request_events}
           onChange={(v) => upsert.mutate({ contact_request_events: v })}
-          disabled={!p.in_app_enabled}
         />
         <Row
           id="np-contracts"
@@ -137,7 +131,6 @@ export function NotificationPreferencesPanel() {
           description="Uploads, approvals, change requests, and signatures."
           checked={p.contract_events}
           onChange={(v) => upsert.mutate({ contract_events: v })}
-          disabled={!p.in_app_enabled}
         />
         <Row
           id="np-recruiter"
@@ -145,7 +138,6 @@ export function NotificationPreferencesPanel() {
           description="Recruiter profile and opportunity review decisions."
           checked={p.recruiter_status_events}
           onChange={(v) => upsert.mutate({ recruiter_status_events: v })}
-          disabled={!p.in_app_enabled}
         />
         <Row
           id="np-assistant"
@@ -153,7 +145,6 @@ export function NotificationPreferencesPanel() {
           description="Invitations, acceptances, and access changes for assistants."
           checked={p.assistant_events}
           onChange={(v) => upsert.mutate({ assistant_events: v })}
-          disabled={!p.in_app_enabled}
         />
         <Row
           id="np-agency"
@@ -161,7 +152,6 @@ export function NotificationPreferencesPanel() {
           description="Client requests, delegation decisions, and work-item updates."
           checked={p.agency_events}
           onChange={(v) => upsert.mutate({ agency_events: v })}
-          disabled={!p.in_app_enabled}
         />
       </div>
     </Card>

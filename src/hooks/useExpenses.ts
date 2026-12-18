@@ -58,7 +58,7 @@ interface DateRange {
 
 const PAGE_SIZE = 50;
 
-export function useExpenses(dateRange?: DateRange, page?: number) {
+export function useExpenses(dateRange?: DateRange, page?: number, options?: { enabled?: boolean }) {
   const { user } = useAuth();
   const targetUserId = useTargetUserId();
   const queryClient = useQueryClient();
@@ -105,7 +105,7 @@ export function useExpenses(dateRange?: DateRange, page?: number) {
       }
       return { expenses: all, totalCount: totalCount || all.length };
     },
-    enabled: !!targetUserId,
+    enabled: !!targetUserId && options?.enabled !== false,
   });
 
   const addExpense = useMutation({

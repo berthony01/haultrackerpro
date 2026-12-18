@@ -6,7 +6,9 @@
  */
 export type EstimateInput = number | string | null | undefined;
 export interface FinancialEstimateInput {
+  /** Loaded miles. Deadhead is added for cost and per-all-mile math. */
   miles: EstimateInput;
+  deadheadMiles?: EstimateInput;
   revenue: { kind: 'rate'; ratePerMile: EstimateInput } | { kind: 'gross'; grossPay: EstimateInput };
   nonFuelCostPerMile?: EstimateInput;
   fuel: { kind: 'consumption'; pricePerGallon: EstimateInput; mpg: EstimateInput } | { kind: 'total'; totalCost: EstimateInput };
@@ -71,6 +73,8 @@ export function estimateFinancialScenario(input: FinancialEstimateInput): Financ
     return n;
   };
   const miles = read(input.miles, 'Miles', true);
+  const deadhead = read(input.deadheadMiles, 'Deadhead Miles');
+  const allMiles = miles + deadhead;
   const pay = input.revenue.kind === 'rate'
     ? read(input.revenue.ratePerMile, 'Rate Per Mile', true)
     : read(input.revenue.grossPay, 'Load Pay', true);
@@ -82,13 +86,13 @@ export function estimateFinancialScenario(input: FinancialEstimateInput): Financ
     const price = read(input.fuel.pricePerGallon, 'Fuel Price');
     const mpg = read(input.fuel.mpg, 'Truck MPG');
     if (price > 0 && mpg <= 0) errors.push('Truck MPG: enter a positive MPG when Fuel Price is entered.');
-    if (mpg > 0) fuel = multiply(divide(fraction(miles), fraction(mpg)), fraction(price));
+    if (mpg > 0) fuel = multiply(divide(fraction(allMiles), fraction(mpg)), fraction(price));
   } else {
     fuel = fraction(read(input.fuel.totalCost, 'Fuel Cost'));
   }
   if (errors.length) return { ok: false, errors };
   const gross = cents(input.revenue.kind === 'rate' ? multiply(fraction(miles), fraction(pay)) : fraction(pay));
-  const nonFuel = cents(multiply(fraction(miles), fraction(cpm)));
+  const nonFuel = cents(multiply(fraction(allMiles), fraction(cpm)));
   const fuelCents = cents(fuel);
   const otherCents = cents(fraction(other));
   const expenses = nonFuel + fuelCents + otherCents;
@@ -96,10 +100,11 @@ export function estimateFinancialScenario(input: FinancialEstimateInput): Financ
   const operating = gross - expenses;
   const afterTax = operating - reserve;
   // Per-mile ratios: 4 decimals from the reconciled cent totals.
-  const perMile = (c: bigint) => roundTo(divide({ n: c, d: hundred }, fraction(miles)), tenThousand);
-  const rpm = perMile(gross);
-  const opm = perMile(operating);
-  const ppm = perMile(afterTax);
+  const perLoadedMile = (c: bigint) => roundTo(divide({ n: c, d: hundred }, fraction(miles)), tenThousand);
+  const perAllMile = (c: bigint) => roundTo(divide({ n: c, d: hundred }, fraction(allMiles)), tenThousand);
+  const rpm = perLoadedMile(gross);
+  const opm = perAllMile(operating);
+  const ppm = perAllMile(afterTax);
   const values = [gross, nonFuel, fuelCents, otherCents, expenses, reserve, operating, afterTax];
   if ([...values, rpm, opm, ppm].some(v => v > maxCents || v < -maxCents)) {
     return { ok: false, errors: ['Values are too large to estimate safely. Enter smaller amounts or mileage.'] };
