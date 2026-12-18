@@ -12,7 +12,7 @@ import SEOHead from '@/components/SEOHead';
 import { AppShell } from '@/components/layout/AppShell';
 import { BrandedLoading } from '@/components/layout/BrandedLoading';
 
-function ScopedDispatch({ recruiterId, companyName, owner }: { recruiterId: string; companyName: string; owner: boolean }) {
+function ScopedDispatch({ recruiterId, companyName, owner, sharedText = '' }: { recruiterId: string; companyName: string; owner: boolean; sharedText?: string }) {
   const perms = useRecruiterStaffPermissions(recruiterId);
   const [searchParams] = useSearchParams();
   // Gate C post-hire handoff: /dispatch?connectEmail=<driver email>
@@ -45,19 +45,23 @@ function ScopedDispatch({ recruiterId, companyName, owner }: { recruiterId: stri
       </header>
       {owner && connectionsOpen && <CompanyDriverConnectionsPanel recruiterId={recruiterId} initialEmail={connectEmail} />}
       <div className="premium-card min-w-0 p-3 sm:p-5">
-        <DispatchWorkspace recruiterId={recruiterId} />
+        <DispatchWorkspace recruiterId={recruiterId} sharedText={sharedText} />
       </div>
     </div>
   );
 }
-function OwnerDispatch() {
+function OwnerDispatch({ sharedText = '' }: { sharedText?: string }) {
   const { profile, isLoading } = useRecruiterProfile();
   if (isLoading) return <p role="status" className="premium-card p-5 text-sm text-muted-foreground">Loading company…</p>;
   if (!profile?.id) return <div role="alert" className="premium-card space-y-3 p-5"><h1 className="text-xl font-bold">Company workspace not verified</h1><p className="text-sm text-muted-foreground">Your company workspace could not be verified. Return to your workspace and check your recruiter setup.</p></div>;
-  return <ScopedDispatch key={profile.id} recruiterId={profile.id} companyName={profile.company_name ?? 'Your company'} owner />;
+  return <ScopedDispatch key={profile.id} recruiterId={profile.id} companyName={profile.company_name ?? 'Your company'} owner sharedText={sharedText} />;
 }
 export default function DispatchDashboard() {
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  // PWA share target: a load texted/emailed to the dispatcher can be shared
+  // straight into Dispatch; it lands in Add Load paste for review, never auto-posted.
+  const sharedText = [searchParams.get('sharedTitle'), searchParams.get('sharedText'), searchParams.get('sharedUrl')].filter(Boolean).join('\n');
   const access = useViewMode();
   const acting = useActingContext();
   const { isLoading, error, recruiterHubAllowed, setViewMode } = access;
@@ -69,7 +73,7 @@ export default function DispatchDashboard() {
   let content: React.ReactNode;
   if (access.isLoading || acting.isLoadingManagedDrivers) content = <BrandedLoading label="Loading Dispatch workspace" />;
   else if (access.error || acting.isActingAsAssistant) content = <div role="alert" className="premium-card space-y-2 p-5"><h1 className="text-xl font-bold">Dispatch access required</h1><p className="text-sm text-muted-foreground">Dispatch is available in your own authorized company workspace.</p></div>;
-  else if (access.recruiterAccessKind === 'capability' && access.recruiterCapabilityStatus === 'active' && access.recruiterOperationsAllowed) content = <OwnerDispatch key={user?.id} />;
+  else if (access.recruiterAccessKind === 'capability' && access.recruiterCapabilityStatus === 'active' && access.recruiterOperationsAllowed) content = <OwnerDispatch key={user?.id} sharedText={sharedText} />;
   else if (access.recruiterCapabilityStatus !== null) content = <div role="alert" className="premium-card space-y-2 p-5"><h1 className="text-xl font-bold">Active company access required</h1><p className="text-sm text-muted-foreground">Check your workspace setup, then return to Dispatch.</p></div>;
   else if (access.staffLoading) content = <p role="status" className="premium-card p-5 text-sm text-muted-foreground">Checking team access…</p>;
   else if (access.staffWorkspaceError) content = <div role="alert" className="premium-card space-y-2 p-5"><h1 className="text-xl font-bold">Team access not verified</h1><p className="text-sm text-muted-foreground">Team access could not be verified. Try again from your workspace.</p></div>;
@@ -87,7 +91,7 @@ export default function DispatchDashboard() {
     const workspace = access.selectedStaffWorkspace;
     content = (
       <>
-        <ScopedDispatch key={workspace.membershipId} recruiterId={workspace.recruiterId} companyName={workspace.companyName} owner={false} />
+        <ScopedDispatch key={workspace.membershipId} recruiterId={workspace.recruiterId} companyName={workspace.companyName} owner={false} sharedText={sharedText} />
         {access.staffWorkspaces.length > 1 && <Button variant="outline" className="mt-4 min-h-12" onClick={access.clearStaffWorkspaceSelection}>Change company workspace</Button>}
       </>
     );

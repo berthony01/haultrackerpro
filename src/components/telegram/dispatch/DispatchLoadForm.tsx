@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AlertCircle, CheckCircle2, ClipboardPaste, FileCheck2, X } from 'lucide-react';
+import { AlertCircle, Camera, CheckCircle2, ClipboardPaste, FileCheck2, Loader2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,7 +11,7 @@ function FormSection({ step, title, description, children }: { step: number; tit
   return <fieldset className="dispatch-form-section"><legend><span className="dispatch-step">{step}</span>{title}</legend>{description && <p className="dispatch-caption mb-4">{description}</p>}<div className="space-y-4">{children}</div></fieldset>;
 }
 
-export function DispatchLoadForm({ drivers, enabled, save, close, initialRelationshipId, preselectNote }: { drivers: DispatchDriver[]; enabled: boolean; save: (key: string, payload: Record<string, unknown>) => Promise<void>; close: () => void; initialRelationshipId?: string | null; preselectNote?: string | null }) {
+export function DispatchLoadForm({ drivers, enabled, save, close, initialRelationshipId, preselectNote, initialSource = '' }: { drivers: DispatchDriver[]; enabled: boolean; save: (key: string, payload: Record<string, unknown>) => Promise<void>; close: () => void; initialRelationshipId?: string | null; preselectNote?: string | null; initialSource?: string }) {
   const [form, setForm] = useState(() => {
     const initial = emptyDispatchForm();
     // Preselect only a currently connected driver; the dispatcher can always
@@ -21,7 +21,25 @@ export function DispatchLoadForm({ drivers, enabled, save, close, initialRelatio
     }
     return initial;
   });
-  const [source, setSource] = useState('');
+  const [source, setSource] = useState(initialSource);
+  const [ocrBusy, setOcrBusy] = useState(false);
+  // Screenshot / rate-con intake: free on-device OCR (tesseract), then the
+  // same deterministic parser as paste. Review before save, never auto-post.
+  async function scanScreenshot(file: File) {
+    setOcrBusy(true); setError(null);
+    try {
+      const { createWorker } = await import('tesseract.js');
+      const worker = await createWorker('eng');
+      const { data } = await worker.recognize(file);
+      await worker.terminate();
+      const text = (data.text ?? '').trim();
+      if (!text) { setError('No readable text in that screenshot. Paste the load details instead.'); return; }
+      setSource(text);
+      const result = parseDispatchForm(text, form);
+      setForm(result.form); setWarnings(result.warnings); setReview(false);
+    } catch { setError('Screenshot scan failed. Paste the load details instead.'); }
+    finally { setOcrBusy(false); }
+  }
   const [warnings, setWarnings] = useState<string[]>([]);
   const [review, setReview] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -45,8 +63,13 @@ export function DispatchLoadForm({ drivers, enabled, save, close, initialRelatio
   }
   const field = (key: keyof DispatchForm, label: string, type = 'text', required = false, hint?: string) => <div className="min-w-0 space-y-2" key={key}><Label className="dispatch-label" htmlFor={`dispatch-${key}`}>{label}</Label><Input className="dispatch-field" id={`dispatch-${key}`} type={type} value={form[key]} aria-required={required || undefined} aria-describedby={hint ? `dispatch-${key}-hint` : undefined} onChange={e => set(key, e.target.value)} disabled={busy} {...(type === 'number' ? { min: 0, step: 'any', inputMode: 'decimal' as const } : {})} />{hint && <p id={`dispatch-${key}-hint`} className="dispatch-caption">{hint}</p>}</div>;
   return <section aria-label="Add dispatch load" className="dispatch-load-form dispatch-surface space-y-5">
-    <div><p className="dispatch-eyebrow">New assignment</p><h2 className="mt-1 text-2xl font-bold">Add a load</h2><p className="mt-2 text-sm text-muted-foreground">Paste your dispatch details or enter them below. Check everything before saving.</p></div>
-    <div className="dispatch-paste-panel space-y-3"><Label className="dispatch-label flex items-center gap-2" htmlFor="dispatch-source"><ClipboardPaste className="h-4 w-4" aria-hidden="true" />Paste dispatch details</Label><Textarea className="dispatch-field min-h-28" id="dispatch-source" rows={4} placeholder="Paste the load reference, pickup, delivery, miles and agreed pay…" value={source} onChange={e => setSource(e.target.value)} disabled={busy} /><Button className="dispatch-secondary w-full" variant="outline" disabled={!source.trim() || busy} onClick={() => { const result = parseDispatchForm(source, form); setForm(result.form); setWarnings(result.warnings); setReview(false); setError(null); }}>Extract for review</Button><p className="dispatch-caption">Extraction fills what it can identify. You can correct every field.</p></div>
+    <div><p className="dispatch-eyebrow">New assignment</p><h2 className="mt-1 text-2xl font-bold">Add a load</h2><p className="mt-2 text-sm text-muted-foreground">Paste a text or email, scan a screenshot or rate con, or enter details below. Check everything before saving.</p></div>
+    <div className="dispatch-paste-panel space-y-3"><Label className="dispatch-label flex items-center gap-2" htmlFor="dispatch-source"><ClipboardPaste className="h-4 w-4" aria-hidden="true" />Paste dispatch details</Label><Textarea className="dispatch-field min-h-28" id="dispatch-source" rows={4} placeholder="Paste the load reference, pickup, delivery, miles and agreed pay…" value={source} onChange={e => setSource(e.target.value)} disabled={busy} /><Button className="dispatch-secondary w-full" variant="outline" disabled={!source.trim() || busy} onClick={() => { const result = parseDispatchForm(source, form); setForm(result.form); setWarnings(result.warnings); setReview(false); setError(null); }}>Extract for review</Button><p className="dispatch-caption">Extraction fills what it can identify. You can correct every field.</p>
+    <label className="dispatch-secondary flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border px-4 text-sm font-semibold">
+      {ocrBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+      {ocrBusy ? 'Reading screenshot…' : 'Scan screenshot / rate con'}
+      <input type="file" accept="image/*" className="sr-only" disabled={busy || ocrBusy} aria-label="Scan screenshot or rate confirmation" onChange={e => { const f = e.target.files?.[0]; if (f) void scanScreenshot(f); e.target.value = ''; }} />
+    </label></div>
     {warnings.length > 0 && <div className="dispatch-review-warnings"><p className="flex items-center gap-2 font-semibold"><AlertCircle className="h-4 w-4 shrink-0" />Check the extracted details</p><ul className="mt-2 list-disc space-y-2 pl-5 text-sm">{warnings.map((warning, i) => <li key={i}>{warning}</li>)}</ul></div>}
     <FormSection step={1} title="Driver & reference" description="Choose the connected driver who will receive this load.">
       <div className="space-y-2"><Label className="dispatch-label" htmlFor="dispatch-driver">Connected driver</Label><Select value={form.relationship_id || 'none'} onValueChange={v => set('relationship_id', v === 'none' ? '' : v)} disabled={busy}><SelectTrigger className="dispatch-field" id="dispatch-driver" aria-required="true"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Select driver</SelectItem>{drivers.map(d => <SelectItem value={d.relationship_id} key={d.relationship_id}>{d.display_name}</SelectItem>)}</SelectContent></Select>{preselectNote && form.relationship_id === initialRelationshipId && <p className="dispatch-caption">{preselectNote}</p>}</div>
