@@ -5271,6 +5271,105 @@ export type Database = {
           },
         ]
       }
+      telegram_drop_load_proposals: {
+        Row: {
+          binding_id: string
+          carrier_driver_relationship_id: string
+          created_at: string
+          created_load_id: string | null
+          decided_at: string | null
+          decided_by_telegram_user_id: number | null
+          decided_by_user_id: string | null
+          decision_update_id: number | null
+          expires_at: string
+          explicit_command: boolean
+          id: string
+          load_reference: string | null
+          parsed: NonNullable<Json>
+          recruiter_id: string
+          source_message_id: number | null
+          source_payload_hash: string
+          source_update_id: number
+          status: string
+          submitted_by_telegram_user_id: number
+          telegram_chat_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          binding_id: string
+          carrier_driver_relationship_id: string
+          created_at?: string
+          created_load_id?: string | null
+          decided_at?: string | null
+          decided_by_telegram_user_id?: number | null
+          decided_by_user_id?: string | null
+          decision_update_id?: number | null
+          expires_at?: string
+          explicit_command?: boolean
+          id?: string
+          load_reference?: string | null
+          parsed?: NonNullable<Json>
+          recruiter_id: string
+          source_message_id?: number | null
+          source_payload_hash: string
+          source_update_id: number
+          status?: string
+          submitted_by_telegram_user_id: number
+          telegram_chat_id: number
+        }
+        Update: {
+          binding_id?: string
+          carrier_driver_relationship_id?: string
+          created_at?: string
+          created_load_id?: string | null
+          decided_at?: string | null
+          decided_by_telegram_user_id?: number | null
+          decided_by_user_id?: string | null
+          decision_update_id?: number | null
+          expires_at?: string
+          explicit_command?: boolean
+          id?: string
+          load_reference?: string | null
+          parsed?: NonNullable<Json>
+          recruiter_id?: string
+          source_message_id?: number | null
+          source_payload_hash?: string
+          source_update_id?: number
+          status?: string
+          submitted_by_telegram_user_id?: number
+          telegram_chat_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "telegram_drop_load_proposals_binding_id_fkey"
+            columns: ["binding_id"]
+            isOneToOne: false
+            referencedRelation: "telegram_chat_bindings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "telegram_drop_load_proposals_carrier_driver_relationship_i_fkey"
+            columns: ["carrier_driver_relationship_id"]
+            isOneToOne: false
+            referencedRelation: "carrier_driver_relationships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "telegram_drop_load_proposals_created_load_id_fkey"
+            columns: ["created_load_id"]
+            isOneToOne: false
+            referencedRelation: "loads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "telegram_drop_load_proposals_recruiter_id_fkey"
+            columns: ["recruiter_id"]
+            isOneToOne: false
+            referencedRelation: "recruiter_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       telegram_link_tokens: {
         Row: {
           consumed_at: string | null
@@ -9242,6 +9341,45 @@ export type Database = {
         }
         Returns: {
           is_new: boolean
+          result_code: string
+        }[]
+      }
+      telegram_process_drop_load_action: {
+        Args: {
+          _action: string
+          _chat_type: string
+          _lease_token: string
+          _payload_hash: string
+          _proposal_id: string
+          _telegram_chat_id: number
+          _telegram_user_id: number
+          _update_id: number
+        }
+        Returns: {
+          is_new: boolean
+          load_id: string
+          load_reference: string
+          result_code: string
+        }[]
+      }
+      telegram_process_drop_load_update: {
+        Args: {
+          _chat_type: string
+          _explicit_command: boolean
+          _lease_token: string
+          _message_id: number
+          _parsed: Json
+          _payload_hash: string
+          _telegram_chat_id: number
+          _telegram_user_id: number
+          _update_id: number
+        }
+        Returns: {
+          driver_name: string
+          expires_at: string
+          is_new: boolean
+          parsed: Json
+          proposal_id: string
           result_code: string
         }[]
       }
