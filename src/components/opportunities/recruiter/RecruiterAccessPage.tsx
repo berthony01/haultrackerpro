@@ -49,6 +49,7 @@ import { RecruiterTeamPanel } from '@/components/recruiter/RecruiterTeamPanel';
 // Phase CF-1B — owner Conversation Inbox, mounted on demand only.
 import { useNavigate } from 'react-router-dom';
 import RecruiterJobSearchCards from '@/components/jobSearch/RecruiterJobSearchCards';
+import { OnboardingChecklistCard } from '@/components/OnboardingChecklistCard';
 
 
 // Phase 1F-A.2.2: presentation state derived from the canonical eligibility
@@ -249,56 +250,54 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
         </p>
       </div>
 
-      {/* Hero command card */}
-      <Card className="overflow-hidden border-border/60 bg-gradient-to-br from-card via-card to-primary/10 shadow-primary">
-        <div className="grid lg:grid-cols-[1.4fr_1fr] gap-0">
-          {/* Left: copy + features */}
-          <div className="p-6 sm:p-8 space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-primary">
-              <Sparkles className="h-3.5 w-3.5" /> Recruiter Command Center
-            </div>
-            <div>
-              <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground leading-tight">
-                Find reliable drivers. <span className="text-primary">Faster.</span>
+      {/* Fix Batch 2: task-first recruiter home. Drivers waiting on a
+          response and the hiring pipeline come before tools, billing, and
+          any marketing copy. No hero stands between a recruiter and work. */}
+      <section aria-label="Hiring pipeline and response" data-testid="recruiter-pipeline-first" className="space-y-4">
+        <Card className="p-5 border-primary/30">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-lg font-black text-foreground">
+                {snapshot.newReq > 0
+                  ? `${snapshot.newReq} driver${snapshot.newReq === 1 ? '' : 's'} waiting for your response`
+                  : 'No drivers waiting for a response'}
               </h2>
-              <p className="mt-3 text-sm sm:text-base text-muted-foreground max-w-xl">
-                HaulTrackerPro helps recruiters post structured opportunities,
-                review qualified drivers, and manage your hiring pipeline with clarity and control.
+              <p className="text-sm text-muted-foreground">
+                Response rate {snapshot.responseRate}% across {snapshot.totalApps} driver request{snapshot.totalApps === 1 ? '' : 's'}.
+                {snapshot.totalApps === 0 ? ' Post an opportunity and driver requests will land here first.' : ''}
               </p>
             </div>
-            <div className="grid sm:grid-cols-3 gap-3">
-              <HeroFeature icon={Briefcase} title="Post Opportunities" body="Create structured opportunities in minutes." />
-              <HeroFeature icon={Users} title="Review Drivers" body="See Opportunity Preferences, match scores, and request activity." />
-              <HeroFeature icon={ShieldCheck} title="Hire with Confidence" body="Manage applications through a structured hiring pipeline." />
+            <div className="flex flex-wrap items-center gap-2">
+              <RecruiterTrustStatus profile={profile} intentRecruiter={!!intentRecruiter} />
+              <Button className="min-h-11" onClick={onApplications} disabled={!canPost}>
+                Review driver requests <ArrowRight className="h-4 w-4" />
+              </Button>
             </div>
           </div>
-
-          {/* Right: snapshot */}
-          <div className="relative p-6 sm:p-8 bg-gradient-to-br from-background/40 via-background/20 to-primary/10 border-t lg:border-t-0 lg:border-l border-border/60">
-            <div className="absolute top-4 right-4 opacity-10 pointer-events-none">
-              <Truck className="h-32 w-32 text-primary" strokeWidth={1} />
-            </div>
-            <div className="relative space-y-4">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <h3 className="text-sm font-bold text-foreground">Recruiting Snapshot</h3>
-                <RecruiterTrustStatus profile={profile} intentRecruiter={!!intentRecruiter} />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <SnapshotStat label="Active Opportunities" value={snapshot.activeOpps} loading={oppsLoading} />
-                <SnapshotStat label="New Driver Requests" value={snapshot.newReq} loading={isLoadingRecruiter} />
-                <SnapshotStat label="Drivers Contacted" value={snapshot.contacted} loading={isLoadingRecruiter} />
-                <SnapshotStat label="Interviews Scheduled" value={snapshot.interviews} loading={isLoadingRecruiter} />
-                <SnapshotStat label="Drivers Hired" value={snapshot.hired} loading={isLoadingRecruiter} />
-                <SnapshotStat label="Response Rate" value={`${snapshot.responseRate}%`} loading={isLoadingRecruiter} />
-              </div>
-              <p className="text-[10px] text-muted-foreground leading-relaxed pt-1">
-                Driver interest and hiring outcomes are not guaranteed.
-              </p>
-            </div>
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+            <SnapshotStat label="New Driver Requests" value={snapshot.newReq} loading={isLoadingRecruiter} />
+            <SnapshotStat label="Drivers Contacted" value={snapshot.contacted} loading={isLoadingRecruiter} />
+            <SnapshotStat label="Interviews Scheduled" value={snapshot.interviews} loading={isLoadingRecruiter} />
+            <SnapshotStat label="Drivers Hired" value={snapshot.hired} loading={isLoadingRecruiter} />
+            <SnapshotStat label="Active Opportunities" value={snapshot.activeOpps} loading={oppsLoading} />
+            <SnapshotStat label="Response Rate" value={`${snapshot.responseRate}%`} loading={isLoadingRecruiter} />
           </div>
-        </div>
-      </Card>
+          <p className="mt-2 text-[10px] text-muted-foreground">
+            Driver interest and hiring outcomes are not guaranteed.
+          </p>
+        </Card>
+        <PipelineSummary pipeline={pipeline} onApplications={onApplications} />
+        <OnboardingChecklistCard
+          title="Recruiter setup checklist"
+          testId="recruiter-onboarding-checklist"
+          items={[
+            { key: 'profile', label: 'Complete your recruiter profile', done: state === 'active_billing' || state === 'active_no_billing', actionLabel: 'Finish profile', onAction: onOpenOnboarding },
+            { key: 'post', label: 'Post your first opportunity', done: opportunities.length > 0, actionLabel: 'Post an opportunity', onAction: handlePost },
+            { key: 'respond', label: 'Respond to your first driver request', done: snapshot.totalApps > 0 && snapshot.newReq < snapshot.totalApps, actionLabel: 'Review requests', onAction: onApplications },
+            { key: 'dispatch', label: 'Connect a driver for dispatch, only if you assign loads', done: false, optional: true, actionLabel: 'Open dispatch', onAction: () => navigate('/dispatch') },
+          ]}
+        />
+      </section>
 
       {/* State-specific status bar */}
       <StateCard
@@ -400,7 +399,6 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
               canPost={canPost}
             />
 
-            {snapshot.totalApps > 0 && <PipelineSummary pipeline={pipeline} onApplications={onApplications} />}
           </div>
 
           {/* Right column */}
@@ -447,18 +445,6 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
 }
 
 /* ---------------- subcomponents ---------------- */
-
-function HeroFeature({ icon: Icon, title, body }: { icon: typeof Briefcase; title: string; body: string }) {
-  return (
-    <div className="rounded-xl border border-border/50 bg-background/30 p-3">
-      <div className="rounded-lg bg-primary/15 p-1.5 w-fit mb-2">
-        <Icon className="h-4 w-4 text-primary" />
-      </div>
-      <p className="text-sm font-bold text-foreground mb-0.5">{title}</p>
-      <p className="text-xs text-muted-foreground leading-snug">{body}</p>
-    </div>
-  );
-}
 
 function SnapshotStat({ label, value, loading }: { label: string; value: number | string; loading?: boolean }) {
   return (

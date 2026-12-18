@@ -1,0 +1,277 @@
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { AlertTriangle, Check, RefreshCw, ShieldCheck, Truck, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { AppShell } from '@/components/layout/AppShell';
+import { BrandedLoading } from '@/components/layout/BrandedLoading';
+import SEOHead from '@/components/SEOHead';
+import { OnboardingChecklistCard } from '@/components/OnboardingChecklistCard';
+import { useAuth } from '@/hooks/useAuth';
+import { useViewMode } from '@/hooks/useViewMode';
+import { useRecruiterProfile } from '@/hooks/opportunities/useRecruiterProfile';
+import { dispatchRpc, useDispatchWorkspace } from '@/hooks/useDispatchWorkspace';
+import { localDispatchDate, validDeliveryDate, type DispatchLoad } from '@/lib/dispatchWorkspace';
+
+/**
+ * Fix Batch 2: safety home. The safety preset (view + status + alerts, no
+ * dispatch, no pay) finally has its own route instead of living only as a
+ * permission map inside the carrier shell. This page never renders pay,
+ * settlements, or rates, even though the shared dispatch read returns them
+ * for dispatcher roles: safety fields are picked explicitly below.
+ */
+function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; companyName: string }) {
+  const query = useMemo(
+    () => ({ relationship: '', bucket: 'active' as const, status: '', offset: 0, date: localDispatchDate(), driverOffset: 0 }),
+    [],
+  );
+  const workspace = useDispatchWorkspace(recruiterId, query);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [deliveryDates, setDeliveryDates] = useState<Record<string, string>>({});
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const loads = workspace.page?.loads ?? [];
+  const today = localDispatchDate();
+  const awaitingAccept = loads.filter((l) => l.driver_response_status === 'pending');
+  const pastPickup = loads.filter((l) => l.status === 'pending' && l.load_date < today);
+  const alerts = [
+    ...awaitingAccept.map((l) => ({ load: l, reason: 'Driver has not accepted yet' })),
+    ...pastPickup
+      .filter((l) => l.driver_response_status !== 'pending')
+      .map((l) => ({ load: l, reason: 'Pickup date passed and load is still pending' })),
+  ];
+
+  async function updateStatus(load: DispatchLoad, status: 'completed' | 'cancelled') {
+    if (!workspace.verified || !workspace.permissions.status || busyId) return;
+    const delivery = deliveryDates[load.id] ?? today;
+    if (status === 'completed' && !validDeliveryDate(delivery, load.load_date)) {
+      setFeedback('Enter the actual delivery date, no earlier than pickup and not in the future.');
+      return;
+    }
+    setBusyId(load.id);
+    setFeedback(null);
+    const result = await dispatchRpc('dispatch_mini_status', {
+      _recruiter_id: recruiterId,
+      _relationship_id: load.relationship_id,
+      _load_id: load.id,
+      _expected_status: load.status,
+      _new_status: status,
+      _actual_delivery_date: status === 'completed' ? delivery : null,
+      _local_today: today,
+      _idempotency_key: `safety-${load.id}-${status}-${delivery}`,
+    });
+    setBusyId(null);
+    if (result.error || !(result.data as { id?: string } | null)?.id) {
+      setFeedback('Status was not confirmed. Refresh and try again; no success is assumed.');
+    } else {
+      setFeedback(status === 'completed' ? 'Delivery confirmed.' : 'Cancellation confirmed.');
+    }
+    void workspace.refresh(true);
+  }
+
+  if (workspace.loading && !workspace.page) return <BrandedLoading label="Loading safety workspace" />;
+  if (workspace.error) {
+    return (
+      <div role="alert" className="premium-card space-y-3 p-5">
+        <h1 className="text-xl font-bold">Safety workspace unavailable</h1>
+        <p className="text-sm text-muted-foreground">{workspace.error}</p>
+        <Button variant="outline" className="min-h-11" onClick={() => void workspace.refresh()}>Try again</Button>
+      </div>
+    );
+  }
+  if (!workspace.permissions.view) {
+    return (
+      <div role="alert" className="premium-card space-y-2 p-5">
+        <h1 className="text-xl font-bold">Safety access required</h1>
+        <p className="text-sm text-muted-foreground">
+          Your company owner controls safety access: view loads, update status, and get alerts.
+          Safety access never includes dispatching loads or editing pay.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5" data-testid="safety-home">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold nav-active-label">Safety workspace</p>
+          <h1 className="break-words text-2xl font-black">{companyName}</h1>
+          <p className="mt-1 max-w-xl text-sm text-muted-foreground">
+            Watch active loads, follow up on alerts, and update status. Pay and settlements
+            are not shown here and cannot be edited from safety access.
+          </p>
+        </div>
+        <Button variant="outline" className="min-h-11" onClick={() => void workspace.refresh()} disabled={workspace.loading}>
+          <RefreshCw className={`h-4 w-4 ${workspace.loading ? 'animate-spin motion-reduce:animate-none' : ''}`} /> Refresh
+        </Button>
+      </header>
+
+      {feedback && <p role="status" className="premium-card p-4 text-sm font-semibold">{feedback}</p>}
+
+      <section aria-label="Safety alerts" className="premium-card space-y-3 p-5">
+        <h2 className="flex items-center gap-2 text-lg font-bold">
+          <AlertTriangle className="h-5 w-5 text-primary" /> Alerts needing follow-up ({alerts.length})
+        </h2>
+        {alerts.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            No alerts right now. Loads waiting on driver acceptance, or past pickup and still
+            pending, will show here first. Private Telegram safety alerts follow your
+            notification preferences.
+          </p>
+        ) : (
+          alerts.map(({ load, reason }) => (
+            <div key={`${load.id}-${reason}`} className="rounded-xl border border-border/60 p-3">
+              <p className="text-sm font-bold">{load.load_reference || 'Reference not supplied'} · {load.display_name}</p>
+              <p className="text-sm text-muted-foreground">{reason}. {load.pickup_location} to {load.dropoff_location}.</p>
+            </div>
+          ))
+        )}
+      </section>
+
+      <OnboardingChecklistCard
+        title="Safety setup checklist"
+        testId="safety-onboarding-checklist"
+        items={[
+          { key: 'access', label: 'Safety access is active for this company', done: workspace.permissions.view },
+          { key: 'status', label: 'You can update load status', done: workspace.permissions.status },
+          { key: 'loads', label: 'Active loads are visible below', done: loads.length > 0 },
+          { key: 'alerts', label: 'Check your notification preferences for load alerts', done: false, optional: true },
+        ]}
+      />
+
+      <section aria-label="Active loads" className="space-y-3">
+        <h2 className="text-lg font-bold">Active loads ({workspace.page?.total ?? loads.length})</h2>
+        {loads.length === 0 ? (
+          <div className="premium-card p-6 text-center">
+            <Truck className="mx-auto mb-3 h-7 w-7 text-muted-foreground" />
+            <p className="font-semibold">No active loads right now.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              When dispatch assigns a load to a connected driver, it appears here with its status.
+            </p>
+          </div>
+        ) : (
+          loads.map((load) => (
+            <article key={load.id} className="premium-card space-y-3 p-4">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Load reference</p>
+                  <h3 className="break-words text-lg font-bold">{load.load_reference || 'Reference not supplied'}</h3>
+                  <p className="text-sm font-medium">{load.display_name}</p>
+                </div>
+                <span className="rounded-full border border-border/60 px-2.5 py-1 text-xs font-bold capitalize">
+                  {load.status.replace('_', ' ')}
+                </span>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Pickup {load.pickup_location} on {load.load_date}. Delivery {load.dropoff_location}
+                {load.dropoff_date ? `, scheduled ${load.dropoff_date}` : ''}.
+              </p>
+              {load.driver_response_status && (
+                <p className="text-xs font-semibold">
+                  Driver response: {load.driver_response_status === 'pending' ? 'Awaiting accept' : load.driver_response_status}
+                </p>
+              )}
+              {workspace.permissions.status && ['pending', 'en_route'].includes(load.status) && (
+                <div className="space-y-2">
+                  <div className="space-y-1">
+                    <Label htmlFor={`safety-delivery-${load.id}`}>Actual delivery date</Label>
+                    <Input
+                      id={`safety-delivery-${load.id}`}
+                      type="date"
+                      min={load.load_date}
+                      max={today}
+                      value={deliveryDates[load.id] ?? today}
+                      onChange={(e) => setDeliveryDates((d) => ({ ...d, [load.id]: e.target.value }))}
+                    />
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button className="min-h-11 flex-1" disabled={busyId === load.id} onClick={() => void updateStatus(load, 'completed')}>
+                      <Check className="h-4 w-4" /> Mark delivered
+                    </Button>
+                    <Button variant="outline" className="min-h-11 flex-1" disabled={busyId === load.id} onClick={() => void updateStatus(load, 'cancelled')}>
+                      <X className="h-4 w-4" /> Cancel load
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </article>
+          ))
+        )}
+      </section>
+    </div>
+  );
+}
+
+function OwnerSafety() {
+  const { profile, isLoading } = useRecruiterProfile();
+  if (isLoading) return <BrandedLoading label="Loading company" />;
+  if (!profile?.id) {
+    return (
+      <div role="alert" className="premium-card space-y-2 p-5">
+        <h1 className="text-xl font-bold">Company workspace not verified</h1>
+        <p className="text-sm text-muted-foreground">Return to your workspace and check your recruiter setup.</p>
+      </div>
+    );
+  }
+  return <SafetyWorkspace key={profile.id} recruiterId={profile.id} companyName={profile.company_name ?? 'Your company'} />;
+}
+
+export default function SafetyDashboard() {
+  const { user } = useAuth();
+  const access = useViewMode();
+  let content: React.ReactNode;
+  if (access.isLoading) content = <BrandedLoading label="Loading safety workspace" />;
+  else if (access.recruiterAccessKind === 'capability' && access.recruiterCapabilityStatus === 'active' && access.recruiterOperationsAllowed) {
+    content = <OwnerSafety key={user?.id} />;
+  } else if (access.staffLoading) content = <BrandedLoading label="Checking team access" />;
+  else if (access.staffSelectionRequired) {
+    content = (
+      <div className="space-y-3">
+        <h1 className="text-2xl font-bold">Choose your safety workspace</h1>
+        {access.staffWorkspaces.map((workspace) => (
+          <Button key={workspace.membershipId} variant="outline" className="min-h-11 w-full whitespace-normal" onClick={() => access.selectStaffWorkspace(workspace.recruiterId)}>
+            {workspace.companyName}
+          </Button>
+        ))}
+      </div>
+    );
+  } else if (access.recruiterAccessKind === 'staff' && access.selectedStaffWorkspace) {
+    const workspace = access.selectedStaffWorkspace;
+    content = (
+      <>
+        <SafetyWorkspace key={workspace.membershipId} recruiterId={workspace.recruiterId} companyName={workspace.companyName} />
+        {access.staffWorkspaces.length > 1 && (
+          <Button variant="outline" className="mt-4 min-h-11" onClick={access.clearStaffWorkspaceSelection}>
+            Change company workspace
+          </Button>
+        )}
+      </>
+    );
+  } else {
+    content = (
+      <div className="premium-card space-y-2 p-5">
+        <h1 className="flex items-center gap-2 text-xl font-bold">
+          <ShieldCheck className="h-5 w-5 text-primary" /> No safety workspace connected
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Ask your company owner to invite you as a team member with the Safety preset:
+          view loads, update status, and get alerts. Safety access never includes
+          dispatching loads or editing pay or settlements.
+        </p>
+      </div>
+    );
+  }
+  return (
+    <AppShell>
+      <main className="mx-auto w-full min-w-0 max-w-5xl space-y-6 px-4 py-6">
+        <SEOHead title="Safety | HaulTrackerPro" description="Your company safety workspace." path="/safety" noindex />
+        <Button asChild variant="outline" className="min-h-11">
+          <Link to="/start">Back to workspaces</Link>
+        </Button>
+        {content}
+      </main>
+    </AppShell>
+  );
+}

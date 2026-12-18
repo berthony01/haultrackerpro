@@ -6,7 +6,7 @@ import { useNotificationPreferences, type NotificationPreferences } from '@/hook
 
 const DEFAULTS: Pick<
   NotificationPreferences,
-  'in_app_enabled' | 'email_enabled' | 'application_events' | 'contact_request_events' | 'contract_events' | 'recruiter_status_events' | 'assistant_events' | 'agency_events' | 'conversation_events' | 'telegram_enabled'
+  'in_app_enabled' | 'email_enabled' | 'application_events' | 'contact_request_events' | 'contract_events' | 'recruiter_status_events' | 'assistant_events' | 'agency_events' | 'conversation_events' | 'telegram_enabled' | 'load_events' | 'settlement_events' | 'job_match_events'
 > = {
   in_app_enabled: true,
   email_enabled: true,
@@ -18,6 +18,9 @@ const DEFAULTS: Pick<
   agency_events: true,
   conversation_events: true,
   telegram_enabled: true,
+  load_events: true,
+  settlement_events: true,
+  job_match_events: true,
 };
 
 export function NotificationPreferencesPanel() {
@@ -83,11 +86,35 @@ export function NotificationPreferencesPanel() {
         />
         <Row
           id="np-telegram"
-          label="Telegram conversation alerts"
-          description="Private bot alert when a conversation message arrives. No message text is sent to Telegram for drivers."
+          label="Telegram alerts"
+          description="Private bot alerts for conversation messages and load updates. No message text or pay is sent to Telegram."
           checked={p.telegram_enabled}
           onChange={(v) => upsert.mutate({ telegram_enabled: v })}
           disabled={!p.conversation_events}
+        />
+        <Row
+          id="np-loads"
+          label="Load and dispatch alerts"
+          description="A load was assigned to you, or its status changed. Turning this off also stops private Telegram load alerts."
+          checked={p.load_events}
+          onChange={(v) => upsert.mutate({ load_events: v })}
+          disabled={!p.in_app_enabled}
+        />
+        <Row
+          id="np-settlements"
+          label="Settlements"
+          description="Settlement statements issued or updated for you."
+          checked={p.settlement_events}
+          onChange={(v) => upsert.mutate({ settlement_events: v })}
+          disabled={!p.in_app_enabled}
+        />
+        <Row
+          id="np-job-matches"
+          label="Job matches"
+          description="Opportunities that match your preferences, and saved jobs about to expire."
+          checked={p.job_match_events}
+          onChange={(v) => upsert.mutate({ job_match_events: v })}
+          disabled={!p.in_app_enabled}
         />
         <Row
           id="np-applications"

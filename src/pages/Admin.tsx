@@ -599,32 +599,72 @@ export default function Admin() {
         role={role}
         email={user?.email}
         mobileNav={
-          <Tabs value={tab} onValueChange={setTab}>
-            <TabsList className="w-full flex flex-wrap h-auto justify-start gap-1 bg-white/[0.04] border border-white/10">
-              <TabsTrigger value="overview"><BarChart3 className="h-4 w-4 mr-1" />Overview</TabsTrigger>
-              <TabsTrigger value="activation"><TrendingUp className="h-4 w-4 mr-1" />Activation</TabsTrigger>
-              <TabsTrigger value="users"><Users className="h-4 w-4 mr-1" />Users</TabsTrigger>
-              <TabsTrigger value="drivers"><Trophy className="h-4 w-4 mr-1" />Drivers</TabsTrigger>
-              <TabsTrigger value="leads"><Gift className="h-4 w-4 mr-1" />Starter Kit</TabsTrigger>
-              <TabsTrigger value="opportunities"><Briefcase className="h-4 w-4 mr-1" />Opportunities</TabsTrigger>
-              <TabsTrigger value="applications"><Inbox className="h-4 w-4 mr-1" />Applications</TabsTrigger>
-              <TabsTrigger value="recruiters"><Building2 className="h-4 w-4 mr-1" />Recruiters</TabsTrigger>
-              <TabsTrigger value="recruiter-leaderboard"><Trophy className="h-4 w-4 mr-1" />Recruiter Activity</TabsTrigger>
-              <TabsTrigger value="referrals"><Share2 className="h-4 w-4 mr-1" />Referral Oversight</TabsTrigger>
-              <TabsTrigger value="contracts"><Shield className="h-4 w-4 mr-1" />Contracts</TabsTrigger>
-              <TabsTrigger value="admins"><Shield className="h-4 w-4 mr-1" />Admins</TabsTrigger>
-              <TabsTrigger value="billing"><CreditCard className="h-4 w-4 mr-1" />Billing</TabsTrigger>
-              <TabsTrigger value="feedback"><MessageSquare className="h-4 w-4 mr-1" />Feedback</TabsTrigger>
-              <TabsTrigger value="moderation"><Shield className="h-4 w-4 mr-1" />Moderation</TabsTrigger>
-              <TabsTrigger value="emails"><Mail className="h-4 w-4 mr-1" />Emails</TabsTrigger>
-              <TabsTrigger value="audit-logs"><ScrollText className="h-4 w-4 mr-1" />Audit Logs</TabsTrigger>
-            </TabsList>
-          </Tabs>
+          <div className="space-y-2" data-testid="admin-mobile-nav">
+            {/* Fix Batch 2: health and the daily queues first on mobile.
+                Every other tool stays one tap away in the picker. */}
+            <div className="flex flex-wrap gap-1">
+              {[
+                { value: 'overview', label: 'Health' },
+                { value: 'moderation', label: 'Moderation' },
+                { value: 'feedback', label: 'Feedback' },
+                { value: 'applications', label: 'Applications' },
+                { value: 'users', label: 'Users' },
+                { value: 'billing', label: 'Billing' },
+              ].map((t) => (
+                <Button
+                  key={t.value}
+                  size="sm"
+                  variant={tab === t.value ? 'default' : 'outline'}
+                  className="min-h-11"
+                  onClick={() => setTab(t.value)}
+                >
+                  {t.label}
+                </Button>
+              ))}
+            </div>
+            <label className="block text-xs font-semibold text-muted-foreground">
+              All admin tools
+              <select
+                aria-label="All admin tools"
+                className="mt-1 min-h-11 w-full rounded-md border border-border bg-background px-2 text-sm text-foreground"
+                value={tab}
+                onChange={(e) => setTab(e.target.value)}
+              >
+                <optgroup label="Health">
+                  <option value="overview">Health</option>
+                  <option value="activation">Activation</option>
+                  <option value="moderation">Moderation</option>
+                  <option value="feedback">Feedback</option>
+                </optgroup>
+                <optgroup label="People">
+                  <option value="users">Users</option>
+                  <option value="drivers">Drivers</option>
+                  <option value="leads">Starter Kit</option>
+                  <option value="admins">Admins</option>
+                </optgroup>
+                <optgroup label="Hiring">
+                  <option value="opportunities">Opportunities</option>
+                  <option value="applications">Applications</option>
+                  <option value="recruiters">Recruiters</option>
+                  <option value="recruiter-leaderboard">Recruiter Activity</option>
+                  <option value="referrals">Referral Oversight</option>
+                </optgroup>
+                <optgroup label="Money and records">
+                  <option value="billing">Billing</option>
+                  <option value="contracts">Contracts</option>
+                </optgroup>
+                <optgroup label="System">
+                  <option value="emails">Emails</option>
+                  <option value="audit-logs">Audit Logs</option>
+                </optgroup>
+              </select>
+            </label>
+          </div>
         }
       >
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="sr-only">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="overview">Health</TabsTrigger>
             <TabsTrigger value="activation">Activation</TabsTrigger>
             <TabsTrigger value="users">Users</TabsTrigger>
             <TabsTrigger value="drivers">Drivers</TabsTrigger>
@@ -670,6 +710,13 @@ export default function Admin() {
 
           {/* OVERVIEW */}
           <TabsContent value="overview" className="space-y-4">
+            <div>
+              <h1 className="text-2xl font-black">Platform health</h1>
+              <p className="text-sm text-muted-foreground">
+                What needs attention first: moderation, feedback, applications, then the numbers.
+                Counts below come from live records. Service uptime is not independently monitored here.
+              </p>
+            </div>
             <OwnerQaModePanel />
             <AdminOverviewPremium overview={overview} onGoToTab={setTab} />
             <AdminOversightNote />

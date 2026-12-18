@@ -7,7 +7,8 @@ vi.mock('@/hooks/useDispatchWorkspace',()=>({useDispatchWorkspace:()=>h.state,di
 vi.mock('@/hooks/useTelegramDispatchGroups',()=>({fetchDispatchPreselect:async()=>null}));
 const driver={relationship_id:'rel-1',display_name:'QA Driver'};
 const load={id:'load-1',relationship_id:'rel-1',display_name:'QA Driver',load_reference:'QA1234',pickup_location:'Dallas, TX',dropoff_location:'Austin, TX',load_date:'2026-11-01',dropoff_date:'2026-11-03',status:'pending',loaded_miles:200,deadhead_miles:10,total_miles:210,estimated_pay:400,actual_delivery_date:null};
-beforeEach(()=>{vi.clearAllMocks();h.state={scope:'user:company',permissions:{view:true,create:true,status:true},page:{loads:[load],drivers:[driver],total:51,driver_total:1,summaries:[],week_start:'2026-11-01'},verified:true,loading:false,error:null,refresh:h.refresh};});
+const mutations=()=>h.rpc.mock.calls.filter((c:any[])=>c[0]!=='dispatch_ops_board');
+beforeEach(()=>{vi.clearAllMocks();h.rpc.mockImplementation(async(name:string)=>name==='dispatch_ops_board'?{data:{board:[],exceptions:[]},error:null}:{data:null,error:null});h.state={scope:'user:company',permissions:{view:true,create:true,status:true},page:{loads:[load],drivers:[driver],total:51,driver_total:1,summaries:[],week_start:'2026-11-01'},verified:true,loading:false,error:null,refresh:h.refresh};});
 beforeEach(()=>{
   HTMLElement.prototype.hasPointerCapture=()=>false;
   HTMLElement.prototype.setPointerCapture=()=>{};
@@ -24,7 +25,7 @@ describe('Dispatch forms and confirmations',()=>{
     expect(screen.getByRole('heading',{name:'QA1234'})).toBeVisible();
     expect(screen.getByLabelText('Load reference')).toHaveValue('DRAFT123');
     expect(screen.getByRole('button',{name:'Mark Delivered'})).toBeDisabled();
-    expect(h.rpc).not.toHaveBeenCalled();
+    expect(mutations()).toHaveLength(0);
   });
   it('keeps failed creation open and retries exact same payload/key',async()=>{
     const save=vi.fn().mockRejectedValueOnce(new Error('Ambiguous network result')).mockResolvedValueOnce(undefined),close=vi.fn();
@@ -38,14 +39,14 @@ describe('Dispatch forms and confirmations',()=>{
     fireEvent.click(screen.getByRole('button',{name:'Confirm & save pending load'}));await waitFor(()=>expect(close).toHaveBeenCalledTimes(1));expect(save.mock.calls[0]).toEqual(save.mock.calls[1]);
   });
   it('closing cancellation cannot submit or mutate a load',()=>{
-    render(<DispatchWorkspace recruiterId="company"/>);fireEvent.click(screen.getByRole('button',{name:'Cancel Load'}));expect(screen.getByText(/QA1234 · QA Driver/)).toBeInTheDocument();fireEvent.click(screen.getByRole('button',{name:'Keep unchanged / Close'}));expect(h.rpc).not.toHaveBeenCalled();
+    render(<DispatchWorkspace recruiterId="company"/>);fireEvent.click(screen.getByRole('button',{name:'Cancel Load'}));expect(screen.getAllByText(/QA1234 · QA Driver/).length).toBeGreaterThan(0);fireEvent.click(screen.getByRole('button',{name:'Keep unchanged / Close'}));expect(mutations()).toHaveLength(0);
   });
   it('requires an actual delivery date and never uses the scheduled date',async()=>{
-    render(<DispatchWorkspace recruiterId="company"/>);fireEvent.click(screen.getByRole('button',{name:'Mark Delivered'}));expect(screen.getByLabelText('Actual delivery date')).toHaveValue('');fireEvent.click(screen.getByRole('button',{name:'Confirm Delivered'}));expect(h.rpc).not.toHaveBeenCalled();
+    render(<DispatchWorkspace recruiterId="company"/>);fireEvent.click(screen.getByRole('button',{name:'Mark Delivered'}));expect(screen.getByLabelText('Actual delivery date')).toHaveValue('');fireEvent.click(screen.getByRole('button',{name:'Confirm Delivered'}));expect(mutations()).toHaveLength(0);
   });
   it('preserves status after failure, refreshes, and retries with the same key',async()=>{
-    h.rpc.mockResolvedValueOnce({data:null,error:{message:'network'}}).mockResolvedValueOnce({data:{id:'load-1',status:'cancelled'},error:null});
-    render(<DispatchWorkspace recruiterId="company"/>);fireEvent.click(screen.getByRole('button',{name:'Cancel Load'}));fireEvent.click(screen.getByRole('button',{name:'Yes, cancel this load'}));await waitFor(()=>expect(h.refresh).toHaveBeenCalledTimes(1));expect(screen.getByText('pending')).toBeInTheDocument();fireEvent.click(screen.getByRole('button',{name:'Yes, cancel this load'}));await screen.findByText('Cancellation confirmed.');expect(h.rpc.mock.calls[0][1]._idempotency_key).toBe(h.rpc.mock.calls[1][1]._idempotency_key);
+    let statusCalls=0;h.rpc.mockImplementation(async(name:string)=>{if(name==='dispatch_ops_board')return{data:{board:[],exceptions:[]},error:null};statusCalls+=1;return statusCalls===1?{data:null,error:{message:'network'}}:{data:{id:'load-1',status:'cancelled'},error:null};});
+    render(<DispatchWorkspace recruiterId="company"/>);fireEvent.click(screen.getByRole('button',{name:'Cancel Load'}));fireEvent.click(screen.getByRole('button',{name:'Yes, cancel this load'}));await waitFor(()=>expect(h.refresh).toHaveBeenCalledTimes(1));expect(screen.getByText('pending')).toBeInTheDocument();fireEvent.click(screen.getByRole('button',{name:'Yes, cancel this load'}));await screen.findByText('Cancellation confirmed.');expect(mutations()[0][1]._idempotency_key).toBe(mutations()[1][1]._idempotency_key);
   });
   it('removes forms/confirmation and prior load data when access is denied',()=>{
     const view=render(<DispatchWorkspace recruiterId="company"/>);fireEvent.click(screen.getByRole('button',{name:'Cancel Load'}));h.state={...h.state,permissions:{view:false,create:false,status:false},page:null};view.rerender(<DispatchWorkspace recruiterId="company"/>);expect(screen.queryByText('QA1234')).not.toBeInTheDocument();expect(screen.queryByRole('button',{name:'Yes, cancel this load'})).not.toBeInTheDocument();
@@ -59,7 +60,7 @@ describe('Dispatch forms and confirmations',()=>{
     h.state={...h.state,verified:false,page:null,error:'Connection unavailable'};
     view.rerender(<DispatchWorkspace recruiterId="company"/>);
     expect(screen.getByLabelText('Load reference')).not.toBeVisible();
-    expect(h.rpc).not.toHaveBeenCalled();
+    expect(mutations()).toHaveLength(0);
     h.state={...h.state,verified:true,page:{loads:[load],drivers:[driver],total:1,driver_total:1,summaries:[],week_start:'2026-11-01'},error:null};
     view.rerender(<DispatchWorkspace recruiterId="company"/>);
     expect(screen.getByLabelText('Load reference')).toBeVisible();

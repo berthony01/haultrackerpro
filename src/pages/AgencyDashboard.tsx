@@ -83,7 +83,7 @@ export default function AgencyDashboard() {
 
   // Notification deep-link: /agency?workItem=:id focuses the work queue tab.
   const focusedWorkItemId = new URLSearchParams(location.search).get('workItem');
-  const [activeTab, setActiveTab] = useState<string>(focusedWorkItemId ? 'work' : 'overview');
+  const [activeTab, setActiveTab] = useState<string>('work');
   useEffect(() => {
     if (focusedWorkItemId) setActiveTab('work');
   }, [focusedWorkItemId]);
@@ -143,9 +143,10 @@ export default function AgencyDashboard() {
           // only; the remaining tabs stay on their existing rules.
           const showPackages = canViewPackages || canManagePackages;
           const showRequests = canViewClientRequests || canManageClientRequests;
+          // Fix Batch 2: work queue is the agency home. Daily work first,
+          // setup and admin tools after. Tab values are unchanged.
           const tabs: { value: string; label: string; show: boolean }[] = [
-            { value: 'overview', label: 'Overview', show: true },
-            { value: 'packages', label: 'Packages', show: showPackages },
+            { value: 'work', label: 'Work queue', show: true },
             { value: 'requests', label: 'Requests', show: showRequests },
             // AM-1C-C: Clients visibility is the read-only `clients_view`
             // workspace permission, never a role label.
@@ -153,7 +154,8 @@ export default function AgencyDashboard() {
             // Settlements are visible to every active member; PostgreSQL, not
             // this tab, decides who may prepare or change a statement.
             { value: 'settlements', label: 'Settlements', show: true },
-            { value: 'work', label: 'Work queue', show: true },
+            { value: 'overview', label: 'Setup', show: true },
+            { value: 'packages', label: 'Packages', show: showPackages },
             // AM-1C-FG: Activity visibility is the read-only `audit_view`
             // workspace permission, never a role label.
             { value: 'activity', label: 'Activity', show: canViewAudit },
@@ -165,8 +167,17 @@ export default function AgencyDashboard() {
 
           ].filter((t) => t.show);
 
-          const safeActive = tabs.some((t) => t.value === activeTab) ? activeTab : 'overview';
+          const safeActive = tabs.some((t) => t.value === activeTab) ? activeTab : 'work';
           return (
+            <div className="space-y-4">
+              {/* Onboarding checklist mounted on the work-queue home, not
+                  buried in Setup. It hides itself once setup is complete. */}
+              <AgencySetupChecklist
+                agencyId={agency.id}
+                isOwner={isOwner}
+                canManagePackages={canManagePackages}
+                onOpenTab={setActiveTab}
+              />
             <Tabs value={safeActive} onValueChange={setActiveTab} className="space-y-4">
               <TabsList className="flex flex-wrap">
                 {tabs.map((t) => (
@@ -174,12 +185,6 @@ export default function AgencyDashboard() {
                 ))}
               </TabsList>
               <TabsContent value="overview" className="space-y-4">
-                <AgencySetupChecklist
-                  agencyId={agency.id}
-                  isOwner={isOwner}
-                  canManagePackages={canManagePackages}
-                  onOpenTab={setActiveTab}
-                />
                 <MyProfessionalProfileCard context="agency" />
                 <AgencyDetailCard agency={agency} canViewTeam={canViewTeam} />
                 {isOwner && <AgencyPlanLimitsCard agencyId={agency.id} />}
@@ -250,6 +255,7 @@ export default function AgencyDashboard() {
               )}
 
             </Tabs>
+            </div>
           );
         })()
       )}

@@ -39,6 +39,7 @@ import {
 import { useMyAgency } from '@/hooks/useAgency';
 import { MyProfessionalProfileCard } from '@/components/profiles/ProfessionalProfileCard';
 import { LiveAssistantWorkQueue } from '@/components/LockedBatchCPanels';
+import { OnboardingChecklistCard } from '@/components/OnboardingChecklistCard';
 
 export default function AssistantDashboard() {
   const { user } = useAuth();
@@ -135,6 +136,15 @@ export default function AssistantDashboard() {
       </header>
 
       <LiveAssistantWorkQueue />
+      <OnboardingChecklistCard
+        title="Assistant setup checklist"
+        testId="assistant-onboarding-checklist"
+        items={[
+          { key: 'invite', label: 'Accept a driver invitation', done: managedDrivers.length > 0 },
+          { key: 'driver', label: 'Open an approved driver workspace', done: managedDrivers.length > 0 },
+          { key: 'pay', label: 'Pay changes always wait for the driver to approve', done: managedDrivers.length > 0, optional: true },
+        ]}
+      />
       {/* Lightweight access summary — intentionally not dashboard-like. */}
       <div className="grid grid-cols-2 gap-3 max-w-md">
         <StatCard icon={<Users className="h-4 w-4" />} label="Approved drivers" value={activeCount} />

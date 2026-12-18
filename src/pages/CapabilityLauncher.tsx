@@ -14,7 +14,7 @@ const TEXT_MUTED = MARKETING.textMuted;
 const TEXT_DIM = MARKETING.textDim;
 
 type Tile = {
-  id: 'driver' | 'recruiter' | 'assistant' | 'agency';
+  id: 'driver' | 'recruiter' | 'assistant' | 'agency' | 'safety';
   label: string;
   blurb: string;
   Icon: typeof Truck;
@@ -35,6 +35,13 @@ const TILES: Tile[] = [
     blurb: 'Post structured driver opportunities and manage your hiring workflow.',
     Icon: Briefcase,
     to: '/recruiter',
+  },
+  {
+    id: 'safety',
+    label: 'Safety Workspace',
+    blurb: 'Watch active loads, follow up alerts, and update status. No dispatch, no pay editing.',
+    Icon: Truck,
+    to: '/safety',
   },
   {
     id: 'assistant',

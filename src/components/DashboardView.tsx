@@ -51,6 +51,8 @@ import { ExpenseDonut } from '@/components/premium/ExpenseDonut';
 import { ProfitByLoadTable } from '@/components/premium/ProfitByLoadTable';
 import { useDriverScorecard } from '@/hooks/useDriverScorecard';
 import { RecommendedOpportunityCard } from '@/components/opportunities/RecommendedOpportunityCard';
+import { OnboardingChecklistCard } from '@/components/OnboardingChecklistCard';
+import { driverOnboardingChecklist } from '@/lib/lockedBatchC';
 
 
 interface DashboardViewProps {
@@ -456,6 +458,27 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
             </div>
           )}
         </section>
+      )}
+
+      {/* Fix Batch 2: guided first tasks, mounted on the driver home until
+          the core steps are done. Done state comes from real records. */}
+      {!isLoading && showPersonalWidgets && onNavigate && (
+        <OnboardingChecklistCard
+          title="Get set up in a few steps"
+          testId="driver-onboarding-checklist"
+          items={driverOnboardingChecklist({
+            hasLoad: loads.length > 0,
+            hasExpense: expenses.length > 0,
+            hasPaySettings: Boolean((settings as Record<string, unknown> | null)?.default_rate_per_mile ?? (settings as Record<string, unknown> | null)?.pay_percentage),
+            hasConnection: false,
+            hasExported: false,
+          }).map((item) => ({
+            ...item,
+            optional: item.key === 'connect' || item.key === 'backup',
+            actionLabel: item.key === 'load' ? 'Add load' : item.key === 'expense' ? 'Add expense' : item.key === 'pay' ? 'Open settings' : item.key === 'connect' ? 'Company connections' : 'Export backup',
+            onAction: () => onNavigate(item.key === 'load' ? 'add' : item.key === 'expense' ? 'add_expense' : 'settings'),
+          }))}
+        />
       )}
 
       {/* Selected period — the date controls scope every total in this region */}
