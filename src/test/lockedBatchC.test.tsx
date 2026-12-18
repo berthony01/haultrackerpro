@@ -10,6 +10,7 @@ import {
   agencyAgreementTemplate, agencyCapacity, agencyOnboardingChecklist, AGENCY_OUTSIDE_PAYMENT_COPY,
   DISPATCHER_LOCK_COPY, dispatcherAccessAllowed,
   EXPORT_TRUST_COPY, REFERRAL_STAGES, referralStageIndex, weeklyMoneySummary, driverOnboardingChecklist, PARKING_PRIVATE_COPY,
+  referralTransitionAllowed, bonusDueDate,
 } from '@/lib/lockedBatchC';
 import { AdminScopeNote } from '@/components/LockedBatchCPanels';
 
@@ -218,5 +219,22 @@ describe('trust locks (Bert Dec 18)', () => {
     expect(read('src/lib/featureList.ts')).not.toContain('AI & OCR Automation');
     expect(read('src/pages/Pricing.tsx')).not.toMatch(/\bMCP\b/);
     expect(read('src/lib/featureList.ts')).not.toMatch(/\bMCP\b/);
+  });
+});
+
+describe('referral bonus fixes (Bert locked)', () => {
+  it('snapshot, due date, stage order, receipt proof, owner tier, consent', () => {
+    const m = read('supabase/migrations/20261218060000_referral_bonus_fixes.sql');
+    for (const s of ['bonus_amount_snapshot','bonus_due_at','c_referral_stage_guard',
+      'c_referral_bonus_due_sweep','confirm_referral_receipt','c_referral_owner_update_tier',
+      'my_referral_bonus_terms']) expect(m).toContain(s);
+    expect(m).toContain("NEW.status NOT IN ('eligible_for_bonus','marked_paid_externally'");
+    expect(referralTransitionAllowed('referral_sent','marked_paid_externally')).toBe(false);
+    expect(referralTransitionAllowed('eligible_for_bonus','marked_paid_externally')).toBe(true);
+    expect(referralTransitionAllowed('hired','closed_not_hired')).toBe(false);
+    expect(referralTransitionAllowed('hired','recruiter_contacted')).toBe(false);
+    expect(bonusDueDate('2026-12-01T00:00:00Z', 30)).toContain('2026-12-31');
+    expect(read('src/components/opportunities/ReferDriverDialog.tsx')).toContain('knows I am referring them');
+    expect(read('src/components/opportunities/DriverReferralsPanel.tsx')).toContain('I received the bonus');
   });
 });
