@@ -29,6 +29,7 @@ import { TelegramConnectionSection } from '@/components/TelegramConnectionSectio
 import { SettingsSectionsNav, SupportDoor } from '@/components/LockedBatchB2Panels';
 
 import { supabase } from '@/integrations/supabase/client';
+import { EXPORT_TABLES, EXPORT_SCOPE_NOTE, fetchAllRows, fetchAllByIds } from '@/lib/fullDataExport';
 import { useAdmin } from '@/hooks/useAdmin';
 import { PAY_MODEL_VALUES, PAY_MODEL_LABELS, PAY_MODEL_DESCRIPTIONS, PayModel } from '@/lib/payModels';
 
@@ -142,76 +143,51 @@ export function SettingsView({ onBack }: SettingsViewProps) {
     if (!user) return;
     setExporting(true);
     try {
-      // Full export: all user-owned tables. Derived tables (lane_stats,
-      // broker_stats, operating_metrics) are intentionally excluded — they are
-      // recomputed automatically from loads/expenses/fuel_logs and would be
-      // redundant in a backup. Admin/system tables are also excluded.
-      // Subscriptions exports plan/status only (no Stripe secrets are stored client-side).
-      const [
-        profile, settings, loads, stops, expenses, fuelLogs, brokers,
-        recurring, snapshots, feedback, subscription, parseUsage,
-        alerts, automationLogs, insights,
-      ] = await Promise.all([
+      // Final audit fix: paginated full export, no silent truncation,
+      // settlements / document records / private parking spots / saved
+      // opportunities / applications / referrals included. Any table
+      // error fails the export instead of downloading a partial file.
+      const [profile, settings, notificationPrefs] = await Promise.all([
         supabase.from('profiles').select('*').eq('user_id', user.id).maybeSingle(),
         supabase.from('user_settings').select('*').eq('user_id', user.id).maybeSingle(),
-        supabase.from('loads').select('*').eq('user_id', user.id),
-        supabase.from('load_stops').select('*').eq('user_id', user.id),
-        supabase.from('expenses').select('*').eq('user_id', user.id),
-        supabase.from('fuel_logs').select('*').eq('user_id', user.id),
-        supabase.from('brokers').select('*').eq('user_id', user.id),
-        supabase.from('recurring_expense_templates').select('*').eq('user_id', user.id),
-        supabase.from('weekly_snapshots').select('*').eq('user_id', user.id),
-        supabase.from('feedback_responses').select('*').eq('user_id', user.id),
-        supabase.from('subscriptions').select('*').eq('user_id', user.id),
-        supabase.from('parse_usage').select('*').eq('user_id', user.id),
-        supabase.from('user_alerts').select('*').eq('user_id', user.id),
-        supabase.from('expense_automation_logs').select('*').eq('user_id', user.id),
-        supabase.from('ai_insights').select('*').eq('user_id', user.id),
+        (supabase as any).from('notification_preferences').select('*').eq('user_id', user.id).maybeSingle(),
       ]);
-
-      // Fail loudly if any query errored — prevents a silent partial "full" export.
-      const results = {
-        profile, settings, loads, stops, expenses, fuelLogs, brokers,
-        recurring, snapshots, feedback, subscription, parseUsage,
-        alerts, automationLogs, insights,
-      };
-      const failed = Object.entries(results).filter(([, r]) => r.error);
-      if (failed.length > 0) {
-        const names = failed.map(([k]) => k).join(', ');
-        throw new Error(`Export incomplete — failed to load: ${names}`);
+      for (const [name, r] of Object.entries({ profile, settings, notificationPrefs })) {
+        if ((r as any).error) throw new Error(`Export incomplete, failed to load: ${name}`);
       }
-
+      const tables: Record<string, unknown[]> = {};
+      for (const spec of EXPORT_TABLES) {
+        try {
+          tables[spec.key] = await fetchAllRows(async (from, to) => {
+            const { data, error } = await (supabase as any)
+              .from(spec.table).select('*').eq(spec.ownerColumn, user.id).range(from, to);
+            return { data, error };
+          });
+        } catch (e: any) {
+          throw new Error(`Export incomplete, failed to load: ${spec.key} (${e.message})`);
+        }
+      }
+      const settlementIds = (tables.driver_settlements as any[]).map((s) => s.id).filter(Boolean);
+      tables.driver_settlement_items = await fetchAllByIds(settlementIds, async (chunk, from, to) => {
+        const { data, error } = await (supabase as any)
+          .from('driver_settlement_items').select('*').in('settlement_id', chunk).range(from, to);
+        return { data, error };
+      });
+      const counts = Object.fromEntries(Object.entries(tables).map(([k, v]) => [k, v.length]));
       const exportData = {
         exported_at: new Date().toISOString(),
-        export_version: 2,
+        export_version: 3,
         user_id: user.id,
         email: user.email,
+        _scope: EXPORT_SCOPE_NOTE,
+        _counts: counts,
         account: {
           profile: profile.data ?? null,
           user_settings: settings.data ?? null,
-          subscription: subscription.data ?? [],
+          notification_preferences: notificationPrefs.data ?? null,
         },
-        operations: {
-          loads: loads.data ?? [],
-          load_stops: stops.data ?? [],
-          expenses: expenses.data ?? [],
-          fuel_logs: fuelLogs.data ?? [],
-          brokers: brokers.data ?? [],
-          recurring_expense_templates: recurring.data ?? [],
-        },
-        history: {
-          weekly_snapshots: snapshots.data ?? [],
-          feedback_responses: feedback.data ?? [],
-          parse_usage: parseUsage.data ?? [],
-          user_alerts: alerts.data ?? [],
-          expense_automation_logs: automationLogs.data ?? [],
-          ai_insights: insights.data ?? [],
-        },
-        _excluded_derived: {
-          note: 'lane_stats, broker_stats, and operating_metrics are excluded because they are auto-recomputed from loads/expenses/fuel_logs.',
-        },
+        tables,
       };
-
       const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -772,7 +748,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
       {/* Data Management */}
       <div className="premium-card p-4 space-y-3">
           <p className="text-label">Data</p>
-          <p className="text-xs text-muted-foreground">Your data is yours. Export all of it free on every plan, any time, with no lock-in. Keep the file as your backup.</p>
+          <p className="text-xs text-muted-foreground">Your data is yours. Export it free on every plan, any time, with no lock-in. The file includes loads, expenses, settlements, saved parking spots, saved opportunities, applications, referrals and document records, read in full with no silent row cap. Keep the file as your backup.</p>
           <Button variant="outline" className="w-full h-11 rounded-xl font-bold gap-2" onClick={handleExportData} disabled={exporting}>
             <Download className="h-4 w-4" />
             {exporting ? 'Exporting...' : 'Export All My Data'}

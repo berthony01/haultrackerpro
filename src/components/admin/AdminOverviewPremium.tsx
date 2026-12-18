@@ -105,7 +105,7 @@ interface Props {
 export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
   if (!overview) {
     return (
-      <div className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-10 text-center text-white/50">
+      <div className="premium-card p-10 text-center text-muted-foreground">
         Loading overview…
       </div>
     );
@@ -133,12 +133,12 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
       {/* Fix Batch 5: one primary, the queue that needs attention first. */}
       <section className="premium-card flex flex-wrap items-center justify-between gap-3 p-4" data-testid="admin-attention-queue">
         <div className="min-w-0">
-          <h2 className="text-base font-black text-white">
+          <h2 className="text-base font-black text-foreground">
             {firstAttention
               ? `${attention.reduce((n, a) => n + a.count, 0)} item${attention.reduce((n, a) => n + a.count, 0) === 1 ? '' : 's'} need attention`
               : 'Nothing is waiting in the counted queues'}
           </h2>
-          <p className="text-sm text-white/60">
+          <p className="text-sm text-muted-foreground">
             {firstAttention
               ? attention.map((a) => `${a.count} ${a.label}`).join(' · ')
               : 'Moderation and feedback still deserve a look. Health numbers are below.'}
@@ -154,7 +154,7 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
       </section>
       {/* KPI row */}
       <section>
-        <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.22em] text-white/40">Users & Subscriptions</p>
+        <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Users & Subscriptions</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
           <AdminMetricCard label="Total Users" value={overview.total_users} icon={Users} />
           <AdminMetricCard label="Free Users" value={overview.subs_free} icon={Users} accent="muted" />
@@ -167,7 +167,7 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
       {/* Recruiter Marketplace */}
       <section>
         <div className="mb-2.5 flex items-center justify-between">
-          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-white/40">Recruiter Marketplace</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Recruiter Marketplace</p>
           <button
             type="button"
             onClick={() => onGoToTab('recruiters')}
@@ -202,7 +202,7 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
 
       {/* Recruiter Billing */}
       <section>
-        <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.22em] text-white/40">Recruiter Billing</p>
+        <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Recruiter Billing</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
           <AdminMetricCard label="Billing Profiles" value={overview.recruiter_billing_total} icon={CreditCard} />
           <AdminMetricCard label="Active" value={overview.recruiter_billing_active} icon={Crown} accent="success" />
@@ -224,7 +224,7 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
       <section className="grid gap-4 lg:grid-cols-3">
 
         <div className="space-y-3 lg:col-span-2">
-          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-white/40">Activity (Last 7 Days)</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Activity (Last 7 Days)</p>
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             <AdminMetricCard label="Loads" value={overview.loads_7d} icon={BarChart3} sub={`${overview.total_loads} total`} />
             <AdminMetricCard label="Expenses" value={overview.expenses_7d} icon={CreditCard} sub={`${overview.total_expenses} total`} />
@@ -233,11 +233,11 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
           </div>
 
           {/* Chart panel — derived bar viz from real metrics */}
-          <div className="rounded-2xl border border-white/[0.06] bg-gradient-to-b from-[#0D111A] to-[#0A0E16] p-5">
+          <div className="premium-card p-5">
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <p className="text-sm font-bold text-white">Platform Activity Overview</p>
-                <p className="text-[11px] text-white/40">Last 7 days · derived from existing admin metrics</p>
+                <p className="text-sm font-bold text-foreground">Platform Activity Overview</p>
+                <p className="text-[11px] text-muted-foreground">Last 7 days · derived from existing admin metrics</p>
               </div>
               <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400 ring-1 ring-emerald-500/30">
                 Live
@@ -261,8 +261,8 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
                         title={`${b.label}: ${b.value}`}
                       />
                     </div>
-                    <span className="text-[10px] font-medium text-white/50">{b.label}</span>
-                    <span className="font-mono text-[11px] font-bold text-white">{b.value}</span>
+                    <span className="text-[10px] font-medium text-muted-foreground">{b.label}</span>
+                    <span className="font-mono text-[11px] font-bold text-foreground">{b.value}</span>
                   </div>
                 );
               })}
@@ -285,23 +285,23 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
 
       {/* Lower context cards */}
       <section className="grid gap-3 md:grid-cols-3">
-        <div className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-4">
-          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">Driver Activity</p>
+        <div className="premium-card p-4">
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Driver Activity</p>
           <div className="space-y-2">
             {[
               { l: 'Drivers with loads this week', v: overview.active_drivers_week, i: Truck },
               { l: 'Private parking spots saved', v: overview.private_parking_spots_total, i: MapPin },
             ].map((r) => (
               <div key={r.l} className="flex items-center justify-between rounded-lg bg-white/[0.02] px-2.5 py-1.5">
-                <span className="flex items-center gap-2 text-xs text-white/70"><r.i className="h-3.5 w-3.5 text-primary/70" />{r.l}</span>
-                <span className="font-mono text-sm font-bold text-white">{r.v}</span>
+                <span className="flex items-center gap-2 text-xs text-muted-foreground"><r.i className="h-3.5 w-3.5 text-primary/70" />{r.l}</span>
+                <span className="font-mono text-sm font-bold text-foreground">{r.v}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-4">
-          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">Lead Magnet</p>
+        <div className="premium-card p-4">
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Lead Magnet</p>
           <div className="space-y-2">
             {[
               { l: 'Total Signups', v: overview.lead_magnet_signups_total },
@@ -309,15 +309,15 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
               { l: 'Last 30d', v: overview.lead_magnet_signups_30d },
             ].map((r) => (
               <div key={r.l} className="flex items-center justify-between rounded-lg bg-white/[0.02] px-2.5 py-1.5">
-                <span className="flex items-center gap-2 text-xs text-white/70"><Gift className="h-3.5 w-3.5 text-primary/70" />{r.l}</span>
-                <span className="font-mono text-sm font-bold text-white">{r.v}</span>
+                <span className="flex items-center gap-2 text-xs text-muted-foreground"><Gift className="h-3.5 w-3.5 text-primary/70" />{r.l}</span>
+                <span className="font-mono text-sm font-bold text-foreground">{r.v}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-4">
-          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">Smart Tools (7d)</p>
+        <div className="premium-card p-4">
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Smart Tools (7d)</p>
           <div className="space-y-2">
             {[
               { l: 'Parse usage', v: overview.parse_usage_7d, s: 'Paste · Voice · Scan' },
@@ -325,10 +325,10 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
               { l: 'Saved insights', v: overview.ai_insights_7d, s: 'stored records' },
             ].map((r) => (
               <div key={r.l} className="flex items-center justify-between rounded-lg bg-white/[0.02] px-2.5 py-1.5">
-                <span className="flex items-center gap-2 text-xs text-white/70"><Sparkles className="h-3.5 w-3.5 text-primary/70" />{r.l}</span>
+                <span className="flex items-center gap-2 text-xs text-muted-foreground"><Sparkles className="h-3.5 w-3.5 text-primary/70" />{r.l}</span>
                 <span className="text-right">
-                  <span className="block font-mono text-sm font-bold text-white">{r.v}</span>
-                  <span className="block text-[9px] text-white/40">{r.s}</span>
+                  <span className="block font-mono text-sm font-bold text-foreground">{r.v}</span>
+                  <span className="block text-[9px] text-muted-foreground">{r.s}</span>
                 </span>
               </div>
             ))}
@@ -362,7 +362,7 @@ function MarketplaceHealthSection({ overview }: { overview: OverviewData }) {
       ? 'text-amber-400 ring-amber-500/30 bg-amber-500/10'
       : score >= 20
       ? 'text-orange-400 ring-orange-500/30 bg-orange-500/10'
-      : 'text-white/60 ring-white/10 bg-white/5';
+      : 'text-muted-foreground ring-border bg-muted/40';
 
   const flags = [
     overview.recruiter_health_low_approval && 'Low recruiter approval rate',
@@ -400,47 +400,47 @@ function MarketplaceHealthSection({ overview }: { overview: OverviewData }) {
 
   return (
     <section>
-      <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.22em] text-white/40">Marketplace Health</p>
+      <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Marketplace Health</p>
       <div className="grid gap-4 lg:grid-cols-3">
         {/* Score card */}
-        <div className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-5 lg:col-span-1">
+        <div className="premium-card p-5 lg:col-span-1">
           <div className="flex items-center gap-3">
             <div className={`rounded-xl p-3 ring-1 ${scoreColor}`}>
               <Gauge className="h-6 w-6" />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/50">Health Score</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Health Score</p>
               <p className={`font-mono text-3xl font-black tracking-tight`}>
-                <span className="text-white">{score}</span>
-                <span className="text-white/30 text-xl"> / 100</span>
+                <span className="text-foreground">{score}</span>
+                <span className="text-muted-foreground text-xl"> / 100</span>
               </p>
             </div>
           </div>
           <p className={`mt-3 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ${scoreColor}`}>{label}</p>
-          <p className="mt-3 text-xs leading-relaxed text-white/60">{summary}</p>
+          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{summary}</p>
         </div>
 
         {/* Funnel + rates */}
         <div className="space-y-3 lg:col-span-2">
-          <div className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-4">
-            <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">Recruiter Funnel</p>
+          <div className="premium-card p-4">
+            <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Recruiter Funnel</p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
               {funnel.map((f) => (
                 <div key={f.label} className="rounded-lg bg-white/[0.02] px-2.5 py-2 ring-1 ring-white/[0.04]">
-                  <p className="text-[10px] font-medium text-white/50 truncate">{f.label}</p>
-                  <p className="font-mono text-lg font-bold text-white">{f.value}</p>
+                  <p className="text-[10px] font-medium text-muted-foreground truncate">{f.label}</p>
+                  <p className="font-mono text-lg font-bold text-foreground">{f.value}</p>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-4">
-            <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">Conversion Rates</p>
+          <div className="premium-card p-4">
+            <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Conversion Rates</p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
               {rates.map((r) => (
                 <div key={r.label} className="rounded-lg bg-white/[0.02] px-2.5 py-2 ring-1 ring-white/[0.04]">
-                  <p className="text-[10px] font-medium text-white/50 truncate">{r.label}</p>
-                  <p className="font-mono text-lg font-bold text-white">{r.value}%</p>
+                  <p className="text-[10px] font-medium text-muted-foreground truncate">{r.label}</p>
+                  <p className="font-mono text-lg font-bold text-foreground">{r.value}%</p>
                 </div>
               ))}
             </div>
@@ -450,17 +450,17 @@ function MarketplaceHealthSection({ overview }: { overview: OverviewData }) {
 
       <div className="mt-3 grid gap-4 lg:grid-cols-3">
         {/* Breakdown */}
-        <div className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-4 lg:col-span-2">
-          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">Score Breakdown</p>
+        <div className="premium-card p-4 lg:col-span-2">
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Score Breakdown</p>
           <div className="space-y-2">
             {breakdown.map((b) => {
               const pct = b.max > 0 ? Math.min(100, Math.round((b.value / b.max) * 100)) : 0;
               return (
                 <div key={b.label}>
                   <div className="mb-1 flex items-center justify-between text-xs">
-                    <span className="text-white/70">{b.label}</span>
-                    <span className="font-mono font-bold text-white">
-                      {b.value} <span className="text-white/40">/ {b.max}</span>
+                    <span className="text-muted-foreground">{b.label}</span>
+                    <span className="font-mono font-bold text-foreground">
+                      {b.value} <span className="text-muted-foreground">/ {b.max}</span>
                     </span>
                   </div>
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.04]">
@@ -476,19 +476,19 @@ function MarketplaceHealthSection({ overview }: { overview: OverviewData }) {
         </div>
 
         {/* Risk flags */}
-        <div className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-4">
-          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">Attention Items</p>
+        <div className="premium-card p-4">
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Attention Items</p>
           {flags.length === 0 ? (
             <div className="flex items-start gap-2 rounded-lg bg-emerald-500/10 px-2.5 py-2 ring-1 ring-emerald-500/20">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
-              <p className="text-xs text-white/70">No major recruiter marketplace warnings based on loaded metrics.</p>
+              <p className="text-xs text-muted-foreground">No major recruiter marketplace warnings based on loaded metrics.</p>
             </div>
           ) : (
             <ul className="space-y-1.5">
               {flags.map((f) => (
                 <li key={f} className="flex items-start gap-2 rounded-lg bg-amber-500/10 px-2.5 py-2 ring-1 ring-amber-500/20">
                   <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
-                  <span className="text-xs text-white/80">{f}</span>
+                  <span className="text-xs text-muted-foreground">{f}</span>
                 </li>
               ))}
             </ul>

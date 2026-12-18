@@ -155,6 +155,23 @@ export default function AgencyDashboard() {
           const safeActive = tabs.some((t) => t.value === activeTab) ? activeTab : '';
           return (
             <div className="space-y-4">
+            <section aria-label="Agency funnel" data-testid="agency-funnel" className="premium-card space-y-2 p-4">
+              <h2 className="text-base font-black">Your agency funnel</h2>
+              <ol className="flex flex-wrap gap-2 text-xs font-semibold">
+                {['Request link', 'Driver approves', 'Preset scopes', 'Work queue', 'Review'].map((s, i) => (
+                  <li key={s} className="rounded-full border px-3 py-1.5">{i + 1}. {s}</li>
+                ))}
+              </ol>
+              <p className="text-xs text-muted-foreground">
+                Client switcher: open Clients, then Open driver records. The banner always names whose data you are in.
+                Presets Paperwork, Bookkeeper and Full Office set scopes at invite time; the driver can revoke instantly.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" className="min-h-11" onClick={() => setActiveTab('clients')}>Switch client</Button>
+                <Button variant="outline" size="sm" className="min-h-11" onClick={() => setActiveTab('requests')}>Client requests</Button>
+                <Button variant="outline" size="sm" className="min-h-11" onClick={() => setActiveTab('packages')}>Packages and presets</Button>
+              </div>
+            </section>
             <WorkQueueSection
               agencyId={agency.id}
               focusedWorkItemId={focusedWorkItemId}

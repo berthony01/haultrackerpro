@@ -99,6 +99,10 @@ export function AdminScopeNote() {
         Support views. Moderator moderates and can reveal a masked email only with a
         written reason, and every reveal is audited. Super manages admins and plan
         overrides. Emails stay masked by default. No impersonation.
+        Finance identifiers (Stripe customer and subscription IDs) are masked
+        below super scope. There is no separate finance scope yet; masking
+        plus super-only reveal is the control, stated plainly instead of
+        pretending a finance role exists.
       </p>
     </section>
   );
