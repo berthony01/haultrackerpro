@@ -1,1 +1,1 @@
-sync 2026-12-17 gate-e reaudit PR73 merge d9bea2a
+sync 2026-12-17 gate-e manifest fix PR74 merge db286f9
