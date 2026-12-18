@@ -42,6 +42,62 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_pii_reveals: {
+        Row: {
+          admin_user_id: string
+          created_at: string
+          field: string
+          id: string
+          reason: string
+          target_user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_user_id: string
+          created_at?: string
+          field: string
+          id?: string
+          reason: string
+          target_user_id: string
+        }
+        Update: {
+          admin_user_id?: string
+          created_at?: string
+          field?: string
+          id?: string
+          reason?: string
+          target_user_id?: string
+        }
+        Relationships: []
+      }
+      admin_scopes: {
+        Row: {
+          created_at: string
+          expires_at: string | null
+          granted_by: string | null
+          reason: string | null
+          scope: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at?: string | null
+          granted_by?: string | null
+          reason?: string | null
+          scope: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string | null
+          granted_by?: string | null
+          reason?: string | null
+          scope?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       admin_users: {
         Row: {
           created_at: string
@@ -366,6 +422,8 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
+          lifecycle_changed_at: string | null
+          lifecycle_status: string
           name: string
           owner_user_id: string
           slug: string | null
@@ -378,6 +436,8 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          lifecycle_changed_at?: string | null
+          lifecycle_status?: string
           name: string
           owner_user_id: string
           slug?: string | null
@@ -389,6 +449,8 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          lifecycle_changed_at?: string | null
+          lifecycle_status?: string
           name?: string
           owner_user_id?: string
           slug?: string | null
@@ -396,6 +458,42 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      agency_reviews: {
+        Row: {
+          agency_id: string
+          body: string
+          created_at: string
+          driver_user_id: string
+          id: string
+          rating: number
+        }
+        ComputedFields: never
+        Insert: {
+          agency_id: string
+          body: string
+          created_at?: string
+          driver_user_id: string
+          id?: string
+          rating: number
+        }
+        Update: {
+          agency_id?: string
+          body?: string
+          created_at?: string
+          driver_user_id?: string
+          id?: string
+          rating?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agency_reviews_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agency_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       agency_service_packages: {
         Row: {
@@ -745,6 +843,60 @@ export type Database = {
             columns: ["thread_id"]
             isOneToOne: false
             referencedRelation: "assistant_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assistant_pay_edit_requests: {
+        Row: {
+          assistant_user_id: string
+          created_at: string
+          decided_at: string | null
+          delegate_id: string
+          driver_user_id: string
+          entity_id: string | null
+          entity_type: string
+          field: string
+          id: string
+          new_value: string
+          old_value: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          assistant_user_id: string
+          created_at?: string
+          decided_at?: string | null
+          delegate_id: string
+          driver_user_id: string
+          entity_id?: string | null
+          entity_type: string
+          field: string
+          id?: string
+          new_value: string
+          old_value?: string | null
+          status?: string
+        }
+        Update: {
+          assistant_user_id?: string
+          created_at?: string
+          decided_at?: string | null
+          delegate_id?: string
+          driver_user_id?: string
+          entity_id?: string | null
+          entity_type?: string
+          field?: string
+          id?: string
+          new_value?: string
+          old_value?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assistant_pay_edit_requests_delegate_id_fkey"
+            columns: ["delegate_id"]
+            isOneToOne: false
+            referencedRelation: "driver_assistants"
             referencedColumns: ["id"]
           },
         ]
@@ -1872,14 +2024,17 @@ export type Database = {
           accepted_at: string | null
           agency_delegation_id: string | null
           assistant_user_id: string | null
+          bot_access: boolean
           created_at: string
           driver_user_id: string
+          expires_at: string | null
           id: string
           invite_email: string
           invite_token_hash: string | null
           invited_at: string
           last_active_at: string | null
           permissions: NonNullable<Json>
+          preset: string | null
           revoked_at: string | null
           status: Database["public"]["Enums"]["assistant_status"]
           updated_at: string
@@ -1889,14 +2044,17 @@ export type Database = {
           accepted_at?: string | null
           agency_delegation_id?: string | null
           assistant_user_id?: string | null
+          bot_access?: boolean
           created_at?: string
           driver_user_id: string
+          expires_at?: string | null
           id?: string
           invite_email: string
           invite_token_hash?: string | null
           invited_at?: string
           last_active_at?: string | null
           permissions?: NonNullable<Json>
+          preset?: string | null
           revoked_at?: string | null
           status?: Database["public"]["Enums"]["assistant_status"]
           updated_at?: string
@@ -1905,14 +2063,17 @@ export type Database = {
           accepted_at?: string | null
           agency_delegation_id?: string | null
           assistant_user_id?: string | null
+          bot_access?: boolean
           created_at?: string
           driver_user_id?: string
+          expires_at?: string | null
           id?: string
           invite_email?: string
           invite_token_hash?: string | null
           invited_at?: string
           last_active_at?: string | null
           permissions?: NonNullable<Json>
+          preset?: string | null
           revoked_at?: string | null
           status?: Database["public"]["Enums"]["assistant_status"]
           updated_at?: string
@@ -3366,6 +3527,22 @@ export type Database = {
         }
         Relationships: []
       }
+      notification_dedupe: {
+        Row: {
+          created_at: string
+          dedupe_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dedupe_key: string
+        }
+        Update: {
+          created_at?: string
+          dedupe_key?: string
+        }
+        Relationships: []
+      }
       notification_preferences: {
         Row: {
           agency_events: boolean
@@ -3714,6 +3891,25 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      opportunity_alert_prefs: {
+        Row: {
+          alerts_enabled: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          alerts_enabled?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          alerts_enabled?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       opportunity_applications: {
         Row: {
@@ -6527,10 +6723,22 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["user_capability_status"]
       }
+      admin_can: { Args: { _cap: string }; Returns: boolean }
+      admin_has_scope: { Args: { _scope: string }; Returns: boolean }
       admin_set_dot_mc_verification: {
         Args: { _note?: string; _recruiter_id: string; _status: string }
         Returns: Json
       }
+      agency_capacity: { Args: { _agency_id: string }; Returns: Json }
+      agency_lifecycle_action: {
+        Args: {
+          _action: string
+          _agency_id: string
+          _new_owner_user_id?: string
+        }
+        Returns: Json
+      }
+      agency_onboarding_state: { Args: { _agency_id: string }; Returns: Json }
       agency_team_occupied_seats: {
         Args: { _agency_id: string }
         Returns: number
@@ -6562,6 +6770,13 @@ export type Database = {
       assert_agency_limit: {
         Args: { _action: string; _agency_id: string }
         Returns: undefined
+      }
+      assistant_activity_digest: {
+        Args: { _days?: number }
+        Returns: {
+          action: string
+          count: number
+        }[]
       }
       assistant_add_user_message: {
         Args: { _content: string; _request_id: string; _thread_id: string }
@@ -6687,6 +6902,10 @@ export type Database = {
       }
       assistant_thread_context: { Args: { _thread_id: string }; Returns: Json }
       assistant_thread_live: { Args: { _thread_id: string }; Returns: boolean }
+      assistant_work_queue_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       attach_load_ratecon: {
         Args: {
           _confirmed?: boolean
@@ -6788,6 +7007,21 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      b2_notify: {
+        Args: {
+          _body: string
+          _dedupe: string
+          _payload: Json
+          _title: string
+          _type: string
+          _user: string
+        }
+        Returns: boolean
+      }
+      b2_saved_opportunity_expiry_alerts: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       begin_recruiter_setup: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["user_capability_status"]
@@ -6810,6 +7044,17 @@ export type Database = {
       build_lane_key: {
         Args: { _dropoff: string; _pickup: string }
         Returns: string
+      }
+      c_applicant_status_history: {
+        Args: { _application_id: string }
+        Returns: {
+          changed_at: string
+          status: string
+        }[]
+      }
+      c_pause_excess_opportunities: {
+        Args: { _recruiter_id: string }
+        Returns: number
       }
       canonical_load_operating_miles: {
         Args: { _deadhead: number; _loaded: number; _stored_total: number }
@@ -6991,6 +7236,8 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
+          lifecycle_changed_at: string | null
+          lifecycle_status: string
           name: string
           owner_user_id: string
           slug: string | null
@@ -7214,6 +7461,10 @@ export type Database = {
           _recruiter_id: string
         }
         Returns: boolean
+      }
+      decide_assistant_pay_edit: {
+        Args: { _approve: boolean; _request_id: string }
+        Returns: string
       }
       decide_load_accessorial: {
         Args: {
@@ -8039,6 +8290,16 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      list_agency_reviews_public: {
+        Args: { _agency_id: string }
+        Returns: {
+          average_rating: number
+          body: string
+          created_at: string
+          rating: number
+          review_count: number
+        }[]
+      }
       list_agency_work_items: {
         Args: {
           _agency_id: string
@@ -8496,6 +8757,15 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      parking_aggregate_signal: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          confidence: string
+          parking_id: string
+          reports: number
+          status: string
+        }[]
+      }
       persist_my_recruiter_profile: {
         Args: {
           _company_address: string
@@ -8626,6 +8896,17 @@ export type Database = {
         Args: { _opportunity_id: string }
         Returns: Json
       }
+      request_assistant_pay_edit: {
+        Args: {
+          _driver: string
+          _entity_id: string
+          _entity_type: string
+          _field: string
+          _new: string
+          _old: string
+        }
+        Returns: string
+      }
       request_driver_contact: {
         Args: { application_id: string; recruiter_note?: string }
         Returns: string
@@ -8745,6 +9026,10 @@ export type Database = {
       set_agency_slug: {
         Args: { _agency_id: string; _slug: string }
         Returns: string
+      }
+      set_assistant_preset_expiry: {
+        Args: { _delegate_id: string; _expires_at: string; _preset: string }
+        Returns: Json
       }
       set_owner_qa_persona: {
         Args: { _domain: string; _persona: string }
@@ -9420,6 +9705,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      submit_agency_review: {
+        Args: { _agency_id: string; _body: string; _rating: number }
+        Returns: string
       }
       submit_lead_magnet_signup: {
         Args: {
@@ -10233,6 +10522,8 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
+          lifecycle_changed_at: string | null
+          lifecycle_status: string
           name: string
           owner_user_id: string
           slug: string | null
