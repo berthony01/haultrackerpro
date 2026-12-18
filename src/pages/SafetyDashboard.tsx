@@ -13,6 +13,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useViewMode } from '@/hooks/useViewMode';
 import { useRecruiterProfile } from '@/hooks/opportunities/useRecruiterProfile';
 import { dispatchRpc, useDispatchWorkspace } from '@/hooks/useDispatchWorkspace';
+import { SafetyFleetAssets } from '@/components/safety/SafetyFleetAssets';
 import { localDispatchDate, validDeliveryDate, type DispatchLoad } from '@/lib/dispatchWorkspace';
 
 /**
@@ -212,7 +213,7 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
         </div>
         <p className="text-xs text-muted-foreground">
           Showing {loads.length} of {workspace.page?.total ?? 0} active loads · page {Math.floor(offset / 25) + 1}.
-          Truck, trailer, and document-expiry records are not in HaulTrackerPro yet, so safety shows driver and load status only. No pay is shown here.
+          Truck, trailer, and document-expiry records are below. No pay is shown here.
         </p>
         <div className="flex items-center justify-between gap-2">
           <Button variant="outline" className="min-h-11" disabled={offset === 0 || workspace.loading} onClick={() => setOffset(Math.max(0, offset - 25))}>
@@ -223,6 +224,8 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
           </Button>
         </div>
       </section>
+
+      <SafetyFleetAssets recruiterId={recruiterId} canWrite={workspace.permissions.create} />
 
       <section aria-label="Active loads" className="space-y-3">
         <h2 className="text-lg font-bold">Active loads ({workspace.page?.total ?? loads.length})</h2>

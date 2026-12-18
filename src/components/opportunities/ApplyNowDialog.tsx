@@ -54,6 +54,8 @@ export function ApplyNowDialog({
   const [requirements, setRequirements] = useState(false);
   const [truth, setTruth] = useState(false);
   const [consent, setConsent] = useState(false);
+  const [referralConsent, setReferralConsent] = useState(false);
+  const [hasShareRef, setHasShareRef] = useState(false);
   const [preferred, setPreferred] = useState<PreferredMethod>('in_app');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -73,6 +75,7 @@ export function ApplyNowDialog({
     setRequirements(false);
     setTruth(false);
     setConsent(false);
+    setReferralConsent(false);
     setPreferred('in_app');
     setErrorMsg(null);
     keyRef.current = null;
@@ -84,6 +87,14 @@ export function ApplyNowDialog({
     }
     onOpenChange(next);
   };
+
+  useEffect(() => {
+    if (!open) return;
+    try {
+      const share = JSON.parse(localStorage.getItem(`htp-job-share:${opportunityId}`) ?? '{}');
+      setHasShareRef(!!share.ref && share.ref !== driverProfile?.user_id);
+    } catch { setHasShareRef(false); }
+  }, [open, opportunityId, driverProfile?.user_id]);
 
   // Auto-switch to in_app if consent removed and external method selected.
   useEffect(() => {
@@ -117,6 +128,7 @@ export function ApplyNowDialog({
         truth_attestation: truth,
         preferred_contact_method: preferred,
         contact_sharing_consent: consent,
+        referral_consent: referralConsent,
       });
       toast.success('Application submitted', {
         description:
@@ -221,6 +233,14 @@ export function ApplyNowDialog({
                 onCheckedChange={setConsent}
                 label="I authorize HaulTrackerPro to share my selected contact details with this Recruiter for this application."
               />
+              {hasShareRef && (
+                <AttestCheckbox
+                  id="apply-referral-consent"
+                  checked={referralConsent}
+                  onCheckedChange={setReferralConsent}
+                  label="Someone shared this job with me. Credit them as my referrer for this application (they may earn a referral bonus if I am hired)."
+                />
+              )}
               {externalMethod && !consent && (
                 <p className="text-xs text-muted-foreground">
                   Enable contact sharing to use email, phone, or SMS, or keep in-app messaging.

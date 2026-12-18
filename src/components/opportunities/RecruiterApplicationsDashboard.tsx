@@ -326,6 +326,9 @@ export function RecruiterApplicationsDashboard({ onBack }: Props) {
                 <Field label="Submitted" value={fmtDate(a.created_at)} />
                 <Field label="Last Activity" value={fmtDate(a.updated_at)} />
                 <Field label="Preferred Contact" value={formatPreferredContact(a.preferred_contact_method)} />
+                {a.share_source && <Field label="Came from" value={String(a.share_source).replace(/_/g, ' ')} />}
+                {a.share_ref_name && <Field label="Shared by" value={a.share_ref_name} />}
+                {a.referral_id && <Field label="Referral" value="Tracked for referral bonus" />}
                 {dp?.preferred_driver_type && <Field label="Driver Type" value={dp.preferred_driver_type} />}
                 {dp?.preferred_route_type && <Field label="Route" value={dp.preferred_route_type} />}
                 {contactApproved && a.driver_phone_snapshot && (
