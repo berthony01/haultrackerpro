@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { estimateFinancialScenario, estimateFuelCost } from '@/lib/financialEstimates';
 import { formatCurrency } from '@/lib/loadUtils';
 import { CALCULATOR_SIGNUP_URL, storeCalculatorPrefill } from '@/lib/calculatorPrefill';
+import { realRpm } from '@/lib/lockedBatchB2';
 
 /**
  * Gate C item 15: one load-profit calculator and one fuel calculator,
@@ -27,6 +28,7 @@ export function LoadProfitCalculatorCard({
   const [nonFuelCpm, setNonFuelCpm] = useState('');
   const [fuelCost, setFuelCost] = useState('');
   const [otherExpenses, setOtherExpenses] = useState('');
+  const [deadheadMiles, setDeadheadMiles] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
   const calculation = useMemo(
@@ -50,7 +52,7 @@ export function LoadProfitCalculatorCard({
     storeCalculatorPrefill({
       rate: result.grossRevenue,
       loadedMiles: Number(miles) || 0,
-      deadheadMiles: 0,
+      deadheadMiles: Number(deadheadMiles) || 0,
       fuelCost: result.fuelCost,
       otherCost: result.otherExpenses,
       source,
@@ -69,6 +71,7 @@ export function LoadProfitCalculatorCard({
     { label: 'Nonfuel Cost Per Mile ($, optional)', value: nonFuelCpm, set: setNonFuelCpm, placeholder: 'e.g. 0.85' },
     { label: 'Fuel Cost ($, optional)', value: fuelCost, set: setFuelCost, placeholder: 'e.g. 400' },
     { label: 'Other Expenses ($, optional)', value: otherExpenses, set: setOtherExpenses, placeholder: 'e.g. 100' },
+    { label: 'Deadhead Miles (empty miles, optional)', value: deadheadMiles, set: setDeadheadMiles, placeholder: 'e.g. 150' },
   ];
 
   return (
@@ -109,6 +112,13 @@ export function LoadProfitCalculatorCard({
               <div>
                 <p className="text-sm text-muted-foreground">Rate Per Mile</p>
                 <p className="text-2xl font-black">${result.ratePerMile.toFixed(2)}</p>
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground">Real Rate Per Mile (all miles)</p>
+                <p className="text-2xl font-black">${realRpm(result.grossRevenue, Number(miles) || 0, Number(deadheadMiles) || 0).allMilesRpm.toFixed(2)}</p>
+                {realRpm(result.grossRevenue, Number(miles) || 0, Number(deadheadMiles) || 0).warning && (
+                  <p className="text-xs text-muted-foreground">{realRpm(result.grossRevenue, Number(miles) || 0, Number(deadheadMiles) || 0).warning}</p>
+                )}
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Estimated Total Cost</p>

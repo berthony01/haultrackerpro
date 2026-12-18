@@ -28,7 +28,7 @@ export const recruiterFeatureList: RecruiterFeatureCategory[] = [
     category: 'Post Structured Opportunities',
     features: [
       { icon: Briefcase, title: 'Structured Opportunity Form', description: 'Capture pay model, CPM/percentage/flat, deductions, deadhead, escrow, home time, equipment, and bonuses in a clear schema drivers actually understand.' },
-      { icon: ClipboardPaste, title: 'Paste Opportunity to Auto-Fill', description: 'Paste an existing job post, recruiter pitch, or rate sheet and AI extracts the structured opportunity fields into the form for you. You review and edit every extracted field before submitting. The extractor itself does not save anything — nothing is saved as an opportunity until you submit the form.' },
+      { icon: ClipboardPaste, title: 'Paste Opportunity to Auto-Fill', description: 'Paste an existing job post, recruiter pitch, or rate sheet and smart tools extract the structured opportunity fields into the form for you. You review and edit every extracted field before submitting. The extractor itself does not save anything — nothing is saved as an opportunity until you submit the form.' },
 
       { icon: ClipboardList, title: 'Opportunity Manager', description: 'Edit, pause, close, or resubmit your opportunities. See active vs draft vs closed status at a glance.' },
       { icon: Eye, title: 'View Counts', description: 'See how many drivers have viewed each opportunity so you know what is resonating.' },

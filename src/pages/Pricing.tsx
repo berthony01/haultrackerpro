@@ -25,6 +25,7 @@ import {
 } from '@/lib/analytics';
 import MarketingHeader from '@/components/marketing/MarketingHeader';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
+import { PlanStory } from '@/components/LockedBatchB2Panels';
 import {
   ASSISTANT_AGENCY_PLANS,
   ALL_AGENCY_PLAN_KEYS,
@@ -115,10 +116,10 @@ const proFeatures = [
   'Start-of-week recap: lane to repeat, lane to avoid, broker to watch',
   'Log expenses by voice — hands-free',
   'Snap a receipt — OCR fills in the expense details',
-  'Snap a rate con, AI fills in the load',
-  'AI weekly business report on what made and lost money',
-  'AI lane advice based on your own load history',
-  'AI tax tips to keep more of what you earn',
+  'Snap a rate con, smart tools fill in the load for your review',
+  'Smart weekly business report on what made and lost money',
+  'Smart lane advice based on your own load history',
+  'Smart tax tips to keep more of what you earn',
   'Unlimited Paste Load Parser',
   'RPM, deadhead %, and expense breakdown charts',
   'Driver performance scorecard',
@@ -151,10 +152,10 @@ const comparisonRows: { feature: string; free: string; pro: string }[] = [
   { feature: 'Paste Load Parser', free: '5 per week', pro: 'Unlimited' },
   { feature: 'Voice expense logging', free: '—', pro: '✓' },
   { feature: 'Receipt scanning (OCR)', free: '—', pro: '✓' },
-  { feature: 'Rate con scanning (AI)', free: '—', pro: '✓' },
-  { feature: 'AI weekly business report', free: '—', pro: '✓' },
-  { feature: 'AI lane advice', free: '—', pro: '✓' },
-  { feature: 'AI tax tips', free: '—', pro: '✓' },
+  { feature: 'Rate con scanning (smart tools, you review)', free: '—', pro: '✓' },
+  { feature: 'Smart weekly business report', free: '—', pro: '✓' },
+  { feature: 'Smart lane advice', free: '—', pro: '✓' },
+  { feature: 'Smart tax tips', free: '—', pro: '✓' },
   { feature: 'Driver scorecard', free: '—', pro: '✓' },
   { feature: 'Weekly closeout', free: '—', pro: '✓' },
   { feature: 'Score a load before you take it', free: '—', pro: '✓' },
@@ -168,11 +169,11 @@ const comparisonRows: { feature: string; free: string; pro: string }[] = [
   { feature: 'CSV exports', free: '✓', pro: '✓' },
   { feature: 'PDF reports', free: '—', pro: '✓' },
   { feature: 'View contracts sent by recruiters', free: '✓', pro: '✓' },
-  { feature: 'Basic AI contract risk flags', free: '✓', pro: '✓' },
+  { feature: 'Basic smart contract risk flags', free: '✓', pro: '✓' },
   { feature: 'Approve, reject, or request changes', free: '✓', pro: '✓' },
   { feature: 'Record approval / in-app signature', free: '✓', pro: '✓' },
   { feature: 'Plain-English Clause Rewrite', free: '—', pro: '✓ Included' },
-  { feature: 'Contract history, downloads, version comparison, AI follow-ups', free: '—', pro: 'Coming soon — not included today' },
+  { feature: 'Contract history, downloads, version comparison, smart follow-ups', free: '—', pro: 'Coming soon — not included today' },
   { feature: 'View finalized settlement statements issued to you', free: '✓', pro: '✓' },
   { feature: 'Basic settlement reconciliation (confirm / clear load match)', free: '✓', pro: '✓' },
   { feature: 'Advanced reconciliation (refresh / reject suggested matches)', free: '—', pro: '✓' },
@@ -184,8 +185,8 @@ const comparisonRows: { feature: string; free: string; pro: string }[] = [
 const whyProPoints = [
   { icon: Shield, title: 'Protect Your Money Before It Slips', desc: 'Score a load before you take it. Get warned when a lane weakens, a broker pays slow, or your margin starts drifting — based on your own history.' },
   { icon: Target, title: 'Know Where You Make & Lose Money', desc: 'See your best lanes, weakest lanes, broker reliability, and margin leaks — surfaced automatically from the loads you already log.' },
-  { icon: Zap, title: 'Stop Doing The Data Entry', desc: 'Speak an expense, snap a receipt, or upload a rate con — AI fills in the rest so you can stay focused on driving.' },
-  { icon: TrendingUp, title: 'Close Your Week Like A Business', desc: 'Weekly closeout, AI summary, dollar-impact alerts, and a start-of-week recap of last week — so this week starts with a plan.' },
+  { icon: Zap, title: 'Stop Doing The Data Entry', desc: 'Speak an expense, snap a receipt, or upload a rate con — smart tools fill in the rest for your review so you can stay focused on driving.' },
+  { icon: TrendingUp, title: 'Close Your Week Like A Business', desc: 'Weekly closeout, smart summary, dollar-impact alerts, and a start-of-week recap of last week — so this week starts with a plan.' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -198,7 +199,7 @@ const recruiterStandardBullets = [
   'Standard marketplace placement',
   'Basic applicant and contact-request flow — driver phone and email are released only after the driver approves a separate contact request',
   'Opportunity management: edit, pause, and close listings',
-  'Paste an existing job post and let AI auto-fill the opportunity form — you review and edit every field before submitting',
+  'Paste an existing job post and let smart tools auto-fill the opportunity form — you review and edit every field before submitting',
   'Requires recruiter name, company name, recruiter email, company type, and accepted posting terms — DOT/MC is required only for Carrier / Motor Carrier company types',
   'Verified Recruiter badge shown only after separate badge approval — it does not gate standard posting',
   'Carrier settlement issuance is not included — it requires an active standalone paid recruiter plan plus an accepted carrier↔driver relationship',
@@ -241,7 +242,7 @@ const recruiterPaidPlans: Array<{
       'Featured-listing eligibility',
       'Recruiter reports (PDF + CSV)',
       'Recruiter contract-management dashboard / contract upload-management interface',
-      'AI-assisted contract risk review',
+      'smart-tool contract risk review',
       'Full referral progress tracking',
       'Pipeline analytics',
       'Opportunity performance insights',
@@ -328,6 +329,7 @@ export default function Pricing() {
         ])}
       />
       <MarketingHeader />
+      <div className="mx-auto max-w-5xl px-4 pt-6"><PlanStory /></div>
 
       {/* Hero */}
       <section className="relative overflow-hidden">
@@ -701,10 +703,10 @@ function DriverView({
                 className="text-xs mb-4 max-w-2xl mx-auto text-center"
                 style={{ color: 'hsl(220, 10%, 50%)' }}
               >
-                Contract Protection (view, AI risk flags, decisions, and signature record) is
+                Contract Protection (view, smart risk flags, decisions, and signature record) is
                 available on every driver plan. Driver Pro adds the Plain-English Clause Rewrite
                 tool. Additional tools like contract history, downloadable records, version
-                comparison, and AI follow-ups are planned future Pro additions.
+                comparison, and smart follow-ups are planned future Pro additions.
               </p>
               <div
                 data-testid="driver-comparison-scroll"
@@ -810,7 +812,7 @@ function DriverView({
             style={{ color: 'hsl(220, 10%, 55%)' }}
           >
             Start free with unlimited load and expense tracking, no card required. Upgrade to
-            Pro any time to unlock AI automation and advanced insights, and cancel any time
+            Pro any time to unlock smart automation and advanced insights, and cancel any time
             from billing settings.
           </p>
           <Button
@@ -888,7 +890,7 @@ function RecruiterView({
             Complete, active recruiter workspaces post standard opportunities for free — one
             active opportunity at a time — once required recruiter profile fields are filled in
             and posting terms are accepted. Paid plans raise the active-opportunity limit and add
-            premium visibility, recruiter reports, contract-management with AI-assisted risk
+            premium visibility, recruiter reports, contract-management with smart-tool risk
             review, and pipeline analytics on top. The Verified Recruiter badge shown on driver
             listings is a separate trust-display review.
 
@@ -1093,7 +1095,7 @@ function RecruiterView({
             style={{ color: 'hsl(220, 10%, 60%)' }}
           >
             Standard posting is free for complete, active recruiter profiles. Add a paid plan
-            whenever you want premium visibility, reports, and AI-assisted contract review.
+            whenever you want premium visibility, reports, and smart-tool contract review.
           </p>
           <Button
             onClick={onWorkspace}

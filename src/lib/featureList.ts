@@ -31,8 +31,8 @@ export const featureList: FeatureCategory[] = [
     category: 'Contract Protection',
     features: [
       { icon: FileText, title: 'Recruiter Contract Upload', description: 'Recruiters can upload contract documents directly into the opportunity workflow.' },
-      { icon: Sparkles, title: 'AI Contract Parsing', description: 'HaulTrackerPro extracts key contract details so drivers can review the information in a clearer format.' },
-      { icon: AlertCircle, title: 'AI Risk Review', description: 'Drivers see plain-English risk flags and summaries for terms that may deserve closer attention. Informational only — not legal advice.' },
+      { icon: Sparkles, title: 'Contract Reading (smart tools)', description: 'HaulTrackerPro extracts key contract details so drivers can review the information in a clearer format.' },
+      { icon: AlertCircle, title: 'Contract Risk Flags (smart tools)', description: 'Drivers see plain-English risk flags and summaries for terms that may deserve closer attention. Informational only — not legal advice.' },
       { icon: FileCheck, title: 'Driver Review & Decision', description: 'Drivers can approve, reject, or request changes before moving forward.' },
       { icon: FileSignature, title: 'In-App Signature Record', description: 'Drivers can record approval with a platform signature record tied to the contract version. Not a DocuSign-equivalent or qualified electronic signature.' },
       { icon: Shield, title: 'Hired-Status Protection', description: "Recruiters can't mark a driver hired until the driver approves the current contract. If the driver also signs, HaulTrackerPro stores an in-app signature record." },
@@ -52,13 +52,13 @@ export const featureList: FeatureCategory[] = [
   {
     category: 'AI & OCR Automation (Pro)',
     features: [
-      { icon: Mic, title: 'AI Voice Expense Logging', description: 'Dictate expenses hands-free and let AI parse the amount, category, and notes automatically.', pro: true },
+      { icon: Mic, title: 'Voice Expense Logging (smart tools)', description: 'Dictate expenses hands-free and smart tools read the amount, category, and notes automatically.', pro: true },
       { icon: Camera, title: 'Receipt & Screenshot OCR Scanning', description: 'Snap a photo of a receipt or screenshot and auto-extract expense details using OCR text extraction.', pro: true },
-      { icon: Camera, title: 'AI Rate Con Parsing', description: 'Upload a screenshot of your rate con and AI extracts pickup, dropoff, miles, rate, and multi-stop details automatically.', pro: true },
+      { icon: Camera, title: 'Rate Con Scanning (smart tools)', description: 'Upload a screenshot of your rate con and smart tools extract pickup, dropoff, miles, rate, and multi-stop details automatically.', pro: true },
       { icon: ClipboardPaste, title: 'Paste Load Parser (Unlimited)', description: 'Unlimited paste-to-form load parsing with no weekly cap.', pro: true },
-      { icon: Sparkles, title: 'AI Weekly Business Report', description: 'AI-generated narrative summary of your week — highlights best/worst loads, deadhead issues, and actionable recommendations.', pro: true },
-      { icon: Target, title: 'AI Lane Advice', description: 'AI analyzes your load history and recommends your most profitable lanes with optimization tips.', pro: true },
-      { icon: Calculator, title: 'AI Tax Optimization Tips', description: 'AI-generated quarterly tax tips based on your expense patterns to help maximize deductions.', pro: true },
+      { icon: Sparkles, title: 'Smart Weekly Business Report', description: 'Smart-tool narrative summary of your week — highlights best/worst loads, deadhead issues, and actionable recommendations.', pro: true },
+      { icon: Target, title: 'Smart Lane Advice', description: 'smart tools check your load history and recommends your most profitable lanes with optimization tips.', pro: true },
+      { icon: Calculator, title: 'Smart Tax Tips', description: 'Smart-tool quarterly tax tips based on your expense patterns to help maximize deductions.', pro: true },
       { icon: Route, title: 'Deadhead Mile Parsing', description: 'Paste loads with deadhead miles and the parser separates them from line-haul miles automatically. Choose how deadhead is paid in the load form before saving.', pro: true },
     ],
   },
@@ -152,7 +152,7 @@ export const featureList: FeatureCategory[] = [
     category: 'Team & Agency Workflow',
     features: [
       { icon: Users, title: 'Driver Assistants', description: 'Direct driver invitations to a spouse or back-office helper require the inviting driver to have an active Driver Pro plan; the invited assistant pays no separate assistant subscription fee. Access always remains driver-approved and permission-based (loads, expenses, fuel, reports, settings). Settlement access follows the same rule: an assistant can view settlements only with settlement view permission, and can manage or finalize only with the matching settlement-management or settlement-finalize permission. Advanced reconciliation and imported statements follow the recipient driver\'s Pro entitlement, never the assistant\'s own plan, and finalizing requires finalize permission plus recipient driver Pro. Every action is logged and you can revoke access any time.' },
-      { icon: ClipboardPaste, title: 'Recruiter Paste Opportunity to Auto-Fill', description: 'Recruiters can paste an existing job post, recruiter pitch, or rate sheet and AI extracts the structured opportunity fields into the form. The recruiter reviews and edits every extracted field, and the extractor itself does not save anything — nothing is saved until the recruiter submits the form.' },
+      { icon: ClipboardPaste, title: 'Recruiter Paste Opportunity to Auto-Fill', description: 'Recruiters can paste an existing job post, recruiter pitch, or rate sheet and smart tools extract the structured opportunity fields into the form. The recruiter reviews and edits every extracted field, and the extractor itself does not save anything — nothing is saved until the recruiter submits the form.' },
 
       { icon: Shield, title: 'Driver Control Center', description: 'One screen at /driver/assistant-control to see every person and agency with access to your account — direct invites and agency delegations — and end any access in one tap.' },
       { icon: Building2, title: 'Agency Workspace', description: 'Run a multi-driver back-office: publish service packages, accept private client requests, manage a shared work queue, and track every action in an agency audit log.' },

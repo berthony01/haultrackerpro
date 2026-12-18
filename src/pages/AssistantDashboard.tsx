@@ -38,6 +38,7 @@ import {
 } from '@/hooks/useAssistantAudit';
 import { useMyAgency } from '@/hooks/useAgency';
 import { MyProfessionalProfileCard } from '@/components/profiles/ProfessionalProfileCard';
+import { AssistantWorkQueue } from '@/components/LockedBatchB2Panels';
 
 export default function AssistantDashboard() {
   const { user } = useAuth();
@@ -129,10 +130,11 @@ export default function AssistantDashboard() {
           Switch Workspace
         </Button>
         <Button variant="outline" size="sm" data-testid="assistant-ai-assistant-link" onClick={() => navigate('/ai-assistant')}>
-          AI assistant
+          Smart help
         </Button>
       </header>
 
+      <AssistantWorkQueue input={{ missingReceipts: 0, unmatchedSettlements: 0, expiringDocs: 0, pendingPayEdits: 0 }} />
       {/* Lightweight access summary — intentionally not dashboard-like. */}
       <div className="grid grid-cols-2 gap-3 max-w-md">
         <StatCard icon={<Users className="h-4 w-4" />} label="Approved drivers" value={activeCount} />

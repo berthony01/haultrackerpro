@@ -15,6 +15,8 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { sendInviteEmail } from '@/lib/inviteEmail';
 import { UserPlus, Copy, Check } from 'lucide-react';
+import { ASSISTANT_PRESETS, presetPermissions, expiryFromDays, type AssistantPreset } from '@/lib/lockedBatchB2';
+import { supabase } from '@/integrations/supabase/client';
 
 export function InviteAssistantDialog({ trigger }: { trigger?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -23,12 +25,14 @@ export function InviteAssistantDialog({ trigger }: { trigger?: React.ReactNode }
   const [inviteLink, setInviteLink] = useState<string | null>(null);
   const [emailSent, setEmailSent] = useState<boolean | null>(null);
   const [copied, setCopied] = useState(false);
+  const [preset, setPreset] = useState<AssistantPreset>('paperwork');
+  const [expiryDays, setExpiryDays] = useState('90');
   const { invite } = useAssistants();
   const { toast } = useToast();
 
   function reset() {
     setEmail('');
-    setPerms(PERMISSION_DEFAULTS);
+    setPerms(presetPermissions('paperwork')); setPreset('paperwork'); setExpiryDays('90');
     setInviteLink(null);
     setEmailSent(null);
     setCopied(false);
@@ -41,6 +45,7 @@ export function InviteAssistantDialog({ trigger }: { trigger?: React.ReactNode }
   async function handleSubmit() {
     try {
       const result = await invite.mutateAsync({ email: email.trim(), permissions: perms });
+      await (supabase as any).rpc('set_assistant_preset_expiry', { _delegate_id: result.id, _preset: preset, _expires_at: expiryFromDays(Number(expiryDays) || null) });
       const link = `${window.location.origin}/assistant/invite/${result.invite_token}`;
       setInviteLink(link);
       const sent = await sendInviteEmail({
@@ -102,6 +107,21 @@ export function InviteAssistantDialog({ trigger }: { trigger?: React.ReactNode }
               />
             </div>
 
+            <div className="space-y-2">
+              <Label>Preset (one tap, plain words)</Label>
+              <div className="grid gap-2">
+                {(Object.keys(ASSISTANT_PRESETS) as AssistantPreset[]).map((k) => (
+                  <button key={k} type="button" aria-pressed={preset === k} className="min-h-[48px] rounded-xl border p-3 text-left"
+                    onClick={() => { setPreset(k); setPerms(presetPermissions(k)); }}>
+                    <strong>{ASSISTANT_PRESETS[k].label}</strong>
+                    <span className="block text-xs text-muted-foreground">{ASSISTANT_PRESETS[k].plain}</span>
+                  </button>
+                ))}
+              </div>
+              <Label htmlFor="ai-expiry">Access expires in days (blank keeps until revoked)</Label>
+              <Input id="ai-expiry" type="number" min="1" value={expiryDays} onChange={(e) => setExpiryDays(e.target.value)} />
+              <p className="text-xs text-muted-foreground">No bot access by default. Pay edits need your OK. You get an activity digest.</p>
+            </div>
             <div className="space-y-2">
               <Label>Permissions</Label>
               <div className="space-y-2 rounded-md border p-3">
