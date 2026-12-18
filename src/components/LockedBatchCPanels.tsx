@@ -39,6 +39,7 @@ export function AgencyLifecycleActions({
   const qc = useQueryClient();
   const [busy, setBusy] = useState<string | null>(null);
   const [newOwner, setNewOwner] = useState('');
+  const [confirming, setConfirming] = useState<'archive' | 'transfer' | 'leave' | null>(null);
   async function run(action: 'archive' | 'transfer' | 'leave') {
     setBusy(action);
     const { error } = await (supabase as any).rpc('agency_lifecycle_action', {
@@ -50,6 +51,7 @@ export function AgencyLifecycleActions({
       toast({ title: 'That did not work', description: error.message, variant: 'destructive' });
       return;
     }
+    setConfirming(null);
     toast({ title: 'Done', description: `Agency ${action} completed. Records are kept.` });
     await qc.invalidateQueries({ queryKey: ['my-agency'] });
   }
@@ -62,11 +64,11 @@ export function AgencyLifecycleActions({
       </p>
       <div className="flex flex-wrap gap-2">
         {agencyActionAllowed('archive', isOwner, isMember) && (
-          <button type="button" disabled={!!busy} onClick={() => void run('archive')}
+          <button type="button" disabled={!!busy} onClick={() => setConfirming('archive')}
             className={`${easeButtonClass} border`}>Archive agency</button>
         )}
         {agencyActionAllowed('leave', isOwner, isMember) && (
-          <button type="button" disabled={!!busy} onClick={() => void run('leave')}
+          <button type="button" disabled={!!busy} onClick={() => setConfirming('leave')}
             className={`${easeButtonClass} border`}>Leave agency</button>
         )}
       </div>
@@ -82,8 +84,25 @@ export function AgencyLifecycleActions({
               </option>
             ))}
           </select>
-          <button type="button" disabled={!!busy || !newOwner} onClick={() => void run('transfer')}
+          <button type="button" disabled={!!busy || !newOwner} onClick={() => setConfirming('transfer')}
             className={`${easeButtonClass} border`}>Transfer ownership</button>
+        </div>
+      )}
+      {confirming && (
+        <div role="group" aria-label="Confirm agency action" className="space-y-2 rounded-xl border border-primary/30 p-3">
+          <p className="text-sm font-bold">
+            {confirming === 'archive' && 'Archive this agency? New work stops. Records are kept.'}
+            {confirming === 'leave' && 'Leave this agency? You lose access to its clients and work queue. Records are kept.'}
+            {confirming === 'transfer' && 'Transfer ownership to the selected member? They become the owner who controls billing and the team.'}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={!!busy} onClick={() => void run(confirming)}
+              className={`${easeButtonClass} border`}>
+              {busy ? 'Working...' : 'Yes, confirm'}
+            </button>
+            <button type="button" disabled={!!busy} onClick={() => setConfirming(null)}
+              className={`${easeButtonClass} border`}>Go back</button>
+          </div>
         </div>
       )}
     </section>

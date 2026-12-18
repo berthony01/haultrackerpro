@@ -82,6 +82,7 @@ import {
 
 import { trackPurchase, trackLoadLogged, trackExpenseLogged } from '@/lib/analytics';
 import { readCalculatorPrefill, clearCalculatorPrefill } from '@/lib/calculatorPrefill';
+import { resolveDriverDeepLink } from '@/lib/dashboardControls';
 
 // Tiny inline fallback — avoids whole-app skeleton flicker for view swaps.
 const ViewFallback = () => (
@@ -380,7 +381,11 @@ const Index = () => {
       } else if (driverWorkspaceAllowed) {
         setPage('dashboard');
       }
-      window.history.replaceState({}, '', window.location.pathname);
+      const keep = new URLSearchParams();
+      const draft = params.get('telegramDraft');
+      if (draft) keep.set('telegramDraft', draft);
+      keep.set('page', pageParam);
+      window.history.replaceState({}, '', `${window.location.pathname}?${keep.toString()}`);
     } else if (pageParam === 'opportunities') {
       const view = params.get('view');
       if (view === 'recruiter') {
@@ -425,6 +430,8 @@ const Index = () => {
         setPage('recruiter-access');
       }
       window.history.replaceState({}, '', window.location.pathname);
+    } else if (pageParam === 'contracts') {
+      if (!workspaceLoading && driverWorkspaceAllowed) setPage('contracts');
     } else if (pageParam === 'reports') {
       // Hint only: the workspace policy effect still re-resolves the page.
       // Wait for workspace resolution so a refresh does not drop the hint.
@@ -436,6 +443,32 @@ const Index = () => {
           window.history.replaceState({}, '', window.location.pathname);
         }
       }
+    } else if (pageParam) {
+      // Driver deep links (?page=loads, expenses, fuel, settlements,
+      // contracts, settings, alerts, and the rest) and notification or
+      // settings links that ride as page hints. The hint only asks; the
+      // resolved workspace decides. Unknown pages land on the home page
+      // instead of a blank area, and the hash survives so settings
+      // anchors can open their section.
+      const driverTarget = resolveDriverDeepLink({
+        pageParam,
+        driverWorkspaceAllowed,
+        effectiveRole,
+        isActingAsAssistant,
+        workspaceError,
+      });
+      if (driverTarget) {
+        setPage(driverTarget);
+      } else if (
+        (pageParam === 'settings' || pageParam === 'contracts') &&
+        effectiveRole === 'recruiter' && recruiterHubAllowed && !isActingAsAssistant
+      ) {
+        setPage(pageParam);
+      }
+      const next = new URLSearchParams(window.location.search);
+      next.delete('page');
+      const q = next.toString();
+      window.history.replaceState({}, '', `${window.location.pathname}${q ? `?${q}` : ''}${window.location.hash}`);
     } else if (!pageParam && location.pathname === '/dashboard' && navigationType === 'POP' && page === 'reports') {
       // Back to the unqualified dashboard is navigation intent, not a local
       // Reports selection. Settle the view before the page mirror can run.
@@ -811,6 +844,17 @@ const Index = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page]);
 
+  useEffect(() => {
+    if (page !== 'recruiter-access') return;
+    const sp = new URLSearchParams(window.location.search);
+    const target = recruiterView === 'hub' ? 'recruiter-access' : `recruiter-access:${recruiterView}`;
+    if (sp.get('page') !== target) {
+      sp.set('page', target);
+      navigate({ pathname: location.pathname, search: `?${sp.toString()}`, hash: location.hash }, { replace: true, state: location.state });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, recruiterView]);
+
   const openOpportunitiesView = (view: 'recruiter' | 'driver-profile' | 'list') => {
     try { sessionStorage.setItem('htp_opportunities_initial_view', view); } catch {}
     setEditingLoad(null);
@@ -1012,6 +1056,7 @@ const Index = () => {
     opportunities: 'Verified driver opportunities',
     contracts: 'Review and sign contracts',
     settlements: 'Reconcile carrier settlement statements',
+    more: 'Every other tool in this workspace',
   };
   const navSubtitle = NAV_SUBTITLES[navKey] ?? '';
 
@@ -1177,6 +1222,60 @@ const Index = () => {
           <Suspense fallback={<ViewFallback />}>
           <>
 
+            {page === 'more' && (
+              <section aria-label="More tools" className="space-y-4">
+                <div>
+                  <h2 className="text-xl font-black tracking-tight">More</h2>
+                  <p className="text-sm text-muted-foreground">
+                    {isActingAsAssistant
+                      ? 'Only the areas this driver granted you are listed here. If an area is missing, ask the driver to grant it.'
+                      : 'Pick a tool. Nothing here changes your records until you save inside that tool.'}
+                  </p>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {(isActingAsAssistant
+                    ? [
+                        { page: 'dashboard', label: 'Dashboard' },
+                        { page: 'loads', label: 'Loads' },
+                        { page: 'expenses', label: 'Expenses' },
+                        { page: 'fuel', label: 'Fuel' },
+                        { page: 'reports', label: 'Reports' },
+                        { page: 'settlements', label: 'Settlements' },
+                      ].filter((item) => isAssistantPageAllowed(item.page, actingPermissions))
+                    : isRecruiterView
+                      ? [
+                          { page: 'recruiter-access', label: 'Recruiter home' },
+                          { page: 'contracts', label: 'Contracts' },
+                          { page: 'settings', label: 'Settings' },
+                        ]
+                      : [
+                          { page: 'loads', label: 'Loads' },
+                          { page: 'expenses', label: 'Expenses' },
+                          { page: 'fuel', label: 'Fuel' },
+                          { page: 'reports', label: 'Reports' },
+                          { page: 'settlements', label: 'Settlements' },
+                          { page: 'contracts', label: 'Contracts' },
+                          { page: 'alerts', label: 'Smart alerts' },
+                          { page: 'settings', label: 'Settings' },
+                        ]
+                  ).map((item) => (
+                    <Button key={item.page} variant="outline" className="min-h-11 justify-start" onClick={() => handleNavigate(item.page)}>
+                      {item.label}
+                    </Button>
+                  ))}
+                  {isActingAsAssistant && (
+                    <Button variant="outline" className="min-h-11 justify-start" onClick={() => handleNavigate('assistant_exit')}>
+                      Switch driver or exit
+                    </Button>
+                  )}
+                </div>
+                {isActingAsAssistant && !['dashboard', 'loads', 'expenses', 'fuel', 'reports', 'settlements'].some((p) => isAssistantPageAllowed(p, actingPermissions)) && (
+                  <p role="status" className="text-sm text-muted-foreground">
+                    This driver has not granted you any workspace area yet. Ask them to grant access, or exit back to your assistant home.
+                  </p>
+                )}
+              </section>
+            )}
             {page === 'dashboard' && (
               <>
                 {releaseReady && !hasSeenLatest && (
@@ -1395,6 +1494,9 @@ const Index = () => {
                   }
                 }}
                 initialView={recruiterView}
+                value={recruiterView}
+                onViewChange={setRecruiterView}
+                canSwitchWorkspace={canSwitch}
                 recruiterCapabilityStatus={recruiterCapabilityStatus}
                 recruiterHubAllowed={recruiterHubAllowed}
                 recruiterOperationsAllowed={recruiterOperationsAllowed}
@@ -1428,7 +1530,7 @@ const Index = () => {
 
       <div className="lg:hidden">
         <BottomNav
-          active={page}
+          active={navKey}
           onNavigate={handleNavigate}
           role={effectiveRole ?? 'driver'}
           workspaceLoading={workspaceShellBlocked}

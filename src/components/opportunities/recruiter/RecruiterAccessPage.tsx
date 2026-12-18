@@ -77,7 +77,7 @@ function resolveState(
 
 
 interface Props {
-  onBack: () => void;
+  onBack?: () => void;
   onOpenOnboarding: () => void;
   onManage: () => void;
   onApplications: () => void;
@@ -301,9 +301,9 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
       </section>
 
       <div className="flex flex-wrap gap-2">
-        <Button variant="ghost" size="sm" onClick={onBack} className="min-h-11">
+        {onBack && <Button variant="ghost" size="sm" onClick={onBack} className="min-h-11">
           <ArrowLeft className="h-4 w-4" /> Back to Driver Dashboard
-        </Button>
+        </Button>}
         <Button variant="ghost" size="sm" onClick={() => scrollTo(howRef)} className="min-h-11">
           <HelpCircle className="h-4 w-4" /> How It Works
         </Button>
@@ -607,9 +607,9 @@ function ToolsGrid({
           icon={BarChart3}
           title="Recruiting Analytics"
           body="Track pipeline activity and improve your results."
-          cta="View Analytics"
+          cta="Analytics Coming Soon"
           onClick={onApplications}
-          disabled={!canPost}
+          disabled
           comingSoon
         />
       </div>
@@ -721,10 +721,10 @@ function RecentPosts({
                 </p>
               </div>
               <div className="flex gap-1.5">
-                <Button size="sm" variant="ghost" onClick={onManage} title="View">
+                <Button size="sm" variant="ghost" onClick={onManage} title="Manage this post" aria-label={`Manage ${o.title}`}>
                   <Eye className="h-3.5 w-3.5" />
                 </Button>
-                <Button size="sm" variant="ghost" onClick={onManage} title="Edit">
+                <Button size="sm" variant="ghost" onClick={onManage} title="Manage this post" aria-label={`Manage ${o.title}`}>
                   <Edit className="h-3.5 w-3.5" />
                 </Button>
               </div>

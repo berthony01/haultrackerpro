@@ -27,6 +27,8 @@ export function SafetyFleetAssets({ recruiterId, canWrite }: { recruiterId: stri
   const [editing, setEditing] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -48,7 +50,20 @@ export function SafetyFleetAssets({ recruiterId, canWrite }: { recruiterId: stri
     });
     setBusy(false);
     if (error) { setError(error.message || 'Fleet record was not saved.'); return; }
+    setError(null); setFeedback(editing ? 'Unit saved.' : 'Unit added.');
     setForm(empty); setEditing(null); setShowForm(false); void load();
+  }
+
+  async function deleteAsset(a: Asset) {
+    setBusy(true); setError(null); setFeedback(null);
+    const { data, error } = await (supabase as any).rpc('delete_fleet_asset', { _recruiter_id: recruiterId, _id: a.id });
+    setBusy(false); setConfirmDeleteId(null);
+    if (error || data !== true) {
+      setError('That unit was not deleted. Refresh and try again. No success is assumed.');
+      return;
+    }
+    setFeedback(`Unit ${a.unit_number} deleted.`);
+    void load();
   }
 
   const expiring = assets.filter((a) => expiryLabel(a).startsWith('Expiring'));
@@ -63,6 +78,7 @@ export function SafetyFleetAssets({ recruiterId, canWrite }: { recruiterId: stri
         {canWrite && <Button className="min-h-11" onClick={() => { setShowForm(!showForm); setEditing(null); setForm(empty); }}><Plus className="h-4 w-4" /> Add unit</Button>}
       </div>
       {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
+      {feedback && <p role="status" className="text-sm font-semibold">{feedback}</p>}
       {showForm && canWrite && (
         <div className="grid gap-3 rounded-xl border border-border/60 p-4 sm:grid-cols-2">
           <div className="space-y-1"><Label htmlFor="fleet-type">Type</Label>
@@ -96,11 +112,20 @@ export function SafetyFleetAssets({ recruiterId, canWrite }: { recruiterId: stri
                 <p className="text-sm capitalize">{a.status.replace(/_/g, ' ')}{a.assigned_driver_name ? ` · ${a.assigned_driver_name}` : ''}</p></div>
               {canWrite && <div className="flex gap-1">
                 <Button variant="outline" size="sm" className="min-h-11" onClick={() => { setEditing(a.id); setForm({ asset_type: a.asset_type, unit_number: a.unit_number, status: a.status, assigned_driver_name: a.assigned_driver_name ?? '', registration_expiry: a.registration_expiry ?? '', inspection_expiry: a.inspection_expiry ?? '', insurance_expiry: a.insurance_expiry ?? '', notes: a.notes ?? '' }); setShowForm(true); }}>Edit</Button>
-                <Button variant="ghost" size="sm" className="min-h-11" aria-label={`Delete unit ${a.unit_number}`} onClick={() => { if (confirm(`Delete ${a.asset_type} unit ${a.unit_number}?`)) void (supabase as any).rpc('delete_fleet_asset', { _recruiter_id: recruiterId, _id: a.id }).then(load); }}><Trash2 className="h-4 w-4" /></Button>
+                <Button variant="ghost" size="sm" className="min-h-11" aria-label={`Delete unit ${a.unit_number}`} disabled={busy} onClick={() => setConfirmDeleteId(a.id)}><Trash2 className="h-4 w-4" /></Button>
               </div>}
             </div>
             <p className="mt-2 text-sm text-muted-foreground">{expiryLabel(a)}</p>
             {a.notes && <p className="mt-1 text-sm">{a.notes}</p>}
+            {confirmDeleteId === a.id && (
+              <div role="group" aria-label={`Confirm delete unit ${a.unit_number}`} className="mt-3 space-y-2 rounded-xl border border-primary/30 p-3">
+                <p className="text-sm font-semibold">Delete {a.asset_type} unit {a.unit_number}? Its expiry record is removed.</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" className="min-h-11" disabled={busy} onClick={() => void deleteAsset(a)}>Yes, delete</Button>
+                  <Button size="sm" variant="outline" className="min-h-11" disabled={busy} onClick={() => setConfirmDeleteId(null)}>Go back</Button>
+                </div>
+              </div>
+            )}
           </article>))}
         </div>}
     </section>

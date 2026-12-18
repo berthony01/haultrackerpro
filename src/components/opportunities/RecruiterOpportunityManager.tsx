@@ -74,7 +74,7 @@ export function RecruiterOpportunityManager({ onBack, initialAction, onCreationF
     !profileLoading && !!profile && describeRecruiterBlock(profile, { intentRecruiter }).reason !== 'suspended',
   );
 
-  const [view, setView] = useState<View>('list');
+  const [view, setView] = useState<View>(() => { try { return sessionStorage.getItem('htp_recruiter_manager_view') === 'referrals' ? 'referrals' : 'list'; } catch { return 'list'; } });
   const [editing, setEditing] = useState<Opportunity | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Opportunity | null>(null);
   // Phase 1P-A4: exactly-one pending action queued behind readiness.

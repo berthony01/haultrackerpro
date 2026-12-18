@@ -13,6 +13,9 @@ import {
   BookOpen,
   Send,
   UserCheck,
+  Radio,
+  ShieldCheck,
+  Building2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
@@ -119,6 +122,7 @@ export default function Landing() {
     { label: 'Features', href: '/features' },
     { label: 'Pricing', href: '/pricing' },
     { label: 'For Recruiters', href: '/recruiters' },
+    { label: 'Assistants & Agencies', href: '/assistants-agencies' },
     { label: 'Resources', href: '/resources' },
   ];
 
@@ -144,6 +148,7 @@ export default function Landing() {
         'See real RPM and weekly closeouts instead of guessing from gross pay.',
       ],
       workflow: ['Describe your preferences', 'Review your answers', 'Explore opportunities'],
+      entry: 'Free to start. Pro $19.99/month optional.',
       actions: [
         { testid: 'hero-path-find-work', label: 'Find Work', onClick: focusConversation, primary: true },
         { testid: 'hero-path-my-trucking', label: 'Track My Trucking', onClick: goToDriver, primary: false },
@@ -162,8 +167,10 @@ export default function Landing() {
         'Continue the conversation, then coordinate assigned loads with connected drivers in Dispatch.',
       ],
       workflow: ['Post an opportunity', 'Manage inquiries', 'Continue the conversation'],
+      entry: 'First active opportunity free. Plans $19 to $149/month.',
       actions: [
-        { testid: 'hero-path-hire-drivers', label: 'Recruiting Tools', onClick: () => navigate('/recruiters'), primary: false },
+        { testid: 'hero-path-hire-drivers', label: 'Add Recruiter Workspace', onClick: () => navigate('/auth?mode=signup&intent=recruiter'), primary: true },
+        { testid: 'hero-path-recruiter-tools', label: 'See Recruiting Tools', onClick: () => navigate('/recruiters'), primary: false },
       ],
       sectionTestId: undefined,
       ctaTestId: undefined,
@@ -179,8 +186,10 @@ export default function Landing() {
         'Keep every client relationship clearly separated.',
       ],
       workflow: ['Driver approves access', 'Support their records', 'Work within granted permissions'],
+      entry: 'Assistant free by driver invite. Agency from $29/month.',
       actions: [
-        { testid: 'hero-path-assistants-agencies', label: 'Assistant & Agency Tools', onClick: () => navigate('/assistants-agencies'), primary: false },
+        { testid: 'hero-path-assistants-agencies', label: 'Assistant & Agency Tools', onClick: () => navigate('/assistants-agencies'), primary: true },
+        { testid: 'hero-path-agency-pricing', label: 'See Agency Plans', onClick: () => navigate('/pricing?audience=agency'), primary: false },
       ],
       sectionTestId: undefined,
       ctaTestId: undefined,
@@ -253,7 +262,7 @@ export default function Landing() {
             </Button>
             <Button
               data-testid="landing-header-start-free"
-              onClick={goToDriver}
+              onClick={() => navigate('/auth?mode=signup')}
               className="min-h-[44px] text-sm font-bold rounded-xl px-4 ml-1"
               style={{ background: AMBER, color: CTA_INK }}
             >
@@ -264,7 +273,7 @@ export default function Landing() {
           <div className="flex lg:hidden items-center gap-2">
             <Button
               data-testid="landing-header-start-free-mobile"
-              onClick={goToDriver}
+              onClick={() => navigate('/auth?mode=signup')}
               className="min-h-[44px] text-xs font-bold rounded-xl px-3"
               style={{ background: AMBER, color: CTA_INK }}
             >
@@ -340,9 +349,7 @@ export default function Landing() {
                 className="mt-5 text-base sm:text-lg leading-[1.7] max-w-xl"
                 style={{ color: TEXT_MUTED }}
               >
-                HaulTrackerPro shows drivers the real numbers after deadhead, fuel, and expenses,
-                and helps you find work that fits. Recruiters and approved support teams work in
-                the same platform, with driver approval in between.
+                Drivers see the real numbers after deadhead, fuel, and expenses. Recruiters post real opportunities, dispatchers assign loads to connected drivers, safety watches the fleet, and approved assistants and agencies keep paperwork straight. Driver approval controls every connection.
               </p>
               <div className="mt-7 flex flex-col sm:flex-row gap-3">
                 <Button
@@ -362,7 +369,7 @@ export default function Landing() {
                 </Button>
               </div>
               <p className="mt-5 text-xs sm:text-sm" style={{ color: TEXT_DIM }}>
-                Drivers start free, no credit card. Pro is optional at $19.99/month.
+                Pick your seat below. Drivers and recruiters start free. Dispatch and safety join by company invite.
               </p>
             </div>
 
@@ -421,18 +428,42 @@ export default function Landing() {
                   uses the loads, miles, and expenses you enter.
                 </p>
               </div>
-              <div className="mt-auto grid grid-cols-3 gap-2 pt-4 text-center text-xs font-bold text-white">
-                <span className="rounded-lg border px-2 py-2.5" style={{ borderColor: NAVY_BORDER }}>Drivers</span>
-                <span className="rounded-lg border px-2 py-2.5" style={{ borderColor: NAVY_BORDER }}>Recruiters</span>
-                <span className="rounded-lg border px-2 py-2.5" style={{ borderColor: NAVY_BORDER }}>Assistants</span>
+              <div className="mt-auto grid grid-cols-2 gap-2 pt-4 text-center text-xs font-bold text-white sm:grid-cols-3">
+                {[['Drivers','#audiences'],['Recruiters','/recruiters'],['Dispatch','/auth?mode=login&next=%2Fdispatch'],['Safety','/auth?mode=login&next=%2Fsafety'],['Assistants','/assistants-agencies'],['Agencies','/assistants-agencies']].map(([label,href]) => (
+                  <button key={label} type="button" onClick={() => href.startsWith('#') ? scrollToAudiences() : navigate(href)} className="min-h-[44px] rounded-lg border px-2 py-2.5 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" style={{ borderColor: NAVY_BORDER }}>{label}</button>
+                ))}
               </div>
               <p className="mt-3 text-xs" style={{ color: TEXT_MUTED }}>
-                One platform. Three connected workspaces. Driver approval controls access.
+                One platform. Every seat in trucking, connected by driver approval.
               </p>
             </div>
           </div>
         </section>
 
+
+        <section className="border-t" style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 10%)' }} data-testid="role-doors">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-16">
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>Who are you here as?</p>
+            <h2 className="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-white">Pick your seat. See your tools first.</h2>
+            <div className="mt-8 grid items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-5">
+              {[
+                { key:'driver', icon:Truck, title:'Drivers & Owner-Operators', body:'Know what every load really makes and find work that fits your numbers.', entry:'Free to start. Pro $19.99/month optional.', cta:'Check a load free', action:scrollToCalculator },
+                { key:'recruiter', icon:Users, title:'Recruiters & Carriers', body:'Post structured opportunities and manage driver inquiries in one queue.', entry:'First active opportunity free. Plans from $19/month.', cta:'See recruiting tools', action:()=>navigate('/recruiters') },
+                { key:'dispatch', icon:Radio, title:'Dispatchers', body:'Assign and manage loads for connected drivers on web or Telegram.', entry:'Included with an authorized company workspace. Invite only.', cta:'Dispatcher sign in', action:()=>navigate('/auth?mode=login&next=%2Fdispatch') },
+                { key:'safety', icon:ShieldCheck, title:'Safety Teams', body:'Watch active loads, follow up alerts, and keep fleet records current.', entry:'Included with an authorized company workspace. Invite only.', cta:'Safety sign in', action:()=>navigate('/auth?mode=login&next=%2Fsafety') },
+                { key:'support', icon:Building2, title:'Assistants & Agencies', body:'Keep driver records, paperwork, and settlements organized with approval.', entry:'Assistants free by invite. Agency from $29/month.', cta:'See back-office tools', action:()=>navigate('/assistants-agencies') },
+              ].map((door) => (
+                <article key={door.key} data-testid={`role-door-${door.key}`} className="flex h-full flex-col rounded-3xl border p-5" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
+                  <door.icon className="h-6 w-6" style={{ color: AMBER_BRIGHT }} aria-hidden="true" />
+                  <h3 className="mt-4 min-h-[3rem] text-base font-black leading-snug text-white">{door.title}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed" style={{ color: TEXT_MUTED }}>{door.body}</p>
+                  <p className="mt-4 min-h-[2.5rem] text-xs font-bold leading-relaxed" style={{ color: AMBER_BRIGHT }}>{door.entry}</p>
+                  <Button type="button" onClick={door.action} variant="secondary" className="mt-4 min-h-[48px] w-full whitespace-normal rounded-xl border border-sidebar-border font-bold">{door.cta} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
 
         {/* Front door 1 — calculator result first, before any signup */}
         <section id="load-calculator" className="scroll-mt-20 border-t" style={{ borderColor: 'hsl(220, 16%, 14%)' }} data-testid="home-calculator-section">
@@ -564,7 +595,7 @@ export default function Landing() {
         >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
             <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL_ON_LIGHT }}>
-              One platform, three workspaces
+              One platform, every seat
             </p>
             <h2 className="mt-2 text-3xl sm:text-4xl font-black tracking-tight" style={{ color: INK }}>
               Built around the work you do.
@@ -597,7 +628,8 @@ export default function Landing() {
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-auto rounded-2xl border px-4 py-4" style={{ background: OFFWHITE, borderColor: 'hsl(42, 15%, 85%)' }}>
+                  <p className="mt-auto pb-4 text-sm font-bold" style={{ color: AMBER_ON_LIGHT }}>{a.entry}</p>
+                  <div className="rounded-2xl border px-4 py-4" style={{ background: OFFWHITE, borderColor: 'hsl(42, 15%, 85%)' }}>
                     <p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: INK_MUTED }}>
                       How it works
                     </p>
@@ -834,13 +866,10 @@ export default function Landing() {
               Built by a working Class A truck driver
             </p>
             <h2 className="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-white">
-              See what your next load really makes.
+              Pick your seat. Start in minutes.
             </h2>
             <p className="mx-auto mt-3 max-w-2xl text-sm sm:text-base leading-relaxed" style={{ color: TEXT_MUTED }}>
-              HaulTrackerPro was built from real trucking pain: gross pay that looks good on
-              paper, deadhead miles that get ignored, and expenses that eat the week. Start
-              free, log a load, and see your real numbers. No credit card required. Pro is
-              optional at $19.99/month.
+              Drivers track real profit. Recruiters hire. Dispatch assigns. Safety follows up. Assistants and agencies keep the back office straight. One account, separate workspaces, driver approval in between.
             </p>
             <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
               <Button

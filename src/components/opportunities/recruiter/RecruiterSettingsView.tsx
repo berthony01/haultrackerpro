@@ -162,9 +162,10 @@ export function RecruiterSettingsView({ onBack, onOpenOnboarding, onOpenBilling 
             <p className="text-xs text-muted-foreground">Jobs, referrals, contracts, dispatch, and team in one place.</p>
           </div>
           <div className="grid sm:grid-cols-2 gap-2">
-            <ResourceLink icon={ListChecks} label="Jobs and applicants" onClick={() => navigate('/recruiter/manage')} />
-            <ResourceLink icon={Sparkles} label="Referrals and bonuses" onClick={() => navigate('/dashboard?page=recruiter-access')} />
-            <ResourceLink icon={FileText} label="Contracts" onClick={() => navigate('/dashboard?page=recruiter-access')} />
+            <ResourceLink icon={ListChecks} label="Jobs" onClick={() => navigate('/recruiter/manage')} />
+            <ResourceLink icon={ListChecks} label="Applicants" onClick={() => navigate('/recruiter/applications')} />
+            <ResourceLink icon={Sparkles} label="Referrals and bonuses" onClick={() => { try { sessionStorage.setItem('htp_recruiter_manager_view', 'referrals'); } catch {} navigate('/recruiter/manage'); }} />
+            <ResourceLink icon={FileText} label="Contracts" onClick={() => navigate('/dashboard?page=contracts')} />
             <ResourceLink icon={ShieldCheck} label="Dispatch board" onClick={() => navigate('/dispatch')} />
             <ResourceLink icon={BookOpen} label="Conversations" onClick={() => navigate('/conversations?workspace=recruiter')} />
             <ResourceLink icon={HelpCircle} label="Safety workspace" onClick={() => navigate('/safety')} />

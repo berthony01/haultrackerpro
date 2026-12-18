@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAdmin } from '@/hooks/useAdmin';
 import SEOHead from '@/components/SEOHead';
 import { useAuth } from '@/hooks/useAuth';
@@ -20,7 +20,11 @@ import { AdminRecruitersPanel } from '@/components/admin/opportunities/AdminRecr
 import { AdminContractsPanel } from '@/components/admin/contracts/AdminContractsPanel';
 import { AdminReferralOversightPanel } from '@/components/admin/referrals/AdminReferralOversightPanel';
 import { AdminShell } from '@/components/admin/AdminShell';
-import { AdminOverviewPremium } from '@/components/admin/AdminOverviewPremium';
+import { AdminOverviewPremium, type AdminNavIntent } from '@/components/admin/AdminOverviewPremium';
+import { maskStripeId } from '@/lib/admin/adminAlignment';
+import type { ReviewFilter } from '@/hooks/admin/useAdminOpportunities';
+import type { RecruiterFilter } from '@/hooks/admin/useAdminRecruiters';
+import type { AdminApplicationsNavIntent } from '@/components/admin/applications/AdminApplicationsPanel';
 import { AdminAuditLogPanel } from '@/components/admin/audit/AdminAuditLogPanel';
 import { AdminApplicationsPanel } from '@/components/admin/applications/AdminApplicationsPanel';
 import { AdminConversationReportsPanel } from '@/components/admin/conversations/AdminConversationReportsPanel';
@@ -29,6 +33,7 @@ import { INTERNAL_TEST_ACCOUNTS } from '@/lib/internalTestAccounts';
 import { OwnerQaModePanel } from '@/components/admin/OwnerQaModePanel';
 import { AdminOversightNote } from '@/components/LockedBatchB2Panels';
 import { AdminScopeNote } from '@/components/LockedBatchCPanels';
+import { adminTabFromSearch } from '@/lib/dashboardControls';
 
 
 interface OverviewData {
@@ -237,66 +242,139 @@ interface ActivationResponse {
 }
 
 function useAdminApi() {
-  const invoke = useCallback(async (action: string, params?: Record<string, string>, method = 'GET', body?: unknown) => {
-    const queryParams = new URLSearchParams({ action, ...params });
-    const options: { method: string; body?: string } = { method };
-    if (body) options.body = JSON.stringify(body);
-    const { data, error } = await supabase.functions.invoke('admin-api', {
-      method: method as 'GET' | 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: method === 'GET' ? undefined : body,
-    });
-    // We need to pass action as query param — use direct fetch instead
-    return { data, error };
-  }, []);
-
-  const get = useCallback(async (action: string, params?: Record<string, string>) => {
+  const request = useCallback(async (action: string, method: 'GET' | 'POST', params?: Record<string, string>, body?: unknown) => {
     const session = (await supabase.auth.getSession()).data.session;
-    if (!session?.access_token) return null;
+    if (!session?.access_token) {
+      throw new Error('Your session has expired. Sign in again and retry.');
+    }
     const queryParams = new URLSearchParams({ action, ...params });
     const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-api?${queryParams}`;
-    const res = await fetch(url, {
-      headers: {
-        Authorization: `Bearer ${session.access_token}`,
-        apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-      },
-    });
-    if (!res.ok) return null;
-    return res.json();
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        method,
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}),
+        },
+        body: method === 'POST' ? JSON.stringify(body ?? {}) : undefined,
+      });
+    } catch {
+      throw new Error('Could not reach the admin service. Check your connection and retry.');
+    }
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      const message =
+        data && typeof data === 'object' && typeof (data as { error?: unknown }).error === 'string'
+          ? (data as { error: string }).error
+          : `Admin request failed (${res.status}).`;
+      throw new Error(message);
+    }
+    if (data == null) throw new Error('The admin service returned an empty response.');
+    return data;
   }, []);
 
-  const post = useCallback(async (action: string, body: unknown) => {
-    const session = (await supabase.auth.getSession()).data.session;
-    if (!session?.access_token) return null;
-    const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-api?action=${action}`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${session.access_token}`,
-        apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) return null;
-    return res.json();
-  }, []);
+  const get = useCallback(
+    (action: string, params?: Record<string, string>) => request(action, 'GET', params),
+    [request],
+  );
+  const post = useCallback(
+    (action: string, body: unknown) => request(action, 'POST', undefined, body),
+    [request],
+  );
 
   return { get, post };
 }
 
 export default function Admin() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { isAdmin, role, isLoading: adminLoading } = useAdmin();
   const { user } = useAuth();
   const api = useAdminApi();
   const isSuperAdmin = role === 'super_admin';
 
-  // Active tab (controlled, driven by sidebar on desktop / TabsList on mobile)
-  const [tab, setTab] = useState('overview');
+  // Active tab (controlled, driven by sidebar on desktop / TabsList on mobile).
+  // The URL carries the tab so refresh, back, and shared links keep the
+  // same tool open. Unknown tab values fall back to Health.
+  const [tab, setTabState] = useState(() => adminTabFromSearch(location.search));
+  const setTab = useCallback((next: string) => {
+    setTabState(next);
+    const params = new URLSearchParams(window.location.search);
+    if (next === 'overview') params.delete('tab'); else params.set('tab', next);
+    const q = params.toString();
+    navigate({ pathname: '/admin', search: q ? `?${q}` : '' });
+  }, [navigate]);
+  useEffect(() => {
+    const fromUrl = adminTabFromSearch(location.search);
+    setTabState((current) => (current === fromUrl ? current : fromUrl));
+  }, [location.search]);
+  // Deep-link intent from overview cards and cross-panel links. The nonce
+  // remounts the target panel so the passed filter is actually applied.
+  const [oppNav, setOppNav] = useState<{ filter: ReviewFilter; search: string; nonce: number }>({
+    filter: 'pending', search: '', nonce: 0,
+  });
+  const [recruiterNav, setRecruiterNav] = useState<{ filter: RecruiterFilter; nonce: number }>({
+    filter: 'pending', nonce: 0,
+  });
+  const [applicationsNav, setApplicationsNav] = useState<{
+    intent: AdminApplicationsNavIntent; nonce: number;
+  }>({ intent: {}, nonce: 0 });
+  const goToTab = useCallback((nextTab: string, intent?: AdminNavIntent) => {
+    if (intent?.opportunityFilter) {
+      setOppNav((prev) => ({ filter: intent.opportunityFilter!, search: '', nonce: prev.nonce + 1 }));
+    }
+    if (intent?.recruiterFilter) {
+      setRecruiterNav((prev) => ({ filter: intent.recruiterFilter!, nonce: prev.nonce + 1 }));
+    }
+    if (intent?.applicationsTab || intent?.applicationStatus || intent?.contactStatus) {
+      setApplicationsNav((prev) => ({
+        intent: {
+          tab: intent.applicationsTab ?? 'apps',
+          status: intent.applicationStatus,
+          contactStatus: intent.contactStatus,
+        },
+        nonce: prev.nonce + 1,
+      }));
+    }
+    setTab(nextTab);
+  }, [setTab]);
+  const viewOpportunityApplications = useCallback(
+    (opportunity: { id: string; title: string }) => {
+      setApplicationsNav((prev) => ({
+        intent: {
+          tab: 'apps',
+          opportunityId: opportunity.id,
+          opportunityTitle: opportunity.title,
+        },
+        nonce: prev.nonce + 1,
+      }));
+      setTab('applications');
+    },
+    [setTab],
+  );
+  const manualTabChange = useCallback((nextTab: string) => {
+    if (nextTab === 'opportunities') {
+      setOppNav((prev) =>
+        prev.search ? { ...prev, search: '', nonce: prev.nonce + 1 } : prev,
+      );
+    }
+    if (nextTab === 'applications') {
+      setApplicationsNav((prev) =>
+        prev.intent.opportunityId ? { intent: {}, nonce: prev.nonce + 1 } : prev,
+      );
+    }
+    setTab(nextTab);
+  }, [setTab]);
+  const viewOpportunity = useCallback((opportunityId: string) => {
+    setOppNav((prev) => ({ filter: 'all', search: opportunityId, nonce: prev.nonce + 1 }));
+    setTab('opportunities');
+  }, [setTab]);
 
   // Overview
   const [overview, setOverview] = useState<OverviewData | null>(null);
+  const [overviewError, setOverviewError] = useState<string | null>(null);
 
   // Users
   const [userSearch, setUserSearch] = useState('');
@@ -306,14 +384,24 @@ export default function Admin() {
   const [usersTotal, setUsersTotal] = useState(0);
   const [usersLoading, setUsersLoading] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserRow | null>(null);
-  const [revealedEmail, setRevealedEmail] = useState<string | null>(null);
+  // A revealed email is bound to the user it was revealed for and cleared
+  // whenever the selection changes, so it can never show on another user.
+  const [revealedEmail, setRevealedEmail] = useState<{ userId: string; email: string } | null>(null);
+  const selectUser = useCallback((user: UserRow | null) => {
+    setRevealedEmail(null);
+    setSelectedUser(user);
+  }, []);
   async function revealEmail(userId: string) {
     const reason = window.prompt('Reason for revealing this email (audited, 8+ characters):') ?? '';
     if (reason.trim().length < 8) return;
     try {
       const res = await api.post('reveal-pii', { target_user_id: userId, reason });
-      setRevealedEmail(res?.email ?? null);
-    } catch { setRevealedEmail(null); }
+      if (res?.email) setRevealedEmail({ userId, email: res.email });
+      else toast.error('No email was returned for this user.');
+    } catch (e) {
+      setRevealedEmail(null);
+      toast.error(e instanceof Error ? e.message : 'Reveal failed');
+    }
   }
   const [planOverrideConfirm, setPlanOverrideConfirm] = useState<{ user: UserRow; newStatus: string } | null>(null);
 
@@ -327,6 +415,10 @@ export default function Admin() {
   const [billingSearch, setBillingSearch] = useState('');
   const [billingData, setBillingData] = useState<BillingData | null>(null);
   const [billingUserId, setBillingUserId] = useState('');
+  const [billingCandidates, setBillingCandidates] = useState<UserRow[]>([]);
+  const [billingMatchedUser, setBillingMatchedUser] = useState<UserRow | null>(null);
+  const [billingScope, setBillingScope] = useState<string | null>(null);
+  const [billingLoading, setBillingLoading] = useState(false);
 
   // Feedback
   const [feedback, setFeedback] = useState<FeedbackRow[]>([]);
@@ -381,23 +473,33 @@ export default function Admin() {
     setUsersLoading(true);
     const params: Record<string, string> = { page: String(page), per_page: '50' };
     if (search) params.email = search;
-    const data = await api.get('list-users', params);
-    if (data && data.users) {
-      setUsers(data.users);
-      setUsersPage(data.page);
-      setUsersTotalPages(data.total_pages);
-      setUsersTotal(data.total);
+    try {
+      const data = await api.get('list-users', params);
+      if (data && data.users) {
+        setUsers(data.users);
+        setUsersPage(data.page);
+        setUsersTotalPages(data.total_pages);
+        setUsersTotal(data.total);
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to load users');
+    } finally {
+      setUsersLoading(false);
     }
-    setUsersLoading(false);
   }, [api]);
 
   const fetchFeedback = useCallback(async (category?: string) => {
     setFeedbackLoading(true);
     const params: Record<string, string> = {};
     if (category && category !== 'all') params.category = category;
-    const data = await api.get('list-feedback', params);
-    setFeedback(Array.isArray(data) ? data : []);
-    setFeedbackLoading(false);
+    try {
+      const data = await api.get('list-feedback', params);
+      setFeedback(Array.isArray(data) ? data : []);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to load feedback');
+    } finally {
+      setFeedbackLoading(false);
+    }
   }, [api]);
 
   const fetchEmails = useCallback(async (status?: string, template?: string) => {
@@ -405,13 +507,16 @@ export default function Admin() {
     const params: Record<string, string> = { limit: '50' };
     if (status && status !== 'all') params.status = status;
     if (template && template !== 'all') params.template = template;
-    const data: EmailListResponse | null = await api.get('list-emails', params);
-    if (data) {
+    try {
+      const data: EmailListResponse = await api.get('list-emails', params);
       setEmails(data.emails || []);
       setEmailTemplates(data.templates || []);
       setEmailSummary(data.summary || null);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to load emails');
+    } finally {
+      setEmailsLoading(false);
     }
-    setEmailsLoading(false);
   }, [api]);
 
   const sendTestEmailSingle = useCallback(async () => {
@@ -420,98 +525,142 @@ export default function Admin() {
       return;
     }
     setTestSending(true);
-    const res = await api.post('send-lifecycle-test', {
-      templateName: testTemplate,
-      mode: 'single',
-      recipientUserId: testRecipientId,
-    });
-    setTestSending(false);
-    if (res?.result?.status === 'sent') {
-      toast.success(`Sent ${testTemplate} to ${res.result.email}`);
-      fetchEmails(emailStatus, emailTemplate);
-    } else {
-      toast.error(res?.result?.reason || res?.error || 'Send failed');
+    try {
+      const res = await api.post('send-lifecycle-test', {
+        templateName: testTemplate,
+        mode: 'single',
+        recipientUserId: testRecipientId,
+      });
+      if (res?.result?.status === 'sent') {
+        toast.success(`Sent ${testTemplate} to ${res.result.email}`);
+        fetchEmails(emailStatus, emailTemplate);
+      } else {
+        toast.error(res?.result?.reason || res?.error || 'Send failed');
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Send failed');
+    } finally {
+      setTestSending(false);
     }
   }, [api, testRecipientId, testTemplate, fetchEmails, emailStatus, emailTemplate]);
 
   const sendTestEmailBulk = useCallback(async () => {
     setBulkConfirmOpen(false);
     setTestSending(true);
-    const res = await api.post('send-lifecycle-test', {
-      templateName: testTemplate,
-      mode: 'all-inactive',
-      includeTestAccounts: testIncludeTest,
-    });
-    setTestSending(false);
-    if (res?.sent !== undefined) {
-      toast.success(`Sent ${res.sent} of ${res.attempted} (${res.skipped?.length || 0} skipped)`);
-      fetchEmails(emailStatus, emailTemplate);
-    } else {
-      toast.error(res?.error || 'Bulk send failed');
+    try {
+      const res = await api.post('send-lifecycle-test', {
+        templateName: testTemplate,
+        mode: 'all-inactive',
+        includeTestAccounts: testIncludeTest,
+      });
+      if (res?.sent !== undefined) {
+        toast.success(`Sent ${res.sent} of ${res.attempted} (${res.skipped?.length || 0} skipped)`);
+        fetchEmails(emailStatus, emailTemplate);
+      } else {
+        toast.error(res?.error || 'Bulk send failed');
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Bulk send failed');
+    } finally {
+      setTestSending(false);
     }
   }, [api, testTemplate, testIncludeTest, fetchEmails, emailStatus, emailTemplate]);
 
   const fetchActivation = useCallback(async () => {
     setActivationLoading(true);
-    const data: ActivationResponse | null = await api.get('activation');
-    if (data) setActivation(data);
-    setActivationLoading(false);
+    try {
+      const data: ActivationResponse = await api.get('activation');
+      setActivation(data);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to load activation');
+    } finally {
+      setActivationLoading(false);
+    }
   }, [api]);
 
   const fetchSuppressed = useCallback(async () => {
     setSuppressedLoading(true);
-    const data: { suppressed: SuppressedRow[] } | null = await api.get('list-suppressed');
-    setSuppressed(data?.suppressed || []);
-    setSuppressedLoading(false);
+    try {
+      const data: { suppressed: SuppressedRow[] } = await api.get('list-suppressed');
+      setSuppressed(data?.suppressed || []);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to load suppression list');
+    } finally {
+      setSuppressedLoading(false);
+    }
   }, [api]);
 
   const fetchDrivers = useCallback(async () => {
     setDriversLoading(true);
-    const overviewData = await api.get('driver-activity-overview');
-    if (overviewData) setDriverOverview(overviewData);
-    setDriversLoading(false);
+    try {
+      const overviewData = await api.get('driver-activity-overview');
+      if (overviewData) setDriverOverview(overviewData);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to load driver activity');
+    } finally {
+      setDriversLoading(false);
+    }
   }, [api]);
 
   const fetchLeads = useCallback(async () => {
     setLeadsLoading(true);
-    const [overviewData, signupsData] = await Promise.all([
-      api.get('lead-magnet-overview'),
-      api.get('list-lead-magnet-signups', { limit: '100' }),
-    ]);
-    if (overviewData) setLeadOverview(overviewData);
-    if (signupsData?.signups) setLeadSignups(signupsData.signups);
-    setLeadsLoading(false);
+    try {
+      const [overviewData, signupsData] = await Promise.all([
+        api.get('lead-magnet-overview'),
+        api.get('list-lead-magnet-signups', { limit: '100' }),
+      ]);
+      if (overviewData) setLeadOverview(overviewData);
+      if (signupsData?.signups) setLeadSignups(signupsData.signups);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to load starter kit signups');
+    } finally {
+      setLeadsLoading(false);
+    }
   }, [api]);
 
   const handleRemoveSuppression = useCallback(async () => {
     if (!removeSuppressionConfirm) return;
-    const res = await api.post('remove-suppression', { id: removeSuppressionConfirm.id });
-    if (res?.success) {
-      toast.success('Removed from suppression list');
-      fetchSuppressed();
-    } else {
-      toast.error(res?.error || 'Failed to remove');
+    try {
+      const res = await api.post('remove-suppression', { id: removeSuppressionConfirm.id });
+      if (res?.success) {
+        toast.success('Removed from suppression list');
+        fetchSuppressed();
+      } else {
+        toast.error(res?.error || 'Failed to remove');
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to remove');
+    } finally {
+      setRemoveSuppressionConfirm(null);
     }
-    setRemoveSuppressionConfirm(null);
   }, [api, removeSuppressionConfirm, fetchSuppressed]);
 
   const handleRetryEmail = useCallback(async (row: EmailLogRow) => {
     setRetryingId(row.id);
-    const res = await api.post('retry-email', { log_id: row.id });
-    setRetryingId(null);
-    if (res?.success) {
-      toast.success(`Re-queued ${row.template_name} → ${row.recipient_email}`);
-      fetchEmails(emailStatus, emailTemplate);
-    } else {
-      toast.error(res?.error || 'Retry failed');
+    try {
+      const res = await api.post('retry-email', { log_id: row.id });
+      if (res?.success) {
+        toast.success(`Re-queued ${row.template_name} to ${row.recipient_email}`);
+        fetchEmails(emailStatus, emailTemplate);
+      } else {
+        toast.error(res?.error || 'Retry failed');
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Retry failed');
+    } finally {
+      setRetryingId(null);
     }
   }, [api, fetchEmails, emailStatus, emailTemplate]);
 
   useEffect(() => {
     if (isAdmin && !initialFetchDone.current) {
       initialFetchDone.current = true;
-      api.get('overview').then(setOverview);
-      api.get('list-admins').then(setAdmins);
+      api.get('overview')
+        .then((data) => { setOverview(data); setOverviewError(null); })
+        .catch((e) => setOverviewError(e instanceof Error ? e.message : 'Failed to load overview'));
+      api.get('list-admins')
+        .then(setAdmins)
+        .catch((e) => toast.error(e instanceof Error ? e.message : 'Failed to load admins'));
       fetchFeedback();
       fetchUsers(1, '');
       fetchEmails();
@@ -527,58 +676,122 @@ export default function Admin() {
     fetchUsers(1, userSearch);
   };
 
+  const refreshAdmins = useCallback(async () => {
+    try {
+      setAdmins(await api.get('list-admins'));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to load admins');
+    }
+  }, [api]);
+
   const handlePlanOverride = async () => {
     if (!planOverrideConfirm) return;
-    const res = await api.post('set-plan-override', {
-      target_user_id: planOverrideConfirm.user.user_id,
-      status: planOverrideConfirm.newStatus,
-    });
-    if (res.success) {
-      toast.success(`Plan updated to ${planOverrideConfirm.newStatus}`);
-      fetchUsers(usersPage, userSearch);
-      setSelectedUser(null);
-    } else {
-      toast.error(res.error || 'Failed');
+    try {
+      const res = await api.post('set-plan-override', {
+        target_user_id: planOverrideConfirm.user.user_id,
+        status: planOverrideConfirm.newStatus,
+      });
+      if (res?.success) {
+        toast.success(`Plan updated to ${planOverrideConfirm.newStatus}`);
+        fetchUsers(usersPage, userSearch);
+        selectUser(null);
+      } else {
+        toast.error(res?.error || 'Failed');
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed');
+    } finally {
+      setPlanOverrideConfirm(null);
     }
-    setPlanOverrideConfirm(null);
   };
 
   const handleAddAdmin = async () => {
-    const res = await api.post('add-admin', { email: addAdminEmail });
-    if (res.success) {
-      toast.success('Admin added');
-      setAddAdminOpen(false);
-      setAddAdminEmail('');
-      api.get('list-admins').then(setAdmins);
-    } else {
-      toast.error(res.error || 'Failed to add admin');
+    try {
+      const res = await api.post('add-admin', { email: addAdminEmail });
+      if (res?.success) {
+        toast.success('Admin added');
+        setAddAdminOpen(false);
+        setAddAdminEmail('');
+        refreshAdmins();
+      } else {
+        toast.error(res?.error || 'Failed to add admin');
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to add admin');
     }
   };
 
   const handleRemoveAdmin = async () => {
     if (!removeAdminConfirm) return;
-    const res = await api.post('remove-admin', { target_user_id: removeAdminConfirm.user_id });
-    if (res.success) {
-      toast.success('Admin removed');
-      api.get('list-admins').then(setAdmins);
-    } else {
-      toast.error(res.error || 'Failed');
+    try {
+      const res = await api.post('remove-admin', { target_user_id: removeAdminConfirm.user_id });
+      if (res?.success) {
+        toast.success('Admin removed');
+        refreshAdmins();
+      } else {
+        toast.error(res?.error || 'Failed');
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed');
+    } finally {
+      setRemoveAdminConfirm(null);
     }
-    setRemoveAdminConfirm(null);
+  };
+
+  const loadBillingForUser = async (candidate: UserRow) => {
+    setBillingLoading(true);
+    setBillingData(null);
+    setBillingMatchedUser(candidate);
+    setBillingUserId(candidate.user_id);
+    try {
+      const data = await api.get('billing-status', { user_id: candidate.user_id });
+      setBillingData(data);
+    } catch (e) {
+      setBillingData(null);
+      toast.error(e instanceof Error ? e.message : 'Failed to load billing');
+    } finally {
+      setBillingLoading(false);
+    }
   };
 
   const searchBilling = async () => {
-    const usersData = await api.get('list-users', { email: billingSearch });
-    const arr = usersData?.users || [];
-    if (arr.length === 0) {
-      toast.error('User not found');
-      setBillingData(null);
+    const term = billingSearch.trim();
+    if (!term) {
+      toast.error('Enter an email or name to search');
       return;
     }
-    const uid = arr[0].user_id;
-    setBillingUserId(uid);
-    const data = await api.get('billing-status', { user_id: uid });
-    setBillingData(data);
+    setBillingLoading(true);
+    setBillingData(null);
+    setBillingMatchedUser(null);
+    setBillingUserId('');
+    setBillingCandidates([]);
+    try {
+      const usersData = await api.get('list-users', { email: term, per_page: '50' });
+      if (typeof usersData?.admin_scope === 'string') setBillingScope(usersData.admin_scope);
+      const arr: UserRow[] = usersData?.users || [];
+      if (arr.length === 0) {
+        toast.error('User not found');
+        return;
+      }
+      // Search is a partial match and emails are masked below super scope,
+      // so never silently bill-check the first hit. One hit loads directly
+      // and is labelled; several hits require an explicit pick.
+      const exact = arr.filter(
+        (u) => u.email.toLowerCase() === term.toLowerCase() || u.user_id === term,
+      );
+      if (exact.length === 1) {
+        await loadBillingForUser(exact[0]);
+      } else if (arr.length === 1) {
+        await loadBillingForUser(arr[0]);
+      } else {
+        setBillingCandidates(arr);
+        toast.error(`${arr.length} users match. Pick the exact user below.`);
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Billing search failed');
+    } finally {
+      setBillingLoading(false);
+    }
   };
 
   if (adminLoading) {
@@ -592,7 +805,8 @@ export default function Admin() {
       <SEOHead title="Admin | HaulTrackerPro" description="Admin dashboard." path="/admin" noindex />
       <AdminShell
         value={tab}
-        onChange={setTab}
+        onChange={manualTabChange}
+        onSearchUsers={(query) => { setUserSearch(query); setUsersPage(1); setTab('users'); void fetchUsers(1, query); }}
         role={role}
         email={user?.email}
         mobileNav={
@@ -613,7 +827,7 @@ export default function Admin() {
                   size="sm"
                   variant={tab === t.value ? 'default' : 'outline'}
                   className="min-h-11"
-                  onClick={() => setTab(t.value)}
+                  onClick={() => manualTabChange(t.value)}
                 >
                   {t.label}
                 </Button>
@@ -625,7 +839,7 @@ export default function Admin() {
                 aria-label="All admin tools"
                 className="mt-1 min-h-11 w-full rounded-md border border-border bg-background px-2 text-sm text-foreground"
                 value={tab}
-                onChange={(e) => setTab(e.target.value)}
+                onChange={(e) => manualTabChange(e.target.value)}
               >
                 <optgroup label="Health">
                   <option value="overview">Health</option>
@@ -656,10 +870,23 @@ export default function Admin() {
                 </optgroup>
               </select>
             </label>
+            <div className="flex flex-wrap gap-1">
+              {isSuperAdmin && (
+                <Button asChild size="sm" variant="outline" className="min-h-11">
+                  <Link to="/owner-qa">Owner QA Center</Link>
+                </Button>
+              )}
+              <Button asChild size="sm" variant="outline" className="min-h-11">
+                <Link to="/admin/resource-articles">Resource Articles</Link>
+              </Button>
+              <Button asChild size="sm" variant="outline" className="min-h-11">
+                <Link to="/admin/content-calendar">Content Calendar</Link>
+              </Button>
+            </div>
           </div>
         }
       >
-        <Tabs value={tab} onValueChange={setTab}>
+        <Tabs value={tab} onValueChange={manualTabChange}>
           <TabsList className="sr-only">
             <TabsTrigger value="overview">Health</TabsTrigger>
             <TabsTrigger value="activation">Activation</TabsTrigger>
@@ -681,13 +908,22 @@ export default function Admin() {
           </TabsList>
 
           <TabsContent value="opportunities" className="space-y-3">
-            <AdminOpportunitiesPanel />
+            <AdminOpportunitiesPanel
+              key={oppNav.nonce}
+              initialFilter={oppNav.filter}
+              initialSearch={oppNav.search}
+              onViewApplications={viewOpportunityApplications}
+            />
           </TabsContent>
           <TabsContent value="applications" className="space-y-3">
-            <AdminApplicationsPanel />
+            <AdminApplicationsPanel
+              key={applicationsNav.nonce}
+              intent={applicationsNav.intent}
+              onViewOpportunity={viewOpportunity}
+            />
           </TabsContent>
           <TabsContent value="recruiters" className="space-y-3">
-            <AdminRecruitersPanel />
+            <AdminRecruitersPanel key={recruiterNav.nonce} initialFilter={recruiterNav.filter} />
           </TabsContent>
           <TabsContent value="recruiter-leaderboard" className="space-y-3">
             <AdminRecruiterLeaderboardPanel />
@@ -714,7 +950,29 @@ export default function Admin() {
                 Counts below come from live records. Service uptime is not independently monitored here.
               </p>
             </div>
-            <AdminOverviewPremium overview={overview} onGoToTab={setTab} />
+            {overviewError && !overview ? (
+              <Card className="border-destructive/40">
+                <CardContent className="p-4 space-y-3">
+                  <p className="text-sm text-destructive">
+                    Failed to load platform health: {overviewError}
+                  </p>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setOverviewError(null);
+                      api.get('overview')
+                        .then(setOverview)
+                        .catch((e) => setOverviewError(e instanceof Error ? e.message : 'Failed to load overview'));
+                    }}
+                  >
+                    <RefreshCw className="h-4 w-4" /> Retry
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <AdminOverviewPremium overview={overview} onGoToTab={goToTab} />
+            )}
             <OwnerQaModePanel />
             <AdminOversightNote />
             <AdminScopeNote />
@@ -863,7 +1121,7 @@ export default function Admin() {
                         const displayStatus = rawStatus === 'active' ? 'pro' : rawStatus;
                         const isPaid = displayStatus === 'pro';
                         return (
-                          <TableRow key={u.user_id} className="cursor-pointer" onClick={() => setSelectedUser(u)}>
+                          <TableRow key={u.user_id} className="cursor-pointer" onClick={() => selectUser(u)}>
                             <TableCell className="text-xs">
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 <span>{u.email}</span>
@@ -924,7 +1182,7 @@ export default function Admin() {
             )}
 
             {/* User detail dialog */}
-            <Dialog open={!!selectedUser} onOpenChange={() => setSelectedUser(null)}>
+            <Dialog open={!!selectedUser} onOpenChange={(open) => { if (!open) selectUser(null); }}>
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>User Detail</DialogTitle>
@@ -937,7 +1195,14 @@ export default function Admin() {
                   return (
                     <div className="space-y-3">
                       <div className="grid grid-cols-2 gap-2 text-sm">
-                        <p className="text-muted-foreground">Email (masked)</p><p>{revealedEmail ?? selectedUser.email}</p>
+                        <p className="text-muted-foreground">
+                          {revealedEmail?.userId === selectedUser.user_id ? 'Email (revealed, audited)' : 'Email (masked)'}
+                        </p>
+                        <p>
+                          {revealedEmail?.userId === selectedUser.user_id
+                            ? revealedEmail.email
+                            : selectedUser.email}
+                        </p>
                         <p className="text-muted-foreground">Plan</p><p>{displayStatus}</p>
                         <p className="text-muted-foreground">Joined</p><p>{new Date(selectedUser.created_at).toLocaleDateString()}</p>
                         <p className="text-muted-foreground">Loads</p><p>{selectedUser.loads_count}</p>
@@ -1151,27 +1416,83 @@ export default function Admin() {
           <TabsContent value="billing" className="space-y-3">
             <div className="flex gap-2">
               <Input
-                placeholder="Search user by email..."
+                placeholder="Search user by email or name..."
                 value={billingSearch}
                 onChange={(e) => setBillingSearch(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && searchBilling()}
               />
-              <Button onClick={searchBilling}><Search className="h-4 w-4" /></Button>
+              <Button onClick={searchBilling} disabled={billingLoading}>
+                <Search className="h-4 w-4" />
+              </Button>
             </div>
-            {billingData && (
+            <p className="text-xs text-muted-foreground">
+              Search is a partial match. If several users match, pick the exact
+              user. Stripe identifiers are masked unless your admin scope is super.
+            </p>
+            {billingCandidates.length > 0 && (
               <Card>
                 <CardContent className="p-4 space-y-2">
+                  <p className="text-sm font-semibold">
+                    {billingCandidates.length} users match. Pick one:
+                  </p>
+                  {billingCandidates.map((candidate) => (
+                    <Button
+                      key={candidate.user_id}
+                      variant="outline"
+                      className="w-full justify-start min-h-11"
+                      disabled={billingLoading}
+                      onClick={() => {
+                        setBillingCandidates([]);
+                        loadBillingForUser(candidate);
+                      }}
+                    >
+                      <span className="truncate">
+                        {candidate.display_name || 'No display name'} · {candidate.email} ·{' '}
+                        {candidate.user_id.slice(0, 8)}
+                      </span>
+                    </Button>
+                  ))}
+                </CardContent>
+              </Card>
+            )}
+            {billingLoading && (
+              <p className="text-sm text-muted-foreground text-center py-4">Loading billing...</p>
+            )}
+            {billingData && billingMatchedUser && (
+              <Card>
+                <CardContent className="p-4 space-y-2">
+                  <p className="text-sm">
+                    Billing for{' '}
+                    <span className="font-semibold">
+                      {billingMatchedUser.display_name || billingMatchedUser.email}
+                    </span>{' '}
+                    <span className="text-muted-foreground">
+                      ({billingMatchedUser.email} · user {billingUserId.slice(0, 8)})
+                    </span>
+                  </p>
                   <div className="grid grid-cols-2 gap-2 text-sm">
                     <p className="text-muted-foreground">Status</p><p>{billingData.subscription_status || '—'}</p>
                     <p className="text-muted-foreground">Plan</p><p>{billingData.subscription_plan || '—'}</p>
                     <p className="text-muted-foreground">Expires</p><p>{billingData.subscription_expires_at ? new Date(billingData.subscription_expires_at).toLocaleDateString() : '—'}</p>
-                    <p className="text-muted-foreground">Stripe Customer</p><p className="text-xs break-all">{billingData.stripe_customer_id || '—'}</p>
-                    <p className="text-muted-foreground">Stripe Sub</p><p className="text-xs break-all">{billingData.stripe_subscription_id || '—'}</p>
+                    <p className="text-muted-foreground">Stripe Customer</p>
+                    <p className="text-xs break-all">
+                      {maskStripeId(
+                        billingData.stripe_customer_id,
+                        billingScope ? billingScope === 'super' : isSuperAdmin,
+                      )}
+                    </p>
+                    <p className="text-muted-foreground">Stripe Sub</p>
+                    <p className="text-xs break-all">
+                      {maskStripeId(
+                        billingData.stripe_subscription_id,
+                        billingScope ? billingScope === 'super' : isSuperAdmin,
+                      )}
+                    </p>
                   </div>
                 </CardContent>
               </Card>
             )}
-            {!billingData && (
+            {!billingData && !billingLoading && billingCandidates.length === 0 && (
               <p className="text-sm text-muted-foreground text-center py-4">Search for a user to view billing info.</p>
             )}
           </TabsContent>

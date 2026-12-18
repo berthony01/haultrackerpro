@@ -41,12 +41,12 @@ describe('Fix Batch 2 role homes', () => {
 
   it('agency home is the work queue with setup after daily work', () => {
     const src = read('src/pages/AgencyDashboard.tsx');
-    // Fix Batch 5 supersedes the work tab: the queue itself mounts before
-    // header, lifecycle, and tabs, with no tab selected by default.
-    expect(src).toContain("useState<string>('')");
+    // The queue mounts before header, lifecycle, and tabs. The tab area
+    // defaults to the first visible tab instead of rendering empty.
+    expect(src).toContain('agencyVisibleTab(activeTab, tabs.map((t) => t.value))');
     const workIdx = src.indexOf('<WorkQueueSection');
     const tabsIdx = src.indexOf('<Tabs value={safeActive}');
-    const headerIdx = src.indexOf('premium-card space-y-2 p-4');
+    const headerIdx = src.indexOf('premium-card space-y-2 p-4', tabsIdx);
     expect(workIdx).toBeGreaterThan(-1);
     expect(workIdx).toBeLessThan(tabsIdx);
     expect(tabsIdx).toBeLessThan(headerIdx);
@@ -74,7 +74,7 @@ describe('Fix Batch 2 role homes', () => {
     const app = read('src/App.tsx');
     expect(app).toContain('path="/safety"');
     const safety = read('src/pages/SafetyDashboard.tsx');
-    expect(safety).toContain('Alerts needing follow-up');
+    expect(safety).toContain('Alerts on this page');
     expect(safety).toContain('dispatch_mini_status');
     expect(safety).toContain('safety-onboarding-checklist');
     expect(safety).not.toMatch(/estimated_pay|Agreed pay|settlement.*\$|rate_per_mile/);

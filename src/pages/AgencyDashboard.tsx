@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { PageNav } from '@/components/layout/PageNav';
@@ -50,6 +50,7 @@ import {
   ProfessionalProfileSummaryCard,
 } from '@/components/profiles/ProfessionalProfileCard';
 import { useAuthorizedProfessionalProfiles } from '@/hooks/useProfessionalProfile';
+import { agencyVisibleTab } from '@/lib/dashboardControls';
 
 /**
  * Private agency area. Anyone signed-in can create one personal agency profile
@@ -61,7 +62,7 @@ export default function AgencyDashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const { data: agency, isLoading } = useMyAgency();
+  const { data: agency, isLoading, isError: agencyError, refetch: refetchAgency } = useMyAgency();
   // AM-1C-B: AM-1B workspace permissions gate the Packages and Requests tabs.
   // Role labels never decide those tabs. Fails closed while unsettled/errored.
   const {
@@ -85,9 +86,8 @@ export default function AgencyDashboard() {
   // Notification deep-link: /agency?workItem=:id focuses the work queue tab.
   const focusedWorkItemId = new URLSearchParams(location.search).get('workItem');
   const [activeTab, setActiveTab] = useState<string>('');
-  useEffect(() => {
-    if (focusedWorkItemId) setActiveTab('');
-  }, [focusedWorkItemId]);
+  // A work item deep link focuses the queue above the tabs. It must not
+  // blank the tab area, so the stored tab is left alone here.
 
   if (!user) {
     return (
@@ -103,6 +103,24 @@ export default function AgencyDashboard() {
       <AppShell>
         <div className="container mx-auto px-4 py-8">
           <p className="text-sm text-muted-foreground">Loading…</p>
+        </div>
+      </AppShell>
+    );
+  }
+  if (agencyError) {
+    // A failed load is not proof that no agency exists. Never offer to
+    // create a second agency on an error.
+    return (
+      <AppShell>
+        <div className="container mx-auto max-w-3xl px-4 py-8">
+          <div role="alert" className="premium-card space-y-3 p-5">
+            <h1 className="text-xl font-black">Agency could not be loaded</h1>
+            <p className="text-sm text-muted-foreground">
+              Your agency was not checked, so creating a new one is not offered here.
+              Check your connection and try again.
+            </p>
+            <Button className="min-h-11" onClick={() => void refetchAgency()}>Try again</Button>
+          </div>
         </div>
       </AppShell>
     );
@@ -153,7 +171,8 @@ export default function AgencyDashboard() {
 
           ].filter((t) => t.show);
 
-          const safeActive = tabs.some((t) => t.value === activeTab) ? activeTab : '';
+          const safeActive = agencyVisibleTab(activeTab, tabs.map((t) => t.value));
+          const visibleTabValues = new Set(tabs.map((t) => t.value));
           return (
             <div className="space-y-4">
             <section aria-label="Agency funnel" data-testid="agency-funnel" className="premium-card space-y-2 p-4">
@@ -169,9 +188,12 @@ export default function AgencyDashboard() {
               </p>
               {canViewClients && <AgencyClientSwitcher agencyId={agency.id} />}
               <div className="flex flex-wrap gap-2">
-                <Button variant="outline" size="sm" className="min-h-11" onClick={() => setActiveTab('clients')}>All clients</Button>
-                <Button variant="outline" size="sm" className="min-h-11" onClick={() => setActiveTab('requests')}>Client requests</Button>
-                <Button variant="outline" size="sm" className="min-h-11" onClick={() => setActiveTab('packages')}>Packages and presets</Button>
+                {visibleTabValues.has('clients') && <Button variant="outline" size="sm" className="min-h-11" onClick={() => setActiveTab('clients')}>All clients</Button>}
+                {visibleTabValues.has('requests') && <Button variant="outline" size="sm" className="min-h-11" onClick={() => setActiveTab('requests')}>Client requests</Button>}
+                {visibleTabValues.has('packages') && <Button variant="outline" size="sm" className="min-h-11" onClick={() => setActiveTab('packages')}>Packages and presets</Button>}
+                {!visibleTabValues.has('clients') && !visibleTabValues.has('requests') && !visibleTabValues.has('packages') && (
+                  <p className="text-xs text-muted-foreground">Client, request, and package tools are not in your granted agency permissions. Your work queue above still shows work assigned to you.</p>
+                )}
               </div>
             </section>
             <WorkQueueSection
@@ -272,6 +294,7 @@ export default function AgencyDashboard() {
                 agencyId={agency.id}
                 isOwner={isOwner}
                 canManagePackages={canManagePackages}
+                visibleTabs={visibleTabValues}
                 onOpenTab={setActiveTab}
               />
             </div>
@@ -489,11 +512,13 @@ function AgencySetupChecklist({
   agencyId,
   isOwner,
   canManagePackages,
+  visibleTabs,
   onOpenTab,
 }: {
   agencyId: string;
   isOwner: boolean;
   canManagePackages: boolean;
+  visibleTabs: ReadonlySet<string>;
   onOpenTab: (tab: string) => void;
 }) {
   const { entitlement, hasRow, isLoading: entitlementLoading } = useAgencyEntitlement(agencyId);
@@ -560,10 +585,13 @@ function AgencySetupChecklist({
               </p>
               <p className="text-xs text-muted-foreground">{step.detail}</p>
             </div>
-            {!step.done && step.action && (
-              <Button size="sm" variant="outline" onClick={() => onOpenTab(step.action!.tab)}>
+            {!step.done && step.action && visibleTabs.has(step.action.tab) && (
+              <Button size="sm" variant="outline" className="min-h-11" onClick={() => onOpenTab(step.action!.tab)}>
                 {step.action.label}
               </Button>
+            )}
+            {!step.done && step.action && !visibleTabs.has(step.action.tab) && (
+              <span className="text-xs text-muted-foreground">Not in your granted permissions</span>
             )}
           </div>
         ))}

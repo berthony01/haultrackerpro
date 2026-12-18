@@ -23,7 +23,7 @@ import { ListTodo, Plus, ExternalLink, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useActingContext } from '@/hooks/useActingContext';
 import { useAuth } from '@/hooks/useAuth';
-import { hasPerm } from '@/lib/assistantPermissions';
+import { firstAllowedAssistantPage, hasPerm } from '@/lib/assistantPermissions';
 import { useToast } from '@/hooks/use-toast';
 import {
   useAgencyClients,
@@ -242,13 +242,20 @@ function WorkItemRowView({
   };
 
   const links: Array<{ key: string; label: string; onClick: () => void }> = [];
+  const firstAllowed = delegation ? firstAllowedAssistantPage(perms) : 'more';
   if (delegation) {
-    links.push({ key: 'manage', label: 'Start managing', onClick: () => go('dashboard') });
+    if (firstAllowed !== 'more') {
+    // Start managing must respect the granted areas. Sending every
+    // client to the dashboard ignored grants without view_dashboard.
+    links.push({ key: 'manage', label: 'Start managing', onClick: () => go(firstAllowed) });
+    if (hasPerm(perms, 'view_loads') && !hasPerm(perms, 'manage_loads')) links.push({ key: 'loads', label: 'View loads', onClick: () => go('loads') });
+    if (hasPerm(perms, 'settlements_view')) links.push({ key: 'settlements', label: 'Settlements', onClick: () => go('settlements') });
     if (hasPerm(perms, 'manage_loads')) links.push({ key: 'load', label: 'Add load', onClick: () => go('add') });
     if (hasPerm(perms, 'manage_expenses')) links.push({ key: 'exp', label: 'Add expense', onClick: () => go('add_expense') });
     // Fuel routes to the existing fuel-log flow (applyFuelLogPolicy reconciles totals).
     if (hasPerm(perms, 'manage_fuel')) links.push({ key: 'fuel', label: 'Add fuel log', onClick: () => go('add_fuel') });
     if (hasPerm(perms, 'view_reports')) links.push({ key: 'rep', label: 'View reports', onClick: () => go('reports') });
+    }
     if (hasPerm(perms, 'manage_settings_limited')) links.push({ key: 'set', label: 'Limited settings', onClick: () => { beginActingAs(item.driver_user_id); navigate('/assistant/settings'); } });
   }
 
@@ -306,7 +313,11 @@ function WorkItemRowView({
           </Select>
         )}
 
-        {delegation
+        {delegation && links.length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              This driver approved the delegation but has not granted any workspace area yet. Ask them to grant an area before opening their records.
+            </p>
+          ) : delegation
           ? links.map((l) => (
               <Button
                 key={l.key}

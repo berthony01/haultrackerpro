@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { dispatchRpc } from '@/hooks/useDispatchWorkspace';
 import type { DispatchDriver, DispatchLoad } from '@/lib/dispatchWorkspace';
 import { ACCESSORIAL_KINDS, BOARD_COLUMNS, detentionAmount, rateconExtractReview } from '@/lib/dispatchOps';
+import { isPdfFile, rateconAttachBlocker, validateAccessorialCapture } from '@/lib/dashboardControls';
 
 interface BoardRow { relationship_id: string; display_name: string; board_status: string; active_loads: number }
 interface ExceptionRow { load_id: string; load_reference: string | null; display_name: string; kind: string; label: string }
@@ -52,7 +53,9 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
   }, [recruiterId]);
   useEffect(() => { void load(); }, [load]);
 
-  const selectedLoad = useMemo(() => loads.find(l => l.id === loadId) ?? loads[0], [loads, loadId]);
+  // No hidden default: the dispatcher picks the load on purpose, so a
+  // charge or rate confirmation never lands on the first load by accident.
+  const selectedLoad = useMemo(() => loads.find(l => l.id === loadId) ?? null, [loads, loadId]);
   const computedDetention = detentionAmount(Number(minutes) || 0, Number(freeMinutes) || 0, Number(hourly) || 0);
 
   async function act(fn: () => PromiseLike<{ error: unknown }>, done: string) {
@@ -67,6 +70,18 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
 
   async function extractRatecon() {
     let text = rateconText;
+    if (!text.trim() && rateconFile && isPdfFile(rateconFile)) {
+      // PDFs are not read on this device. Attaching one with an empty
+      // extract would mark unread fields as reviewed.
+      setReview(null);
+      setFeedback('PDF text is not read here. Paste the rate confirmation text, extract, and review the fields before attaching the PDF.');
+      return;
+    }
+    if (!text.trim() && !rateconFile) {
+      setReview(null);
+      setFeedback('Choose a rate confirmation file or paste its text first.');
+      return;
+    }
     if (!text.trim() && rateconFile && rateconFile.type.startsWith('image/')) {
       setBusy(true); setFeedback('Reading the image on this device. No paid AI is used.');
       try {
@@ -84,8 +99,13 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
   }
 
   async function attachRatecon() {
-    if (!selectedLoad || !rateconFile || !review) {
-      setFeedback('Pick a load and a rate confirmation file, extract, and review the fields before attaching.');
+    const blocker = rateconAttachBlocker({
+      file: rateconFile,
+      hasSelectedLoad: !!selectedLoad,
+      reviewFieldCount: review ? review.fields.length : null,
+    });
+    if (blocker || !selectedLoad || !rateconFile || !review) {
+      setFeedback(blocker ?? 'Pick a load and a rate confirmation file, extract, and review the fields before attaching.');
       return;
     }
     setBusy(true); setFeedback(null);
@@ -112,6 +132,7 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
 
   async function buildPacket() {
     if (!packetDriver || !packetFrom || !packetTo) { setFeedback('Pick a driver and a date range for the settlement packet.'); return; }
+    if (packetFrom > packetTo) { setPacket(null); setFeedback('Packet start date must be on or before the end date.'); return; }
     setBusy(true);
     const result = await dispatchRpc('dispatch_settlement_packet', {
       _recruiter_id: recruiterId, _relationship_id: packetDriver, _from: packetFrom, _to: packetTo,
@@ -158,7 +179,7 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
         ? <p className="dispatch-caption">No open exceptions. Late, declined, missing POD{canDispatch ? ', pay mismatch' : ''} and unaccepted loads land here.</p>
         : data!.exceptions.map((e, i) => <div key={`${e.load_id}-${e.kind}-${i}`} className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm"><span className="font-semibold">{e.label}</span> · {e.load_reference || 'Load'} · {e.display_name}</p>
-            {(canDispatch || e.kind !== 'pay_mismatch') && <Button size="sm" variant="outline" className="dispatch-secondary" disabled={busy}
+            {canDispatch && <Button size="sm" variant="outline" className="dispatch-secondary" disabled={busy}
               onClick={() => void act(() => dispatchRpc('dispatch_resolve_exception', {
                 _recruiter_id: recruiterId, _load_id: e.load_id, _kind: e.kind, _note: null,
               }), 'Exception marked resolved. The load record itself was not changed.')}>Resolve</Button>}
@@ -185,7 +206,7 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
         <div className="space-y-2"><Label className="dispatch-label" htmlFor="ops-load">Load</Label>
           <select id="ops-load" className="dispatch-field min-h-11 w-full rounded-md border px-3"
             value={selectedLoad?.id ?? ''} onChange={e => setLoadId(e.target.value)}>
-            {loads.length === 0 && <option value="">No loads in this view</option>}
+            <option value="">{loads.length === 0 ? 'No loads in this view' : 'Pick a load'}</option>
             {loads.map(l => <option key={l.id} value={l.id}>{l.load_reference || l.id} · {l.display_name}</option>)}
           </select></div>
         <div className="space-y-2"><Label className="dispatch-label" htmlFor="ops-kind">Type</Label>
@@ -207,17 +228,31 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
         <div className="space-y-2"><Label className="dispatch-label" htmlFor="ops-note">Note</Label>
           <Input id="ops-note" className="dispatch-field" value={note} onChange={e => setNote(e.target.value)} placeholder="Arrived 09:00, released 13:30" /></div>
       </div>
-      <Button className="dispatch-primary w-full" disabled={busy || !selectedLoad}
-        onClick={() => void act(() => dispatchRpc('capture_load_accessorial', {
-          _recruiter_id: recruiterId, _load_id: selectedLoad!.id, _kind: kind,
-          _minutes: minutes === '' ? null : Number(minutes),
-          _amount: amount === '' ? computedDetention : Number(amount), _note: note || null,
-        }), 'Captured for review. Pay is not approved until a dispatcher approves it.')}>
+      <Button className="dispatch-primary w-full" disabled={busy}
+        onClick={() => {
+          const check = validateAccessorialCapture({
+            kind, minutes, amount, computedDetention, hasSelectedLoad: !!selectedLoad,
+          });
+          if ('error' in check) { setFeedback(check.error); return; }
+          void act(() => dispatchRpc('capture_load_accessorial', {
+            _recruiter_id: recruiterId, _load_id: selectedLoad!.id, _kind: kind,
+            _minutes: check.minutes,
+            _amount: check.amount, _note: note.trim() || null,
+          }), 'Captured for review. Pay is not approved until a dispatcher approves it.');
+        }}>
         Capture for review</Button>
     </section></details>}
 
     {canDispatch && <details className="dispatch-surface" data-testid="ops-collapsed-ratecon"><summary className="flex min-h-11 cursor-pointer items-center font-bold">Attach rate confirmation</summary><section className="space-y-3 pt-3" aria-label="Attach rate confirmation">
       <p className="dispatch-caption">Private storage. Deterministic extract only, no paid AI. Review every field, then confirm the attach.</p>
+      <div className="space-y-2"><Label className="dispatch-label" htmlFor="ops-ratecon-load">Load for this rate confirmation</Label>
+        <select id="ops-ratecon-load" className="dispatch-field min-h-11 w-full rounded-md border px-3"
+          value={selectedLoad?.id ?? ''} onChange={e => setLoadId(e.target.value)}>
+          <option value="">{loads.length === 0 ? 'No loads in this view' : 'Pick a load'}</option>
+          {loads.map(l => <option key={l.id} value={l.id}>{l.load_reference || l.id} · {l.display_name}</option>)}
+        </select>
+        {selectedLoad && <p className="dispatch-caption">Attaching to {selectedLoad.load_reference || selectedLoad.id} for {selectedLoad.display_name}.</p>}
+      </div>
       <div className="space-y-2"><Label className="dispatch-label" htmlFor="ops-ratecon-file">Rate confirmation file</Label>
         <Input id="ops-ratecon-file" className="dispatch-field" type="file" accept="image/*,.pdf,.txt"
           onChange={e => { setRateconFile(e.target.files?.[0] ?? null); setReview(null); }} /></div>
@@ -230,9 +265,11 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
         {review.fields.length === 0 ? <p className="text-sm">No fields read. Nothing was guessed.</p>
           : review.fields.map(f => <p key={f.label} className="text-sm"><span className="dispatch-caption">{f.label}: </span>{f.value}</p>)}
         {review.warnings.map(w => <p key={w} className="text-sm text-[hsl(var(--warning))]">{w}</p>)}
-        <Button className="dispatch-primary w-full" disabled={busy || !rateconFile || !selectedLoad}
+        <Button className="dispatch-primary w-full" disabled={busy || !!rateconAttachBlocker({ file: rateconFile, hasSelectedLoad: !!selectedLoad, reviewFieldCount: review.fields.length })}
           onClick={() => void attachRatecon()}>Confirm reviewed fields and attach file</Button>
-        {!rateconFile && <p className="dispatch-caption">Choose the file above to attach it. Pasted text alone is review only.</p>}
+        {rateconAttachBlocker({ file: rateconFile, hasSelectedLoad: !!selectedLoad, reviewFieldCount: review.fields.length }) && (
+          <p className="dispatch-caption">{rateconAttachBlocker({ file: rateconFile, hasSelectedLoad: !!selectedLoad, reviewFieldCount: review.fields.length })}</p>
+        )}
       </div>}
     </section></details>}
 
@@ -260,14 +297,14 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
       <div className="grid min-w-0 gap-3 sm:grid-cols-3">
         <div className="space-y-2"><Label className="dispatch-label" htmlFor="ops-packet-driver">Driver</Label>
           <select id="ops-packet-driver" className="dispatch-field min-h-11 w-full rounded-md border px-3"
-            value={packetDriver} onChange={e => setPacketDriver(e.target.value)}>
+            value={packetDriver} onChange={e => { setPacketDriver(e.target.value); setPacket(null); }}>
             <option value="">Select driver</option>
             {drivers.map(d => <option key={d.relationship_id} value={d.relationship_id}>{d.display_name}</option>)}
           </select></div>
         <div className="space-y-2"><Label className="dispatch-label" htmlFor="ops-packet-from">From</Label>
-          <Input id="ops-packet-from" className="dispatch-field" type="date" value={packetFrom} onChange={e => setPacketFrom(e.target.value)} /></div>
+          <Input id="ops-packet-from" className="dispatch-field" type="date" value={packetFrom} onChange={e => { setPacketFrom(e.target.value); setPacket(null); }} /></div>
         <div className="space-y-2"><Label className="dispatch-label" htmlFor="ops-packet-to">To</Label>
-          <Input id="ops-packet-to" className="dispatch-field" type="date" value={packetTo} onChange={e => setPacketTo(e.target.value)} /></div>
+          <Input id="ops-packet-to" className="dispatch-field" type="date" value={packetTo} onChange={e => { setPacketTo(e.target.value); setPacket(null); }} /></div>
       </div>
       <Button className="dispatch-primary w-full" disabled={busy} onClick={() => void buildPacket()}>Build packet</Button>
       {packet && <div className="space-y-2 text-sm" aria-label="Settlement packet summary">

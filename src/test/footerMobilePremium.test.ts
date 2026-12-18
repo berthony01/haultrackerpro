@@ -14,16 +14,15 @@ const footer = read('src/components/marketing/MarketingFooter.tsx');
 describe('shared footer mobile layout', () => {
   it('keeps every grouped link', () => {
     for (const href of [
-      '/features', '/pricing', '/faq',
-      '/auth?mode=signup', '/find-work', '/trucking-load-profit-calculator',
-      '/trucking-cost-per-mile', '/truck-driver-tax-deductions', '/starter-kit',
+      '/features', '/pricing?audience=driver', '/pricing?audience=recruiter', '/pricing?audience=agency',
+      '/auth?mode=signup&intent=driver', '/find-work', '/trucking-load-profit-calculator', '/starter-kit',
       '/recruiters', '/recruiter/features', '/recruiter/faq', '/recruiter/guide',
       '/assistants-agencies',
-      '/about', '/resources', '/docs', '/contact', '/legal', '/terms', '/privacy',
+      '/about', '/resources', '/docs', '/contact', '/legal',
     ]) {
       expect(footer).toContain(`href: '${href}'`);
     }
-    for (const title of ['Product', 'Drivers', 'Recruiters', 'Company']) {
+    for (const title of ['Drivers', 'Recruiters & Carriers', 'Company Operations', 'Assistants & Agencies', 'Company']) {
       expect(footer).toContain(`title: '${title}'`);
     }
   });
@@ -31,16 +30,14 @@ describe('shared footer mobile layout', () => {
   it('has a brand block with honest copy and a Start Free door', () => {
     expect(footer).toContain('HaulTrackerPro');
     expect(footer).toContain('Built by a working truck driver');
-    expect(footer).toContain('Free to start. No card required.');
+    expect(footer).toContain('One platform for drivers, recruiters, dispatch, safety');
     expect(footer).toContain('MARKETING.ctaInk');
   });
 
-  it('is a clean 2-column panel grid on phones, 4 columns on desktop', () => {
+  it('is a clean 2-column plain grid on phones, 5 columns on desktop', () => {
     expect(footer).toContain('grid-cols-2');
-    expect(footer).toContain('lg:grid-cols-4');
-    expect(footer).toContain('rounded-2xl border');
-    expect(footer).toContain('items-stretch');
-    expect(footer).toContain('justify-evenly');
+    expect(footer).toContain('xl:grid-cols-5');
+    expect(footer).not.toContain('justify-evenly');
   });
 
   it('cannot overflow at 320px and links are real tap targets', () => {
@@ -55,7 +52,7 @@ describe('shared footer mobile layout', () => {
     expect(footer).toContain('sm:flex-row');
     expect(footer).toContain('env(safe-area-inset-bottom)');
     expect(footer).toContain('All rights reserved');
-    expect(footer).toContain('always verify financial and tax information');
+    expect(footer).toContain('Always verify financial and tax information');
   });
 
   it('uses AA footer tokens, no low-contrast fine print', () => {

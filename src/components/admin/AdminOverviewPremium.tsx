@@ -97,9 +97,17 @@ interface OverviewData {
 }
 
 
+export interface AdminNavIntent {
+  opportunityFilter?: 'pending' | 'approved' | 'rejected' | 'flagged' | 'removed' | 'active' | 'all';
+  recruiterFilter?: 'pending' | 'approved' | 'rejected' | 'suspended' | 'all';
+  applicationsTab?: 'apps' | 'contact';
+  applicationStatus?: string;
+  contactStatus?: string;
+}
+
 interface Props {
   overview: OverviewData | null;
-  onGoToTab: (tab: string) => void;
+  onGoToTab: (tab: string, intent?: AdminNavIntent) => void;
 }
 
 export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
@@ -120,12 +128,13 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
   ];
   const max = Math.max(1, ...series);
 
-  const attention = [
-    { label: 'recruiters pending review', count: overview.recruiters_pending, tab: 'recruiters' },
-    { label: 'opportunities pending', count: overview.opportunities_pending, tab: 'opportunities' },
-    { label: 'flagged opportunities', count: overview.opportunities_flagged, tab: 'opportunities' },
-    { label: 'past-due billing', count: overview.recruiter_billing_past_due, tab: 'billing' },
-  ].filter((a) => a.count > 0);
+  const attention = ([
+    // typed below
+    { label: 'recruiters pending review', count: overview.recruiters_pending, tab: 'recruiters', intent: { recruiterFilter: 'pending' } },
+    { label: 'opportunities pending review', count: overview.opportunities_pending, tab: 'opportunities', intent: { opportunityFilter: 'pending' } },
+    { label: 'flagged opportunities', count: overview.opportunities_flagged, tab: 'opportunities', intent: { opportunityFilter: 'flagged' } },
+    { label: 'past-due billing profiles', count: overview.recruiter_billing_past_due, tab: 'billing' },
+  ] as { label: string; count: number; tab: string; intent?: AdminNavIntent }[]).filter((a) => a.count > 0);
   const firstAttention = attention[0];
 
   return (
@@ -146,7 +155,7 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
         </div>
         <button
           type="button"
-          onClick={() => onGoToTab(firstAttention ? firstAttention.tab : 'moderation')}
+          onClick={() => onGoToTab(firstAttention ? firstAttention.tab : 'moderation', firstAttention?.intent)}
           className="min-h-11 shrink-0 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
         >
           {firstAttention ? 'Open first queue' : 'Check moderation'}
@@ -177,27 +186,41 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
           </button>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-          <button type="button" onClick={() => onGoToTab('recruiters')} className="text-left">
+          <button type="button" onClick={() => onGoToTab('recruiters', { recruiterFilter: 'all' })} className="text-left">
             <AdminMetricCard label="Total Recruiters" value={overview.recruiters_total} icon={Building2} sub={`+${overview.recruiters_created_30d} in 30d`} />
           </button>
-          <button type="button" onClick={() => onGoToTab('recruiters')} className="text-left">
-            <AdminMetricCard label="Pending Review" value={overview.recruiters_pending} icon={Shield} accent={overview.recruiters_pending > 0 ? 'primary' : 'muted'} />
+          <button type="button" onClick={() => onGoToTab('recruiters', { recruiterFilter: 'pending' })} className="text-left">
+            <AdminMetricCard label="Pending Review" value={overview.recruiters_pending} icon={Shield} accent={overview.recruiters_pending > 0 ? 'primary' : 'muted'} sub="verification pending" />
           </button>
-          <AdminMetricCard label="Approved" value={overview.recruiters_approved} icon={Building2} accent="success" />
+          <button type="button" onClick={() => onGoToTab('recruiters', { recruiterFilter: 'approved' })} className="text-left">
+            <AdminMetricCard label="Approved" value={overview.recruiters_approved} icon={Building2} accent="success" sub="verification approved" />
+          </button>
           <AdminMetricCard label="Active" value={overview.recruiters_active} icon={Building2} sub={`${overview.recruiters_suspended} suspended`} />
           <AdminMetricCard label="New (30d)" value={overview.recruiters_created_30d} icon={TrendingUp} sub={`${overview.recruiters_created_7d} in 7d`} accent="muted" />
         </div>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-          <AdminMetricCard label="Total Opportunities" value={overview.opportunities_total} icon={Briefcase} sub={`+${overview.opportunities_created_30d} in 30d`} />
-          <button type="button" onClick={() => onGoToTab('opportunities')} className="text-left">
-            <AdminMetricCard label="Active Opportunities" value={overview.opportunities_active} icon={Briefcase} accent="success" />
+          <button type="button" onClick={() => onGoToTab('opportunities', { opportunityFilter: 'all' })} className="text-left">
+            <AdminMetricCard label="Total Opportunities" value={overview.opportunities_total} icon={Briefcase} sub={`+${overview.opportunities_created_30d} in 30d`} />
           </button>
-          <button type="button" onClick={() => onGoToTab('opportunities')} className="text-left">
-            <AdminMetricCard label="Pending Opps" value={overview.opportunities_pending} icon={Shield} accent={overview.opportunities_pending > 0 ? 'primary' : 'muted'} sub={`${overview.opportunities_flagged} flagged`} />
+          <button type="button" onClick={() => onGoToTab('opportunities', { opportunityFilter: 'active' })} className="text-left">
+            <AdminMetricCard label="Active Status" value={overview.opportunities_active} icon={Briefcase} accent="success" sub={`${overview.opportunities_approved} approved review`} />
           </button>
-          <AdminMetricCard label="Applications (30d)" value={overview.applications_30d} icon={Send} sub={`${overview.applications_total} total`} />
-          <AdminMetricCard label="Contact Requests (30d)" value={overview.contact_requests_30d} icon={Mail} sub={`${overview.contact_requests_total} total`} accent="muted" />
+          <button type="button" onClick={() => onGoToTab('opportunities', { opportunityFilter: 'pending' })} className="text-left">
+            <AdminMetricCard label="Pending Review" value={overview.opportunities_pending} icon={Shield} accent={overview.opportunities_pending > 0 ? 'primary' : 'muted'} sub={`${overview.opportunities_flagged} flagged · ${overview.opportunities_removed} removed`} />
+          </button>
+          <button type="button" onClick={() => onGoToTab('applications', { applicationsTab: 'apps' })} className="text-left">
+            <AdminMetricCard label="Applications (30d)" value={overview.applications_30d} icon={Send} sub={`${overview.applications_total} total · ${overview.applications_7d} in 7d`} />
+          </button>
+          <button type="button" onClick={() => onGoToTab('applications', { applicationsTab: 'contact' })} className="text-left">
+            <AdminMetricCard label="Contact Requests (30d)" value={overview.contact_requests_30d} icon={Mail} sub={`${overview.contact_requests_total} total · ${overview.contact_requests_7d} in 7d`} accent="muted" />
+          </button>
         </div>
+        <p className="mt-2 text-[11px] text-muted-foreground">
+          Counts above are exact totals. Active Status counts status only, any review state.
+          Pending Review counts review state only, any status. Panels load the latest
+          200 opportunities and latest 100 applications or contact requests, and say so
+          when the loaded list is truncated.
+        </p>
       </section>
 
       {/* Recruiter Billing */}
@@ -216,6 +239,11 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
 
       {/* Phase 7: Marketplace Health */}
       <MarketplaceHealthSection overview={overview} />
+      <p className="text-[11px] text-muted-foreground">
+        Funnel unique counts and the health score are derived from capped ID reads
+        (5,000 rows per source), so they can undercount on a large platform.
+        The exact totals in the cards above are not capped.
+      </p>
 
       {/* Phase 8: Marketplace Trends (activity-window) */}
       <MarketplaceTrendsSection data={overview} />

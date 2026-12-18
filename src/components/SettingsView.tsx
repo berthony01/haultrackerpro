@@ -32,6 +32,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { EXPORT_TABLES, EXPORT_SCOPE_NOTE, exportRowId, fetchAllRows, fetchAllByIds } from '@/lib/fullDataExport';
 import { useAdmin } from '@/hooks/useAdmin';
 import { PAY_MODEL_VALUES, PAY_MODEL_LABELS, PAY_MODEL_DESCRIPTIONS, PayModel } from '@/lib/payModels';
+import { settingsSectionForHash } from '@/lib/dashboardControls';
 
 interface SettingsViewProps {
   onBack: () => void;
@@ -87,6 +88,24 @@ export function SettingsView({ onBack }: SettingsViewProps) {
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
+  const [openSections, setOpenSections] = useState<string[]>(['account', 'defaults']);
+
+  // Settings anchors must open their section, not land on a closed
+  // accordion. Runs on mount (deep link hash) and on hash change
+  // (section nav taps and upgrade or notification links).
+  useEffect(() => {
+    const applyHash = () => {
+      const section = settingsSectionForHash(window.location.hash);
+      if (!section) return;
+      setOpenSections((current) => (current.includes(section) ? current : [...current, section]));
+      requestAnimationFrame(() => {
+        document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    };
+    applyHash();
+    window.addEventListener('hashchange', applyHash);
+    return () => window.removeEventListener('hashchange', applyHash);
+  }, []);
 
   const { isAdmin, isLoading: isAdminLoading } = useAdmin();
   const subscription = useSubscription();
@@ -221,7 +240,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
       </div>
 
       <SettingsSectionsNav />
-      <Accordion type="multiple" defaultValue={["account", "defaults"]} className="space-y-3">
+      <Accordion type="multiple" value={openSections} onValueChange={setOpenSections} className="space-y-3">
 
       <div id="settings-profile" />
       <AccordionItem value="account" className="border-none">

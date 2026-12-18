@@ -146,7 +146,7 @@ export default function AssistantDashboard() {
       )}
 
       {/* Managed drivers */}
-      <section className="space-y-2">
+      <section id="assistant-managed-drivers" className="scroll-mt-24 space-y-2">
         <h2 className="text-sm font-medium text-muted-foreground">Managed drivers</h2>
         {isLoadingManagedDrivers ? (
           <p className="text-sm text-muted-foreground">Loading…</p>

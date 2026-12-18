@@ -136,7 +136,14 @@ export function AlertsView({ alerts, onDismiss, onNavigate, onBack, isPro = fals
                       <p className="text-xs text-muted-foreground/70 mt-1 leading-relaxed">
                         Unlock advanced performance insights with Pro.
                       </p>
-                      <Button size="sm" className="mt-2 rounded-xl text-[10px] h-7 px-3" disabled>
+                      <Button
+                        size="sm"
+                        className="mt-2 min-h-11 rounded-xl px-3 text-xs"
+                        onClick={() => {
+                          try { window.location.hash = 'settings-billing'; } catch {}
+                          onNavigate?.('settings');
+                        }}
+                      >
                         Upgrade to Pro
                       </Button>
                     </div>

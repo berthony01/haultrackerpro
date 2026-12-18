@@ -45,9 +45,9 @@ describe('Phase 1M-B — Homepage information architecture', () => {
         name: 'Gross pay is not profit. Know what every load really makes.',
       }),
     ).toBeInTheDocument();
-    expect(hero).toHaveTextContent('Drivers start free, no credit card.');
+    expect(hero).toHaveTextContent('Pick your seat below.');
     expect(within(hero).getByTestId('hero-product-visual')).toHaveTextContent('Sample numbers');
-    expect(hero).toHaveTextContent('One platform. Three connected workspaces.');
+    expect(hero).toHaveTextContent('One platform. Every seat in trucking');
   });
 
   it('contains none of the forbidden phrases anywhere on the page', () => {
@@ -67,7 +67,7 @@ describe('Phase 1M-B — Homepage information architecture', () => {
     const support = within(paths).getByTestId('hero-path-assistants-agencies');
     expect(findWork).toHaveTextContent(/Find Work/);
     expect(myTrucking).toHaveTextContent(/My Trucking/);
-    expect(hire).toHaveTextContent('Recruiting Tools');
+    expect(hire).toHaveTextContent('Add Recruiter Workspace');
     expect(support).toHaveTextContent('Assistant & Agency Tools');
 
     fireEvent.click(findWork);
@@ -77,7 +77,7 @@ describe('Phase 1M-B — Homepage information architecture', () => {
     fireEvent.click(myTrucking);
     expect(navigateSpy).toHaveBeenLastCalledWith('/auth?mode=signup&intent=driver');
     fireEvent.click(hire);
-    expect(navigateSpy).toHaveBeenLastCalledWith('/recruiters');
+    expect(navigateSpy).toHaveBeenLastCalledWith('/auth?mode=signup&intent=recruiter');
     fireEvent.click(support);
     expect(navigateSpy).toHaveBeenLastCalledWith('/assistants-agencies');
   });
@@ -173,7 +173,7 @@ describe('Phase 1M-B — Homepage information architecture', () => {
     const articles = within(paths).getAllByRole('article');
     expect(articles).toHaveLength(3);
     articles.forEach((article) => {
-      expect(article.className).toMatch(/md:grid-cols-2/);
+      expect(article.className).toMatch(/flex h-full flex-col/);
       expect(article.className).not.toMatch(/(?:^|\s)grid-cols-[2-9]/);
     });
   });
