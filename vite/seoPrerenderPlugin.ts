@@ -62,6 +62,39 @@ function noscriptFor(route: SeoPublicRoute): string {
     `<a href="/pricing">Pricing</a> <a href="/resources">Resources</a></nav></main></noscript>`;
 }
 
+
+// Final audit fix: canonical public pages must carry a real prerendered
+// body in the initial HTML, not only a loading splash plus noscript.
+// React replaces #root on mount, so this is the crawler / no-JS / first
+// paint content. Copy is honest and matches each page's own promise.
+const PRERENDER_BULLETS: Record<string, string[]> = {
+  "/": ["Calculator first: check if a load pays before you take it.", "Free Trucker Starter Kit second.", "Save the load in an account and protect the settlement with Pro."],
+  "/features": ["Loads, expenses, fuel and real rate per mile on all miles.", "Private parking spots only you can see, free on every plan.", "Recruiter, dispatcher, safety, assistant and agency workspaces with server plan gates."],
+  "/pricing": ["Driver Free is real value. Driver Pro is money protection.", "Private parking spots only you can see, free on every plan.", "Export your own data free on every plan."],
+  "/starter-kit": ["Free CDL study companion and test day checklist.", "Owner-operator paperwork list.", "First 30 days success guide. No card required."],
+  "/trucking-load-profit-calculator": ["Enter load pay, loaded miles and deadhead miles.", "Fuel and operating costs charge all miles, loaded plus deadhead.", "See real rate per mile, total cost and estimated profit before you accept."],
+  "/how-to-use-haultrackerpro": ["Log a load with pay and miles.", "Add expenses and link them to loads.", "See net profit, real RPM and settlement differences."],
+  "/resources": ["Free guides on load profit, real RPM and expenses.", "Contract clarity and referral tracking guides.", "Recruiter tools explained in plain words."],
+  "/recruiters": ["Complete, active recruiter workspaces post 1 active standard opportunity free.", "Pay, home time and equipment on the card first. No bait ranges.", "Applicant pipeline, response time and hire to dispatch onboarding."],
+  "/trucking-contract-review": ["Rule-based contract checks with risk flags in plain English.", "Review before you approve or sign.", "Informational only, not legal advice."],
+  "/about": ["Built for owner-operators, lease drivers and 1099 truck drivers.", "Clearer load profit, fuel, expense, RPM, report and contract tracking.", "Your data is yours. Export it free on every plan."],
+  "/assistants-agencies": ["Driver-approved assistant and agency access, granted scopes only.", "Presets: Paperwork, Bookkeeper, Full Office. Revoke any time.", "Work queue first: missing receipts, unmatched settlements, expiring docs."],
+};
+export function prerenderBodyFor(route: SeoPublicRoute): string {
+  const bullets = PRERENDER_BULLETS[route.path] ?? [
+    "Plain words, money first, one primary action per screen.",
+    "Your data is yours. Export it free on every plan.",
+  ];
+  const h1 = route.title.split("|")[0].split("—")[0].trim();
+  return `<main data-prerender="true" style="max-width:780px;margin:0 auto;padding:48px 20px;font-family:-apple-system,Segoe UI,Roboto,sans-serif">` +
+    `<p><strong>HaulTrackerPro</strong></p><h1>${esc(h1)}</h1><p>${esc(route.description)}</p>` +
+    `<ul>${bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` +
+    `<nav><a href="/trucking-load-profit-calculator">Load profit calculator</a> ` +
+    `<a href="/starter-kit">Free Starter Kit</a> <a href="/features">Features</a> ` +
+    `<a href="/pricing">Pricing</a> <a href="/resources">Resources</a> ` +
+    `<a href="/auth">Sign in</a></nav></main>`;
+}
+
 export function applySeoRoute(html: string, route: SeoPublicRoute): string {
   const canonical = route.path === "/" ? `${SEO_BASE_URL}/` : `${SEO_BASE_URL}${route.path}`;
   let out = html.replace(/<title[^>]*>[\s\S]*?<\/title>/i, `<title data-rh="true">${esc(route.title)}</title>`);
@@ -84,6 +117,17 @@ export function applySeoRoute(html: string, route: SeoPublicRoute): string {
   out = /<noscript>[\s\S]*?<\/noscript>/i.test(out)
     ? out.replace(/<noscript>[\s\S]*?<\/noscript>/i, noscriptFor(route))
     : out.replace(/<body[^>]*>/i, (m) => `${m}\n    ${noscriptFor(route)}`);
+  // Replace the loading splash inside #root with the prerendered body.
+  // Handles both the source splash and a previously prerendered body
+  // (closeBundle re-applies routes to the home output).
+  if (/<div id="root">[\s\S]*?<\/div>\s*<noscript><main>/i.test(out)) {
+    out = out.replace(/<div id="root">[\s\S]*?<\/div>\s*<noscript><main>/i,
+      `<div id="root">${prerenderBodyFor(route)}</div>
+    <noscript><main>`);
+  } else {
+    out = out.replace(/<body[^>]*>/i, (m) => `${m}
+    <div id="root">${prerenderBodyFor(route)}</div>`);
+  }
   return out;
 }
 

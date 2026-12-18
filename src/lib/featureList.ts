@@ -65,7 +65,7 @@ export const featureList: FeatureCategory[] = [
   {
     category: 'Your Private Tools',
     features: [
-      { icon: ParkingCircle, title: 'Private Parking Spots', description: 'Save parking spots you trust and only you see them. HaulTrackerPro does not promise live public parking availability.', pro: false },
+      { icon: ParkingCircle, title: 'Private Parking Spots', description: 'Save parking spots you trust and only you see them. Free on every plan. HaulTrackerPro does not promise live public parking availability.', pro: false },
       { icon: Download, title: 'Parking Expense Export (CSV + PDF)', description: 'Export your own logged parking expenses weekly or monthly to submit with load paperwork.', pro: true },
     ],
   },
@@ -103,7 +103,7 @@ export const featureList: FeatureCategory[] = [
     features: [
       { icon: FileText, title: 'CSV Export', description: 'Export your load and expense data as CSV files for spreadsheets or bookkeepers.' },
       { icon: FileText, title: 'PDF Reports', description: 'Generate branded, professional PDF reports with summary totals and clean formatting — ready for tax prep, bookkeepers, or dispute resolution.', pro: true },
-      { icon: DatabaseBackup, title: 'Full Data Export', description: 'Download all your core account and operational data as a single JSON file for backup or migration. Includes 15 datasets; derived analytics are excluded because they regenerate from your raw data.' },
+      { icon: DatabaseBackup, title: 'Full Data Export', description: 'Download all your core account and operational data as a single JSON file for backup or migration. Paginated with no silent row cap. Includes your loads, expenses, settlements, saved parking spots, saved opportunities, applications, referrals, document records and more. Derived analytics and other users private data are excluded; document files themselves are listed by record, not embedded.' },
       { icon: Filter, title: 'Date Range Filtering', description: 'Filter all reports and views by custom date ranges — weekly, monthly, quarterly, or custom.' },
     ],
   },

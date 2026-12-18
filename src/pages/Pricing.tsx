@@ -161,7 +161,7 @@ const comparisonRows: { feature: string; free: string; pro: string }[] = [
   { feature: 'Best/worst lanes & broker reliability', free: '—', pro: '✓' },
   { feature: 'Money-slip alerts (lane, broker, margin)', free: '—', pro: '✓' },
   { feature: 'Start-of-week recap (repeat / avoid / watch)', free: '—', pro: '✓' },
-  { feature: 'Private parking spots (only you see them)', free: '✓', pro: '✓' },
+  { feature: 'Private parking spots (only you see them, free on every plan)', free: '✓ Included free', pro: '✓ Included free' },
   { feature: 'Parking expense export (CSV + PDF)', free: '—', pro: '✓' },
   { feature: 'Driver-to-driver referral submissions', free: 'View referral history only', pro: 'Included' },
   { feature: 'CSV exports', free: '✓', pro: '✓' },

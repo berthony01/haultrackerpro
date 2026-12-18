@@ -1,0 +1,78 @@
+/**
+ * Final audit fix (Dec 18, 2026): full data export with pagination and
+ * honest scope. No silent truncation: every table is read in pages until
+ * a short page returns, and any query error fails the whole export.
+ * Scope: rows this account owns or is the subject of. Other people's
+ * private data, derived analytics (recomputed from raw rows), admin and
+ * system tables, and document file bytes are excluded and named in the
+ * export itself. Document records (rate cons) are included as metadata.
+ */
+export const EXPORT_PAGE_SIZE = 1000;
+
+export interface ExportTableSpec {
+  key: string;
+  table: string;
+  ownerColumn: string;
+}
+
+export const EXPORT_TABLES: ExportTableSpec[] = [
+  { key: 'loads', table: 'loads', ownerColumn: 'user_id' },
+  { key: 'load_stops', table: 'load_stops', ownerColumn: 'user_id' },
+  { key: 'expenses', table: 'expenses', ownerColumn: 'user_id' },
+  { key: 'fuel_logs', table: 'fuel_logs', ownerColumn: 'user_id' },
+  { key: 'brokers', table: 'brokers', ownerColumn: 'user_id' },
+  { key: 'recurring_expense_templates', table: 'recurring_expense_templates', ownerColumn: 'user_id' },
+  { key: 'weekly_snapshots', table: 'weekly_snapshots', ownerColumn: 'user_id' },
+  { key: 'feedback_responses', table: 'feedback_responses', ownerColumn: 'user_id' },
+  { key: 'subscriptions', table: 'subscriptions', ownerColumn: 'user_id' },
+  { key: 'parse_usage', table: 'parse_usage', ownerColumn: 'user_id' },
+  { key: 'user_alerts', table: 'user_alerts', ownerColumn: 'user_id' },
+  { key: 'expense_automation_logs', table: 'expense_automation_logs', ownerColumn: 'user_id' },
+  { key: 'ai_insights', table: 'ai_insights', ownerColumn: 'user_id' },
+  { key: 'driver_settlements', table: 'driver_settlements', ownerColumn: 'driver_user_id' },
+  { key: 'document_records_ratecons', table: 'load_ratecons', ownerColumn: 'driver_user_id' },
+  { key: 'private_parking_spots', table: 'parking_locations', ownerColumn: 'created_by' },
+  { key: 'saved_opportunities', table: 'saved_opportunities', ownerColumn: 'user_id' },
+  { key: 'opportunity_applications', table: 'opportunity_applications', ownerColumn: 'driver_user_id' },
+  { key: 'driver_referrals_made', table: 'driver_referrals', ownerColumn: 'referring_driver_id' },
+  { key: 'notifications', table: 'notifications', ownerColumn: 'user_id' },
+  { key: 'cost_profile', table: 'cost_profile', ownerColumn: 'user_id' },
+  { key: 'professional_profiles', table: 'professional_profiles', ownerColumn: 'user_id' },
+];
+
+export const EXPORT_SCOPE_NOTE =
+  'Every table below was read in full with pagination; row counts are in _counts. ' +
+  'Excluded on purpose: derived analytics (lane_stats, broker_stats, operating_metrics) ' +
+  'because they recompute from your raw rows; other people\'s private data; admin/system ' +
+  'tables; and document file bytes (document records are included as metadata so you can ' +
+  'see exactly which files exist). Nothing was silently truncated: if any table failed, ' +
+  'the export would have failed instead of downloading a partial file.';
+
+type QueryResult = { data: unknown[] | null; error: { message: string } | null };
+export type PageFetcher = (from: number, to: number) => Promise<QueryResult>;
+
+/** Read every row through a range fetcher. Throws on any page error. */
+export async function fetchAllRows(fetchPage: PageFetcher, pageSize = EXPORT_PAGE_SIZE): Promise<unknown[]> {
+  const rows: unknown[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await fetchPage(from, from + pageSize - 1);
+    if (error) throw new Error(error.message);
+    const page = data ?? [];
+    rows.push(...page);
+    if (page.length < pageSize) return rows;
+  }
+}
+
+/** Chunked IN-list fetch (settlement items for the driver's settlements). */
+export async function fetchAllByIds(
+  ids: string[],
+  fetchChunk: (chunk: string[], from: number, to: number) => Promise<QueryResult>,
+  chunkSize = 200,
+): Promise<unknown[]> {
+  const rows: unknown[] = [];
+  for (let i = 0; i < ids.length; i += chunkSize) {
+    const chunk = ids.slice(i, i + chunkSize);
+    rows.push(...(await fetchAllRows((from, to) => fetchChunk(chunk, from, to))));
+  }
+  return rows;
+}

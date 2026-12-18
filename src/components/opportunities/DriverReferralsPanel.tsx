@@ -213,6 +213,7 @@ function ReferralTimeline({ referralId }: { referralId: string }) {
             {ev.actor_role ? ` · ${ev.actor_role}` : ''}
           </p>
           {ev.note && <p className="text-xs text-muted-foreground mt-0.5">{ev.note}</p>}
+          {ev.note && <p className="text-[11px] text-amber-600 dark:text-amber-400 mt-0.5" role="note">Note from the recruiter or system, not a payment promise. Bonus terms above are the locked record; HaulTrackerPro does not pay referral bonuses.</p>}
         </li>
       ))}
     </ol>

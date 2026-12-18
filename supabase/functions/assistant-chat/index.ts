@@ -4,7 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { GATEWAY_URL, handleAssistantRequest } from "./handler.ts";
 
 const corsHeaders = {
-  "x-htp-function-version": "batch5-2026-12-18",
+  "x-htp-function-version": "final-audit-2026-12-18",
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",

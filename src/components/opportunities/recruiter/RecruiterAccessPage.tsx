@@ -259,13 +259,13 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
                   <Button variant="outline" className="min-h-11" onClick={handlePost} data-testid="post-opportunity-button">
                     <PlusCircle className="h-4 w-4" /> Post an Opportunity
                   </Button>
-                  <Button className="min-h-11" onClick={onApplications} disabled={!canPost} data-testid="recruiter-primary-action">
+                  <Button className="min-h-11" onClick={onApplications} disabled={state === 'suspended'} data-testid="recruiter-primary-action">
                     Review driver requests <ArrowRight className="h-4 w-4" />
                   </Button>
                 </>
               ) : (
                 <>
-                  <Button variant="outline" className="min-h-11" onClick={onApplications} disabled={!canPost}>
+                  <Button variant="outline" className="min-h-11" onClick={onApplications} disabled={state === 'suspended'}>
                     Review driver requests <ArrowRight className="h-4 w-4" />
                   </Button>
                   <Button className="min-h-11" onClick={handlePost} data-testid="post-opportunity-button">
@@ -571,7 +571,6 @@ function ToolsGrid({
           body="Review drivers who requested information."
           cta="View Requests"
           onClick={onApplications}
-          disabled={!canPost}
           badge={newRequests > 0 ? `${newRequests} new` : undefined}
         />
         <ToolCard
@@ -580,7 +579,6 @@ function ToolsGrid({
           body="Request contact permission from interested drivers."
           cta="Manage Contact Requests"
           onClick={onApplications}
-          disabled={!canPost}
         />
         <ToolCard
           icon={Receipt}

@@ -645,7 +645,7 @@ export async function getTelegramDispatchGuidance(
 }
 function connectedDispatchGroupText(enabled: boolean): string {
   return enabled
-    ? "Connected · load updates on\nDrop a load in this driver's group with /load plus pickup, delivery, date, load ref and agreed pay, then confirm the review card. Status: /delivered@HaulTrackerBot LOAD-REF or /cancelled@HaulTrackerBot LOAD-REF. An authorized dispatcher must confirm each review before anything changes."
+    ? "Connected · load updates on\nDrop a load in this driver's group with /load plus pickup, delivery, date, load ref and agreed pay, then confirm the review card. Status: /delivered@HaulTrackerBot LOAD-REF or /cancelled@HaulTrackerBot LOAD-REF. An authorized dispatcher must confirm each review before anything changes. Privacy warning: this bot only sees commands and messages addressed to it unless a group admin turns off privacy mode, so check the driver and safety staff are in this group before relying on alerts. Private money never posts here."
     : TELEGRAM_BIND_SUCCESS_MESSAGE;
 }
 
