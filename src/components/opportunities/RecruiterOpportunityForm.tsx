@@ -54,6 +54,7 @@ import {
   type RecurringFrequency,
   type YesNoUnknown,
 } from '@/lib/opportunities/opportunityCanonical';
+import { payTransparencyBlockers } from '@/lib/recruiterTrust';
 import {
   PasteOpportunityDialog,
   extractOpportunityFromText,
@@ -649,7 +650,21 @@ function RecruiterOpportunityFormCore({
   const set = <K extends keyof State>(k: K, v: State[K]) =>
     setState((s) => ({ ...s, [k]: v }));
 
-  const readiness = useMemo(() => validateOpportunityReadiness(state), [state]);
+  const readiness = useMemo(() => {
+    const base = validateOpportunityReadiness(state);
+    // Locked Batch B1: pay transparency is required to publish. Exact pay,
+    // detention and layover terms, home time, equipment. No bait ranges.
+    const transparency = payTransparencyBlockers({
+      pay_model: state.pay_model, cpm: state.cpm, flat_weekly_pay: state.flat_weekly_pay,
+      percentage_rate: state.percentage_rate, salary_amount: state.salary_amount,
+      other_weekly_gross: state.other_weekly_gross, detention_pay: state.detention_pay,
+      layover_pay: state.layover_pay, home_time: state.home_time,
+      equipment_year: state.equipment_year, trailer_type: state.trailer_type,
+      title: state.title, description: state.description,
+    });
+    const blockingReasons = Array.from(new Set([...base.blockingReasons, ...transparency]));
+    return { ...base, blockingReasons, canPublish: base.canPublish && transparency.length === 0 };
+  }, [state]);
   const pending = controller.isPending;
 
   // Phase RC-1D — staff permission matrix for each save target.
@@ -1057,13 +1072,13 @@ function RecruiterOpportunityFormCore({
               <AccordionContent>
                 <div className="space-y-4 pt-2">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <Field label="Detention Pay">
+                    <Field label="Detention Pay (required to publish)">
                       <Input value={state.detention_pay} onChange={(e) => set('detention_pay', e.target.value)}
-                        placeholder="$25/hr after 2 hrs" aria-label="Detention Pay" />
+                        placeholder="$25/hr after 2 hrs, or None" aria-label="Detention Pay" />
                     </Field>
-                    <Field label="Layover Pay">
+                    <Field label="Layover Pay (required to publish)">
                       <Input value={state.layover_pay} onChange={(e) => set('layover_pay', e.target.value)}
-                        placeholder="$150/day" aria-label="Layover Pay" />
+                        placeholder="$150/day, or None" aria-label="Layover Pay" />
                     </Field>
                   </div>
                   <NumField label="Sign-On Bonus ($)" value={state.sign_on_bonus} onChange={(v) => set('sign_on_bonus', v)} />

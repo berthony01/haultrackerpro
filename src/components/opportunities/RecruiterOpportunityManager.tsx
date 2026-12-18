@@ -51,6 +51,9 @@ import { RecruiterReferralsPanel } from './RecruiterReferralsPanel';
 import { useRecruiterBilling } from '@/hooks/opportunities/useRecruiterBilling';
 import { getOpportunityPublicationStatus, type RecruiterQaPublicationContext } from '@/lib/opportunities/publicationStatus';
 import { useRecruiterQaPublicationContext } from '@/hooks/opportunities/useRecruiterQaPublicationContext';
+import { listingStaleState } from '@/lib/recruiterTrust';
+import { RecruiterTrustBadge } from './RecruiterTrustBadge';
+import { supabase } from '@/integrations/supabase/client';
 
 interface Props {
   onBack: () => void;
@@ -465,7 +468,16 @@ function OpportunityRow({
           >
             {publication.description}
           </p>
+          {o.status === 'active' && (() => {
+            const stale = listingStaleState((o as { expires_at?: string | null }).expires_at);
+            return <p className={`text-xs mb-2 ${stale.state === 'expired' ? 'font-semibold text-destructive' : 'text-muted-foreground'}`}
+              data-testid={`listing-stale-${o.id}`}>{stale.label}</p>;
+          })()}
           <div className="flex flex-wrap gap-2 text-xs">
+            <RecruiterTrustBadge profile={o as unknown as {
+              carrier_dot_number?: string | null; carrier_mc_number?: string | null;
+              dot_mc_verification_status?: string | null;
+            }} />
             {o.driver_type && <Badge variant="outline">{o.driver_type}</Badge>}
             {o.route_type && <Badge variant="outline">{o.route_type}</Badge>}
             {o.trailer_type && <Badge variant="outline">{o.trailer_type}</Badge>}
@@ -502,6 +514,20 @@ function OpportunityRow({
           {canChangeStatus && o.status !== 'closed' && (
             <Button size="sm" variant="outline" onClick={onClose} disabled={busy}>
               <XCircle className="h-4 w-4" /> Close
+            </Button>
+          )}
+          {o.status === 'active' && (
+            <Button size="sm" variant="outline" disabled={busy}
+              data-testid={`renew-opportunity-${o.id}`}
+              onClick={async () => {
+                const rpc = supabase.rpc.bind(supabase) as unknown as (
+                  name: string, args: Record<string, unknown>) =>
+                  PromiseLike<{ data: unknown; error: { message?: string } | null }>;
+                const result = await rpc('renew_opportunity_listing', { _opportunity_id: o.id });
+                if (result.error) toast.error('Renewal was not confirmed. Only the listing owner can renew.');
+                else toast.success('Listing renewed for 30 days. Drivers see it as confirmed open.');
+              }}>
+              <PlayCircle className="h-4 w-4" /> Renew listing
             </Button>
           )}
 

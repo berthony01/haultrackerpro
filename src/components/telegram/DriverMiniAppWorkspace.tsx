@@ -15,6 +15,11 @@ import {
 } from '@/lib/driverMiniApp';
 import { DRIVER_PRIVACY_LINE, openMiniAppWebsite, type DriverMiniAppView, type MiniAppView } from '@/lib/telegramMiniApp';
 import { MiniAppNotice } from './MiniAppNotice';
+import { supabase } from '@/integrations/supabase/client';
+import { detentionAmount } from '@/lib/dispatchOps';
+
+const rpc = supabase.rpc.bind(supabase) as unknown as (
+  name: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }>;
 
 const money = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const todayLocal = () => {
@@ -22,7 +27,15 @@ const todayLocal = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-function LoadCard({ load, onStatus, busy }: { load: Load; onStatus: (load: Load) => void; busy: boolean }) {
+function LoadCard({ load, onStatus, busy, onRespond, onCapture }: {
+  load: Load; onStatus: (load: Load) => void; busy: boolean;
+  onRespond?: (load: Load, accept: boolean) => void;
+  onCapture?: (load: Load, minutes: number, amount: number) => void;
+}) {
+  const [detMinutes, setDetMinutes] = useState('');
+  const awaiting = load.status === 'pending' && load.carrier_driver_relationship_id
+    && (load.driver_response_status ?? 'pending') === 'pending';
+  const declined = load.driver_response_status === 'declined';
   const next = driverNextStatus(load.status);
   const rpm = loadRpm(load);
   return <article className="rounded-2xl border border-border/60 bg-card p-4">
@@ -40,9 +53,27 @@ function LoadCard({ load, onStatus, busy }: { load: Load; onStatus: (load: Load)
       Agreed pay <span className="font-semibold text-foreground">{money(loadAgreedPay(load))}</span>
       {' · '}{loadMiles(load).toLocaleString()} mi{rpm !== null ? ` · $${rpm.toFixed(2)}/mi` : ''}
     </p>
-    {next && <Button className="mt-3 min-h-11 w-full" disabled={busy} onClick={() => onStatus(load)}>
+    {declined && <p className="mt-3 text-sm font-semibold">You declined this load. Dispatch sees it in the exceptions queue.</p>}
+    {awaiting && onRespond && <div className="mt-3 space-y-2">
+      <p className="text-sm font-semibold">Dispatch assigned this load. Accept or decline so they can plan.</p>
+      <div className="grid grid-cols-2 gap-3">
+        <Button variant="outline" className="min-h-11" disabled={busy} onClick={() => onRespond(load, false)}>Decline</Button>
+        <Button className="min-h-11" disabled={busy} onClick={() => onRespond(load, true)}>Accept load</Button>
+      </div>
+    </div>}
+    {!awaiting && !declined && next && <Button className="mt-3 min-h-11 w-full" disabled={busy} onClick={() => onStatus(load)}>
       {next === 'en_route' ? 'Start load' : 'Mark delivered'}
     </Button>}
+    {load.carrier_driver_relationship_id && onCapture && load.status !== 'cancelled' && <div className="mt-3 flex items-end gap-2">
+      <div className="min-w-0 flex-1"><Label htmlFor={`det-${load.id}`}>Detention minutes waited</Label>
+        <Input id={`det-${load.id}`} inputMode="numeric" value={detMinutes}
+          onChange={e => setDetMinutes(e.target.value)} placeholder="240" /></div>
+      <Button variant="outline" className="min-h-11 shrink-0" disabled={busy || !(Number(detMinutes) > 0)}
+        onClick={() => onCapture(load, Number(detMinutes), detentionAmount(Number(detMinutes), 120, 25))}>
+        Capture detention</Button>
+    </div>}
+    {load.carrier_driver_relationship_id && <p className="mt-1 text-xs text-muted-foreground">
+      Detention estimate uses 2 free hours at $25/hr. Dispatch approves the final amount.</p>}
   </article>;
 }
 
@@ -106,6 +137,22 @@ export function DriverMiniAppWorkspace({ view, navigate }: {
     setConfirm(null);
   };
 
+  const respond = async (load: Load, accept: boolean) => {
+    const result = await rpc('driver_respond_to_load', { _load_id: load.id, _accept: accept, _note: null });
+    setFeedback(result.error
+      ? 'That response was not confirmed. The load may have changed; reopen it and try again.'
+      : accept ? 'Load accepted. Dispatch can see it on the board.' : 'Load declined. Dispatch sees it in the exceptions queue.');
+  };
+  const captureDetention = async (load: Load, minutes: number, amount: number) => {
+    const result = await rpc('capture_load_accessorial', {
+      _recruiter_id: null, _load_id: load.id, _kind: 'detention',
+      _minutes: minutes, _amount: amount, _note: 'Captured by driver in Mini App',
+    });
+    setFeedback(result.error
+      ? 'Detention capture was not confirmed. Try again.'
+      : 'Detention captured for dispatcher review. It is not approved pay yet.');
+  };
+
   const tabs: { view: DriverMiniAppView; label: string; Icon: typeof Home }[] = [
     { view: 'today', label: 'Today', Icon: Home },
     { view: 'loads', label: 'Loads', Icon: ListChecks },
@@ -119,7 +166,7 @@ export function DriverMiniAppWorkspace({ view, navigate }: {
   else if (view === 'today') content = <div className="space-y-4">
     <div><h1 className="text-2xl font-bold">Today</h1>
       <p className="mt-1 text-sm text-muted-foreground">Your next load and one-tap status.</p></div>
-    {next ? <LoadCard load={next} busy={updateLoad.isPending} onStatus={setConfirm} />
+    {next ? <LoadCard load={next} busy={updateLoad.isPending} onStatus={setConfirm} onRespond={(l, a) => void respond(l, a)} onCapture={(l, m, amt) => void captureDetention(l, m, amt)} />
       : <MiniAppNotice title="No load assigned right now">When dispatch assigns a load, it appears here and on your board. No double entry.</MiniAppNotice>}
     <ExpenseQuickAdd linkedLoadId={next?.id ?? null} />
   </div>;
@@ -130,7 +177,7 @@ export function DriverMiniAppWorkspace({ view, navigate }: {
       <section key={label} className="space-y-3" aria-label={label}>
         <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">{label} ({list.length})</h2>
         {list.length === 0 ? <p className="text-sm text-muted-foreground">Nothing here yet.</p>
-          : list.map(load => <LoadCard key={load.id} load={load} busy={updateLoad.isPending} onStatus={setConfirm} />)}
+          : list.map(load => <LoadCard key={load.id} load={load} busy={updateLoad.isPending} onStatus={setConfirm} onRespond={(l, a) => void respond(l, a)} onCapture={(l, m, amt) => void captureDetention(l, m, amt)} />)}
       </section>)}
   </div>;
   else if (view === 'money') content = <div className="space-y-4">

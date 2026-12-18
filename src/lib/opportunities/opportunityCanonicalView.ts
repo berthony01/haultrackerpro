@@ -37,9 +37,17 @@ export type {
 /* ============================== source shape ============================== */
 
 export type OpportunitySourceRow = Tables<'opportunities'> & {
+  // Locked Batch B1 server-copied carrier snapshot (not client-writable).
+  carrier_dot_number?: string | null;
+  carrier_mc_number?: string | null;
+  dot_mc_verification_status?: string | null;
+  expires_at?: string | null;
   recruiter?: {
     verification_status?: string | null;
     status?: string | null;
+    dot_number?: string | null;
+    mc_number?: string | null;
+    dot_mc_verification_status?: string | null;
   } | null;
 };
 
@@ -132,6 +140,10 @@ export interface CanonicalOpportunity {
     publishedAt: Disclosure<string>;
     featured: boolean;
     recruiterVerification: RecruiterVerification;
+    carrierDotNumber: string | null;
+    carrierMcNumber: string | null;
+    dotMcVerificationStatus: string | null;
+    expiresAt: string | null;
   };
   derived: {
     financialEstimate: CanonicalOpportunityFinancialEstimate;
@@ -340,6 +352,11 @@ export function normalizeOpportunity(source: OpportunitySourceRow): CanonicalOpp
       publishedAt,
       featured: source.featured === true,
       recruiterVerification,
+      carrierDotNumber: source.carrier_dot_number ?? source.recruiter?.dot_number ?? null,
+      carrierMcNumber: source.carrier_mc_number ?? source.recruiter?.mc_number ?? null,
+      dotMcVerificationStatus: source.dot_mc_verification_status
+        ?? source.recruiter?.dot_mc_verification_status ?? null,
+      expiresAt: source.expires_at ?? null,
     },
     derived: {
       financialEstimate,

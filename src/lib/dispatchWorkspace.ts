@@ -15,6 +15,7 @@ export interface DispatchLoad {
   pickup_location: string; dropoff_location: string; load_date: string; dropoff_date: string | null;
   status: 'pending' | 'en_route' | 'completed' | 'cancelled'; loaded_miles: number; deadhead_miles: number;
   total_miles: number | null; estimated_pay: number | null; actual_delivery_date: string | null;
+  driver_response_status?: string | null;
 }
 export interface DispatchSummary {
   relationship_id: string; display_name: string; daily_count: number; daily_miles: number;
