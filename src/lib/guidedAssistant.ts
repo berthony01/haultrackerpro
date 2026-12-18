@@ -3,7 +3,8 @@
  * keyword search over guided-help topics/docs. No model calls. Anything
  * outside intents/search falls back to guided help, honestly labeled.
  */
-import { GUIDE_TOPICS, type GuideAudience, type GuideTopic } from '@/components/assistant/guidedTopics';
+import { GUIDE_TOPICS, type GuideTopic } from '@/components/assistant/guidedTopics';
+import type { GuideAudience } from '@/components/assistant/HaulTrackerAssistantLauncher';
 
 export interface GuidedDataSnapshot {
   weekRevenue?: number;

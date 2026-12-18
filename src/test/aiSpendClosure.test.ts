@@ -55,7 +55,7 @@ describe('reserve-then-call ledger (mocked, no paid calls)', () => {
     expect(bad.allowed).toBe(false);
   });
   it('gateway call is bounded: max_tokens, abort signal, no retry', async () => {
-    const fetchFn = vi.fn(async () => new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), { status: 200 }));
+    const fetchFn = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), { status: 200 }));
     const out = await callGatewayBounded({ apiKey: 'k', feature: 'lane_advice', model: 'm', systemPrompt: 's', userPrompt: 'u', fetchFn: fetchFn as never });
     expect(out.content).toBe('ok');
     expect(fetchFn).toHaveBeenCalledTimes(1);
