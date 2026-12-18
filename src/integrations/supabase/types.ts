@@ -5466,6 +5466,75 @@ export type Database = {
         }
         Relationships: []
       }
+      telegram_load_alerts: {
+        Row: {
+          attempts: number
+          carrier_driver_relationship_id: string | null
+          chat_kind: string
+          created_at: string
+          dropoff_location: string
+          event_type: string
+          id: string
+          last_error_code: string | null
+          load_id: string
+          load_reference: string | null
+          load_status: string
+          pickup_date: string
+          pickup_location: string
+          sent_at: string | null
+          status: string
+          telegram_chat_id: number
+          telegram_message_id: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          carrier_driver_relationship_id?: string | null
+          chat_kind: string
+          created_at?: string
+          dropoff_location?: string
+          event_type: string
+          id?: string
+          last_error_code?: string | null
+          load_id: string
+          load_reference?: string | null
+          load_status?: string
+          pickup_date?: string
+          pickup_location?: string
+          sent_at?: string | null
+          status?: string
+          telegram_chat_id: number
+          telegram_message_id?: number | null
+        }
+        Update: {
+          attempts?: number
+          carrier_driver_relationship_id?: string | null
+          chat_kind?: string
+          created_at?: string
+          dropoff_location?: string
+          event_type?: string
+          id?: string
+          last_error_code?: string | null
+          load_id?: string
+          load_reference?: string | null
+          load_status?: string
+          pickup_date?: string
+          pickup_location?: string
+          sent_at?: string | null
+          status?: string
+          telegram_chat_id?: number
+          telegram_message_id?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "telegram_load_alerts_load_id_fkey"
+            columns: ["load_id"]
+            isOneToOne: false
+            referencedRelation: "loads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       telegram_opportunity_drafts: {
         Row: {
           actor_user_id: string
@@ -9088,6 +9157,20 @@ export type Database = {
           telegram_chat_id: number
         }[]
       }
+      telegram_claim_load_alerts: {
+        Args: { _limit?: number }
+        Returns: {
+          alert_id: string
+          chat_kind: string
+          dropoff_location: string
+          event_type: string
+          load_reference: string
+          pickup_date: string
+          pickup_location: string
+          status: string
+          telegram_chat_id: number
+        }[]
+      }
       telegram_claim_poll_lease: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -9353,6 +9436,14 @@ export type Database = {
           _telegram_message_id?: number
         }
         Returns: boolean
+      }
+      telegram_mark_load_alert_failed: {
+        Args: { _alert_id: string; _error_code?: string }
+        Returns: undefined
+      }
+      telegram_mark_load_alert_sent: {
+        Args: { _alert_id: string; _telegram_message_id?: number }
+        Returns: undefined
       }
       telegram_process_bind_update: {
         Args: {
