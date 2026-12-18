@@ -29,6 +29,7 @@ import {
   type AssistantPermissionKey,
   type AssistantPermissions,
 } from '@/lib/assistantPermissions';
+import { ASSISTANT_PRESETS, presetPermissions, type AssistantPreset } from '@/lib/lockedBatchB2';
 
 export function ServicePackagesSection({ agencyId }: { agencyId: string }) {
   // Phase AM-1C-A — packages are the first AM-1B permission consumer.
@@ -174,9 +175,20 @@ function PackageEditorDialog({
   const [freq, setFreq] = useState(existing?.billing_frequency_display_text ?? '');
   const [isActive, setIsActive] = useState(existing?.is_active ?? true);
   const [perms, setPerms] = useState<AssistantPermissions>(existing?.recommended_permissions ?? {});
+  const [appliedPreset, setAppliedPreset] = useState<AssistantPreset | null>(null);
 
-  const togglePerm = (k: AssistantPermissionKey) =>
+  // Re-audit fix: presets apply here, not only at assistant invite time.
+  // Applying sets the recommended scopes; the driver still approves the
+  // actual delegation, so no approved access changes silently.
+  const applyPreset = (preset: AssistantPreset) => {
+    setPerms(presetPermissions(preset));
+    setAppliedPreset(preset);
+  };
+
+  const togglePerm = (k: AssistantPermissionKey) => {
+    setAppliedPreset(null);
     setPerms((p) => ({ ...p, [k]: !p[k] }));
+  };
 
   async function save() {
     try {
@@ -257,6 +269,26 @@ function PackageEditorDialog({
           </div>
           <div className="space-y-2">
             <Label>Recommended permissions (suggestion only)</Label>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Apply a preset">
+              {(Object.keys(ASSISTANT_PRESETS) as AssistantPreset[]).map((k) => (
+                <Button
+                  key={k}
+                  type="button"
+                  size="sm"
+                  variant={appliedPreset === k ? 'default' : 'outline'}
+                  className="min-h-11"
+                  aria-pressed={appliedPreset === k}
+                  onClick={() => applyPreset(k)}
+                >
+                  Apply {ASSISTANT_PRESETS[k].label}
+                </Button>
+              ))}
+            </div>
+            {appliedPreset && (
+              <p className="text-xs text-muted-foreground" data-testid="applied-preset-note">
+                {ASSISTANT_PRESETS[appliedPreset].label} applied: {ASSISTANT_PRESETS[appliedPreset].plain}
+              </p>
+            )}
             <div className="grid grid-cols-1 gap-2 rounded-md border p-3">
               {ASSISTANT_PERMISSION_KEYS.map((k) => (
                 <label

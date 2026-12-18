@@ -257,8 +257,11 @@ describe('Fix Batch 5 audit loop', () => {
   });
 
   it('Edge functions carry the batch5 version header for redeploy proof', () => {
-    for (const fn of ['admin-api', 'assistant-chat', 'telegram-poll']) {
-      expect(read(`supabase/functions/${fn}/index.ts`)).toContain('batch5-2026-12-18');
+    // telegram-poll moved to the re-audit header Dec 18; the other two
+    // still carry their last redeploy proof header.
+    expect(read('supabase/functions/telegram-poll/index.ts')).toContain('reaudit-residuals-2026-12-18');
+    for (const fn of ['admin-api', 'assistant-chat']) {
+      expect(read(`supabase/functions/${fn}/index.ts`)).toContain('final-audit-2026-12-18');
     }
   });
 });

@@ -36,9 +36,9 @@ describe('Fix Batch 3 SEO consolidation', () => {
     }
     expect(sitemap).not.toContain('truck-parking-tracker');
     for (const p of ['/contact', '/status']) {
-      expect(sitemap).toContain(`haultrackerpro.com${p}<`);
+      expect(sitemap).toContain(`haultrackerpro.com${p}/<`); // re-audit: slash canonical
       expect(manifest).toContain(`path: "${p}"`);
-      expect(llms).toContain(`(${p})`);
+      expect(llms).toContain(`(${p}/)`);
     }
     expect(manifest).not.toContain('AI Trucking Contract Review');
   });

@@ -116,7 +116,7 @@ const jsonLd = {
   description: 'Learn how to use HaulTrackerPro to log loads, track expenses, monitor fuel costs, calculate profit, and manage your trucking business like a pro.',
   author: { '@type': 'Organization', name: 'HaulTrackerPro' },
   publisher: { '@type': 'Organization', name: 'HaulTrackerPro', url: 'https://haultrackerpro.com' },
-  mainEntityOfPage: 'https://haultrackerpro.com/how-to-use-haultrackerpro',
+  mainEntityOfPage: 'https://haultrackerpro.com/how-to-use-haultrackerpro/',
 };
 
 export default function HowToUseHaulTrackerPro() {

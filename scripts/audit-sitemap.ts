@@ -109,6 +109,14 @@ function main() {
   const sitemapPath = resolve(process.cwd(), 'public/sitemap.xml');
   const xml = readFileSync(sitemapPath, 'utf8');
   const sitemapPaths = new Set(parseSitemap(xml));
+  // Re-audit fix: canonical sitemap URLs must be the trailing-slash route
+  // files the host serves; non-slash URLs fetched the SPA shell live.
+  const nonSlash = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
+    .map((m) => m[1].trim()).filter((u) => !u.endsWith('/'));
+  if (nonSlash.length) {
+    console.error('Sitemap canonical audit FAILED, missing trailing slash:', nonSlash);
+    process.exit(1);
+  }
 
   const expected = new Set(EXPECTED_PUBLIC_ROUTES.map((p) => p.replace(/\/$/, '') || '/'));
   const forbidden = new Set(FORBIDDEN_ROUTES.map((p) => p.replace(/\/$/, '') || '/'));

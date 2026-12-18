@@ -17,7 +17,10 @@ const SEOHead = forwardRef<HTMLDivElement, SEOHeadProps>(function SEOHead(
   { title, description, path, image = DEFAULT_IMAGE, noindex = false, jsonLd },
   _ref,
 ) {
-  const canonicalUrl = `${BASE_URL}${path}`;
+  // Canonical public URLs use the trailing-slash route file the host
+  // serves; the non-slash form fetched the SPA shell on production.
+  const canonicalPath = path === '/' ? '/' : `${path.replace(/\/+$/, '')}/`;
+  const canonicalUrl = `${BASE_URL}${canonicalPath}`;
 
   return (
     <Helmet>

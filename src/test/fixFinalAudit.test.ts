@@ -107,7 +107,7 @@ describe('7 admin finance honest, agency funnel, referral warning', () => {
   it('agency funnel, switcher and presets on agency home', () => {
     const agency = read('src/pages/AgencyDashboard.tsx');
     expect(agency).toContain('data-testid="agency-funnel"');
-    expect(agency).toContain('Switch client');
+    expect(agency).toContain('AgencyClientSwitcher'); // re-audit: in-place switcher
     expect(agency).toContain('Paperwork, Bookkeeper and Full Office');
   });
   it('referral timeline note carries payment warning', () => {

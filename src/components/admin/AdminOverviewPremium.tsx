@@ -292,7 +292,7 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
               { l: 'Drivers with loads this week', v: overview.active_drivers_week, i: Truck },
               { l: 'Private parking spots saved', v: overview.private_parking_spots_total, i: MapPin },
             ].map((r) => (
-              <div key={r.l} className="flex items-center justify-between rounded-lg bg-white/[0.02] px-2.5 py-1.5">
+              <div key={r.l} className="flex items-center justify-between rounded-lg bg-muted/40 px-2.5 py-1.5">
                 <span className="flex items-center gap-2 text-xs text-muted-foreground"><r.i className="h-3.5 w-3.5 text-primary/70" />{r.l}</span>
                 <span className="font-mono text-sm font-bold text-foreground">{r.v}</span>
               </div>
@@ -308,7 +308,7 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
               { l: 'Last 7d', v: overview.lead_magnet_signups_7d },
               { l: 'Last 30d', v: overview.lead_magnet_signups_30d },
             ].map((r) => (
-              <div key={r.l} className="flex items-center justify-between rounded-lg bg-white/[0.02] px-2.5 py-1.5">
+              <div key={r.l} className="flex items-center justify-between rounded-lg bg-muted/40 px-2.5 py-1.5">
                 <span className="flex items-center gap-2 text-xs text-muted-foreground"><Gift className="h-3.5 w-3.5 text-primary/70" />{r.l}</span>
                 <span className="font-mono text-sm font-bold text-foreground">{r.v}</span>
               </div>
@@ -324,7 +324,7 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
               { l: 'Auto-categorized', v: overview.expense_automation_7d, s: 'expenses' },
               { l: 'Saved insights', v: overview.ai_insights_7d, s: 'stored records' },
             ].map((r) => (
-              <div key={r.l} className="flex items-center justify-between rounded-lg bg-white/[0.02] px-2.5 py-1.5">
+              <div key={r.l} className="flex items-center justify-between rounded-lg bg-muted/40 px-2.5 py-1.5">
                 <span className="flex items-center gap-2 text-xs text-muted-foreground"><Sparkles className="h-3.5 w-3.5 text-primary/70" />{r.l}</span>
                 <span className="text-right">
                   <span className="block font-mono text-sm font-bold text-foreground">{r.v}</span>
@@ -426,7 +426,7 @@ function MarketplaceHealthSection({ overview }: { overview: OverviewData }) {
             <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Recruiter Funnel</p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
               {funnel.map((f) => (
-                <div key={f.label} className="rounded-lg bg-white/[0.02] px-2.5 py-2 ring-1 ring-white/[0.04]">
+                <div key={f.label} className="rounded-lg bg-muted/40 px-2.5 py-2 ring-1 ring-border/60">
                   <p className="text-[10px] font-medium text-muted-foreground truncate">{f.label}</p>
                   <p className="font-mono text-lg font-bold text-foreground">{f.value}</p>
                 </div>
@@ -438,7 +438,7 @@ function MarketplaceHealthSection({ overview }: { overview: OverviewData }) {
             <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Conversion Rates</p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
               {rates.map((r) => (
-                <div key={r.label} className="rounded-lg bg-white/[0.02] px-2.5 py-2 ring-1 ring-white/[0.04]">
+                <div key={r.label} className="rounded-lg bg-muted/40 px-2.5 py-2 ring-1 ring-border/60">
                   <p className="text-[10px] font-medium text-muted-foreground truncate">{r.label}</p>
                   <p className="font-mono text-lg font-bold text-foreground">{r.value}%</p>
                 </div>
@@ -463,7 +463,7 @@ function MarketplaceHealthSection({ overview }: { overview: OverviewData }) {
                       {b.value} <span className="text-muted-foreground">/ {b.max}</span>
                     </span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.04]">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                     <div
                       className="h-full rounded-full bg-gradient-to-r from-primary/60 to-primary"
                       style={{ width: `${pct}%` }}

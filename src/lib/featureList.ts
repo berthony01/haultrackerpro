@@ -134,7 +134,6 @@ export const featureList: FeatureCategory[] = [
     category: 'Account & Security',
     features: [
       { icon: Shield, title: 'Secure Authentication', description: 'Email-based authentication with mandatory verification and leaked-password protection — your financial data stays private and encrypted.' },
-      { icon: DatabaseBackup, title: 'Full Data Export', description: 'Download all of your account and operational data as a single JSON file — profile, settings, subscription plan, loads, load stops, expenses, fuel logs, brokers, recurring expense templates, weekly snapshots, feedback, parse usage, alerts, and automation logs (15 datasets). Derived analytics (lane, broker, and operating metrics) are excluded because they regenerate automatically from your raw data. You always own your information.' },
       { icon: Trash2, title: 'Complete Account Deletion', description: 'Permanently delete your account and all associated data across 18 tables in one click — loads, expenses, fuel logs, snapshots, brokers, alerts, settings, subscription records, and your auth account. No hoops, no retention.' },
     ],
   },
