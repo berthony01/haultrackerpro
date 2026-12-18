@@ -65,3 +65,16 @@ export function supabaseForUser(ctx: ToolContext) {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
+
+/**
+ * Resolve the verified OAuth user and fail closed. Tools must filter every
+ * query by this id: RLS alone can legitimately expose delegated driver rows
+ * to an assistant or agency account, and this unmarketed endpoint promises
+ * only the signed-in person's own records.
+ */
+export async function ownUserId(ctx: ToolContext): Promise<string> {
+  const supabase = supabaseForUser(ctx);
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user?.id) throw new Error("Could not verify the signed-in user");
+  return data.user.id;
+}

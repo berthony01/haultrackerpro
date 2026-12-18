@@ -25,7 +25,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
     links: [
       { label: 'Start Free', href: '/auth?mode=signup' },
       { label: 'Find Work', href: '/find-work' },
-      { label: 'Profit Calculator', href: '/trucking-profit-calculator' },
+      { label: 'Profit Calculator', href: '/trucking-load-profit-calculator' },
       { label: 'Cost Per Mile', href: '/trucking-cost-per-mile' },
       { label: 'Tax Deductions', href: '/truck-driver-tax-deductions' },
       { label: 'Starter Kit', href: '/starter-kit' },

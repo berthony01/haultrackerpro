@@ -43,7 +43,7 @@ export default function ExpenseTrackingGuide1099() {
       related={[
         { to: '/resources/truck-driver-profit-tracking', title: 'Truck Driver Profit Tracking' },
         { to: '/trucking-expense-categories', title: 'Trucking Expense Categories' },
-        { to: '/owner-operator-expenses-list', title: 'Owner Operator Expenses List' },
+        { to: '/trucking-expenses-list', title: 'Owner Operator Expenses List' },
       ]}
     />
   );

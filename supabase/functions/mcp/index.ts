@@ -59,6 +59,12 @@ function supabaseForUser(ctx) {
     auth: { persistSession: false, autoRefreshToken: false }
   });
 }
+async function ownUserId(ctx) {
+  const supabase = supabaseForUser(ctx);
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user?.id) throw new Error("Could not verify the signed-in user");
+  return data.user.id;
+}
 
 // src/lib/mcp/tools/list-loads.ts
 var list_loads_default = defineTool({
@@ -66,7 +72,7 @@ var list_loads_default = defineTool({
   title: "List loads",
   description: "List the signed-in driver's most recent loads, newest first. Optionally filter by load status, payment status, or a load date range (YYYY-MM-DD).",
   inputSchema: {
-    limit: z.number().int().min(1).max(100).default(20).describe("Maximum loads to return (1-100)."),
+    limit: z.number().int().min(1).max(50).default(20).describe("Maximum loads to return (1-50)."),
     status: z.string().trim().min(1).optional().describe("Filter by load status, e.g. delivered, en_route, cancelled."),
     payment_status: z.string().trim().min(1).optional().describe("Filter by payment status, e.g. paid, unpaid, overdue, short_paid."),
     from_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("Only loads with load_date on or after this date (YYYY-MM-DD)."),
@@ -78,9 +84,10 @@ var list_loads_default = defineTool({
       return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     }
     const supabase = supabaseForUser(ctx);
+    const userId = await ownUserId(ctx);
     let query = supabase.from("loads").select(
       "id, load_date, dropoff_date, pickup_location, dropoff_location, loaded_miles, deadhead_miles, rate_per_mile, estimated_pay, actual_pay_received, status, payment_status, broker_name_raw, load_reference"
-    ).order("load_date", { ascending: false }).limit(limit ?? 20);
+    ).eq("user_id", userId).order("load_date", { ascending: false }).limit(limit ?? 20);
     if (status) query = query.eq("status", status);
     if (payment_status) query = query.eq("payment_status", payment_status);
     if (from_date) query = query.gte("load_date", from_date);
@@ -103,7 +110,7 @@ var list_expenses_default = defineTool2({
   title: "List expenses",
   description: "List the signed-in driver's most recent expenses, newest first. Optionally filter by category or an expense date range (YYYY-MM-DD).",
   inputSchema: {
-    limit: z2.number().int().min(1).max(100).default(20).describe("Maximum expenses to return (1-100)."),
+    limit: z2.number().int().min(1).max(50).default(20).describe("Maximum expenses to return (1-50)."),
     category: z2.string().trim().min(1).optional().describe("Filter by expense category, e.g. Fuel, Maintenance, Insurance."),
     from_date: z2.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("Only expenses on or after this date (YYYY-MM-DD)."),
     to_date: z2.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("Only expenses on or before this date (YYYY-MM-DD).")
@@ -114,7 +121,8 @@ var list_expenses_default = defineTool2({
       return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     }
     const supabase = supabaseForUser(ctx);
-    let query = supabase.from("expenses").select("id, expense_date, category, expense_type, amount, gallons, notes, linked_load_id").order("expense_date", { ascending: false }).limit(limit ?? 20);
+    const userId = await ownUserId(ctx);
+    let query = supabase.from("expenses").select("id, expense_date, category, expense_type, amount, gallons, notes, linked_load_id").eq("user_id", userId).order("expense_date", { ascending: false }).limit(limit ?? 20);
     if (category) query = query.eq("category", category);
     if (from_date) query = query.gte("expense_date", from_date);
     if (to_date) query = query.lte("expense_date", to_date);
@@ -151,9 +159,10 @@ var profit_summary_default = defineTool3({
       return { content: [{ type: "text", text: "from_date must not be after to_date" }], isError: true };
     }
     const supabase = supabaseForUser(ctx);
+    const userId = await ownUserId(ctx);
     const [loadsResult, expensesResult] = await Promise.all([
-      supabase.from("loads").select("estimated_pay, actual_pay_received, loaded_miles, deadhead_miles, status").gte("load_date", from_date).lte("load_date", to_date),
-      supabase.from("expenses").select("amount, expense_type").gte("expense_date", from_date).lte("expense_date", to_date)
+      supabase.from("loads").select("estimated_pay, actual_pay_received, loaded_miles, deadhead_miles, status").eq("user_id", userId).gte("load_date", from_date).lte("load_date", to_date),
+      supabase.from("expenses").select("amount, expense_type").eq("user_id", userId).gte("expense_date", from_date).lte("expense_date", to_date)
     ]);
     if (loadsResult.error) {
       return { content: [{ type: "text", text: loadsResult.error.message }], isError: true };
@@ -195,14 +204,14 @@ var profit_summary_default = defineTool3({
 // src/lib/mcp/index.ts
 var projectRef = "project-ref-unset";
 try {
-  projectRef = "pngptztxwbtozwxrtbwo";
+  projectRef = "isolated-stage-only";
 } catch {
 }
 var mcp_default = defineMcp({
   name: "haul-tracker-pro",
   title: "HaulTrackerPro",
   version: "0.1.0",
-  instructions: "Read-only tools for HaulTrackerPro. Every tool acts as the signed-in driver and returns only that driver's own data. Use `list_loads` for recent loads, `list_expenses` for recent expenses, and `profit_summary` for revenue, expense, mileage, and net-profit totals over a date range.",
+  instructions: "Read-only tools for HaulTrackerPro. Every tool acts as the signed-in person, filters explicitly to that person's own user id, and never returns delegated or agency client records. Use `list_loads` for recent loads, `list_expenses` for recent expenses, and `profit_summary` for revenue, expense, mileage, and net-profit totals over a date range.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"

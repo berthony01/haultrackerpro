@@ -175,7 +175,7 @@ export default function StarterKitThanks() {
                   { label: 'How to Use', href: '/how-to-use-haultrackerpro' },
                   { label: 'Tax Deductions', href: '/truck-driver-tax-deductions' },
                   { label: 'Expense Tracker', href: '/owner-operator-expense-tracker' },
-                  { label: 'Profit Calculator', href: '/trucking-profit-calculator' },
+                  { label: 'Profit Calculator', href: '/trucking-load-profit-calculator' },
                   { label: 'Cost Per Mile', href: '/trucking-cost-per-mile' },
                   { label: 'Bookkeeping', href: '/trucker-bookkeeping-guide' },
                 ].map((link) => (

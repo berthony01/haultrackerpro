@@ -1,6 +1,6 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { supabaseForUser } from "../supabase";
+import { ownUserId, supabaseForUser } from "../supabase";
 
 export default defineTool({
   name: "profit_summary",
@@ -20,16 +20,19 @@ export default defineTool({
       return { content: [{ type: "text", text: "from_date must not be after to_date" }], isError: true };
     }
     const supabase = supabaseForUser(ctx);
+    const userId = await ownUserId(ctx);
 
     const [loadsResult, expensesResult] = await Promise.all([
       supabase
         .from("loads")
         .select("estimated_pay, actual_pay_received, loaded_miles, deadhead_miles, status")
+        .eq("user_id", userId)
         .gte("load_date", from_date)
         .lte("load_date", to_date),
       supabase
         .from("expenses")
         .select("amount, expense_type")
+        .eq("user_id", userId)
         .gte("expense_date", from_date)
         .lte("expense_date", to_date),
     ]);

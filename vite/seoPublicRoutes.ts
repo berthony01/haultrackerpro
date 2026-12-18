@@ -66,11 +66,6 @@ export const SEO_PUBLIC_ROUTES: readonly SeoPublicRoute[] = [
     description: "Track trucking expenses like parking, tolls, maintenance, and supplies with an expense tracker designed for owner operators.",
   },
   {
-    path: "/trucking-profit-calculator",
-    title: "Trucking Profit Calculator | Estimate Owner Operator Profit",
-    description: "Calculate trucking profit after expenses, fuel, parking, and taxes. Use the trucking profit calculator built for owner operators.",
-  },
-  {
     path: "/trucker-bookkeeping-guide",
     title: "Trucker Bookkeeping Guide | Simple Accounting for Drivers",
     description: "Learn the basics of trucking bookkeeping including tracking loads, expenses, and profit for owner operators.",
@@ -99,11 +94,6 @@ export const SEO_PUBLIC_ROUTES: readonly SeoPublicRoute[] = [
     path: "/trucking-expenses-list",
     title: "Trucking Expenses List | Complete Owner Operator Expense Guide",
     description: "A complete list of trucking expenses owner operators should track including fuel, tolls, maintenance, parking, supplies, and communication costs.",
-  },
-  {
-    path: "/owner-operator-expenses-list",
-    title: "Owner Operator Expenses List | Complete Guide for Truck Drivers",
-    description: "Learn the most common owner operator trucking expenses including fuel, maintenance, parking, tolls, truck supplies, and operating costs.",
   },
   {
     path: "/trucking-finance-guides",
@@ -141,24 +131,9 @@ export const SEO_PUBLIC_ROUTES: readonly SeoPublicRoute[] = [
     description: "Estimate diesel expenses per trip and per mile with the trucker fuel cost calculator, based on your truck MPG and diesel price.",
   },
   {
-    path: "/trucking-mileage-expense-guide",
-    title: "Trucking Mileage Expense Guide | Cost Per Mile Breakdown",
-    description: "Complete trucking mileage expense guide covering fuel, maintenance, tires, insurance, and depreciation costs per mile for owner operators.",
-  },
-  {
-    path: "/trucker-cost-per-mile-breakdown",
-    title: "Trucker Cost Per Mile Breakdown | Complete Analysis",
-    description: "Detailed trucker cost per mile breakdown covering fuel, truck payments, insurance, maintenance, tires, and every operating expense category.",
-  },
-  {
     path: "/owner-operator-operating-costs",
     title: "Owner Operator Operating Costs | Fixed & Variable Expenses",
     description: "Complete breakdown of owner operator operating costs including fixed expenses like insurance and truck payments, and variable costs like fuel and maintenance.",
-  },
-  {
-    path: "/truck-driver-operating-expenses",
-    title: "Truck Driver Operating Expenses | Full Cost Guide",
-    description: "Complete guide to truck driver operating expenses including fuel, maintenance, insurance, truck payments, and all costs of running a trucking business.",
   },
   {
     path: "/trucking-cost-per-mile-calculator",
@@ -176,18 +151,8 @@ export const SEO_PUBLIC_ROUTES: readonly SeoPublicRoute[] = [
     description: "Learn how to use HaulTrackerPro to log loads, track expenses, monitor fuel costs, calculate profit, and manage your trucking business like a pro.",
   },
   {
-    path: "/tools/load-profit-calculator",
-    title: "Load Profit Calculator for Truckers | HaulTrackerPro",
-    description: "Calculate your true load profit after fuel and expenses. Free trucking load profit calculator.",
-  },
-  {
-    path: "/tools/fuel-cost-per-mile",
-    title: "Fuel Cost Per Mile Calculator for Truckers | HaulTrackerPro",
-    description: "Calculate your fuel cost per mile and per load. Free trucking fuel cost calculator for owner operators.",
-  },
-  {
     path: "/trucking-contract-review",
-    title: "AI Trucking Contract Review for Drivers",
+    title: "Trucking Contract Review for Drivers",
     description: "Review trucking contracts with rule-based checks, risk flags, and plain-English explanations before you approve or sign. Informational only, not legal advice.",
   },
   {
@@ -209,11 +174,6 @@ export const SEO_PUBLIC_ROUTES: readonly SeoPublicRoute[] = [
     path: "/1099-truck-driver-contract-protection",
     title: "1099 Truck Driver Contract Protection",
     description: "HaulTrackerPro helps 1099 truck drivers review recruiter-sent contracts, spot risky terms, and protect the approval workflow before hired status.",
-  },
-  {
-    path: "/ai-contract-review-for-truckers",
-    title: "Contract Review for Truckers",
-    description: "Use rule-based contract checks to understand trucking agreements, identify risk flags, and make clearer decisions before approving or signing.",
   },
   {
     path: "/resources",
@@ -299,5 +259,15 @@ export const SEO_PUBLIC_ROUTES: readonly SeoPublicRoute[] = [
     path: "/best-truck-driver-profit-tracker",
     title: "Best Truck Driver Profit Tracker — What Owner-Operators Should Look For",
     description: "Learn what to look for in a truck driver profit tracker, including load tracking, fuel, expenses, deadhead miles, RPM, net profit, payment status, and reports.",
+  },
+  {
+    path: "/contact",
+    title: "Contact HaulTrackerPro | Support and Questions",
+    description: "Contact HaulTrackerPro support, browse the Help Center, or read the Legal Center policies.",
+  },
+  {
+    path: "/status",
+    title: "HaulTrackerPro Status | Live Browser Checks",
+    description: "Check what your browser can reach right now. This page is not an uptime monitor and makes no uptime claim.",
   },
 ];

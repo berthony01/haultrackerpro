@@ -38,7 +38,7 @@ export default function TruckingLoadProfitCalculator() {
           </p>
         </header>
 
-        <LoadProfitCalculatorCard variant="gross" source="trucking-load-profit-calculator" />
+        <LoadProfitCalculatorCard variant="gross" source="trucking-load-profit-calculator" allowVariantToggle />
 
         {/* Example */}
         <section className="space-y-3">

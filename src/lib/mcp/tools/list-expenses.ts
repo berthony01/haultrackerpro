@@ -1,6 +1,6 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { supabaseForUser } from "../supabase";
+import { ownUserId, supabaseForUser } from "../supabase";
 
 export default defineTool({
   name: "list_expenses",
@@ -8,7 +8,7 @@ export default defineTool({
   description:
     "List the signed-in driver's most recent expenses, newest first. Optionally filter by category or an expense date range (YYYY-MM-DD).",
   inputSchema: {
-    limit: z.number().int().min(1).max(100).default(20).describe("Maximum expenses to return (1-100)."),
+    limit: z.number().int().min(1).max(50).default(20).describe("Maximum expenses to return (1-50)."),
     category: z.string().trim().min(1).optional().describe("Filter by expense category, e.g. Fuel, Maintenance, Insurance."),
     from_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("Only expenses on or after this date (YYYY-MM-DD)."),
     to_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("Only expenses on or before this date (YYYY-MM-DD)."),
@@ -19,9 +19,11 @@ export default defineTool({
       return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     }
     const supabase = supabaseForUser(ctx);
+    const userId = await ownUserId(ctx);
     let query = supabase
       .from("expenses")
       .select("id, expense_date, category, expense_type, amount, gallons, notes, linked_load_id")
+      .eq("user_id", userId)
       .order("expense_date", { ascending: false })
       .limit(limit ?? 20);
 

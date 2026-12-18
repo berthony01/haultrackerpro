@@ -47,3 +47,14 @@ subviews nested routes is high risk while CI is not fully green. Plan only:
 first extract workspace resolution into a tested hook, then move one
 subview at a time behind existing routes, with role tests after each move.
 No part of that refactor was attempted in Gate D.
+
+## Fix Batch 3 recount (Dec 18, 2026)
+
+Recounted in repo: 283 files in supabase/migrations (was 272 at Gate D,
+the locked and fix batches added theirs), 96 in migration-candidates,
+50 same-name, 31 byte-identical, 19 diverged, 46 candidate-only. The
+drift shape is unchanged. No candidate was promoted, deleted, or edited
+in Fix Batch 3: snapshot push cannot delete files, and the diverged and
+candidate-only sets still need the live comparison in steps 1 to 5 above
+before any change. Repo is still not full database truth; do not treat a
+clean repo checkout as proof of live schema.

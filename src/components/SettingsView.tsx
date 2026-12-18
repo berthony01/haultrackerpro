@@ -242,12 +242,12 @@ export function SettingsView({ onBack }: SettingsViewProps) {
       </div>
 
       <SettingsSectionsNav />
-      <div id="settings-profile" /><div id="settings-pay" /><div id="settings-privacy" /><div id="settings-connections" /><div id="settings-notifications" /><div id="settings-billing" /><div id="settings-data" />
       <Accordion type="multiple" defaultValue={["account", "defaults"]} className="space-y-3">
 
+      <div id="settings-profile" />
       <AccordionItem value="account" className="border-none">
         <AccordionTrigger className="px-4 py-3 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
-          <span className="flex items-center gap-2 text-sm font-bold"><User className="h-4 w-4 text-primary" /> Account & Plan</span>
+          <span className="flex items-center gap-2 text-sm font-bold"><User className="h-4 w-4 text-primary" /> Profile</span>
         </AccordionTrigger>
         <AccordionContent className="pb-0 pt-3 space-y-3">
 
@@ -295,71 +295,10 @@ export function SettingsView({ onBack }: SettingsViewProps) {
       </div>
 
 
-      {/* Billing */}
-      <div className="premium-card p-4 space-y-3">
-          <p className="text-label flex items-center gap-1.5">
-            <CreditCard className="h-3.5 w-3.5" /> Billing
-          </p>
-          {isAdmin ? (
-            <p className="text-xs text-muted-foreground">Pro access granted via admin role. No billing required.</p>
-          ) : isPro ? (
-            <>
-              <p className="text-xs text-muted-foreground">Manage your subscription, update payment method, or view invoices.</p>
-              {subscription.cancelAtPeriodEnd && subscription.currentPeriodEnd && (
-                <div className="flex items-start gap-2 rounded-lg bg-warning/10 px-3 py-2">
-                  <AlertTriangle className="h-3.5 w-3.5 text-warning shrink-0 mt-0.5" />
-                  <p className="text-xs text-warning">
-                    Your Pro access remains active until {format(parseISO(subscription.currentPeriodEnd), 'PPP')}.
-                  </p>
-                </div>
-              )}
-              {!subscription.cancelAtPeriodEnd && subscription.currentPeriodEnd && (
-                <p className="text-[10px] text-muted-foreground">
-                  Renews: {format(parseISO(subscription.currentPeriodEnd), 'PPP')}
-                </p>
-              )}
-              <Button
-                variant="outline"
-                className="w-full h-11 rounded-xl font-bold gap-2"
-                disabled={portalLoading}
-                onClick={async () => {
-                  setPortalLoading(true);
-                  try {
-                    const { data, error } = await supabase.functions.invoke('customer-portal');
-                    if (error) throw error;
-                    if (data?.url) {
-                      window.location.href = data.url;
-                    } else {
-                      throw new Error('No portal URL returned');
-                    }
-                  } catch (err: any) {
-                    toast.error(err.message || 'Could not open billing portal');
-                    setPortalLoading(false);
-                  }
-                }}
-              >
-                <CreditCard className="h-4 w-4" />
-                {portalLoading ? 'Opening billing portal…' : 'Manage Subscription'}
-              </Button>
-            </>
-          ) : !subscription.isLoading ? (
-            <>
-              <p className="text-xs text-muted-foreground">You're on the Free plan. Upgrade to unlock all Pro features.</p>
-              <Button className="w-full h-11 rounded-xl font-bold gap-2" onClick={() => navigate('/pricing')}>
-                <Crown className="h-4 w-4" /> Upgrade to Pro
-              </Button>
-            </>
-          ) : null}
-        </div>
-
-        <TelegramConnectionSection />
-        <SupportDoor />
-
-
-
         </AccordionContent>
       </AccordionItem>
 
+      <div id="settings-pay" />
       <AccordionItem value="defaults" className="border-none">
         <AccordionTrigger className="px-4 py-3 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
           <span className="flex items-center gap-2 text-sm font-bold"><DollarSign className="h-4 w-4 text-primary" /> Pay & Calculation Defaults</span>
@@ -567,93 +506,13 @@ export function SettingsView({ onBack }: SettingsViewProps) {
         </AccordionContent>
       </AccordionItem>
 
-      <AccordionItem value="data" className="border-none">
-        <AccordionTrigger className="px-4 py-3 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
-          <span className="flex items-center gap-2 text-sm font-bold"><Database className="h-4 w-4 text-primary" /> Data & Import</span>
-        </AccordionTrigger>
-        <AccordionContent className="pb-0 pt-3 space-y-3">
-
-      {/* CSV Import */}
-      <CSVImport isPro={isPro ?? false} />
-
-      <PlatformReferralPanel />
-      {/* Data Management */}
-      <div className="premium-card p-4 space-y-3">
-          <p className="text-label">Data</p>
-          <p className="text-xs text-muted-foreground">Your data is yours. Export all of it free on every plan, any time, with no lock-in. Keep the file as your backup.</p>
-          <Button variant="outline" className="w-full h-11 rounded-xl font-bold gap-2" onClick={handleExportData} disabled={exporting}>
-            <Download className="h-4 w-4" />
-            {exporting ? 'Exporting...' : 'Export All My Data'}
-          </Button>
-          <Button variant="outline" className="w-full h-11 rounded-xl font-bold gap-2 text-destructive border-destructive/30 hover:bg-destructive/5" onClick={() => setShowDeleteModal(true)}>
-            <Trash2 className="h-4 w-4" />
-            Delete Account
-          </Button>
-        </div>
-
-        </AccordionContent>
-      </AccordionItem>
-
-      <AccordionItem value="notifications" className="border-none">
-        <AccordionTrigger className="px-4 py-3 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
-          <span className="flex items-center gap-2 text-sm font-bold"><Bell className="h-4 w-4 text-primary" /> Notifications & Emails</span>
-        </AccordionTrigger>
-        <AccordionContent className="pb-0 pt-3 space-y-3">
-
-      {/* Email Preferences */}
-      <div className="premium-card p-4 space-y-3">
-          <p className="text-label flex items-center gap-1.5">
-            <Mail className="h-3.5 w-3.5" /> Email Preferences
-          </p>
-          <div className="flex items-start justify-between gap-3 rounded-xl border border-border/60 bg-muted/30 p-3">
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <BellOff className="h-3.5 w-3.5 text-muted-foreground" />
-                <p className="text-sm font-semibold">Lifecycle reminder emails</p>
-              </div>
-              <p className="text-xs text-muted-foreground leading-relaxed mt-1">
-                Occasional helper emails (Day 2 / Day 7) if you haven't logged a load yet. Account-critical emails like password resets and receipts are always sent.
-              </p>
-            </div>
-            <Switch
-              checked={lifecycleEmailsOptIn}
-              disabled={savingEmailPref || isLoading}
-              onCheckedChange={(checked) => {
-                const next = checked;
-                setLifecycleEmailsOptIn(next);
-                setSavingEmailPref(true);
-                updateSettings.mutate(
-                  { lifecycle_emails_opt_in: next } as any,
-                  {
-                    onSuccess: () => {
-                      toast.success(next ? 'Lifecycle emails turned on' : 'Lifecycle emails turned off');
-                      setSavingEmailPref(false);
-                    },
-                    onError: (e) => {
-                      setLifecycleEmailsOptIn(!next);
-                      toast.error(e.message || 'Failed to update preference');
-                      setSavingEmailPref(false);
-                    },
-                  },
-                );
-              }}
-            />
-          </div>
-          <p className="text-[10px] text-muted-foreground/60">
-            You can change this anytime. Unsubscribe links in our emails will also flip this off.
-          </p>
-        </div>
-
-      <NotificationPreferencesPanel />
-
-        </AccordionContent>
-      </AccordionItem>
-
+      <div id="settings-privacy" />
       <AccordionItem value="support" className="border-none">
         <AccordionTrigger className="px-4 py-3 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
-          <span className="flex items-center gap-2 text-sm font-bold"><LifeBuoy className="h-4 w-4 text-primary" /> Support & Legal</span>
+          <span className="flex items-center gap-2 text-sm font-bold"><LifeBuoy className="h-4 w-4 text-primary" /> Privacy, Support & Legal</span>
         </AccordionTrigger>
         <AccordionContent className="pb-0 pt-3 space-y-3">
+        <SupportDoor />
 
       {/* Support */}
       <div className="premium-card p-4 space-y-3">
@@ -711,11 +570,16 @@ export function SettingsView({ onBack }: SettingsViewProps) {
         </AccordionContent>
       </AccordionItem>
 
+      <div id="settings-connections" />
       <AccordionItem value="assistants" className="border-none">
         <AccordionTrigger className="px-4 py-3 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
-          <span className="flex items-center gap-2 text-sm font-bold"><Users className="h-4 w-4 text-primary" /> Driver Assistants</span>
+          <span className="flex items-center gap-2 text-sm font-bold"><Users className="h-4 w-4 text-primary" /> Connections: Telegram & Assistants</span>
         </AccordionTrigger>
-        <AccordionContent className="pb-0 pt-3">
+        <AccordionContent className="pb-0 pt-3 space-y-3">
+        <TelegramConnectionSection />
+
+
+
           <div className="premium-card p-4">
             <AssistantsPanel />
           </div>
@@ -728,6 +592,128 @@ export function SettingsView({ onBack }: SettingsViewProps) {
             </div>
             <DriverAssistantActivityLog />
           </div>
+        </AccordionContent>
+      </AccordionItem>
+
+      <div id="settings-notifications" />
+      <AccordionItem value="notifications" className="border-none">
+        <AccordionTrigger className="px-4 py-3 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
+          <span className="flex items-center gap-2 text-sm font-bold"><Bell className="h-4 w-4 text-primary" /> Notifications & Emails</span>
+        </AccordionTrigger>
+        <AccordionContent className="pb-0 pt-3 space-y-3">
+
+      {/* Email Preferences */}
+      <div className="premium-card p-4 space-y-3">
+          <p className="text-label flex items-center gap-1.5">
+            <Mail className="h-3.5 w-3.5" /> Email Preferences
+          </p>
+          <div className="flex items-start justify-between gap-3 rounded-xl border border-border/60 bg-muted/30 p-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <BellOff className="h-3.5 w-3.5 text-muted-foreground" />
+                <p className="text-sm font-semibold">Lifecycle reminder emails</p>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed mt-1">
+                Occasional helper emails (Day 2 / Day 7) if you haven't logged a load yet. Account-critical emails like password resets and receipts are always sent.
+              </p>
+            </div>
+            <Switch
+              checked={lifecycleEmailsOptIn}
+              disabled={savingEmailPref || isLoading}
+              onCheckedChange={(checked) => {
+                const next = checked;
+                setLifecycleEmailsOptIn(next);
+                setSavingEmailPref(true);
+                updateSettings.mutate(
+                  { lifecycle_emails_opt_in: next } as any,
+                  {
+                    onSuccess: () => {
+                      toast.success(next ? 'Lifecycle emails turned on' : 'Lifecycle emails turned off');
+                      setSavingEmailPref(false);
+                    },
+                    onError: (e) => {
+                      setLifecycleEmailsOptIn(!next);
+                      toast.error(e.message || 'Failed to update preference');
+                      setSavingEmailPref(false);
+                    },
+                  },
+                );
+              }}
+            />
+          </div>
+          <p className="text-[10px] text-muted-foreground/60">
+            You can change this anytime. Unsubscribe links in our emails will also flip this off.
+          </p>
+        </div>
+
+      <NotificationPreferencesPanel />
+
+        </AccordionContent>
+      </AccordionItem>
+
+<div id="settings-billing" />
+      <AccordionItem value="billing" className="border-none">
+        <AccordionTrigger className="px-4 py-3 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
+          <span className="flex items-center gap-2 text-sm font-bold"><CreditCard className="h-4 w-4 text-primary" /> Billing</span>
+        </AccordionTrigger>
+        <AccordionContent className="pb-0 pt-3 space-y-3">
+      {/* Billing */}
+      <div className="premium-card p-4 space-y-3">
+          <p className="text-label flex items-center gap-1.5">
+            <CreditCard className="h-3.5 w-3.5" /> Billing
+          </p>
+          {isAdmin ? (
+            <p className="text-xs text-muted-foreground">Pro access granted via admin role. No billing required.</p>
+          ) : isPro ? (
+            <>
+              <p className="text-xs text-muted-foreground">Manage your subscription, update payment method, or view invoices.</p>
+              {subscription.cancelAtPeriodEnd && subscription.currentPeriodEnd && (
+                <div className="flex items-start gap-2 rounded-lg bg-warning/10 px-3 py-2">
+                  <AlertTriangle className="h-3.5 w-3.5 text-warning shrink-0 mt-0.5" />
+                  <p className="text-xs text-warning">
+                    Your Pro access remains active until {format(parseISO(subscription.currentPeriodEnd), 'PPP')}.
+                  </p>
+                </div>
+              )}
+              {!subscription.cancelAtPeriodEnd && subscription.currentPeriodEnd && (
+                <p className="text-[10px] text-muted-foreground">
+                  Renews: {format(parseISO(subscription.currentPeriodEnd), 'PPP')}
+                </p>
+              )}
+              <Button
+                variant="outline"
+                className="w-full h-11 rounded-xl font-bold gap-2"
+                disabled={portalLoading}
+                onClick={async () => {
+                  setPortalLoading(true);
+                  try {
+                    const { data, error } = await supabase.functions.invoke('customer-portal');
+                    if (error) throw error;
+                    if (data?.url) {
+                      window.location.href = data.url;
+                    } else {
+                      throw new Error('No portal URL returned');
+                    }
+                  } catch (err: any) {
+                    toast.error(err.message || 'Could not open billing portal');
+                    setPortalLoading(false);
+                  }
+                }}
+              >
+                <CreditCard className="h-4 w-4" />
+                {portalLoading ? 'Opening billing portal…' : 'Manage Subscription'}
+              </Button>
+            </>
+          ) : !subscription.isLoading ? (
+            <>
+              <p className="text-xs text-muted-foreground">You're on the Free plan. Upgrade to unlock all Pro features.</p>
+              <Button className="w-full h-11 rounded-xl font-bold gap-2" onClick={() => navigate('/pricing')}>
+                <Crown className="h-4 w-4" /> Upgrade to Pro
+              </Button>
+            </>
+          ) : null}
+        </div>
+
         </AccordionContent>
       </AccordionItem>
 
@@ -767,6 +753,34 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           </div>
         </div>
       </div>
+
+        </AccordionContent>
+      </AccordionItem>
+
+      <div id="settings-data" />
+      <AccordionItem value="data" className="border-none">
+        <AccordionTrigger className="px-4 py-3 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
+          <span className="flex items-center gap-2 text-sm font-bold"><Database className="h-4 w-4 text-primary" /> Data & Import</span>
+        </AccordionTrigger>
+        <AccordionContent className="pb-0 pt-3 space-y-3">
+
+      {/* CSV Import */}
+      <CSVImport isPro={isPro ?? false} />
+
+      <PlatformReferralPanel />
+      {/* Data Management */}
+      <div className="premium-card p-4 space-y-3">
+          <p className="text-label">Data</p>
+          <p className="text-xs text-muted-foreground">Your data is yours. Export all of it free on every plan, any time, with no lock-in. Keep the file as your backup.</p>
+          <Button variant="outline" className="w-full h-11 rounded-xl font-bold gap-2" onClick={handleExportData} disabled={exporting}>
+            <Download className="h-4 w-4" />
+            {exporting ? 'Exporting...' : 'Export All My Data'}
+          </Button>
+          <Button variant="outline" className="w-full h-11 rounded-xl font-bold gap-2 text-destructive border-destructive/30 hover:bg-destructive/5" onClick={() => setShowDeleteModal(true)}>
+            <Trash2 className="h-4 w-4" />
+            Delete Account
+          </Button>
+        </div>
 
         </AccordionContent>
       </AccordionItem>

@@ -21,7 +21,7 @@ export default function Contact() {
             Contact <span style={{ color: 'hsl(25, 95%, 53%)' }}>HaulTrackerPro</span>
           </h1>
           <p className="text-base max-w-2xl leading-relaxed" style={{ color: 'hsl(220, 10%, 60%)' }}>
-            Questions about your account, billing, recruiter postings, or assistant access? Reach the team by email, or check the Help Center for guides first.
+            Questions about your account, billing, recruiter postings, or assistant access? Reach the team by email, or check the Help Center for guides first. Include the email on your account and what you tapped, so support can find the record. No response-time promise is made on this page.
           </p>
         </section>
         <section className="grid sm:grid-cols-3 gap-4">
@@ -52,7 +52,9 @@ export default function Contact() {
           </div>
         </section>
         <p className="text-sm" style={{ color: 'hsl(220, 10%, 50%)' }}>
-          Signed in already? In-app help and settings are available from your dashboard.
+          Signed in already? In-app help and settings are available from your dashboard.{" "}
+          <a href="/status" className="font-semibold hover:underline" style={{ color: 'hsl(25, 95%, 60%)' }}>Check the status page</a>{" "}
+          for live browser checks. It is not an uptime monitor.
         </p>
       </main>
       <MarketingFooter />

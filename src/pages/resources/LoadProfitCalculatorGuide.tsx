@@ -41,8 +41,8 @@ export default function LoadProfitCalculatorGuide() {
       related={[
         { to: '/resources/truck-driver-profit-tracking', title: 'Truck Driver Profit Tracking' },
         { to: '/resources/real-rpm-trucking', title: 'Real RPM in Trucking' },
-        { to: '/tools/load-profit-calculator', title: 'Free Load Profit Calculator Tool' },
-        { to: '/tools/fuel-cost-per-mile', title: 'Fuel Cost Per Mile Calculator' },
+        { to: '/trucking-load-profit-calculator', title: 'Free Load Profit Calculator Tool' },
+        { to: '/trucker-fuel-cost-calculator', title: 'Fuel Cost Per Mile Calculator' },
       ]}
     />
   );

@@ -16,13 +16,16 @@ import { realRpm } from '@/lib/lockedBatchB2';
  * The save CTA carries the numbers through signup into the first load form.
  */
 export function LoadProfitCalculatorCard({
-  variant,
+  variant: initialVariant,
   source,
+  allowVariantToggle = false,
 }: {
   variant: 'gross' | 'rate';
   source: string;
+  allowVariantToggle?: boolean;
 }) {
   const navigate = useNavigate();
+  const [variant, setVariant] = useState<'gross' | 'rate'>(initialVariant);
   const [miles, setMiles] = useState('');
   const [pay, setPay] = useState('');
   const [nonFuelCpm, setNonFuelCpm] = useState('');
@@ -78,6 +81,12 @@ export function LoadProfitCalculatorCard({
     <Card data-testid="shared-load-profit-calculator">
       <CardHeader>
         <CardTitle className="text-xl">Load Profit Calculator</CardTitle>
+        {allowVariantToggle && (
+          <div className="flex gap-2" role="group" aria-label="Pay entry type">
+            <Button type="button" variant={variant === 'gross' ? 'default' : 'outline'} className="min-h-11 flex-1" onClick={() => { setVariant('gross'); setSubmitted(false); }}>Total load pay</Button>
+            <Button type="button" variant={variant === 'rate' ? 'default' : 'outline'} className="min-h-11 flex-1" onClick={() => { setVariant('rate'); setSubmitted(false); }}>Rate per mile</Button>
+          </div>
+        )}
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

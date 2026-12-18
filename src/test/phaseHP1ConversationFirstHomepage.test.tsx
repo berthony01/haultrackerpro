@@ -125,7 +125,7 @@ describe('Homepage — audience-first front door with guided driver conversation
     const section = screen.getByTestId('secondary-tools-section');
     for (const [key, href] of [
       ['assistants', '/assistants-agencies'],
-      ['calculators', '/trucking-profit-calculator'],
+      ['calculators', '/trucking-load-profit-calculator'],
       ['resources', '/resources'],
     ] as const) {
       fireEvent.click(within(section).getByTestId(`secondary-tool-${key}`));

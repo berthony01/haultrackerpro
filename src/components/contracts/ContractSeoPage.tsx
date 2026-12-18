@@ -27,7 +27,6 @@ const RELATED_CONTRACT_PAGES: { path: string; title: string }[] = [
   { path: '/lease-purchase-contract-red-flags', title: 'Lease-Purchase Contract Red Flags' },
   { path: '/trucking-escrow-agreement-review', title: 'Trucking Escrow Agreement Review' },
   { path: '/1099-truck-driver-contract-protection', title: '1099 Truck Driver Contract Protection' },
-  { path: '/ai-contract-review-for-truckers', title: 'Contract Review for Truckers' },
 ];
 
 const HOW_IT_WORKS = [
