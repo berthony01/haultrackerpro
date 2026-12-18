@@ -604,6 +604,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
       {/* Data Management */}
       <div className="premium-card p-4 space-y-3">
           <p className="text-label">Data</p>
+          <p className="text-xs text-muted-foreground">Your data is yours. Export all of it free on every plan, any time, with no lock-in. Keep the file as your backup.</p>
           <Button variant="outline" className="w-full h-11 rounded-xl font-bold gap-2" onClick={handleExportData} disabled={exporting}>
             <Download className="h-4 w-4" />
             {exporting ? 'Exporting...' : 'Export All My Data'}

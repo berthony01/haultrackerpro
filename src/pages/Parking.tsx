@@ -27,7 +27,7 @@ export default function Parking() {
   return (
     <AppShell className="pb-24">
       <SEOHead
-        title="Truck Parking Finder | HaulTrackerPro"
+        title="Private Parking Spots | HaulTrackerPro"
         description="Find safe truck parking in real time. Drivers helping drivers with verified availability reports."
         path="/parking"
         noindex
@@ -50,7 +50,7 @@ export default function Parking() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-label">Driver Network</p>
-              <h1 className="text-2xl font-black font-heading leading-tight tracking-tight">Parking Finder</h1>
+              <h1 className="text-2xl font-black font-heading leading-tight tracking-tight">Private Parking Spots</h1>
               <p className="text-sm text-muted-foreground mt-0.5">
                 Community signal is counts only. No names, no notes, no exact times. Your private spots stay yours.
               </p>

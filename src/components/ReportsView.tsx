@@ -20,6 +20,7 @@ import { aggregateReport, REPORT_TYPE_LABELS, type ReportType } from '@/lib/repo
 import { buildReportCSV, downloadCSV } from '@/lib/reportCsv';
 import { buildReportPdf, downloadPdfBlob } from '@/lib/reportPdf';
 import { TAX_DISCLAIMER } from '@/lib/reportTax';
+import { WeeklyMoneySummary } from '@/components/LockedBatchCPanels';
 
 interface ReportsViewProps {
   loads: Load[];
@@ -169,6 +170,17 @@ export function ReportsView({
 
   return (
     <div className="space-y-6 animate-fade-in">
+      <WeeklyMoneySummary input={(() => {
+        const since = Date.now() - 7 * 86400000;
+        const done = loads.filter((l: any) => l.status === 'completed' && new Date(l.load_date).getTime() >= since);
+        const gross = done.reduce((s: number, l: any) => s + Number(l.actual_pay_received ?? l.estimated_pay ?? 0), 0);
+        const miles = done.reduce((s: number, l: any) => s + Number(l.loaded_miles ?? 0) + Number(l.deadhead_miles ?? 0), 0);
+        const exp = expenses.filter((e: any) => new Date(e.expense_date).getTime() >= since)
+          .reduce((s: number, e: any) => s + Number(e.amount ?? 0), 0);
+        const pending = loads.filter((l: any) => l.status === 'completed' && !l.paid_date)
+          .reduce((s: number, l: any) => s + Number(l.actual_pay_received ?? l.estimated_pay ?? 0), 0);
+        return { gross, expenses: exp, miles, loadsCompleted: done.length, payPending: pending };
+      })()} />
       {/* Header */}
       <div className="space-y-1">
         <p className="text-label">Analytics Center</p>

@@ -60,7 +60,7 @@ const features = [
   { title: 'Driver Scorecard', icon: Award, description: 'See your overall performance score (0–100) with tier rankings, 5 metric breakdowns (RPM, deadhead, expenses, profit trend, streak), and personalized coaching recommendations for each area.' },
   { title: 'Reports & Exports', icon: FileText, description: 'Export your data as CSV, PDF summary, or full profit report. Download everything for your accountant or records.' },
   { title: 'Tax Set-Aside Planner', icon: Calculator, description: 'Configure federal, state, and self-employment tax rates. Uses the IRS method for SE tax (92.35% adjustment) and deducts half of SE tax before income tax — more accurate than a flat percentage estimate.' },
-  { title: 'Real-Time Parking Finder', icon: ParkingCircle, description: 'Pro feature: see live truck parking availability reported by drivers, with safety ratings and one-tap reporting. Earn points and climb the community leaderboard while helping fellow truckers.' },
+  { title: 'Private Parking Spots', icon: ParkingCircle, description: 'Save parking spots you trust and only you see them. No live public availability promise.' },
   { title: 'Settlement Statements', icon: FileText, description: 'View finalized settlement statements issued to you by a carrier or agency you have an accepted relationship with, and reconcile the lines against your own loads. Basic reconciliation is on every driver plan; Driver Pro adds advanced reconciliation and manual records for settlements you received outside HaulTrackerPro. Recordkeeping only — HaulTrackerPro does not process payroll, send ACH or direct deposit, issue employer tax forms, or pay, hold, verify, or guarantee any settlement amount.' },
 ];
 
@@ -87,7 +87,7 @@ const proPlan = [
   'PDF & profit report exports',
   'Unlimited Paste Load Parser',
   '"Pro Saved You Time" dashboard card',
-  'Real-time Parking Finder with driver-verified availability',
+  'Private parking spots only you can see',
   'Driver points, streaks & community leaderboard',
   'Advanced settlement reconciliation and manual outside-settlement records',
 ];

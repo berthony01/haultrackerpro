@@ -184,3 +184,54 @@ export function dispatcherAccessAllowed(s: {
 }): boolean {
   return s.invitedToWorkspace && s.hasDispatchPermission && s.driverApprovedConnection;
 }
+
+// ---- Trust locks (Bert Dec 18): export, referral, status, onboarding, weekly ----
+export const EXPORT_TRUST_COPY =
+  'Your data is yours. Export all of it free on every plan, any time, with no card and no lock-in. Keep the file as your backup. Deleting your account deletes your data.';
+export const REFERRAL_STAGES = [
+  { key: 'submitted', label: 'Submitted' },
+  { key: 'contacted', label: 'Carrier contacted them' },
+  { key: 'applied', label: 'Applied' },
+  { key: 'hired', label: 'Hired' },
+  { key: 'eligible_for_bonus', label: 'Bonus eligible' },
+  { key: 'paid_externally', label: 'Bonus paid by carrier' },
+] as const;
+export const REFERRAL_PRIVACY_COPY =
+  'Only share a driver contact you have permission to share. The carrier sees the referral you submit. Bonuses, if offered, are paid by the carrier outside HaulTrackerPro. HaulTrackerPro tracks stages and never guarantees a bonus.';
+export function referralStageIndex(status: string): number {
+  const i = REFERRAL_STAGES.findIndex((s) => s.key === status);
+  return i < 0 ? 0 : i;
+}
+export interface WeeklyMoneyInput { gross: number; expenses: number; miles: number; loadsCompleted: number; payPending: number }
+export function weeklyMoneySummary(i: WeeklyMoneyInput) {
+  const net = i.gross - i.expenses;
+  return {
+    gross: i.gross, expenses: i.expenses, net, miles: i.miles,
+    loadsCompleted: i.loadsCompleted, payPending: i.payPending,
+    netPerMile: i.miles > 0 ? net / i.miles : 0,
+    line: `This week: $${i.gross.toFixed(2)} gross, $${i.expenses.toFixed(2)} expenses, $${net.toFixed(2)} net across ${i.loadsCompleted} completed load(s). $${i.payPending.toFixed(2)} still pending.`,
+  };
+}
+export function driverOnboardingChecklist(s: {
+  hasLoad: boolean; hasExpense: boolean; hasPaySettings: boolean;
+  hasConnection: boolean; hasExported: boolean;
+}) {
+  return [
+    { key: 'pay', label: 'Set how you get paid', done: s.hasPaySettings },
+    { key: 'load', label: 'Add your first load', done: s.hasLoad },
+    { key: 'expense', label: 'Add your first expense', done: s.hasExpense },
+    { key: 'connect', label: 'Approve a company connection, only if you dispatch with one', done: s.hasConnection },
+    { key: 'backup', label: 'Export a backup of your data', done: s.hasExported },
+  ];
+}
+export const STATUS_COMPONENTS = [
+  { key: 'app', label: 'Driver, recruiter and agency app' },
+  { key: 'database', label: 'Records and sign-in' },
+  { key: 'telegram', label: 'Telegram bot and Mini App' },
+  { key: 'email', label: 'Email delivery' },
+  { key: 'billing', label: 'Billing checkout' },
+] as const;
+export const PARKING_PRIVATE_COPY =
+  'Private parking spots only. Save spots you trust and only you see them. HaulTrackerPro does not promise live public parking availability.';
+export const AI_DETERMINISTIC_COPY =
+  'Smart tools use fixed rules first and show their work. You review every field before it saves. AI help is off unless a plan says it is on.';

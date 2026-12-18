@@ -112,7 +112,7 @@ export default function About() {
               'Pro PDF reports',
               'Contract clarity tools',
               'Recruiter opportunity tools',
-              'Parking community tools',
+              'Private parking spots',
             ].map((f) => (
               <div key={f} className="flex items-center gap-2 text-sm py-1.5" style={{ color: 'hsl(220, 10%, 70%)' }}>
                 <CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: 'hsl(152, 60%, 42%)' }} />

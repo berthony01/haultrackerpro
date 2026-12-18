@@ -50,7 +50,7 @@ export const featureList: FeatureCategory[] = [
     ],
   },
   {
-    category: 'AI & OCR Automation (Pro)',
+    category: 'Smart tools and document reading (Pro)',
     features: [
       { icon: Mic, title: 'Voice Expense Logging (smart tools)', description: 'Dictate expenses hands-free and smart tools read the amount, category, and notes automatically.', pro: true },
       { icon: Camera, title: 'Receipt & Screenshot OCR Scanning', description: 'Snap a photo of a receipt or screenshot and auto-extract expense details using OCR text extraction.', pro: true },
@@ -65,7 +65,7 @@ export const featureList: FeatureCategory[] = [
   {
     category: 'Driver Community & Parking (Pro)',
     features: [
-      { icon: ParkingCircle, title: 'Real-Time Parking Finder', description: 'Find safe truck parking with live availability reports from other drivers. See verified open spots, limited spots, full lots, and safety ratings near you — updated by the community in real time.', pro: true },
+      { icon: ParkingCircle, title: 'Private Parking Spots', description: 'Save parking spots you trust and only you see them. HaulTrackerPro does not promise live public parking availability.', pro: false },
       { icon: AlertCircle, title: 'Report & Verify Spots', description: 'Tap any lot to report status (available / limited / full) and rate safety 1–5. One report per lot per hour keeps the data fresh and trustworthy.', pro: true },
       { icon: Trophy, title: 'Driver Points & Leaderboard', description: 'Earn 5 points for every verified parking report, build daily streaks, and climb the driver leaderboard. Help fellow truckers and get recognized for it.', pro: true },
       { icon: Download, title: 'Parking Log Export (CSV + PDF)', description: 'Export your logged parking stops weekly or monthly to submit with load paperwork or share with your dispatcher.', pro: true },
