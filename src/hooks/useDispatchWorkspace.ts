@@ -8,7 +8,7 @@ export type DispatchRpc = (name: string, args: Record<string, unknown>) => Promi
 export const dispatchRpc = supabase.rpc.bind(supabase) as unknown as DispatchRpc;
 const denied: DispatchPermissions = { view: false, create: false, status: false };
 export interface DispatchQuery { relationship: string; bucket: 'active' | 'history'; status: string; offset: number; date: string; driverOffset: number }
-interface DispatchState { scope: string; queryKey: string; permissions: DispatchPermissions; page: DispatchPage | null; error: string | null; loading: boolean; verified: boolean }
+interface DispatchState { scope: string; queryKey: string; permissions: DispatchPermissions; page: DispatchPage | null; error: string | null; loading: boolean; refreshing: boolean; verified: boolean }
 interface InFlight { scope: string; queryKey: string; generation: number; promise: Promise<void> }
 
 export function useDispatchWorkspace(recruiterId: string, query: DispatchQuery) {
@@ -29,8 +29,15 @@ export function useDispatchWorkspace(recruiterId: string, query: DispatchQuery) 
     const seq = ++generation.current;
     const valid = () => seq === generation.current && latestScope.current === scope;
     if (!user?.id || !recruiterId) { setState(null); return Promise.resolve(); }
-    setState(old => ({ scope, queryKey, permissions: old?.scope === scope ? old.permissions : denied,
-      page: old?.scope === scope && old.queryKey === queryKey ? old.page : null, error: null, loading: true, verified: false }));
+    // Background poll/focus refresh must not flicker the board: keep the
+    // verified page and permissions on screen, only mark refreshing.
+    // Full loading state is for first load / scope or query change only.
+    setState(old => {
+      const keep = old?.scope === scope && old.queryKey === queryKey && old.page;
+      return { scope, queryKey, permissions: old?.scope === scope ? old.permissions : denied,
+        page: keep ? old.page : null, error: null,
+        loading: !keep, refreshing: !!keep, verified: keep ? old.verified : false };
+    });
     const request = async () => {
       let accessDenied = false;
       const deniedByServer = (error: unknown) => !!error && typeof error === 'object' && ('code' in error && error.code === '42501' || 'message' in error && String(error.message).includes('dispatch_not_authorized'));
@@ -41,7 +48,7 @@ export function useDispatchWorkspace(recruiterId: string, query: DispatchQuery) 
         const parsed = parseRecruiterStaffPermissions(resolved.data);
         if (!parsed) { accessDenied = true; throw new Error('Your dispatch permissions could not be verified.'); }
         const permissions = dispatchPermissions(parsed);
-        if (!permissions.view) { setState({ scope, queryKey, permissions: denied, page: null, error: 'Dispatch access is not assigned in this workspace.', loading: false, verified: true }); return; }
+        if (!permissions.view) { setState({ scope, queryKey, permissions: denied, page: null, error: 'Dispatch access is not assigned in this workspace.', loading: false, refreshing: false, verified: true }); return; }
         const q = JSON.parse(queryKey) as DispatchQuery;
         const result = await dispatchRpc('dispatch_mini_read', { _recruiter_id: recruiterId, _relationship_id: q.relationship || null, _bucket: q.bucket, _status: q.status || null, _offset: q.offset, _limit: 25, _as_of: q.date, _driver_offset: q.driverOffset });
         if (!valid()) return;
@@ -53,10 +60,14 @@ export function useDispatchWorkspace(recruiterId: string, query: DispatchQuery) 
           ? { ...rawPage, loads: rawPage.loads.map((l) => ({ ...l, estimated_pay: null })) }
           : rawPage;
         if (!page || !Array.isArray(page.loads) || !Array.isArray(page.drivers) || !Array.isArray(page.summaries) || !Number.isFinite(page.total)) throw new Error('The dispatch response could not be verified.');
-        setState({ scope, queryKey, permissions, page, error: null, loading: false, verified: true });
+        setState({ scope, queryKey, permissions, page, error: null, loading: false, refreshing: false, verified: true });
       } catch (error) {
-        if (valid()) setState(old => ({ scope, queryKey, permissions: !accessDenied && old?.scope === scope ? old.permissions : denied, page: null,
-          error: error instanceof Error ? error.message : 'Dispatch is unavailable.', loading: false, verified: false }));
+        // Transient poll error keeps the last verified board visible;
+        // only a server access denial clears it.
+        if (valid()) setState(old => ({ scope, queryKey, permissions: !accessDenied && old?.scope === scope ? old.permissions : denied,
+          page: !accessDenied && old?.scope === scope && old.queryKey === queryKey ? old.page : null,
+          error: error instanceof Error ? error.message : 'Dispatch is unavailable.', loading: false, refreshing: false,
+          verified: !accessDenied && old?.scope === scope ? old.verified : false }));
       }
     };
     const promise = request().finally(() => { if (inFlight.current?.generation === seq) inFlight.current = null; });
@@ -74,6 +85,6 @@ export function useDispatchWorkspace(recruiterId: string, query: DispatchQuery) 
   const scoped = state?.scope === scope ? state : null;
   const sameQuery = scoped?.queryKey === queryKey;
   return { scope, permissions: scoped?.permissions ?? denied, page: sameQuery ? scoped?.page ?? null : null,
-    error: sameQuery ? scoped?.error ?? null : null, loading: sameQuery ? scoped?.loading ?? true : true,
+    error: sameQuery ? scoped?.error ?? null : null, loading: sameQuery ? scoped?.loading ?? true : true, refreshing: sameQuery ? scoped?.refreshing ?? false : false,
     verified: sameQuery ? scoped?.verified ?? false : false, refresh };
 }
