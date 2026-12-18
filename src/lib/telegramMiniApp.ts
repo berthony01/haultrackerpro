@@ -22,6 +22,9 @@ export interface TelegramMiniAppRuntime {
   close: () => void;
   openLink: (url: string) => void;
   openTelegramLink: (url: string) => void;
+  setHeaderColor?: (color: string) => void;
+  setBackgroundColor?: (color: string) => void;
+  setBottomBarColor?: (color: string) => void;
   enableClosingConfirmation?: () => void;
   disableClosingConfirmation?: () => void;
   onEvent: (event: string, callback: () => void) => void;

@@ -55,7 +55,7 @@ function WorkspaceFrame({ title, subtitle, children, allowed, ...props }: MiniAp
     props.navigate('conversations', url.searchParams.get('thread'));
   };
   return <section onClickCapture={interceptConversation} className="min-w-0 space-y-5">
-    <div className={`flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-border/60 bg-card/60 ${props.view === 'dispatch' ? 'px-4 py-3' : 'p-4'}`}>
+    <div className={`flex flex-wrap items-start justify-between gap-3 premium-card rounded-2xl border border-border/60 bg-card ${props.view === 'dispatch' ? 'px-4 py-3' : 'p-4'}`}>
       <div className="min-w-0"><p className="break-words text-base font-bold">{title}</p><p className="mt-1 text-xs text-muted-foreground">{subtitle}</p></div>
       {allowed.includes('post') && props.view !== 'post' && props.view !== 'dispatch' && <Button size="sm" onClick={() => props.navigate('post')}><Plus className="mr-1 h-4 w-4" />New job</Button>}
     </div>
@@ -73,7 +73,7 @@ function HomeTiles({ allowed, navigate }: { allowed: MiniAppView[]; navigate: Mi
     { view: 'dispatch' as const, title: 'Dispatch', body: 'Connected drivers, assigned loads and confirmed deliveries.', Icon: Truck },
   ];
   return <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-    {tiles.filter(tile => allowed.includes(tile.view)).map(({ view, title, body, Icon }) => <button type="button" key={view} onClick={() => navigate(view)} className="group min-w-0 rounded-2xl border border-border/60 bg-card p-5 text-left transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+    {tiles.filter(tile => allowed.includes(tile.view)).map(({ view, title, body, Icon }) => <button type="button" key={view} onClick={() => navigate(view)} className="group min-w-0 premium-card rounded-2xl border border-border/60 bg-card p-5 text-left transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
       <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon className="h-5 w-5" /></span>
       <span className="block text-lg font-bold">{title}</span><span className="mt-2 block text-sm leading-relaxed text-muted-foreground">{body}</span>
     </button>)}

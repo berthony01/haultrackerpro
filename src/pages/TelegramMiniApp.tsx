@@ -40,7 +40,7 @@ export default function TelegramMiniApp() {
     void loadMiniAppRuntime().then(runtime => {
       if (cancelled) return;
       if (!runtime?.initData) { setRuntimeState('outside'); return; }
-      runtime.ready(); runtime.expand(); setRuntimeState('ready');
+      runtime.setHeaderColor?.('#070B14'); runtime.setBackgroundColor?.('#070B14'); runtime.setBottomBarColor?.('#0D1422'); runtime.ready(); runtime.expand(); setRuntimeState('ready');
     }).catch(() => { if (!cancelled) setRuntimeState('outside'); });
     return () => { cancelled = true; document.body.classList.remove('app-shell-active'); };
   }, []);
