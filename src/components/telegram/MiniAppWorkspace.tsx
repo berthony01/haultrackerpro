@@ -25,14 +25,16 @@ export type MiniAppWorkspaceProps = { view: MiniAppView; thread: string | null; 
 function MiniAppNavigation({ view, allowed, navigate }: { view: MiniAppView; allowed: readonly MiniAppView[]; navigate: MiniAppNavigate }) {
   const tabs = [
     { view: 'home' as const, label: 'Home', Icon: Home },
+    { view: 'dispatch' as const, label: 'Dispatch', Icon: Truck },
     { view: 'opportunities' as const, label: 'Jobs', Icon: BriefcaseBusiness },
     { view: 'applications' as const, label: 'Applicants', Icon: ClipboardList },
     { view: 'conversations' as const, label: 'Inbox', Icon: MessageSquare },
     { view: 'account' as const, label: 'Account', Icon: Settings },
   ];
+  const visibleTabs = tabs.filter(tab => allowed.includes(tab.view));
   return <nav aria-label="Mini App navigation" className="mini-app-navigation">
-    <div className="mx-auto grid w-full max-w-4xl grid-cols-5 gap-1 px-2">
-      {tabs.filter(tab => allowed.includes(tab.view)).map(({ view: target, label, Icon }) => <button key={target} type="button" aria-current={view === target || (view === 'post' && target === 'opportunities') ? 'page' : undefined}
+    <div className="mx-auto grid w-full max-w-4xl gap-1 px-2" style={{ gridTemplateColumns: `repeat(${visibleTabs.length}, minmax(0, 1fr))` }}>
+      {visibleTabs.map(({ view: target, label, Icon }) => <button key={target} type="button" aria-current={view === target || (view === 'post' && target === 'opportunities') ? 'page' : undefined}
         onClick={() => navigate(target)} className="flex min-h-[60px] min-w-0 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-xl text-[11px] font-medium text-muted-foreground aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary">
         <Icon className="h-5 w-5" aria-hidden="true" />{label}
       </button>)}
@@ -65,20 +67,28 @@ function WorkspaceFrame({ title, subtitle, children, allowed, ...props }: MiniAp
 }
 
 function HomeTiles({ allowed, navigate }: { allowed: MiniAppView[]; navigate: MiniAppNavigate }) {
-  const tiles = [
-    { view: 'post' as const, title: 'Post opportunity', body: 'Start a new job post. Review the details, save a draft or publish.', Icon: Plus },
-    { view: 'opportunities' as const, title: 'My opportunities', body: 'Resume saved drafts and manage your listings.', Icon: BriefcaseBusiness },
-    { view: 'applications' as const, title: 'Applications', body: 'Review applicants and keep your hiring pipeline moving.', Icon: ClipboardList },
-    { view: 'conversations' as const, title: 'Conversations', body: 'Read and reply to your HaulTracker conversations.', Icon: MessageSquare },
-    { view: 'dispatch' as const, title: 'Dispatch', body: 'Connected drivers, assigned loads and confirmed deliveries.', Icon: Truck },
+  const groups = [
+    { label: 'Dispatch', tiles: [
+      { view: 'dispatch' as const, title: 'Dispatch', body: 'Connected drivers, assigned loads and confirmed deliveries.', Icon: Truck },
+    ] },
+    { label: 'Recruiting', tiles: [
+      { view: 'post' as const, title: 'Post opportunity', body: 'Start a new job post. Review the details, save a draft or publish.', Icon: Plus },
+      { view: 'opportunities' as const, title: 'My opportunities', body: 'Resume saved drafts and manage your listings.', Icon: BriefcaseBusiness },
+      { view: 'applications' as const, title: 'Applications', body: 'Review applicants and keep your hiring pipeline moving.', Icon: ClipboardList },
+      { view: 'conversations' as const, title: 'Conversations', body: 'Read and reply to your HaulTracker conversations.', Icon: MessageSquare },
+    ] },
   ];
-  return <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-    {tiles.filter(tile => allowed.includes(tile.view)).map(({ view, title, body, Icon }) => <button type="button" key={view} onClick={() => navigate(view)} className="group min-w-0 premium-card rounded-2xl border border-border/60 bg-card p-5 text-left transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-      <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon className="h-5 w-5" /></span>
-      <span className="block text-lg font-bold">{title}</span><span className="mt-2 block text-sm leading-relaxed text-muted-foreground">{body}</span>
-    </button>)}
-    {tiles.every(tile => !allowed.includes(tile.view)) && <MiniAppNotice title="No recruiting tools assigned">Your administrator controls the recruiting permissions available in this workspace. Dispatch tools remain available through the bot and website.</MiniAppNotice>}
-  </div>;
+  const visibleGroups = groups.map(group => ({ ...group, tiles: group.tiles.filter(tile => allowed.includes(tile.view)) })).filter(group => group.tiles.length > 0);
+  if (visibleGroups.length === 0) return <MiniAppNotice title="No tools assigned">Your administrator controls the permissions available in this workspace.</MiniAppNotice>;
+  return <div className="space-y-5">{visibleGroups.map(group => <section key={group.label} aria-label={`${group.label} tools`} className="space-y-3">
+    <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-primary">{group.label}</h2>
+    <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+      {group.tiles.map(({ view, title, body, Icon }) => <button type="button" key={view} onClick={() => navigate(view)} className="group min-w-0 premium-card rounded-2xl border border-border/60 bg-card p-5 text-left transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon className="h-5 w-5" /></span>
+        <span className="block text-lg font-bold">{title}</span><span className="mt-2 block text-sm leading-relaxed text-muted-foreground">{body}</span>
+      </button>)}
+    </div>
+  </section>)}</div>;
 }
 
 function OwnerWorkspace(props: MiniAppWorkspaceProps) {
@@ -97,10 +107,10 @@ function OwnerWorkspace(props: MiniAppWorkspaceProps) {
   else if (props.view === 'applications') content = <RecruiterApplicationsDashboard onBack={home} />;
   else if (props.view === 'conversations') content = profile ? <RecruiterConversationInbox key={`${user?.id}:${profile.id}`} recruiterId={profile.id} canView canReply includeHistory selectedThreadId={validThreadId(props.thread) ? props.thread : null} onSelectedThreadChange={id => props.navigate('conversations', id)} /> : null;
   else if (props.view === 'account') content = <RecruiterOnboarding onBack={home} />;
-  else content = <><div><h1 className="text-2xl font-bold">Your recruiting workspace</h1><p className="mt-2 text-sm text-muted-foreground">The same opportunities and conversations you use on HaulTrackerPro.com.</p></div>
+  else content = <><div><h1 className="text-2xl font-bold">Owner workspace</h1><p className="mt-2 text-sm text-muted-foreground">You own this company, so you see both Dispatch and Recruiting. Staff only see the tools you assign them.</p></div>
     {!canPost && <MiniAppNotice title="Finish your company profile">Complete the required company details and posting terms before publishing. <Button className="mt-3" onClick={() => props.navigate('account')}>Complete profile</Button></MiniAppNotice>}
     <HomeTiles allowed={allowed} navigate={props.navigate} /></>;
-  return <WorkspaceFrame {...props} allowed={allowed} title={profile?.company_name || 'Recruiter workspace'} subtitle={`Owner · ${user?.email ?? 'HaulTracker account'}`}>{content}</WorkspaceFrame>;
+  return <WorkspaceFrame {...props} allowed={allowed} title={profile?.company_name || 'Recruiter workspace'} subtitle={`Owner access: Dispatch + Recruiting · ${user?.email ?? 'HaulTracker account'}`}>{content}</WorkspaceFrame>;
 }
 
 function StaffWorkspace({ workspace, changeWorkspace, ...props }: MiniAppWorkspaceProps & { workspace: RecruiterStaffWorkspace; changeWorkspace?: () => void }) {
@@ -121,8 +131,14 @@ function StaffWorkspace({ workspace, changeWorkspace, ...props }: MiniAppWorkspa
   else if (props.view === 'applications') content = <RecruiterStaffApplicationsDashboard recruiterId={workspace.recruiterId} companyName={workspace.companyName} canViewApplications={perms.canViewApplications} canManageApplicationStatus={perms.canManageApplicationStatus} canRequestApplicationContact={perms.canRequestApplicationContact} onBack={home} />;
   else if (props.view === 'conversations') content = <RecruiterConversationInbox key={workspace.membershipId} recruiterId={workspace.recruiterId} canView={perms.canViewConversations} canReply={perms.canReplyConversations} includeHistory={false} selectedThreadId={validThreadId(props.thread) ? props.thread : null} onSelectedThreadChange={id => props.navigate('conversations', id)} />;
   else if (props.view === 'account') content = <MiniAppNotice title="Your team workspace"><p>Your administrator manages your permissions for {workspace.companyName}. Company ownership and billing remain with the workspace owner.</p>{changeWorkspace && <Button variant="outline" className="mt-3" onClick={changeWorkspace}>Choose another workspace</Button>}</MiniAppNotice>;
-  else content = <><div><h1 className="text-2xl font-bold">Your team workspace</h1><p className="mt-2 text-sm text-muted-foreground">Tools assigned to you by {workspace.companyName}.</p></div><HomeTiles allowed={allowed} navigate={props.navigate} /></>;
-  return <WorkspaceFrame {...props} allowed={allowed} title={workspace.companyName} subtitle={workspace.memberRole === 'recruiter_admin' ? 'Workspace administrator' : 'Workspace staff'}>{content}</WorkspaceFrame>;
+  else {
+    const dispatchOnly = allowed.includes('dispatch') && !allowed.some(view => ['post', 'opportunities', 'applications', 'conversations'].includes(view));
+    content = <><div><h1 className="text-2xl font-bold">{dispatchOnly ? 'Dispatch workspace' : 'Your assigned workspace'}</h1><p className="mt-2 text-sm text-muted-foreground">{dispatchOnly ? `Dispatch tools assigned to you by ${workspace.companyName}. Recruiting is not assigned to you.` : `Only the tools assigned to you by ${workspace.companyName} are shown.`}</p></div><HomeTiles allowed={allowed} navigate={props.navigate} /></>;
+  }
+  const staffRoleLabel = allowed.includes('dispatch') && !allowed.some(view => ['post', 'opportunities', 'applications', 'conversations'].includes(view))
+    ? 'Dispatcher access only'
+    : workspace.memberRole === 'recruiter_admin' ? 'Workspace administrator' : 'Assigned staff access';
+  return <WorkspaceFrame {...props} allowed={allowed} title={workspace.companyName} subtitle={staffRoleLabel}>{content}</WorkspaceFrame>;
 }
 
 export function MiniAppWorkspace(props: MiniAppWorkspaceProps) {
