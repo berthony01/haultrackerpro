@@ -62,6 +62,10 @@ type OppsHook = ReturnType<typeof useRecruiterOpportunities>;
 
 function makeProfile(overrides: Partial<Profile> = {}): Profile {
   return {
+    dot_mc_checked_by: null,
+    dot_mc_verification_note: null,
+    dot_mc_verification_status: 'unverified',
+    dot_mc_verified_at: null,
     admin_notes: null,
     company_address: null,
     company_city: null,
@@ -98,6 +102,11 @@ function makeProfile(overrides: Partial<Profile> = {}): Profile {
 
 function makeOpportunity(overrides: Partial<Opportunity> = {}): Opportunity {
   return {
+    carrier_dot_number: null,
+    carrier_mc_number: null,
+    dot_mc_verification_status: null,
+    expires_at: null,
+    last_confirmed_at: null,
     min_years_experience: null,
     required_cdl_class: null,
     required_endorsements: [],

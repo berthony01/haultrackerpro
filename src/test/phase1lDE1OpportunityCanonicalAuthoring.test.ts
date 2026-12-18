@@ -31,6 +31,11 @@ type OpportunityRow = Tables<'opportunities'>;
  *  default. Tests supply targeted overrides. No casts. */
 function makeOpportunityRow(overrides: Partial<OpportunityRow> = {}): OpportunityRow {
   return {
+    carrier_dot_number: null,
+    carrier_mc_number: null,
+    dot_mc_verification_status: null,
+    expires_at: null,
+    last_confirmed_at: null,
     min_years_experience: null,
     required_cdl_class: null,
     required_endorsements: [],

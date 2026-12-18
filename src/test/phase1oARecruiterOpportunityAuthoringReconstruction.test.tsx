@@ -51,6 +51,10 @@ type OppsHook = ReturnType<typeof useRecruiterOpportunities>;
 
 function makeRecruiterProfile(overrides: Partial<RecruiterProfile> = {}): RecruiterProfile {
   return {
+    dot_mc_checked_by: null,
+    dot_mc_verification_note: null,
+    dot_mc_verification_status: 'unverified',
+    dot_mc_verified_at: null,
     admin_notes: null, company_address: null, company_city: null,
     company_name: 'Acme Trucking', company_phone: null, company_state: null,
     company_type: 'carrier',
@@ -68,6 +72,11 @@ function makeRecruiterProfile(overrides: Partial<RecruiterProfile> = {}): Recrui
 
 function makeOpportunity(overrides: Partial<Opportunity> = {}): Opportunity {
   return {
+    carrier_dot_number: null,
+    carrier_mc_number: null,
+    dot_mc_verification_status: null,
+    expires_at: null,
+    last_confirmed_at: null,
     min_years_experience: null,
     required_cdl_class: null,
     required_endorsements: [],
@@ -307,7 +316,7 @@ describe('Phase 1O-A-R2 — locked publication checklist + preview + cost-note c
   function gotoReview() { fireEvent.click(stageTab('Review & Publish')); }
 
   it('Publication Checklist uses the locked helper sentence and success detail', () => {
-    renderForm(makeOpportunity());
+    renderForm(makeOpportunity({ detention_pay: 'None', layover_pay: 'None' }));
     gotoReview();
     const checklist = screen.getByTestId('publication-checklist');
     expect(within(checklist).getByText(
