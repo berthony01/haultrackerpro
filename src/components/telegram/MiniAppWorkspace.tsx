@@ -135,7 +135,7 @@ export function MiniAppWorkspace(props: MiniAppWorkspaceProps) {
   // Locked Batch A: driver tabs are own-data only, so any linked account can
   // open them; a driver-only account lands on Today instead of a dead end.
   if (!acting.isActingAsAssistant && isDriverMiniAppView(props.view)) {
-    return <Suspense fallback={<MiniAppNotice title="Loading your loads…" />}><DriverMiniAppWorkspace view={props.view} navigate={props.navigate} /></Suspense>;
+    return <Suspense fallback={<MiniAppNotice title="Loading your loads…" />}><DriverMiniAppWorkspace view={props.view} navigate={props.navigate} thread={props.thread} onSelectThread={(id) => props.navigate('inbox', id)} /></Suspense>;
   }
   if (access.error || acting.isActingAsAssistant) return <MiniAppNotice title="Workspace unavailable">Open your own HaulTracker workspace on the website to check access.</MiniAppNotice>;
   if (access.recruiterAccessKind === 'capability') {

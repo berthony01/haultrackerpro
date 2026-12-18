@@ -78,6 +78,7 @@ Deno.serve(async (req) => {
       "billing-status": "support", "list-feedback": "support", "list-emails": "support",
       activation: "support", "list-suppressed": "support", "reveal-pii": "moderator",
       "remove-suppression": "moderator", "retry-email": "moderator",
+      "list-conversation-reports": "moderator", "resolve-conversation-report": "moderator",
       "set-plan-override": "super", "add-admin": "super", "remove-admin": "super",
       "send-lifecycle-test": "super",
     };
@@ -122,6 +123,79 @@ Deno.serve(async (req) => {
       });
       if (auditErr) return json({ error: "Reveal audit failed. Nothing was revealed." }, 500);
       return json({ email: target.user.email ?? null, audited: true });
+    }
+
+    // Batch D: conversation moderation queue (moderator+). No message
+    // bodies are returned; actors are roles only, never emails or names.
+    if (action === "list-conversation-reports") {
+      const { data: reports, error } = await adminDb
+        .from("conversation_reports")
+        .select("id, thread_id, reason, details, status, reporter_actor_type, reported_actor_type, created_at")
+        .in("status", ["open", "reviewing"])
+        .order("created_at", { ascending: true })
+        .limit(100);
+      if (error) return json({ error: "Reports unavailable" }, 500);
+      const rows = [];
+      for (const r of reports ?? []) {
+        const { data: thread } = await adminDb.from("conversation_threads")
+          .select("status").eq("id", r.thread_id).maybeSingle();
+        const { count } = await adminDb.from("conversation_messages")
+          .select("id", { count: "exact", head: true }).eq("thread_id", r.thread_id);
+        rows.push({ ...r, thread_status: thread?.status ?? null, message_count: count ?? 0 });
+      }
+      return json({ reports: rows });
+    }
+
+    if (action === "resolve-conversation-report" && req.method === "POST") {
+      const reportId = typeof body.report_id === "string" ? body.report_id : "";
+      const modAction = typeof body.action === "string" ? body.action : "";
+      const resolutions: Record<string, string> = {
+        dismiss: "dismissed", resolve: "resolved_no_action",
+        close_thread: "thread_closed", restrict_messaging: "messaging_restricted",
+      };
+      if (!reportId || !resolutions[modAction]) {
+        return json({ error: "A report and a valid moderation action are required." }, 400);
+      }
+      const { data: report } = await adminDb.from("conversation_reports")
+        .select("*").eq("id", reportId).maybeSingle();
+      if (!report || !["open", "reviewing"].includes(report.status)) {
+        return json({ error: "Report is not open." }, 409);
+      }
+      if (modAction === "close_thread" || modAction === "restrict_messaging") {
+        await adminDb.from("conversation_threads")
+          .update({ status: "closed", closed_at: new Date().toISOString(), closed_by_user_id: userId })
+          .eq("id", report.thread_id).in("status", ["requested", "active"]);
+      }
+      if (modAction === "restrict_messaging") {
+        let targetUserId: string | null = null;
+        if (report.reported_actor_type === "driver") targetUserId = report.driver_user_id;
+        else {
+          const { data: rp } = await adminDb.from("recruiter_profiles")
+            .select("user_id").eq("id", report.recruiter_id).maybeSingle();
+          targetUserId = rp?.user_id ?? null;
+        }
+        if (targetUserId) {
+          const { error: restrictErr } = await adminDb.from("marketplace_user_restrictions").insert({
+            user_id: targetUserId, scope: "messaging", restriction: "blocked",
+            reason_code: "conversation_report", created_by: userId,
+            ends_at: new Date(Date.now() + 30 * 86400000).toISOString(),
+          });
+          if (restrictErr) return json({ error: "Restriction could not be applied." }, 500);
+        }
+      }
+      const { error: updateErr } = await adminDb.from("conversation_reports").update({
+        status: modAction === "dismiss" ? "dismissed" : "resolved",
+        resolution: resolutions[modAction],
+        reviewed_by_user_id: userId, reviewed_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      }).eq("id", reportId);
+      if (updateErr) return json({ error: "Report could not be updated." }, 500);
+      await adminDb.from("admin_audit_log").insert({
+        admin_user_id: userId, action: "resolve-conversation-report",
+        target_user_id: report.driver_user_id,
+        metadata: { report_id: reportId, moderation_action: modAction, reason: report.reason },
+      });
+      return json({ ok: true, resolution: resolutions[modAction] });
     }
 
     if (action === "overview") {

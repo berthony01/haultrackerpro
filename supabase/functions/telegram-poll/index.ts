@@ -59,6 +59,11 @@ import {
   type TelegramLoadAlertClaim,
   type TelegramLoadAlertOutbox,
 } from "../_shared/telegram-load-alerts.ts";
+import {
+  runTelegramDriverConversationDrain,
+  type TelegramDriverConversationClaim,
+  type TelegramDriverConversationOutbox,
+} from "../_shared/telegram-driver-conversation-alerts.ts";
 
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/telegram";
@@ -1200,6 +1205,40 @@ function buildLoadAlertOutbox(supabase: RpcClient): TelegramLoadAlertOutbox {
   };
 }
 
+// Locked Batch D: driver private conversation alert. The claim RPC owns
+// recipient (thread's own driver), preference and Telegram-link checks;
+// the alert text carries no message body.
+function buildDriverConversationOutbox(supabase: RpcClient): TelegramDriverConversationOutbox {
+  return {
+    async claimDriverConversationDeliveries(limit: number): Promise<TelegramDriverConversationClaim[]> {
+      const { data, error } = await supabase.rpc(
+        "telegram_claim_driver_conversation_deliveries", { _limit: limit });
+      if (error) throw new Error(error.message);
+      const rows = (Array.isArray(data) ? data : []) as Record<string, unknown>[];
+      return rows
+        .filter((row) => typeof row?.delivery_id === "string" &&
+          typeof row?.telegram_chat_id === "number" && typeof row?.thread_id === "string")
+        .map((row) => ({
+          deliveryId: row.delivery_id as string,
+          telegramChatId: row.telegram_chat_id as number,
+          threadId: row.thread_id as string,
+        }));
+    },
+    async markDriverConversationDeliverySent(deliveryId: string, telegramMessageId: number | null): Promise<void> {
+      const { error } = await supabase.rpc("telegram_mark_driver_conversation_delivery_sent", {
+        _delivery_id: deliveryId, _telegram_message_id: telegramMessageId,
+      });
+      if (error) throw new Error(error.message);
+    },
+    async markDriverConversationDeliveryFailed(deliveryId: string, errorCode: string): Promise<void> {
+      const { error } = await supabase.rpc("telegram_mark_driver_conversation_delivery_failed", {
+        _delivery_id: deliveryId, _error_code: errorCode,
+      });
+      if (error) throw new Error(error.message);
+    },
+  };
+}
+
 // ────────────────────── RB-1A / RB-1B menu presentation ──────────────────────
 //
 // Fixed labels plus ONLY the bounded, authorized workspace summary the
@@ -1463,6 +1502,16 @@ Deno.serve(async (req: Request) => {
       });
     } catch (error) {
       log("load_alert_drain_unhandled_error", { code: sanitizeErrorCode(error) });
+    }
+    try {
+      await runTelegramDriverConversationDrain({
+        outbox: buildDriverConversationOutbox(supabase),
+        gateway,
+        appBaseUrl: APP_BASE_URL,
+        log,
+      });
+    } catch (error) {
+      log("driver_conversation_drain_unhandled_error", { code: sanitizeErrorCode(error) });
     }
     // TG-G1C. Isolated, AFTER inbound poll + lease release. Returns
     // "disabled" before any RPC/send while the compile-time gate is false.

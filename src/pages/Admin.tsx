@@ -23,6 +23,7 @@ import { AdminShell } from '@/components/admin/AdminShell';
 import { AdminOverviewPremium } from '@/components/admin/AdminOverviewPremium';
 import { AdminAuditLogPanel } from '@/components/admin/audit/AdminAuditLogPanel';
 import { AdminApplicationsPanel } from '@/components/admin/applications/AdminApplicationsPanel';
+import { AdminConversationReportsPanel } from '@/components/admin/conversations/AdminConversationReportsPanel';
 import { AdminRecruiterLeaderboardPanel } from '@/components/admin/recruiters/AdminRecruiterLeaderboardPanel';
 import { INTERNAL_TEST_ACCOUNTS } from '@/lib/internalTestAccounts';
 import { OwnerQaModePanel } from '@/components/admin/OwnerQaModePanel';
@@ -668,6 +669,7 @@ export default function Admin() {
               <TabsTrigger value="admins"><Shield className="h-4 w-4 mr-1" />Admins</TabsTrigger>
               <TabsTrigger value="billing"><CreditCard className="h-4 w-4 mr-1" />Billing</TabsTrigger>
               <TabsTrigger value="feedback"><MessageSquare className="h-4 w-4 mr-1" />Feedback</TabsTrigger>
+              <TabsTrigger value="moderation"><Shield className="h-4 w-4 mr-1" />Moderation</TabsTrigger>
               <TabsTrigger value="emails"><Mail className="h-4 w-4 mr-1" />Emails</TabsTrigger>
               <TabsTrigger value="audit-logs"><ScrollText className="h-4 w-4 mr-1" />Audit Logs</TabsTrigger>
             </TabsList>
@@ -691,6 +693,7 @@ export default function Admin() {
             <TabsTrigger value="admins">Admins</TabsTrigger>
             <TabsTrigger value="billing">Billing</TabsTrigger>
             <TabsTrigger value="feedback">Feedback</TabsTrigger>
+            <TabsTrigger value="moderation">Moderation</TabsTrigger>
             <TabsTrigger value="emails">Emails</TabsTrigger>
             <TabsTrigger value="audit-logs">Audit Logs</TabsTrigger>
           </TabsList>
@@ -715,6 +718,9 @@ export default function Admin() {
           </TabsContent>
           <TabsContent value="audit-logs" className="space-y-3">
             <AdminAuditLogPanel />
+          </TabsContent>
+          <TabsContent value="moderation" className="space-y-3">
+            <AdminConversationReportsPanel />
           </TabsContent>
 
           {/* OVERVIEW */}

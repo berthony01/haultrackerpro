@@ -18,8 +18,8 @@ const load = (over: Record<string, unknown> = {}) => ({
 });
 
 describe('driver Mini App views', () => {
-  it('exposes Today/Loads/Money/More and routes them', () => {
-    expect(DRIVER_MINI_APP_VIEWS).toEqual(['today', 'loads', 'money', 'more']);
+  it('exposes Today/Loads/Money/More plus Batch D inbox and routes them', () => {
+    expect(DRIVER_MINI_APP_VIEWS).toEqual(['today', 'loads', 'money', 'more', 'inbox']);
     for (const v of DRIVER_MINI_APP_VIEWS) {
       expect(miniAppView(`view=${v}`)).toBe(v);
       expect(isDriverMiniAppView(v)).toBe(true);

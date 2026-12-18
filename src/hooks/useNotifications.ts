@@ -25,6 +25,8 @@ export interface NotificationPreferences {
   recruiter_status_events: boolean;
   assistant_events: boolean;
   agency_events: boolean;
+  conversation_events: boolean;
+  telegram_enabled: boolean;
 }
 
 const LIST_LIMIT = 30;

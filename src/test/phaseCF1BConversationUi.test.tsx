@@ -347,8 +347,10 @@ describe('CF-1B / DriverConversationDialog', () => {
     await user.type(box, 'Following up');
     await user.click(screen.getByRole('button', { name: /^Send$/i }));
     await waitFor(() => expect(rpcCalls.length).toBeGreaterThan(0));
-    expect(rpcCalls[0].fn).toBe('conversation_post_message');
-    expect(rpcCalls[0].args._thread_id).toBe('thread-1');
+    // Batch D mark-read may precede the send; the mutation is still RPC-only.
+    const post = rpcCalls.find((c) => c.fn === 'conversation_post_message');
+    expect(post).toBeTruthy();
+    expect(post?.args._thread_id).toBe('thread-1');
   });
 
   it('2c requested status shows Waiting for recruiter and attributes actors server-side', async () => {
@@ -416,7 +418,7 @@ describe('CF-1B / RecruiterConversationInbox', () => {
     await user.type(await screen.findByLabelText(/Reply to driver/i), 'Thanks for reaching out');
     await user.click(screen.getByTestId('conversation-send'));
     await waitFor(() => expect(rpcCalls.length).toBeGreaterThan(0));
-    expect(rpcCalls[0].fn).toBe('conversation_post_message');
+    expect(rpcCalls.some((c) => c.fn === 'conversation_post_message')).toBe(true);
   });
 
   it('4a view-only recruiter reads messages but gets no mutation controls', async () => {

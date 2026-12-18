@@ -9,6 +9,16 @@ import { DriverConversationInbox } from '@/components/conversations/DriverConver
 import { RecruiterConversationInbox } from '@/components/conversations/RecruiterConversationInbox';
 import { conversationUrl, validThreadId } from '@/lib/conversations/conversationNavigation';
 import { AppShell } from '@/components/layout/AppShell';
+import { Badge } from '@/components/ui/badge';
+import { useConversationUnreadTotal } from '@/hooks/conversations/useConversations';
+import { unreadBadgeLabel } from '@/lib/lockedBatchD';
+
+function DoorUnreadBadge({ workspace, enabled }: { workspace: 'driver' | 'recruiter'; enabled: boolean }) {
+  const total = useConversationUnreadTotal(workspace, enabled);
+  const label = unreadBadgeLabel(total);
+  if (!label) return null;
+  return <Badge data-testid={`conversation-door-unread-${workspace}`} aria-label={`${total} unread`}>{label} unread</Badge>;
+}
 
 /** Owner hooks mount only after the personal capability gate; never for staff. */
 function OwnerInbox({ selectedThreadId, onSelect }: { selectedThreadId: string | null; onSelect: (id: string) => void }) {
@@ -53,11 +63,14 @@ export default function Conversations() {
               <p className="mt-1 text-sm text-muted-foreground">{workspace === 'recruiter' ? 'Your conversations with drivers.' : 'Your conversations with recruiters.'}</p>
             </div>
           </div>
+          {(workspace === 'driver' || workspace === 'recruiter') && allowed && (
+            <DoorUnreadBadge workspace={workspace} enabled={allowed} />
+          )}
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline"><Link onClick={() => { if (allowed && (workspace === 'driver' || workspace === 'recruiter')) access.setViewMode(workspace); }} to={workspace === 'recruiter' ? '/dashboard?page=recruiter-access' : '/dashboard'}>Return to Dashboard</Link></Button>
             <Button asChild variant="ghost"><Link to="/start">Workspaces</Link></Button>
-            {driverAllowed && workspace !== 'driver' && <Button asChild variant="outline"><Link to={conversationUrl('driver')}>Driver Conversations</Link></Button>}
-            {recruiterAllowed && workspace !== 'recruiter' && <Button asChild variant="outline"><Link to={conversationUrl('recruiter')}>Recruiter Conversations</Link></Button>}
+            {driverAllowed && workspace !== 'driver' && <Button asChild variant="outline"><Link to={conversationUrl('driver')}>Driver Conversations <DoorUnreadBadge workspace="driver" enabled={driverAllowed} /></Link></Button>}
+            {recruiterAllowed && workspace !== 'recruiter' && <Button asChild variant="outline"><Link to={conversationUrl('recruiter')}>Recruiter Conversations <DoorUnreadBadge workspace="recruiter" enabled={recruiterAllowed} /></Link></Button>}
           </div>
         </header>
         {loading || access.isLoading ? <p role="status">Loading conversations…</p> : !allowed ?

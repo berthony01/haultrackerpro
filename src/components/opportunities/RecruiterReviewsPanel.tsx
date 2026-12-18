@@ -41,7 +41,7 @@ export function RecruiterReviewsPanel({ recruiterId }: { recruiterId: string }) 
               {data.average_rating} average from {data.count} verified hire{data.count === 1 ? '' : 's'}
             </p>
             <ul className="mt-2 space-y-2">
-              {data.reviews.slice(0, 5).map(r => <li key={r.id} className="text-sm">
+              {(Array.isArray(data.reviews) ? data.reviews : []).slice(0, 5).map(r => <li key={r.id} className="text-sm">
                 <span className="font-medium">{r.rating}/5</span> · {r.body}
                 <span className="block text-xs text-muted-foreground">{r.source} · {new Date(r.created_at).toLocaleDateString()}</span>
               </li>)}
