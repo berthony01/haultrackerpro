@@ -2536,11 +2536,11 @@ export type Database = {
           date: string
           gallons: number
           id?: string
+          jurisdiction_country?: string | null
+          jurisdiction_state?: string | null
           linked_load_id?: string | null
           notes?: string | null
           odometer?: number | null
-          jurisdiction_country?: string | null
-          jurisdiction_state?: string | null
           price_per_gallon: number
           station?: string | null
           total_cost: number
@@ -2555,11 +2555,11 @@ export type Database = {
           date?: string
           gallons?: number
           id?: string
+          jurisdiction_country?: string | null
+          jurisdiction_state?: string | null
           linked_load_id?: string | null
           notes?: string | null
           odometer?: number | null
-          jurisdiction_country?: string | null
-          jurisdiction_state?: string | null
           price_per_gallon?: number
           station?: string | null
           total_cost?: number
@@ -2837,6 +2837,7 @@ export type Database = {
       }
       loads: {
         Row: {
+          accessorials_amount: number | null
           actual_pay_received: number | null
           assistant_delegate_id: string | null
           broker_id: string | null
@@ -2853,6 +2854,7 @@ export type Database = {
           dropoff_location: string
           estimated_pay: number | null
           flat_rate_amount: number | null
+          fuel_surcharge_amount: number | null
           gross_revenue: number | null
           hourly_rate: number | null
           id: string
@@ -2864,27 +2866,25 @@ export type Database = {
           notes: string | null
           origin_channel: string
           other_fees: number
+          overtime_hours: number | null
           paid_date: string | null
+          paid_stop_count: number | null
           pay_model: string | null
+          pay_percentage: number | null
           payment_due_date: string | null
           payment_notes: string | null
           payment_status: string
+          per_stop_amount: number | null
           pickup_location: string
           pod_submitted_date: string | null
           rate_per_mile: number
+          regular_hours: number | null
           short_paid_amount: number | null
           status: string
           total_miles: number | null
           updated_at: string
           updated_by_user_id: string | null
           user_id: string
-          accessorials_amount: number | null
-          fuel_surcharge_amount: number | null
-          overtime_hours: number | null
-          paid_stop_count: number | null
-          pay_percentage: number | null
-          per_stop_amount: number | null
-          regular_hours: number | null
           wait_fee: number
         }
         ComputedFields: never
@@ -2906,37 +2906,37 @@ export type Database = {
           dropoff_location: string
           estimated_pay?: number | null
           flat_rate_amount?: number | null
+          fuel_surcharge_amount?: number | null
           gross_revenue?: number | null
           hourly_rate?: number | null
           id?: string
           invoice_submitted_date?: string | null
+          linehaul_amount?: number | null
           load_date: string
           load_reference?: string | null
           loaded_miles?: number
           notes?: string | null
           origin_channel?: string
           other_fees?: number
+          overtime_hours?: number | null
           paid_date?: string | null
+          paid_stop_count?: number | null
           pay_model?: string | null
+          pay_percentage?: number | null
           payment_due_date?: string | null
           payment_notes?: string | null
           payment_status?: string
+          per_stop_amount?: number | null
           pickup_location: string
           pod_submitted_date?: string | null
           rate_per_mile?: number
+          regular_hours?: number | null
           short_paid_amount?: number | null
           status?: string
           total_miles?: number | null
           updated_at?: string
           updated_by_user_id?: string | null
           user_id: string
-          fuel_surcharge_amount?: number | null
-          linehaul_amount?: number | null
-          overtime_hours?: number | null
-          paid_stop_count?: number | null
-          pay_percentage?: number | null
-          per_stop_amount?: number | null
-          regular_hours?: number | null
           wait_fee?: number
         }
         Update: {
@@ -2957,37 +2957,37 @@ export type Database = {
           dropoff_location?: string
           estimated_pay?: number | null
           flat_rate_amount?: number | null
+          fuel_surcharge_amount?: number | null
           gross_revenue?: number | null
           hourly_rate?: number | null
           id?: string
           invoice_submitted_date?: string | null
+          linehaul_amount?: number | null
           load_date?: string
           load_reference?: string | null
           loaded_miles?: number
           notes?: string | null
           origin_channel?: string
           other_fees?: number
+          overtime_hours?: number | null
           paid_date?: string | null
+          paid_stop_count?: number | null
           pay_model?: string | null
+          pay_percentage?: number | null
           payment_due_date?: string | null
           payment_notes?: string | null
           payment_status?: string
+          per_stop_amount?: number | null
           pickup_location?: string
           pod_submitted_date?: string | null
           rate_per_mile?: number
+          regular_hours?: number | null
           short_paid_amount?: number | null
           status?: string
           total_miles?: number | null
           updated_at?: string
           updated_by_user_id?: string | null
           user_id?: string
-          fuel_surcharge_amount?: number | null
-          linehaul_amount?: number | null
-          overtime_hours?: number | null
-          paid_stop_count?: number | null
-          pay_percentage?: number | null
-          per_stop_amount?: number | null
-          regular_hours?: number | null
           wait_fee?: number
         }
         Relationships: [
@@ -4894,6 +4894,7 @@ export type Database = {
         Row: {
           bound_at: string
           bound_by_user_id: string | null
+          carrier_driver_relationship_id: string | null
           chat_type: string
           id: string
           recruiter_id: string
@@ -4905,6 +4906,7 @@ export type Database = {
         Insert: {
           bound_at?: string
           bound_by_user_id?: string | null
+          carrier_driver_relationship_id?: string | null
           chat_type: string
           id?: string
           recruiter_id: string
@@ -4915,6 +4917,7 @@ export type Database = {
         Update: {
           bound_at?: string
           bound_by_user_id?: string | null
+          carrier_driver_relationship_id?: string | null
           chat_type?: string
           id?: string
           recruiter_id?: string
@@ -4923,6 +4926,13 @@ export type Database = {
           telegram_chat_id?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "telegram_chat_bindings_carrier_driver_relationship_id_fkey"
+            columns: ["carrier_driver_relationship_id"]
+            isOneToOne: false
+            referencedRelation: "carrier_driver_relationships"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "telegram_chat_bindings_recruiter_id_fkey"
             columns: ["recruiter_id"]
@@ -5065,6 +5075,7 @@ export type Database = {
       }
       telegram_dispatch_bind_tokens: {
         Row: {
+          carrier_driver_relationship_id: string | null
           consumed_at: string | null
           created_at: string
           expires_at: string
@@ -5076,6 +5087,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          carrier_driver_relationship_id?: string | null
           consumed_at?: string | null
           created_at?: string
           expires_at: string
@@ -5086,6 +5098,7 @@ export type Database = {
           token_hash: string
         }
         Update: {
+          carrier_driver_relationship_id?: string | null
           consumed_at?: string | null
           created_at?: string
           expires_at?: string
@@ -5096,6 +5109,13 @@ export type Database = {
           token_hash?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "telegram_dispatch_bind_tokens_carrier_driver_relationship__fkey"
+            columns: ["carrier_driver_relationship_id"]
+            isOneToOne: false
+            referencedRelation: "carrier_driver_relationships"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "telegram_dispatch_bind_tokens_recruiter_id_fkey"
             columns: ["recruiter_id"]
@@ -5945,6 +5965,10 @@ export type Database = {
         Args: { _thread_id: string }
         Returns: string
       }
+      accept_my_pending_assistant_invite: {
+        Args: { _id: string }
+        Returns: Json
+      }
       accept_recruiter_member_invite: {
         Args: { _token: string }
         Returns: Json
@@ -6334,6 +6358,7 @@ export type Database = {
         Returns: {
           bound_at: string
           bound_by_user_id: string | null
+          carrier_driver_relationship_id: string | null
           chat_type: string
           id: string
           recruiter_id: string
@@ -6646,6 +6671,7 @@ export type Database = {
           _wait_fee?: number
         }
         Returns: {
+          accessorials_amount: number | null
           actual_pay_received: number | null
           assistant_delegate_id: string | null
           broker_id: string | null
@@ -6662,23 +6688,31 @@ export type Database = {
           dropoff_location: string
           estimated_pay: number | null
           flat_rate_amount: number | null
+          fuel_surcharge_amount: number | null
           gross_revenue: number | null
+          hourly_rate: number | null
           id: string
           invoice_submitted_date: string | null
+          linehaul_amount: number | null
           load_date: string
           load_reference: string | null
           loaded_miles: number
           notes: string | null
           origin_channel: string
           other_fees: number
+          overtime_hours: number | null
           paid_date: string | null
+          paid_stop_count: number | null
           pay_model: string | null
+          pay_percentage: number | null
           payment_due_date: string | null
           payment_notes: string | null
           payment_status: string
+          per_stop_amount: number | null
           pickup_location: string
           pod_submitted_date: string | null
           rate_per_mile: number
+          regular_hours: number | null
           short_paid_amount: number | null
           status: string
           total_miles: number | null
@@ -6748,6 +6782,7 @@ export type Database = {
           _source_channel: string
         }
         Returns: {
+          accessorials_amount: number | null
           actual_pay_received: number | null
           assistant_delegate_id: string | null
           broker_id: string | null
@@ -6764,23 +6799,31 @@ export type Database = {
           dropoff_location: string
           estimated_pay: number | null
           flat_rate_amount: number | null
+          fuel_surcharge_amount: number | null
           gross_revenue: number | null
+          hourly_rate: number | null
           id: string
           invoice_submitted_date: string | null
+          linehaul_amount: number | null
           load_date: string
           load_reference: string | null
           loaded_miles: number
           notes: string | null
           origin_channel: string
           other_fees: number
+          overtime_hours: number | null
           paid_date: string | null
+          paid_stop_count: number | null
           pay_model: string | null
+          pay_percentage: number | null
           payment_due_date: string | null
           payment_notes: string | null
           payment_status: string
+          per_stop_amount: number | null
           pickup_location: string
           pod_submitted_date: string | null
           rate_per_mile: number
+          regular_hours: number | null
           short_paid_amount: number | null
           status: string
           total_miles: number | null
@@ -7234,10 +7277,15 @@ export type Database = {
         Returns: boolean
       }
       is_super_admin: { Args: { _user_id: string }; Returns: boolean }
-      issue_telegram_dispatch_bind_token: {
-        Args: { _recruiter_id: string }
-        Returns: string
-      }
+      issue_telegram_dispatch_bind_token:
+        | { Args: { _recruiter_id: string }; Returns: string }
+        | {
+            Args: {
+              _carrier_driver_relationship_id: string
+              _recruiter_id: string
+            }
+            Returns: string
+          }
       issue_telegram_link_token: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -7736,6 +7784,10 @@ export type Database = {
           revoked_at: string
         }[]
       }
+      list_telegram_dispatch_groups: {
+        Args: { _recruiter_id: string }
+        Returns: Json
+      }
       log_assistant_action: {
         Args: {
           _action: string
@@ -7980,6 +8032,10 @@ export type Database = {
         Returns: boolean
       }
       revoke_recruiter_member: { Args: { _member_id: string }; Returns: Json }
+      revoke_telegram_dispatch_group: {
+        Args: { _binding_id: string; _recruiter_id: string }
+        Returns: boolean
+      }
       save_telegram_opportunity_draft_payload: {
         Args: { _draft_id: string; _payload: Json }
         Returns: Json
@@ -8761,30 +8817,58 @@ export type Database = {
         Args: { _last_update_id: number; _lease_token: string }
         Returns: number
       }
-      telegram_bind_dispatch_chat: {
-        Args: {
-          _chat_type: string
-          _recruiter_id: string
-          _telegram_chat_id: number
-          _telegram_user_id: number
-        }
-        Returns: {
-          bound_at: string
-          bound_by_user_id: string | null
-          chat_type: string
-          id: string
-          recruiter_id: string
-          revoked_at: string | null
-          status: string
-          telegram_chat_id: number
-        }
-        SetofOptions: {
-          from: "*"
-          to: "telegram_chat_bindings"
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
+      telegram_bind_dispatch_chat:
+        | {
+            Args: {
+              _chat_type: string
+              _recruiter_id: string
+              _telegram_chat_id: number
+              _telegram_user_id: number
+            }
+            Returns: {
+              bound_at: string
+              bound_by_user_id: string | null
+              carrier_driver_relationship_id: string | null
+              chat_type: string
+              id: string
+              recruiter_id: string
+              revoked_at: string | null
+              status: string
+              telegram_chat_id: number
+            }
+            SetofOptions: {
+              from: "*"
+              to: "telegram_chat_bindings"
+              isOneToOne: true
+              isSetofReturn: false
+            }
+          }
+        | {
+            Args: {
+              _carrier_driver_relationship_id: string
+              _chat_type: string
+              _recruiter_id: string
+              _telegram_chat_id: number
+              _telegram_user_id: number
+            }
+            Returns: {
+              bound_at: string
+              bound_by_user_id: string | null
+              carrier_driver_relationship_id: string | null
+              chat_type: string
+              id: string
+              recruiter_id: string
+              revoked_at: string | null
+              status: string
+              telegram_chat_id: number
+            }
+            SetofOptions: {
+              from: "*"
+              to: "telegram_chat_bindings"
+              isOneToOne: true
+              isSetofReturn: false
+            }
+          }
       telegram_claim_conversation_alerts: {
         Args: { _limit?: number }
         Returns: {
@@ -8850,6 +8934,7 @@ export type Database = {
           _wait_fee?: number
         }
         Returns: {
+          accessorials_amount: number | null
           actual_pay_received: number | null
           assistant_delegate_id: string | null
           broker_id: string | null
@@ -8866,23 +8951,31 @@ export type Database = {
           dropoff_location: string
           estimated_pay: number | null
           flat_rate_amount: number | null
+          fuel_surcharge_amount: number | null
           gross_revenue: number | null
+          hourly_rate: number | null
           id: string
           invoice_submitted_date: string | null
+          linehaul_amount: number | null
           load_date: string
           load_reference: string | null
           loaded_miles: number
           notes: string | null
           origin_channel: string
           other_fees: number
+          overtime_hours: number | null
           paid_date: string | null
+          paid_stop_count: number | null
           pay_model: string | null
+          pay_percentage: number | null
           payment_due_date: string | null
           payment_notes: string | null
           payment_status: string
+          per_stop_amount: number | null
           pickup_location: string
           pod_submitted_date: string | null
           rate_per_mile: number
+          regular_hours: number | null
           short_paid_amount: number | null
           status: string
           total_miles: number | null
@@ -8902,6 +8995,10 @@ export type Database = {
         Args: { _chat_type: string; _telegram_chat_id: number }
         Returns: boolean
       }
+      telegram_dispatch_preselect: {
+        Args: { _recruiter_id: string; _telegram_chat_id?: number }
+        Returns: Json
+      }
       telegram_dispatch_update_driver_load_status: {
         Args: {
           _idempotency_key: string
@@ -8912,6 +9009,7 @@ export type Database = {
           _telegram_user_id: number
         }
         Returns: {
+          accessorials_amount: number | null
           actual_pay_received: number | null
           assistant_delegate_id: string | null
           broker_id: string | null
@@ -8928,23 +9026,31 @@ export type Database = {
           dropoff_location: string
           estimated_pay: number | null
           flat_rate_amount: number | null
+          fuel_surcharge_amount: number | null
           gross_revenue: number | null
+          hourly_rate: number | null
           id: string
           invoice_submitted_date: string | null
+          linehaul_amount: number | null
           load_date: string
           load_reference: string | null
           loaded_miles: number
           notes: string | null
           origin_channel: string
           other_fees: number
+          overtime_hours: number | null
           paid_date: string | null
+          paid_stop_count: number | null
           pay_model: string | null
+          pay_percentage: number | null
           payment_due_date: string | null
           payment_notes: string | null
           payment_status: string
+          per_stop_amount: number | null
           pickup_location: string
           pod_submitted_date: string | null
           rate_per_mile: number
+          regular_hours: number | null
           short_paid_amount: number | null
           status: string
           total_miles: number | null
