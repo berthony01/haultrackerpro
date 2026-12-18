@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 export function jobShareUrl(jobId: string, source: string, sharerRef?: string | null) {
   const params = new URLSearchParams({ job: jobId, utm_source: source, utm_medium: 'share' });
   if (sharerRef) params.set('ref', sharerRef);
-  return `https://haultrackerpro.com/find-work?${params.toString()}`;
+  return `https://haultrackerpro.com/jobs/${jobId}?${params.toString()}`;
 }
 
 export function JobSharePanel({

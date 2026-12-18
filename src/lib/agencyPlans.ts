@@ -69,7 +69,7 @@ export const ASSISTANT_AGENCY_PLANS: Record<AssistantAgencyPlanKey, AssistantAge
     annualPrice: 0,
     limits: {
       memberLimit: 1,
-      activeClientLimit: null, // an assistant can be invited by any number of drivers
+      activeClientLimit: 1, // direct assistant: one driver free; more = paid Agency
       servicePackageLimit: 0, // packages are an agency feature
       workQueue: false,
       privateRequestLink: false,

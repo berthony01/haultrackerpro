@@ -66,7 +66,7 @@ export const featureList: FeatureCategory[] = [
     category: 'Your Private Tools',
     features: [
       { icon: ParkingCircle, title: 'Private Parking Spots', description: 'Save parking spots you trust and only you see them. Free on every plan. HaulTrackerPro does not promise live public parking availability.', pro: false },
-      { icon: Download, title: 'Parking Expense Export (CSV + PDF)', description: 'Export your own logged parking expenses weekly or monthly to submit with load paperwork.', pro: true },
+      { icon: Download, title: 'Parking Expense Export (CSV + PDF)', description: 'Export your own logged parking expenses weekly or monthly to submit with load paperwork. Free on every plan: your data is yours.', pro: false },
     ],
   },
   {

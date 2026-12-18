@@ -136,11 +136,14 @@ export function useOpportunityApplications(opts: { recruiterId?: string } = {}) 
       truth_attestation: boolean;
       preferred_contact_method: 'phone' | 'email' | 'sms' | 'in_app';
       contact_sharing_consent: boolean;
+      referral_consent?: boolean;
     }): Promise<SubmissionResult> => {
       if (!user) throw new Error('Not authenticated');
       if (!args.idempotency_key || args.idempotency_key.length < 8) {
         throw new Error('submission_failed:invalid_input');
       }
+      let share: { source?: string; ref?: string | null } = {};
+      try { share = JSON.parse(localStorage.getItem(`htp-job-share:${args.opportunity_id}`) ?? '{}'); } catch { /* ignore */ }
       const { data, error } = await (supabase as any).rpc('submit_opportunity_application', {
         _opportunity_id: args.opportunity_id,
         _idempotency_key: args.idempotency_key,
@@ -150,6 +153,9 @@ export function useOpportunityApplications(opts: { recruiterId?: string } = {}) 
         _truth_attestation: args.truth_attestation,
         _preferred_contact_method: args.preferred_contact_method,
         _contact_sharing_consent: args.contact_sharing_consent,
+        _share_source: share.source ?? null,
+        _share_ref: share.ref && share.ref !== user.id ? share.ref : null,
+        _referral_consent: args.referral_consent === true,
       });
       if (error) throw error;
       const row = Array.isArray(data) ? (data[0] as SubmissionResult | undefined) : (data as SubmissionResult | undefined);

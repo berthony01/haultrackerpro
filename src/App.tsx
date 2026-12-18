@@ -96,6 +96,7 @@ const DriverDelegationApprovals = lazy(() => import("./pages/DriverDelegationApp
 const DriverAssistantControl = lazy(() => import("./pages/DriverAssistantControl"));
 const DispatchDashboard = lazy(() => import("./pages/DispatchDashboard"));
 const SafetyDashboard = lazy(() => import("./pages/SafetyDashboard"));
+const PublicJob = lazy(() => import("./pages/PublicJob"));
 const DriverCompanyConnections = lazy(() => import("./pages/DriverCompanyConnections"));
 const DriverWorkItems = lazy(() => import("./pages/DriverWorkItems"));
 const AgencySlugRedirect = lazy(() => import("./pages/AgencySlugRedirect"));
@@ -299,6 +300,7 @@ const App = () => (
               <Route path="/how-to-use-haultrackerpro" element={<HowToUseHaulTrackerPro />} />
               <Route path="/parking" element={<ProtectedRoute><Parking /></ProtectedRoute>} />
               <Route path="/find-work" element={<ProtectedRoute><FindWork /></ProtectedRoute>} />
+              <Route path="/jobs/:id" element={<PublicJob />} />
               <Route path="/starter-kit" element={<StarterKit />} />
               <Route path="/starter-kit/thanks" element={<StarterKitThanks />} />
               <Route path="/updates" element={<ProtectedRoute><Updates /></ProtectedRoute>} />
