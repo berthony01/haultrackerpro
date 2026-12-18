@@ -31,11 +31,11 @@ export function SettingsSectionsNav() {
 
 export function PlanStory() {
   return (
-    <section aria-label="Plans in plain words" className="rounded-2xl border p-4 space-y-2">
+    <section aria-label="Plans in plain words" className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 space-y-2 text-white">
       <h2 className="text-lg font-black">Plans in plain words</h2>
       {Object.values(PLAN_ONE_SENTENCE).map((s) => <p key={s} className="text-sm">{s}</p>)}
-      {PLAN_STORY.map((s) => <p key={s} className="text-sm text-muted-foreground">{s}</p>)}
-      <p className="text-sm text-muted-foreground">{AI_HONEST_LABEL}</p>
+      {PLAN_STORY.map((s) => <p key={s} className="text-sm text-white/70">{s}</p>)}
+      <p className="text-sm text-white/70">{AI_HONEST_LABEL}</p>
     </section>
   );
 }
