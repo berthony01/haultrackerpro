@@ -52,7 +52,7 @@ export default function TruckingFinanceGuides() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Trucking Finance Guides for Owner Operators"
         description="Learn trucking expenses, cost per mile, tax deductions, and owner operator finances. Practical guides to help truck drivers understand real profit."

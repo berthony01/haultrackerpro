@@ -20,7 +20,7 @@ export default function TruckDriverTaxDeductions() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Truck Driver Tax Deductions | Maximize Your Write-Offs"
         description="Learn the most common truck driver tax deductions including parking, tolls, truck supplies, food, and communication expenses."

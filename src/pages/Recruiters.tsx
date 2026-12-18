@@ -55,7 +55,7 @@ export default function Recruiters() {
   ];
 
   return (
-    <div className="min-h-screen" style={{ background: 'hsl(220, 20%, 8%)' }}>
+    <div className="min-h-dvh" style={{ background: 'hsl(220, 20%, 8%)' }}>
       <SEOHead
         title="For Recruiters — Truck Driver Recruiter Platform | HaulTrackerPro"
         description="Trucking recruiter platform: complete, active recruiter workspaces can post 1 active standard driver opportunity free with unlimited drafts, without badge approval. Verified Recruiter badge review is separate. Paid plans add premium visibility, recruiter reports, and contract-management with rule-based risk checks."

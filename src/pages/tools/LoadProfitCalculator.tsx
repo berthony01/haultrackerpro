@@ -4,7 +4,7 @@ import { LoadProfitCalculatorCard } from '@/components/calculators/SharedCalcula
 
 export default function LoadProfitCalculator() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Load Profit Calculator for Truckers | HaulTrackerPro"
         description="Calculate your true load profit after fuel and expenses. Free trucking load profit calculator."

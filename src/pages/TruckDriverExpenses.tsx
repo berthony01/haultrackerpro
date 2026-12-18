@@ -20,7 +20,7 @@ export default function TruckDriverExpenses() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Truck Driver Expenses | Complete List for Owner Operators"
         description="Learn all common truck driver expenses including fuel, tolls, parking, supplies, maintenance, and communication costs."

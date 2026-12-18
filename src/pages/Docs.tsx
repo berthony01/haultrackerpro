@@ -74,7 +74,7 @@ const Docs = () => {
   const isSearching = query.trim().length > 0;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <SEOHead
         title="Documentation & Help Center | HaulTrackerPro"
         description="Guides for drivers, recruiters, driver assistants and agencies using HaulTrackerPro. Search real product documentation and see what's still in preparation."

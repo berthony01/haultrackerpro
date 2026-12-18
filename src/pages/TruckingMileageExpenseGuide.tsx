@@ -18,7 +18,7 @@ export default function TruckingMileageExpenseGuide() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Trucking Mileage Expense Guide | Cost Per Mile Breakdown"
         description="Complete trucking mileage expense guide covering fuel, maintenance, tires, insurance, and depreciation costs per mile for owner operators."

@@ -18,7 +18,7 @@ export default function TruckDriverFuelExpenses() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Truck Driver Fuel Expenses | Track & Reduce Diesel Costs"
         description="Understand truck driver fuel expenses, what impacts diesel costs, and how to track fuel spending to improve profitability."

@@ -8,7 +8,7 @@ import { buildBreadcrumbSchema } from '@/lib/breadcrumbSchema';
 export default function RecruiterFeatures() {
   const navigate = useNavigate();
   return (
-    <div className="min-h-screen" style={{ background: 'hsl(220, 20%, 8%)' }}>
+    <div className="min-h-dvh" style={{ background: 'hsl(220, 20%, 8%)' }}>
       <SEOHead
         title="Recruiter Features — Trucking Recruiter Platform | HaulTrackerPro"
         description="Trucking recruiter tools: structured opportunity posting (1 active free, up to 25 on paid plans), applicant tracking, driver referral tracking, contract workflow tools, and settlement statements on paid plans."

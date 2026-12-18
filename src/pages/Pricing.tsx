@@ -318,7 +318,7 @@ export default function Pricing() {
   };
 
   return (
-    <div className="min-h-screen" style={{ background: 'hsl(220, 20%, 8%)' }}>
+    <div className="min-h-dvh" style={{ background: '#070B14' }}>
       <SEOHead
         title="Pricing — Trucker Profit Tracker, Recruiter Tools & Back-Office Agency Software | HaulTrackerPro"
         description="HaulTrackerPro pricing built around how you work — driver profit tracking (Free and Pro at $19.99/mo), recruiter opportunity and contract tools with free standard posting, and back-office assistant plus agency workspace plans."
@@ -329,8 +329,6 @@ export default function Pricing() {
         ])}
       />
       <MarketingHeader />
-      <div className="mx-auto max-w-5xl px-4 pt-6"><PlanStory /></div>
-
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div
@@ -340,7 +338,7 @@ export default function Pricing() {
               'radial-gradient(ellipse 80% 60% at 50% 0%, hsl(25, 95%, 53%, 0.08) 0%, transparent 70%)',
           }}
         />
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20 pb-8 text-center relative">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-8 text-center relative">
           <p
             className="text-xs sm:text-sm font-bold uppercase tracking-wider mb-3"
             style={{ color: 'hsl(25, 95%, 60%)' }}
@@ -409,6 +407,8 @@ export default function Pricing() {
         </div>
       </div>
 
+      <div className="mx-auto max-w-5xl px-4 pb-10"><PlanStory /></div>
+
       {audience === 'driver' && (
         <DriverView
           annual={annual}
@@ -435,7 +435,7 @@ export default function Pricing() {
       {audience === 'agency' && <AgencyView navigate={navigate} />}
 
       {/* Shared Resource Hub CTA */}
-      <section className="py-8" style={{ background: 'hsl(220, 20%, 8%)' }}>
+      <section className="py-8" style={{ background: '#070B14' }}>
         <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
           <p className="text-sm" style={{ color: 'hsl(220, 10%, 55%)' }}>
             Not sure which tools you need?{' '}
@@ -621,7 +621,7 @@ function DriverView({
             </ul>
             <details
               className="mt-4 group rounded-lg border"
-              style={{ borderColor: 'hsl(220, 16%, 18%)', background: 'hsl(220, 20%, 8%)' }}
+              style={{ borderColor: 'hsl(220, 16%, 18%)', background: '#070B14' }}
               data-testid="driver-pro-details"
             >
               <summary
@@ -684,7 +684,7 @@ function DriverView({
       </section>
 
       {/* Comparison disclosure — driver only */}
-      <section className="py-12 sm:py-16" style={{ background: 'hsl(220, 20%, 8%)' }}>
+      <section className="py-12 sm:py-16" style={{ background: '#070B14' }}>
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
           <details
             className="rounded-2xl border overflow-hidden"
@@ -776,7 +776,7 @@ function DriverView({
       </section>
 
       {/* Free Trucker Starter Kit CTA — driver only */}
-      <section className="py-8" style={{ background: 'hsl(220, 20%, 8%)' }}>
+      <section className="py-8" style={{ background: '#070B14' }}>
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
           <button
             onClick={onStarterKit}
@@ -1130,7 +1130,7 @@ function AgencyView({ navigate }: { navigate: (path: string) => void }) {
       id="assistants-agencies"
       data-testid="pricing-agency-view"
       className="py-8 sm:py-12 scroll-mt-24"
-      style={{ background: 'hsl(220, 20%, 8%)' }}
+      style={{ background: '#070B14' }}
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="text-center mb-10">

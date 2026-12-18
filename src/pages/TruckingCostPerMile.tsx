@@ -20,7 +20,7 @@ export default function TruckingCostPerMile() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Trucking Cost Per Mile | Calculate Operating Cost"
         description="Learn how to calculate trucking cost per mile including fuel, maintenance, insurance, and other operating expenses."

@@ -55,8 +55,8 @@ describe('1 canonical trailing-slash prerender serving', () => {
       expect(redirects).not.toContain(`${route.path} /index.html`);
       expect(redirects).not.toContain(`${route.path}/* /index.html`);
     }
-    expect(redirects).toContain('/dashboard/* /index.html 200');
-    expect(redirects).toContain('/telegram/* /index.html 200');
+    expect(redirects).toContain('/dashboard/* /app.html 200');
+    expect(redirects).toContain('/telegram/* /app.html 200');
     expect(redirects.split('\n')).not.toContain('/* /index.html 200');
   });
 

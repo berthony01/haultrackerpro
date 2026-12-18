@@ -95,7 +95,7 @@ const LegalCenter = () => {
   const policies = getAllPolicies();
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <SEOHead
         title="Legal Center | HaulTrackerPro"
         description="Directory of HaulTrackerPro legal policies. Terms of Service and Privacy Policy are available today; additional policies are being prepared for publication and legal review."

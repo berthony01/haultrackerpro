@@ -4,8 +4,8 @@
   "description": "Professional load, expense, and profit tracking for owner-operators and lease drivers.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#f97316",
+  "background_color": "#070B14",
+  "theme_color": "#070B14",
   "orientation": "portrait-primary",
   "icons": [
     {

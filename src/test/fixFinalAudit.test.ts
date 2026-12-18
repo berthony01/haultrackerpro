@@ -30,13 +30,13 @@ describe('2 canonical prerender body', () => {
     expect(html).toContain('data-prerender="true"');
     expect(html).not.toContain('htp-spin');
     expect(html).toContain(route.description.replace(/&/g, '&amp;'));
-    expect(prerenderBodyFor(route)).toContain('<li>');
+    expect(prerenderBodyFor(route)).toContain('<li style=');
   });
   it('re-applying a route to home output swaps the body', () => {
     const home = applySeoRoute(INDEX_HTML, findSeoRoute('/')!);
     const features = applySeoRoute(home, findSeoRoute('/features')!);
     expect(features).toContain('Private parking spots only you can see, free on every plan.');
-    expect(features.match(/data-prerender/g)).toHaveLength(1);
+    expect(features.match(/<main data-prerender/g)).toHaveLength(1);
   });
 });
 

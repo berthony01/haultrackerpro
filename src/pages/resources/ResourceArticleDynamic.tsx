@@ -47,12 +47,12 @@ export default function ResourceArticleDynamic() {
   }, [slug]);
 
   if (loading) {
-    return <div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">Loading…</div>;
+    return <div className="min-h-dvh bg-background flex items-center justify-center text-muted-foreground">Loading…</div>;
   }
 
   if (notFound || !article) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-dvh bg-background">
         <SEOHead title="Resource not found | HaulTrackerPro" description="This trucking resource is not available." path={`/resources/${slug ?? ''}`} noindex />
         <main className="px-4 py-12 max-w-2xl mx-auto text-center space-y-4">
           <h1 className="text-2xl font-black font-heading">Resource not found</h1>
@@ -76,7 +76,7 @@ export default function ResourceArticleDynamic() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title={article.seo_title || article.title}
         description={article.meta_description}

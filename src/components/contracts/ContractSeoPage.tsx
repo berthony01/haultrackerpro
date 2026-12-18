@@ -75,7 +75,7 @@ export default function ContractSeoPage({
   const related = RELATED_CONTRACT_PAGES.filter((p) => p.path !== path);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title={title}
         description={description}

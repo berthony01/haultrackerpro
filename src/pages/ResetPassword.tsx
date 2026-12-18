@@ -56,7 +56,7 @@ export default function ResetPassword() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
+    <div className="min-h-dvh bg-background flex items-center justify-center px-4">
       <SEOHead title="Reset Password | HaulTrackerPro" description="Reset your password." path="/reset-password" noindex />
       <div className="w-full max-w-sm space-y-8">
         <div className="text-center space-y-2">

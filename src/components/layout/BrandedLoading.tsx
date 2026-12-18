@@ -7,7 +7,7 @@ export function BrandedLoading({ label = 'Loading HaulTrackerPro' }: { label?: s
       role="status"
       aria-label={label}
       data-testid="branded-loading"
-      className="flex min-h-screen flex-col items-center justify-center gap-4 px-4"
+      className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4"
       style={{ background: 'hsl(220, 20%, 8%)', color: 'hsl(0, 0%, 100%)' }}
     >
       <span

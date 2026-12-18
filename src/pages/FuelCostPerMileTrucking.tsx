@@ -9,7 +9,7 @@ export default function FuelCostPerMileTrucking() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Fuel Cost Per Mile Trucking | Calculate Your Diesel Costs"
         description="Learn how to calculate fuel cost per mile for trucking. Understand diesel expenses, MPG impact, and how to lower your fuel cost per mile."

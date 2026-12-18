@@ -281,7 +281,7 @@ function ErrorFallback({
     // Production/user-facing: unchanged copy.
     return (
       <div
-        className="min-h-screen flex items-center justify-center p-6"
+        className="min-h-dvh flex items-center justify-center p-6"
         style={{ background: 'hsl(220, 20%, 8%)', color: 'hsl(0, 0%, 100%)' }}
       >
         <div className="text-center space-y-4 max-w-sm">
@@ -304,7 +304,7 @@ function ErrorFallback({
 
   // Diagnostic preview surface.
   return (
-    <div className="min-h-screen bg-background flex items-start justify-center p-6 overflow-auto">
+    <div className="min-h-dvh bg-background flex items-start justify-center p-6 overflow-auto">
       <div className="w-full max-w-3xl space-y-4 text-left">
         <div>
           <h1 className="text-lg font-bold text-foreground">Preview render diagnostic</h1>

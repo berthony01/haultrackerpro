@@ -19,7 +19,7 @@ export default function TruckerBookkeepingGuide() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Trucker Bookkeeping Guide | Simple Accounting for Drivers"
         description="Learn the basics of trucking bookkeeping including tracking loads, expenses, and profit for owner operators."

@@ -102,7 +102,7 @@ export default function CapabilityLauncher() {
     }
   };
   return (
-    <div className="min-h-screen px-4 py-10" style={{ background: NAVY_BG }}>
+    <div className="min-h-dvh px-4 py-10" style={{ background: NAVY_BG }}>
 
       <SEOHead
         title="Choose your workspace | HaulTrackerPro"

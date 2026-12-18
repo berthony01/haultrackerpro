@@ -31,7 +31,7 @@ export function AppShell({
   }, []);
 
   return (
-    <div className={cn('app-shell min-h-screen bg-background text-foreground', className)}>
+    <div className={cn('app-shell min-h-dvh bg-background text-foreground', className)}>
       {showHeader && user && queryClient && (
         <div
           data-testid="app-shell-header"

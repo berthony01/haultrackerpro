@@ -65,7 +65,7 @@ export default function ResourceArticle({
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead title={seoTitle} description={seoDescription} path={path} jsonLd={jsonLd} />
 
       <header className="sticky top-0 z-40 bg-background border-b border-border">

@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -16,7 +14,7 @@
     --popover-foreground: 220 25% 10%;
 
     --primary: 25 95% 53%;
-    --primary-foreground: 0 0% 100%;
+    --primary-foreground: 220 20% 10%;
     --primary-glow: 30 100% 60%;
 
     --secondary: 220 20% 16%;
@@ -510,3 +508,37 @@ details > summary::after {
   opacity: 0.7;
 }
 details[open] > summary::after { transform: rotate(225deg); }
+
+/* Mobile audit fix Dec 18: premium calm, easy on the eye, easy to
+   understand. One design system, generous spacing, clear hierarchy,
+   money/task first, no clutter. Patterns only, inspired by best-in-class
+   trucking/fintech mobile (TruckSmarter, DAT One, Mercury, Ramp):
+   one hero number, one main action, quiet chrome, tabular money. */
+@layer base {
+  :root { --muted-foreground: 220 12% 38%; }
+  body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  /* Native controls never trigger iOS focus zoom */
+  @media (max-width: 767px) {
+    input, select, textarea { font-size: 16px !important; }
+  }
+  /* Every tappable control is at least 44px on touch devices.
+     Inline paragraph links are excluded so prose stays prose. */
+  @media (pointer: coarse) {
+    button, [role="button"], [role="tab"], [role="menuitem"],
+    summary, select, input:not([type="checkbox"]):not([type="radio"]) {
+      min-height: 44px;
+    }
+    nav a, footer a, header a {
+      display: inline-flex; align-items: center; min-height: 44px;
+    }
+  }
+  /* Safe areas now work with viewport-fit=cover */
+  .safe-area-bottom { padding-bottom: max(env(safe-area-inset-bottom, 0px), 0px); }
+  .safe-area-top { padding-top: env(safe-area-inset-top, 0px); }
+}
+@layer utilities {
+  /* Hero money: big, tabular, calm. One per role home. */
+  .money-hero { @apply text-4xl font-black tracking-tight tabular-nums; }
+  .money-value { @apply font-bold tabular-nums; }
+  .tap-target { @apply inline-flex min-h-[44px] items-center; }
+}

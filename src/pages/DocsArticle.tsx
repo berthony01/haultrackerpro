@@ -73,7 +73,7 @@ function SectionBlock({ section }: { section: DocsArticleSection }) {
 
 function ArticleNotFound({ slug }: { slug: string }) {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <SEOHead
         title="Article not found | HaulTrackerPro Docs"
         description="The requested help article could not be found. Return to the Help Center to browse available guides."
@@ -103,7 +103,7 @@ function ArticleNotFound({ slug }: { slug: string }) {
 function ArticleView({ article }: { article: DocsArticle }) {
   const path = articleRoute(article.slug);
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <SEOHead
         title={`${article.title} | HaulTrackerPro Docs`}
         description={article.summary}

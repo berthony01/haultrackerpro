@@ -31,7 +31,7 @@ export default function TruckingCostPerMileCalculator() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Trucking Cost Per Mile Calculator | Owner Operator Tool"
         description="Calculate your real trucking cost per mile. Enter fuel, maintenance, insurance, truck payment, and other expenses to see your true operating cost."

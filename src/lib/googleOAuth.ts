@@ -60,7 +60,7 @@ export interface GoogleOAuthClient {
   auth: {
     signInWithOAuth: (args: {
       provider: 'google';
-      options: { redirectTo: string; skipBrowserRedirect: boolean };
+      options: { redirectTo: string; skipBrowserRedirect: boolean; queryParams?: Record<string,string> };
     }) => Promise<{
       data: { url: string | null } | null;
       error: { message: string } | null;
@@ -99,7 +99,7 @@ export async function startGoogleSignIn(
   try {
     const { data, error } = await client.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo, skipBrowserRedirect: true },
+      options: { redirectTo, skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } },
     });
     if (error) return googleSignInErrorMessage(error);
     url = data?.url ?? null;

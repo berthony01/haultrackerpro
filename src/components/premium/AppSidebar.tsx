@@ -137,7 +137,7 @@ export function AppSidebar(props: AppSidebarProps) {
       : 'Driver Dashboard';
 
   return (
-    <aside className="hidden lg:flex flex-col w-60 shrink-0 border-r border-border/60 bg-card/40 backdrop-blur-md sticky top-0 h-screen">
+    <aside className="hidden lg:flex flex-col w-60 shrink-0 border-r border-border/60 bg-card/40 backdrop-blur-md sticky top-0 h-dvh">
       <div className="flex items-center gap-3 px-5 py-5 border-b border-border/60">
         <div className="rounded-xl bg-primary p-2 shadow-primary">
           <Truck className="h-5 w-5 text-primary-foreground" />

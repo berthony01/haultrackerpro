@@ -1035,7 +1035,7 @@ const Index = () => {
   // Assistant launcher (mounted at the App shell) owns guided Find Work access.
 
   return (
-    <div className="app-shell min-h-screen pb-24 lg:pb-0 lg:flex">
+    <div className="app-shell min-h-dvh pb-24 lg:pb-0 lg:flex">
       <SEOHead title="Dashboard | HaulTrackerPro" description="Your trucking dashboard." path="/dashboard" noindex />
       <AppSidebar
         active={navKey}

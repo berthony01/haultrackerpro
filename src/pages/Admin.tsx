@@ -582,7 +582,7 @@ export default function Admin() {
   };
 
   if (adminLoading) {
-    return <div className="min-h-screen bg-background flex items-center justify-center"><p className="text-muted-foreground">Loading...</p></div>;
+    return <div className="min-h-dvh bg-background flex items-center justify-center"><p className="text-muted-foreground">Loading...</p></div>;
   }
 
   if (!isAdmin) return null;

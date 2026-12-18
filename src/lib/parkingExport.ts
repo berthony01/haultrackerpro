@@ -8,7 +8,6 @@ import { formatCurrency } from '@/lib/loadUtils';
 // chunks that only load with the lazy ReportsView / Parking page.
 import { aggregateReport } from '@/lib/reportAggregator';
 import { buildReportCSV, downloadCSV } from '@/lib/reportCsv';
-import { buildReportPdf, downloadPdfBlob } from '@/lib/reportPdf';
 
 export interface ParkingExportRange {
   label: string;
@@ -112,6 +111,7 @@ export async function exportParkingPDF(
   });
 
   const filename = `parking-expenses_${range.label.replace(/\s+/g, '-').toLowerCase()}_${range.from}_to_${range.to}.pdf`;
+  const { buildReportPdf, downloadPdfBlob } = await import('@/lib/reportPdf');
   downloadPdfBlob(filename, buildReportPdf('expense', agg));
   return { count: rows.length, total };
 }

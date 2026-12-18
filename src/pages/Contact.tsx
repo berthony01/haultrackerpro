@@ -8,7 +8,7 @@ import MarketingFooter from '@/components/marketing/MarketingFooter';
 export default function Contact() {
   const navigate = useNavigate();
   return (
-    <div className="min-h-screen" style={{ background: 'hsl(220, 20%, 8%)' }}>
+    <div className="min-h-dvh" style={{ background: 'hsl(220, 20%, 8%)' }}>
       <SEOHead
         title="Contact HaulTrackerPro | Support and Questions"
         description="Contact HaulTrackerPro support, browse the Help Center, or read the Legal Center policies."

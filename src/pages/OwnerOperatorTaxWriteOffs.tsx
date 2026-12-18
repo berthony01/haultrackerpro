@@ -22,7 +22,7 @@ export default function OwnerOperatorTaxWriteOffs() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Owner Operator Tax Write-Offs | Complete Deduction List"
         description="Complete list of owner operator tax write-offs including fuel, maintenance, insurance, meals, and business expenses you can deduct."

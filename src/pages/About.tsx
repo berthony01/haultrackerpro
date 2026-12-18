@@ -9,7 +9,7 @@ export default function About() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen" style={{ background: 'hsl(220, 20%, 8%)' }}>
+    <div className="min-h-dvh" style={{ background: 'hsl(220, 20%, 8%)' }}>
       <SEOHead
         title="About HaulTrackerPro — Trucking Profit Tracker Built for Owner-Operators"
         description="Learn why HaulTrackerPro was built for owner-operators, lease drivers, and 1099 truck drivers who need clearer load profit, fuel, expense, RPM, report, and contract tracking."

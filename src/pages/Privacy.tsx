@@ -15,7 +15,7 @@ export default function Privacy() {
 
 
   return (
-    <div className="marketing-shell min-h-screen">
+    <div className="marketing-shell min-h-dvh">
       <SEOHead title="Privacy Policy | HaulTrackerPro" description="Privacy policy explaining how HaulTrackerPro protects user data." path="/privacy" />
       <MarketingHeader />
       <header className="border-b border-border">

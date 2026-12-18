@@ -18,7 +18,6 @@ import { parseISO, isWithinInterval, format } from 'date-fns';
 import { toast } from 'sonner';
 import { aggregateReport, REPORT_TYPE_LABELS, type ReportType } from '@/lib/reportAggregator';
 import { buildReportCSV, downloadCSV } from '@/lib/reportCsv';
-import { buildReportPdf, downloadPdfBlob } from '@/lib/reportPdf';
 import { TAX_DISCLAIMER } from '@/lib/reportTax';
 import { WeeklyMoneySummary } from '@/components/LockedBatchCPanels';
 
@@ -151,7 +150,7 @@ export function ReportsView({
     });
   }, [dateRange.from, dateRange.to, loads, expenses, fuelLogs, settings, settingsOverride, user]);
 
-  const handleDownload = (kind: 'pdf' | 'csv') => {
+  const handleDownload = async (kind: 'pdf' | 'csv') => {
     if (!canExport) { toast.error('You do not have permission to export reports for this driver.'); return; }
     if (kind === 'pdf' && !isPro) { toast.error('PDF reports are a Pro feature. Upgrade to unlock. CSV export of your own data is free.'); return; }
     if (!aggregation) { toast.error('Select a date range first.'); return; }
@@ -159,7 +158,7 @@ export function ReportsView({
 
     try {
       const base = `haultrackerpro-${reportType.replace(/_/g, '-')}-${aggregation.range.from}-to-${aggregation.range.to}`;
-      if (kind === 'pdf') downloadPdfBlob(`${base}.pdf`, buildReportPdf(reportType, aggregation));
+      if (kind === 'pdf') { const { buildReportPdf, downloadPdfBlob } = await import('@/lib/reportPdf'); downloadPdfBlob(`${base}.pdf`, buildReportPdf(reportType, aggregation)); }
       else downloadCSV(`${base}.csv`, buildReportCSV(reportType, aggregation));
       toast.success(`${kind.toUpperCase()} report downloaded.`);
     } catch (err) {

@@ -24,7 +24,7 @@ export default function TruckingExpenseCategories() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Trucking Expense Categories | Organize Your Business Costs"
         description="Complete list of trucking expense categories for owner operators. Organize fuel, maintenance, insurance, and operating costs for tax preparation."

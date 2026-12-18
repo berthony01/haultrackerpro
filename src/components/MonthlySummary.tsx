@@ -4,7 +4,6 @@ import { Expense } from '@/hooks/useExpenses';
 import { useLoadStops } from '@/hooks/useLoadStops';
 import { formatCurrency, formatNumber, exportToCSV, getEffectiveDate } from '@/lib/loadUtils';
 import { aggregateReport } from '@/lib/reportAggregator';
-import { buildReportPdf, downloadPdfBlob } from '@/lib/reportPdf';
 import { useFuelLogs } from '@/hooks/useFuelLogs';
 import { useUserSettings } from '@/hooks/useUserSettings';
 import { useAuth } from '@/hooks/useAuth';
@@ -244,7 +243,7 @@ function MonthCard({ label, loads, expenses = [], allStops = [], monthStart, mon
             disabled={!csvExportsAllowed}
             data-testid="monthly-export-csv"
             className="flex-1 gap-1.5 text-xs rounded-xl disabled:opacity-50 disabled:cursor-not-allowed"
-            onClick={() => {
+            onClick={async () => {
               if (!canExport) { toast.error('You do not have permission to export reports for this driver.'); return; }
               exportToCSV(loads, `month-${label.replace(/\s/g, '-')}`, allStops);
             }}
@@ -257,7 +256,7 @@ function MonthCard({ label, loads, expenses = [], allStops = [], monthStart, mon
             disabled={!exportsAllowed}
             data-testid="monthly-export-pdf"
             className="flex-1 gap-1.5 text-xs rounded-xl disabled:opacity-50 disabled:cursor-not-allowed"
-            onClick={() => {
+            onClick={async () => {
               if (!canExport) { toast.error('You do not have permission to export reports for this driver.'); return; }
               if (!isPro) { toast.error('PDF reports are a Pro feature. Upgrade to unlock.'); return; }
               try {
@@ -277,6 +276,7 @@ function MonthCard({ label, loads, expenses = [], allStops = [], monthStart, mon
                   preparedFor,
                 });
                 const filename = `haultrackerpro-weekly-performance-${from}-to-${to}.pdf`;
+                const { buildReportPdf, downloadPdfBlob } = await import('@/lib/reportPdf');
                 downloadPdfBlob(filename, buildReportPdf('weekly_performance', agg));
                 toast.success('PDF report downloaded.');
               } catch (err) {
