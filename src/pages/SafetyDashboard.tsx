@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Check, RefreshCw, ShieldCheck, Truck, X } from 'lucide-react';
+import { AlertTriangle, Check, ChevronLeft, ChevronRight, RefreshCw, Search, ShieldCheck, Truck, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -23,9 +23,15 @@ import { localDispatchDate, validDeliveryDate, type DispatchLoad } from '@/lib/d
  * for dispatcher roles: safety fields are picked explicitly below.
  */
 function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; companyName: string }) {
+  // Fleet scale: server pagination (25/page) + status/driver filters.
+  const [offset, setOffset] = useState(0);
+  const [statusFilter, setStatusFilter] = useState('');
+  const [driverFilter, setDriverFilter] = useState('');
+  const [search, setSearch] = useState('');
+  const [sortMode, setSortMode] = useState<'exceptions' | 'pickup' | 'driver'>('exceptions');
   const query = useMemo(
-    () => ({ relationship: '', bucket: 'active' as const, status: '', offset: 0, date: localDispatchDate(), driverOffset: 0 }),
-    [],
+    () => ({ relationship: driverFilter, bucket: 'active' as const, status: statusFilter, offset, date: localDispatchDate(), driverOffset: 0 }),
+    [driverFilter, statusFilter, offset],
   );
   const workspace = useDispatchWorkspace(recruiterId, query);
   const navigate = useNavigate();
@@ -34,7 +40,23 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
   const [deliveryDates, setDeliveryDates] = useState<Record<string, string>>({});
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  const loads = workspace.page?.loads ?? [];
+  const allLoads = workspace.page?.loads ?? [];
+  const today0 = localDispatchDate();
+  const isException = (l: DispatchLoad) =>
+    l.driver_response_status === 'pending' || (l.status === 'pending' && l.load_date < today0);
+  const loads = allLoads
+    .filter((l) => {
+      const q = search.trim().toLowerCase();
+      return !q || [l.load_reference, l.display_name, l.pickup_location, l.dropoff_location]
+        .some((v) => (v ?? '').toLowerCase().includes(q));
+    })
+    .sort((a, b) =>
+      sortMode === 'exceptions'
+        ? Number(isException(b)) - Number(isException(a)) || a.load_date.localeCompare(b.load_date)
+        : sortMode === 'driver'
+          ? a.display_name.localeCompare(b.display_name)
+          : a.load_date.localeCompare(b.load_date),
+    );
   const today = localDispatchDate();
   const awaitingAccept = loads.filter((l) => l.driver_response_status === 'pending');
   const pastPickup = loads.filter((l) => l.status === 'pending' && l.load_date < today);
@@ -151,6 +173,55 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
             </button>
           ))
         )}
+      </section>
+
+      <section aria-label="Fleet controls" className="premium-card space-y-3 p-4">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1">
+            <Label htmlFor="safety-search">Search this page</Label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input id="safety-search" className="min-h-11 pl-9" placeholder="Load ref, driver, city…" value={search} onChange={(e) => setSearch(e.target.value)} />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="safety-sort">Sort</Label>
+            <select id="safety-sort" className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm" value={sortMode} onChange={(e) => setSortMode(e.target.value as typeof sortMode)}>
+              <option value="exceptions">Exceptions first</option>
+              <option value="pickup">Pickup date</option>
+              <option value="driver">Driver name</option>
+            </select>
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="safety-status">Status</Label>
+            <select id="safety-status" className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setOffset(0); }}>
+              <option value="">All active</option>
+              <option value="pending">Pending</option>
+              <option value="en_route">En route</option>
+            </select>
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="safety-driver">Driver</Label>
+            <select id="safety-driver" className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm" value={driverFilter} onChange={(e) => { setDriverFilter(e.target.value); setOffset(0); }}>
+              <option value="">All connected drivers ({workspace.page?.driver_total ?? 0})</option>
+              {(workspace.page?.drivers ?? []).map((d) => (
+                <option key={d.relationship_id} value={d.relationship_id}>{d.display_name}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Showing {loads.length} of {workspace.page?.total ?? 0} active loads · page {Math.floor(offset / 25) + 1}.
+          Truck, trailer, and document-expiry records are not in HaulTrackerPro yet, so safety shows driver and load status only. No pay is shown here.
+        </p>
+        <div className="flex items-center justify-between gap-2">
+          <Button variant="outline" className="min-h-11" disabled={offset === 0 || workspace.loading} onClick={() => setOffset(Math.max(0, offset - 25))}>
+            <ChevronLeft className="h-4 w-4" /> Previous
+          </Button>
+          <Button variant="outline" className="min-h-11" disabled={offset + 25 >= (workspace.page?.total ?? 0) || workspace.loading} onClick={() => setOffset(offset + 25)}>
+            Next <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
       </section>
 
       <section aria-label="Active loads" className="space-y-3">
