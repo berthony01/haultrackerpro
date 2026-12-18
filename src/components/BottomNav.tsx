@@ -22,6 +22,7 @@ import {
   ReceiptText,
   MessageSquare,
   Sparkles,
+  ParkingCircle,
 } from 'lucide-react';
 import {
   Sheet,
@@ -137,13 +138,14 @@ export function BottomNav(props: BottomNavProps) {
 
   const driverMoreItemsFull: MoreItem[] = [
     { label: 'Company connections', icon: Handshake, onClick: () => goHref('/driver/company-connections'), description: 'Review requests from companies that assign your loads.' },
-    { label: 'HaulTracker Assistant', icon: Sparkles, onClick: openAssistant, description: 'Guided help (Free) or AI answers (Pro).' },
+    { label: 'Guided Help', icon: Sparkles, onClick: openAssistant, description: 'Step-by-step help. Free.' },
     { label: 'Conversations', icon: MessageSquare, onClick: () => goHref('/conversations?workspace=driver') },
     { label: 'Opportunity Preferences', icon: UserCog, onClick: () => go('opportunity-preferences'), description: 'Tell recruiters what fits you.' },
     { label: 'Contracts', icon: FileSignature, onClick: () => go('contracts'), description: 'Review, approve, request changes, sign.' },
     { label: 'Reports', icon: FileText, onClick: () => go('reports') },
     { label: 'Expenses', icon: Receipt, onClick: () => go('expenses') },
     { label: 'Fuel', icon: Fuel, onClick: () => go('fuel') },
+    { label: 'My parking spots', icon: ParkingCircle, onClick: () => goHref('/parking'), description: 'Spots you saved. Only you see them.' },
     { label: 'Settlements', icon: ReceiptText, onClick: () => go('settlements'), description: 'Reconcile carrier statements against your loads.' },
     { label: 'Assistants & Agency', icon: Users, onClick: () => goHref('/driver/assistant-control'), description: 'Delegate access to assistants or an agency.' },
     { label: 'Switch Workspace', icon: ArrowLeftRight, onClick: () => goHref('/start'), description: 'Choose a different workspace on this account.' },
@@ -173,12 +175,12 @@ export function BottomNav(props: BottomNavProps) {
   const recruiterActiveMoreItems: MoreItem[] = [
     { label: 'Dispatch', icon: Truck, onClick: () => goHref('/dispatch'), description: 'Assign loads and confirm deliveries.' },
     { label: 'Conversations', icon: MessageSquare, onClick: () => goHref('/conversations?workspace=recruiter') },
-    { label: 'HaulTracker Assistant', icon: Sparkles, onClick: openAssistant, description: 'Guided help (Free) or AI answers (Pro).' },
+    { label: 'Guided Help', icon: Sparkles, onClick: openAssistant, description: 'Step-by-step help. Free.' },
     { label: 'Recruiter Command Center', icon: Handshake, onClick: () => go('recruiter-access') },
     { label: 'Manage Opportunities', icon: ClipboardList, onClick: () => go('recruiter-access:manager') },
     { label: 'Applications', icon: Users, onClick: () => go('recruiter-access:applications') },
     { label: 'Reports', icon: BarChart3, onClick: () => go('recruiter-access:reports'), description: 'Activity & Pipeline reports (PDF + CSV).' },
-    { label: 'Contracts', icon: FileSignature, onClick: () => go('contracts'), description: 'Upload, AI review, track approvals.' },
+    { label: 'Contracts', icon: FileSignature, onClick: () => go('contracts'), description: 'Upload, check, track approvals.' },
     { label: 'Switch Workspace', icon: ArrowLeftRight, onClick: () => goHref('/start'), description: 'Choose a different workspace on this account.' },
     { label: 'Settings', icon: Settings, onClick: () => go('settings') },
     { label: 'Sign Out', icon: LogOut, onClick: () => { setMoreOpen(false); signOut(); } },

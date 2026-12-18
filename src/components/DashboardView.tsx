@@ -29,11 +29,8 @@ import { SmartLoadAdvisor } from '@/components/SmartLoadAdvisor';
 import { ContributionMarginCard } from '@/components/ContributionMarginCard';
 import { PersonalIntelligenceBlocks } from '@/components/PersonalIntelligenceBlocks';
 import { WeeklyPulseCard } from '@/components/WeeklyPulseCard';
-import { DollarSign, Route, Truck, TrendingUp, TrendingDown, AlertTriangle, MapPin, Plus, ClipboardCheck, FileText, Receipt, Fuel, ParkingCircle, Gauge } from 'lucide-react';
+import { DollarSign, Route, Truck, TrendingUp, TrendingDown, AlertTriangle, MapPin, Plus, ClipboardCheck, FileText, Receipt, Fuel, Gauge } from 'lucide-react';
 import { HomeTimeDashboardCard } from '@/components/HomeTimeDashboardCard';
-import { DriverIntelligenceCard } from '@/components/DriverIntelligenceCard';
-import { useTierUpDetector } from '@/hooks/useTierUpDetector';
-import { DriverLeaderboardCard } from '@/components/DriverLeaderboardCard';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -78,7 +75,7 @@ interface DashboardViewProps {
   /**
    * Phase DA-1 — true when a direct Driver Assistant is acting for a managed
    * driver. Suppresses widgets/controls bound to the SIGNED-IN user's own
-   * personal driver state (home time, leaderboard, personal intelligence,
+   * personal driver state (home time, personal intelligence,
    * tier-up, reminders, closeout, add/action controls).
    */
   isAssistantView?: boolean;
@@ -205,17 +202,6 @@ export function getCancelledFootnote(n: number): string | null {
   return `${n} cancelled load${n === 1 ? '' : 's'} excluded`;
 }
 
-
-/**
- * Phase DA-1 — `useTierUpDetector` reads/writes the SIGNED-IN user's own
- * gamification state. It must never run while an assistant is viewing a
- * managed driver's dashboard, so it lives in a self-only child component
- * that is simply not mounted in assistant mode (hooks stay unconditional).
- */
-export function SelfTierUpDetector() {
-  useTierUpDetector();
-  return null;
-}
 
 export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, onNavigate, smartAlerts, isPro = false, settingsOverride = null, showRecommendedOpportunity = false, isAssistantView = false, embeddedChat = null }: DashboardViewProps) {
   const { settings: ownSettings } = useUserSettings();
@@ -402,15 +388,75 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
 
   const scorecard = useDriverScorecard(loads, expenses, settings?.week_start_day);
 
+  // Money-first home (Batch 1): this week's net, money still pending, and
+  // short-pay flags are computed for the first screen, independent of the
+  // period selector below.
+  const weekRange = getSharedPresetRange('this_week', weekStartsOn);
+  const weekSummary = summarizeFinancialPeriod(
+    loads.filter(l => isDateInRange(getEffectiveDate(l), { from: weekRange.from, to: weekRange.to })),
+    expenses.filter(e => isDateInRange(e.expense_date, { from: weekRange.from, to: weekRange.to })),
+    fuelLogs.filter(f => isDateInRange(f.date, { from: weekRange.from, to: weekRange.to })),
+  );
+  const allCompleted = onlyFinanciallyCompleted(loads);
+  const pendingLoads = allCompleted.filter(l => l.actual_pay_received == null);
+  const pendingTotal = sumExpectedPay(pendingLoads);
+  const shortLoads = allCompleted.filter(l => l.actual_pay_received != null && Number(l.actual_pay_received) < sumExpectedPay([l]) - 0.005);
+  const shortTotal = shortLoads.reduce((sum, l) => sum + (sumExpectedPay([l]) - Number(l.actual_pay_received)), 0);
+
   return (
     <div className="space-y-5 animate-fade-in">
       <div className="space-y-1">
-        <h2 className="text-xl font-black font-heading">Your work, at a glance</h2>
-        <p className="text-sm text-muted-foreground">Start with a time period, then record loads and costs as they happen.</p>
+        <h2 className="text-xl font-black font-heading">Your money this week</h2>
+        <p className="text-sm text-muted-foreground">Week net first, then money still owed to you. Add each load as it happens.</p>
       </div>
 
       {/* Phase DA-1 — self-only tier-up detection (signed-in user's own state) */}
-      {showPersonalWidgets && <SelfTierUpDetector />}
+
+
+      {/* === MONEY FIRST: week net, pending, short flags, one primary action === */}
+      {!isLoading && (
+        <section className="space-y-3" aria-label="Your money this week" data-testid="money-first-home">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="premium-card p-4" data-testid="week-net">
+              <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Net this week</p>
+              <p className="text-3xl font-black font-mono mt-1">{formatCurrency(weekSummary.netProfit)}</p>
+              <p className="text-[11px] text-muted-foreground mt-1">Gross {formatCurrency(weekSummary.grossRevenue)} minus costs {formatCurrency(weekSummary.expensesTotal)}, from your records.</p>
+            </div>
+            <button type="button" data-testid="pending-payment-first"
+              className="premium-card p-4 text-left min-h-[44px] active:scale-[0.99] transition-transform"
+              onClick={showPersonalWidgets && onNavigate ? () => onNavigate('loads', { filter: 'missing_pay' }) : undefined}>
+              <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Pending payment</p>
+              <p className="text-3xl font-black font-mono mt-1">{formatCurrency(pendingTotal)}</p>
+              <p className="text-[11px] text-muted-foreground mt-1">{pendingLoads.length === 0 ? 'No completed load is waiting on pay.' : `${pendingLoads.length} completed load${pendingLoads.length === 1 ? '' : 's'} not paid yet. Tap to review.`}</p>
+            </button>
+            <button type="button" data-testid="short-pay-first"
+              className="premium-card p-4 text-left min-h-[44px] active:scale-[0.99] transition-transform"
+              onClick={showPersonalWidgets && onNavigate ? () => onNavigate('loads') : undefined}>
+              <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Paid short</p>
+              <p className={`text-3xl font-black font-mono mt-1 ${shortLoads.length > 0 ? 'text-destructive' : ''}`}>{shortLoads.length > 0 ? formatCurrency(shortTotal) : formatCurrency(0)}</p>
+              <p className="text-[11px] text-muted-foreground mt-1">{shortLoads.length === 0 ? 'No load paid less than agreed.' : `${shortLoads.length} load${shortLoads.length === 1 ? '' : 's'} paid less than agreed. Tap to check.`}</p>
+            </button>
+          </div>
+          {showPersonalWidgets && onNavigate && (
+            <div className="space-y-2">
+              <Button className="w-full h-14 gap-2 rounded-xl text-base font-black shadow-primary active:scale-[0.99] transition-all" onClick={() => onNavigate('add')}>
+                <Plus className="h-5 w-5" /> Add load
+              </Button>
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="outline" className="h-12 gap-2 rounded-xl font-bold active:scale-[0.99] transition-all" onClick={() => onNavigate('add_expense')}>
+                  <Receipt className="h-4 w-4" /> Add expense
+                </Button>
+                <Button variant="outline" className="h-12 gap-2 rounded-xl font-bold active:scale-[0.99] transition-all" onClick={() => onNavigate('add_fuel')}>
+                  <Fuel className="h-4 w-4" /> Add fuel
+                </Button>
+              </div>
+              {loads.length === 0 && (
+                <p className="text-xs text-muted-foreground text-center">No loads yet. Tap Add load and enter the pay and miles. Your week net, pending pay, and short-pay flags will show here.</p>
+              )}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Selected period — the date controls scope every total in this region */}
       <div className="space-y-2">
@@ -481,50 +527,6 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
             ) : null;
           })()}
         </>
-      )}
-
-      {/* === QUICK ACTIONS === */}
-      {!isLoading && showPersonalWidgets && onNavigate && (
-        <section className="space-y-2" aria-labelledby="dashboard-quick-actions">
-          <div>
-            <h2 id="dashboard-quick-actions" className="text-sm font-bold">Quick actions</h2>
-            <p className="text-[11px] text-muted-foreground">Record work and costs as they happen.</p>
-          </div>
-          <div className="grid grid-cols-4 gap-2">
-          <Button
-            variant="outline"
-            className="h-16 flex-col gap-1 rounded-xl border-primary/20 text-foreground [&_svg]:text-primary font-bold text-[11px] sm:text-xs active:scale-95 transition-all px-1"
-            onClick={() => onNavigate('add_expense')}
-          >
-            <Receipt className="h-4 w-4 shrink-0" />
-            Expense
-          </Button>
-          <Button
-            variant="outline"
-            className="h-16 flex-col gap-1 rounded-xl border-primary/20 text-foreground [&_svg]:text-primary font-bold text-[11px] sm:text-xs active:scale-95 transition-all px-1"
-            onClick={() => onNavigate('add')}
-          >
-            <Truck className="h-4 w-4 shrink-0" />
-            Load
-          </Button>
-          <Button
-            variant="outline"
-            className="h-16 flex-col gap-1 rounded-xl border-primary/20 text-foreground [&_svg]:text-primary font-bold text-[11px] sm:text-xs active:scale-95 transition-all px-1"
-            onClick={() => onNavigate('add_fuel')}
-          >
-            <Fuel className="h-4 w-4 shrink-0" />
-            Fuel
-          </Button>
-          <Button
-            variant="outline"
-            className="h-16 flex-col gap-1 rounded-xl border-primary/20 text-foreground [&_svg]:text-primary font-bold text-[11px] sm:text-xs active:scale-95 transition-all px-1"
-            onClick={() => onNavigate('parking')}
-          >
-            <ParkingCircle className="h-4 w-4 shrink-0" />
-            Parking
-          </Button>
-          </div>
-        </section>
       )}
 
       {/* === ALERTS === */}
@@ -796,19 +798,6 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
             {showPersonalWidgets && <ProTimeSavedCard isPro={isPro} weekStartsOn={weekStartsOn} />}
           </section>
 
-          {/* === ENGAGEMENT — activity rewards and community, below core operations === */}
-          {showPersonalWidgets && (
-            <section className="space-y-4" aria-label="Activity and community">
-              <DriverIntelligenceCard isPro={isPro} />
-              <DriverLeaderboardCard
-                limit={5}
-                onCustomize={onNavigate ? () => {
-                  try { sessionStorage.setItem('settings.focusSection', 'public-profile'); } catch {}
-                  onNavigate('settings');
-                } : undefined}
-              />
-            </section>
-          )}
 
 
 

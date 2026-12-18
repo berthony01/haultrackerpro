@@ -1,4 +1,4 @@
-import { Users, Crown, TrendingUp, BarChart3, CreditCard, RefreshCw, Sparkles, ParkingCircle, Shield, Trophy, Gift, Building2, Briefcase, Mail, Send, AlertTriangle, CheckCircle2, Gauge } from 'lucide-react';
+import { Users, Crown, TrendingUp, BarChart3, CreditCard, RefreshCw, Sparkles, Shield, Trophy, Gift, Building2, Briefcase, Mail, Send, AlertTriangle, CheckCircle2, Gauge } from 'lucide-react';
 import { AdminMetricCard } from './AdminMetricCard';
 import { AdminQuickActions } from './AdminQuickActions';
 import { AdminSystemHealth } from './AdminSystemHealth';
@@ -117,8 +117,6 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
     overview.loads_7d,
     overview.expenses_7d,
     overview.fuel_logs_7d,
-    overview.parking_reports_7d,
-    overview.parking_verifications_7d,
     overview.lead_magnet_signups_7d,
     overview.parse_usage_7d,
   ];
@@ -222,10 +220,8 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
                 { label: 'Loads', value: overview.loads_7d },
                 { label: 'Expenses', value: overview.expenses_7d },
                 { label: 'Fuel', value: overview.fuel_logs_7d },
-                { label: 'Park Rep', value: overview.parking_reports_7d },
-                { label: 'Park Ver', value: overview.parking_verifications_7d },
                 { label: 'Leads', value: overview.lead_magnet_signups_7d },
-                { label: 'AI/Parse', value: overview.parse_usage_7d },
+                { label: 'Parsing', value: overview.parse_usage_7d },
               ].map((b) => {
                 const h = Math.max(4, Math.round((b.value / max) * 100));
                 return (
@@ -262,12 +258,9 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
       {/* Lower context cards */}
       <section className="grid gap-3 md:grid-cols-3">
         <div className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-4">
-          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">Community / Parking</p>
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">Driver Activity</p>
           <div className="space-y-2">
             {[
-              { l: 'Locations', v: overview.parking_locations_total, i: ParkingCircle },
-              { l: 'Reports (7d)', v: overview.parking_reports_7d, i: ParkingCircle },
-              { l: 'Verifications (7d)', v: overview.parking_verifications_7d, i: Shield },
               { l: 'Active Drivers', v: overview.driver_points_active_users, i: Trophy },
             ].map((r) => (
               <div key={r.l} className="flex items-center justify-between rounded-lg bg-white/[0.02] px-2.5 py-1.5">
@@ -295,12 +288,12 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
         </div>
 
         <div className="rounded-2xl border border-white/[0.06] bg-[#0D111A] p-4">
-          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">AI / Automation (7d)</p>
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">Smart Tools (7d)</p>
           <div className="space-y-2">
             {[
               { l: 'Parse usage', v: overview.parse_usage_7d, s: 'Paste · Voice · Scan' },
               { l: 'Auto-categorized', v: overview.expense_automation_7d, s: 'expenses' },
-              { l: 'AI insights', v: overview.ai_insights_7d, s: 'generated' },
+              { l: 'Saved insights', v: overview.ai_insights_7d, s: 'stored records' },
             ].map((r) => (
               <div key={r.l} className="flex items-center justify-between rounded-lg bg-white/[0.02] px-2.5 py-1.5">
                 <span className="flex items-center gap-2 text-xs text-white/70"><Sparkles className="h-3.5 w-3.5 text-primary/70" />{r.l}</span>

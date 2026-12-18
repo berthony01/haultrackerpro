@@ -48,7 +48,7 @@ interface Props {
 const TABS: { id: RecruiterContractsFilter; label: string }[] = [
   { id: 'awaiting_upload', label: 'Awaiting Upload' },
   { id: 'uploaded', label: 'Uploaded' },
-  { id: 'ai_reviewed', label: 'AI Reviewed' },
+  { id: 'ai_reviewed', label: 'Checked' },
   { id: 'needs_driver_review', label: 'Needs Driver Review' },
   { id: 'approved', label: 'Approved' },
   { id: 'changes_requested', label: 'Changes Requested' },
@@ -189,7 +189,7 @@ export function RecruiterStaffContractsView({
             <p className="text-sm text-muted-foreground break-words">
               {companyName ? `${companyName} · ` : ''}
               {canManage
-                ? 'Attach contracts, run AI risk review, and track driver approval before hire.'
+                ? 'Attach contracts, run rule-based risk checks, and track driver approval before hire.'
                 : 'View contract status and driver approval progress for this workspace.'}
             </p>
           </div>
@@ -307,7 +307,7 @@ export function RecruiterStaffContractsView({
 
                 {!canManage && (
                   <p className="text-[11px] text-muted-foreground">
-                    View only — contract uploads and AI review are not enabled for your access.
+                    View only — contract uploads and contract checks are not enabled for your access.
                   </p>
                 )}
               </Card>

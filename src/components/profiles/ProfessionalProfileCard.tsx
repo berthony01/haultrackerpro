@@ -24,7 +24,7 @@ export function MyProfessionalProfileCard({
   const contextLine =
     context === 'agency'
       ? 'This is your personal professional identity — separate from the agency business profile, and separate from your sign-in account.'
-      : 'This is your personal professional identity — separate from your sign-in account and from any driver Leaderboard Identity.';
+      : 'This is your personal professional identity — separate from your sign-in account.';
 
   return (
     <Card data-testid="my-professional-profile-card">

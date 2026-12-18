@@ -16,7 +16,7 @@
  *    the owner".
  *  - featureList's Driver Assistants feature is not `pro: true`.
  *  - Contract copy covers both universal driver protections and separate
- *    Growth/Fleet recruiter management + AI-assisted review.
+ *    Growth/Fleet recruiter management + rule-based review.
  */
 import { describe, it, expect } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
@@ -301,7 +301,7 @@ describe('Phase 1J-D2A — Driver Assistants feature is not pro-only', () => {
 
 // -------------------------------------------------------------------------
 // 7. Contract copy — universal driver protections AND separate Growth/Fleet
-//    recruiter management + AI-assisted review must both be described.
+//    recruiter management + rule-based review must both be described.
 // -------------------------------------------------------------------------
 
 describe('Phase 1J-D2A — contract copy separates universal driver protections from Growth/Fleet recruiter tools', () => {
@@ -323,15 +323,15 @@ describe('Phase 1J-D2A — contract copy separates universal driver protections 
     ).toBe(true);
   });
 
-  it('at least one recruiter surface documents Growth/Fleet contract-management + AI-assisted risk review', () => {
+  it('at least one recruiter surface documents Growth/Fleet contract-management + rule-based risk checks', () => {
     const combined = contractSurfaces.map(readSource).join('\n');
     const growthFleet =
       /contract-management/i.test(combined) &&
-      /AI-assisted (contract )?risk review/i.test(combined) &&
+      /rule-based (contract )?risk checks/i.test(combined) &&
       /(Growth\s*(&|and)\s*Fleet|Growth\b|Fleet\b)/i.test(combined);
     expect(
       growthFleet,
-      'Copy must describe Growth/Fleet recruiter contract-management and AI-assisted risk review as separate premium recruiter tools.',
+      'Copy must describe Growth/Fleet recruiter contract-management and rule-based risk checks as separate premium recruiter tools.',
     ).toBe(true);
   });
 });

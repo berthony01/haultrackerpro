@@ -21,7 +21,6 @@ import {
 } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import { useSubscription } from '@/hooks/useSubscription';
 import { toast } from 'sonner';
 
 interface AddParkingModalProps {
@@ -33,8 +32,6 @@ type LocType = 'truck_stop' | 'rest_area' | 'warehouse' | 'street' | 'private';
 
 export function AddParkingModal({ open, onOpenChange }: AddParkingModalProps) {
   const { user } = useAuth();
-  const { isPro } = useSubscription();
-  const hasAccess = isPro;
   const qc = useQueryClient();
   const [submitting, setSubmitting] = useState(false);
   const [name, setName] = useState('');
@@ -53,10 +50,6 @@ export function AddParkingModal({ open, onOpenChange }: AddParkingModalProps) {
 
   const handleSubmit = async () => {
     if (!user) return;
-    if (!hasAccess) {
-      toast.error('Adding parking spots is a Pro feature');
-      return;
-    }
     const trimmedName = name.trim();
     if (trimmedName.length < 3) {
       toast.error('Name must be at least 3 characters');
@@ -100,8 +93,8 @@ export function AddParkingModal({ open, onOpenChange }: AddParkingModalProps) {
       }
       return;
     }
-    toast.success('Parking spot added — thanks for helping the network');
-    qc.invalidateQueries({ queryKey: ['parking-locations'] });
+    toast.success('Spot saved. Only you see it.');
+    qc.invalidateQueries({ queryKey: ['my-parking-spots'] });
     reset();
     onOpenChange(false);
   };
@@ -124,8 +117,8 @@ export function AddParkingModal({ open, onOpenChange }: AddParkingModalProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Add a parking spot</DialogTitle>
-          <DialogDescription>Help drivers find safe places to park.</DialogDescription>
+          <DialogTitle>Save a parking spot</DialogTitle>
+          <DialogDescription>Save a spot you trust. Only you see it.</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
           <div>
@@ -178,7 +171,7 @@ export function AddParkingModal({ open, onOpenChange }: AddParkingModalProps) {
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
           <Button onClick={handleSubmit} disabled={submitting}>
-            {submitting ? 'Adding…' : 'Add spot'}
+            {submitting ? 'Saving…' : 'Save spot'}
           </Button>
         </DialogFooter>
       </DialogContent>

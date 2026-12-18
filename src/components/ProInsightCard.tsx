@@ -63,12 +63,11 @@ export function ProInsightCard({ loads, expenses, isPro, onNavigate }: ProInsigh
     const expRatio = totalRev > 0 ? (totalExp / totalRev) * 100 : 0;
 
     // Compute estimated scorecard score (simplified version)
-    const rpmScore = Math.min(25, Math.round((rpm / 3) * 25));
-    const dhScore = Math.max(0, Math.min(20, Math.round((1 - dhPct / 40) * 20)));
-    const expScore = totalRev > 0 ? Math.max(0, Math.min(20, Math.round((1 - expRatio / 100) * 20))) : 10;
-    const streakScore = Math.min(15, Math.round((Math.min(loads.length, 10) / 10) * 15));
+    const rpmScore = Math.min(30, Math.round((rpm / 3) * 30));
+    const dhScore = Math.max(0, Math.min(25, Math.round((1 - dhPct / 40) * 25)));
+    const expScore = totalRev > 0 ? Math.max(0, Math.min(25, Math.round((1 - expRatio / 100) * 25))) : 12;
     const trendScore = 10; // Neutral estimate
-    const totalScore = rpmScore + dhScore + expScore + streakScore + trendScore;
+    const totalScore = rpmScore + dhScore + expScore + trendScore;
 
     // Pick the most impactful insight to show based on user's data
     const insights: InsightData[] = [];
@@ -123,8 +122,8 @@ export function ProInsightCard({ loads, expenses, isPro, onNavigate }: ProInsigh
         title: `You've logged ${expenses.length} expenses by hand`,
         metric: `${expenses.length}`,
         metricLabel: 'expenses typed manually',
-        description: 'Pro lets you speak expenses out loud — "$85 fuel at Pilot" — and AI logs it instantly. No more typing at truck stops.',
-        cta: 'Try AI Voice Logging',
+        description: 'Pro lets you speak expenses out loud — "$85 fuel at Pilot" — and it is logged for your review. No more typing at truck stops.',
+        cta: 'Try voice expense logging',
         ctaPage: 'scorecard',
       });
     }

@@ -12,7 +12,7 @@ const faqs = [
   },
   {
     q: 'Can I paste an existing job post instead of typing the form?',
-    a: 'Yes. Paste an existing job post, recruiter pitch, or rate sheet into the opportunity paste tool and AI extracts the structured fields into the form. You review and edit every extracted field before submitting. The extractor itself does not save anything — nothing is saved as an opportunity until you submit the form.',
+    a: 'Yes. Paste an existing job post, recruiter pitch, or rate sheet into the opportunity paste tool and built-in tools extract the structured fields into the form. You review and edit every extracted field before submitting. The extractor itself does not save anything — nothing is saved as an opportunity until you submit the form.',
   },
   {
     q: 'How does Verified Recruiter badge review work?',
@@ -29,7 +29,7 @@ const faqs = [
   },
   {
     q: 'What plans are available and what do they include?',
-    a: 'Recruiter Standard is free for complete, active recruiter workspaces and includes 1 active opportunity at a time with unlimited drafts. Starter ($19/mo) allows up to 5 active opportunities and adds applicant status history, a basic referral tracking view, and carrier settlement issuance. Growth ($49/mo) allows up to 15 active opportunities and adds priority-placement eligibility, featured-listing eligibility, recruiter reports (PDF + CSV), the recruiter contract-management dashboard, AI-assisted contract risk review, full referral progress tracking, pipeline analytics, and opportunity performance insights. Fleet ($149/mo) allows up to 25 active opportunities for existing or included Fleet access and adds top-placement eligibility and priority support — new standalone Fleet checkout is unavailable, and team seats, bulk opportunity tools, custom recruiter profile, and a company-level hiring dashboard are coming soon. Drafts are unlimited on every plan. You can change or cancel plans from Recruiter Settings → Billing; the Stripe portal is the source of truth for your account-specific billing status and the effective date of any change you make there.',
+    a: 'Recruiter Standard is free for complete, active recruiter workspaces and includes 1 active opportunity at a time with unlimited drafts. Starter ($19/mo) allows up to 5 active opportunities and adds applicant status history, a basic referral tracking view, and carrier settlement issuance. Growth ($49/mo) allows up to 15 active opportunities and adds priority-placement eligibility, featured-listing eligibility, recruiter reports (PDF + CSV), the recruiter contract-management dashboard, rule-based contract risk checks, full referral progress tracking, pipeline analytics, and opportunity performance insights. Fleet ($149/mo) allows up to 25 active opportunities for existing or included Fleet access and adds top-placement eligibility and priority support — new standalone Fleet checkout is unavailable, and team seats, bulk opportunity tools, custom recruiter profile, and a company-level hiring dashboard are coming soon. Drafts are unlimited on every plan. You can change or cancel plans from Recruiter Settings → Billing; the Stripe portal is the source of truth for your account-specific billing status and the effective date of any change you make there.',
   },
   {
     q: 'How are payments processed and is my card data safe?',
@@ -57,7 +57,7 @@ const faqs = [
   },
   {
     q: 'Can I message drivers in-app?',
-    a: 'Yes. Use your authorized Conversations inbox for in-app conversations with drivers in your workspace. The Telegram Mini App also provides a permitted recruiter inbox. Driver contact details remain permissioned and are not automatically revealed just because a conversation is available. AI Assistant chat is separate from conversations with real drivers.',
+    a: 'Yes. Use your authorized Conversations inbox for in-app conversations with drivers in your workspace. The Telegram Mini App also provides a permitted recruiter inbox. Driver contact details remain permissioned and are not automatically revealed just because a conversation is available. Guided Help is separate from conversations with real drivers.',
   },
   {
     q: 'Can drivers refer other drivers to my opportunities?',
@@ -73,7 +73,7 @@ const faqs = [
   },
   {
     q: 'How do contract workflow tools work?',
-    a: "Universal driver contract workflow protections — viewing the contract sent by a recruiter, approving, requesting changes, rejecting, recording an optional in-app signature, and the hired-state protection that prevents recruiters from marking a driver hired until the driver approves the current contract — are available on every driver plan and do not depend on a paid recruiter plan. Growth and Fleet recruiter plans add the recruiter contract-management dashboard, contract upload/management interface, and AI-assisted contract risk review that surfaces plain-English risk flags. These tools are designed to make the workflow clearer — they are not legal advice.",
+    a: "Universal driver contract workflow protections — viewing the contract sent by a recruiter, approving, requesting changes, rejecting, recording an optional in-app signature, and the hired-state protection that prevents recruiters from marking a driver hired until the driver approves the current contract — are available on every driver plan and do not depend on a paid recruiter plan. Growth and Fleet recruiter plans add the recruiter contract-management dashboard, contract upload/management interface, and rule-based contract risk checks that surfaces plain-English risk flags. These tools are designed to make the workflow clearer — they are not legal advice.",
   },
   {
     q: 'Is the in-app signature legally binding?',

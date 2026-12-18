@@ -33,7 +33,7 @@ const openBubble = (path?: string) => { const r = mount(path); fireEvent.click(s
 const choose = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 afterEach(cleanup);
 
-describe('HaulTracker Assistant launcher', () => {
+describe('Guided Help launcher', () => {
   it('route gate: app areas only, never public, auth, full AI page or Find Work', () => {
     for (const p of ['/dashboard', '/conversations', '/assistant', '/agency', '/recruiter', '/recruiter/applications', '/driver/work-items']) expect(isAssistantRoute(p)).toBe(true);
     for (const p of ['/', '/auth', '/pricing', '/privacy', '/ai-assistant', '/find-work', '/recruiter/faq', '/agency/invite/x', '/agency/request/a']) expect(isAssistantRoute(p)).toBe(false);
@@ -105,9 +105,9 @@ describe('HaulTracker Assistant launcher', () => {
     mount(); fireEvent.click(screen.getByTestId('assistant-launcher'));
     fireEvent.click(screen.getByRole('tab', { name: AI_LABEL }));
     expect(st.ai.ensureLoaded).toHaveBeenCalled();
-    expect(screen.getByTestId('assistant-ai-disabled').textContent).toContain('Guided help remains available');
+    expect(screen.getByTestId('assistant-ai-disabled').textContent).toContain('Guided Help remains available');
     expect(screen.queryByRole('button', { name: 'Send' })).toBeNull();
-    expect(screen.queryByRole('textbox', { name: /Message the AI assistant/ })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: /Message optional AI/ })).toBeNull();
     expect(screen.getByRole('link', { name: 'Privacy Policy' }).getAttribute('href')).toBe('/privacy');
     expect(screen.getByRole('link', { name: /Open full workspace/ }).getAttribute('href')).toBe('/ai-assistant');
     expect(st.ai.send).not.toHaveBeenCalled();
@@ -176,22 +176,22 @@ describe('HaulTracker Assistant launcher', () => {
     fireEvent.keyDown(a, { key: 'Home' }); expect(g.getAttribute('aria-selected')).toBe('true');
     fireEvent.keyDown(g, { key: 'ArrowLeft' }); expect(a.getAttribute('aria-selected')).toBe('true');
   });
-  it('Pro disabled state offers Switch to Free help which switches mode', () => {
+  it('Pro disabled state offers Switch to Guided Help which switches mode', () => {
     openBubble(); fireEvent.click(screen.getByRole('tab', { name: AI_LABEL }));
-    choose('Switch to Free help');
+    choose('Switch to Guided Help');
     expect(screen.getByRole('tab', { name: GUIDED_LABEL }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByTestId('assistant-guided')).toBeTruthy();
   });
   it('expand keeps mode and draft; footer readable; Escape still closes', () => {
     st.ai = aiStub(true); openBubble(); fireEvent.click(screen.getByRole('tab', { name: AI_LABEL }));
     const d = screen.getByRole('dialog'); expect(d.getAttribute('data-expanded')).toBe('false');
-    choose('Expand assistant');
+    choose('Expand Guided Help');
     expect(d.getAttribute('data-expanded')).toBe('true'); expect(d.className).toContain('max-h-[100dvh]');
     expect(screen.getByRole('tab', { name: AI_LABEL }).getAttribute('aria-selected')).toBe('true');
-    expect((screen.getByRole('textbox', { name: /Message the AI assistant/ }) as HTMLTextAreaElement).value).toBe('hello');
+    expect((screen.getByRole('textbox', { name: /Message optional AI/ }) as HTMLTextAreaElement).value).toBe('hello');
     expect(screen.getByTestId('assistant-footer').className).toContain('text-[13px]');
     expect(screen.getByTestId('assistant-ai-disclosure').className).toContain('text-xs');
-    choose('Shrink assistant'); expect(d.getAttribute('data-expanded')).toBe('false');
+    choose('Shrink Guided Help'); expect(d.getAttribute('data-expanded')).toBe('false');
     fireEvent.keyDown(d, { key: 'Escape' }); expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByTestId('assistant-launcher')).toBeTruthy();
   });

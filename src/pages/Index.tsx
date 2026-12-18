@@ -541,20 +541,6 @@ const Index = () => {
         if (stops && stops.length > 0 && result?.id) {
           loadStopsHook.saveStopsForLoad.mutate({ loadId: result.id, stops });
         }
-        // Award +5 load points (Pro only) via event-bound RPC. Fire-and-forget.
-        if (user && isPro && result?.id) {
-          try {
-            supabase
-              .rpc('award_load_points', { _load_id: result.id })
-              .then(({ error }) => {
-                if (error) console.warn('award_load_points failed', error);
-                queryClient.invalidateQueries({ queryKey: ['driver-points'] });
-                queryClient.invalidateQueries({ queryKey: ['driver-leaderboard'] });
-              });
-          } catch (e) {
-            console.warn('award_load_points threw', e);
-          }
-        }
         if (prevLoadCount === 0) {
           // First-load success — value proof, not a sales pitch.
           if (suppressOnboardingForAddDeepLink) {

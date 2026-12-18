@@ -24,11 +24,11 @@ export default function RecruiterToolsGuide() {
         },
         {
           heading: 'Premium visibility and analytics',
-          body: 'Paid plans add premium visibility, referral analytics, and reports on top of standard posting. Growth adds recruiter reports, contract-management, and AI-assisted contract review. Fleet adds top-placement eligibility and priority support; team seats, bulk tools, custom recruiter profile, and a company-level hiring dashboard are coming soon.',
+          body: 'Paid plans add premium visibility, referral analytics, and reports on top of standard posting. Growth adds recruiter reports, contract-management, and rule-based contract checks. Fleet adds top-placement eligibility and priority support; team seats, bulk tools, custom recruiter profile, and a company-level hiring dashboard are coming soon.',
         },
         {
           heading: 'Contract workflow tools',
-          body: 'Universal driver contract review, decision, and hired-state workflow protection are available to all drivers. Growth and Fleet add the recruiter contract-management dashboard, contract upload/management interface, and AI-assisted risk review. Not legal advice.',
+          body: 'Universal driver contract review, decision, and hired-state workflow protection are available to all drivers. Growth and Fleet add the recruiter contract-management dashboard, contract upload/management interface, and rule-based risk checks. Not legal advice.',
         },
         {
           heading: 'How HaulTrackerPro helps',

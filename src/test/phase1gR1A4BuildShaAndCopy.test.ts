@@ -85,7 +85,7 @@ describe("Phase 1G-R1A4 · resolveBuildSha precedence", () => {
   });
 
   it("returns 'unknown' only when every source is unavailable", () => {
-    expect(resolveBuildSha({}, noGit)).toBe("unknown");
+    expect(resolveBuildSha({}, noGit, () => null)).toBe("unknown");
   });
 
   it("lowercases uppercase valid SHAs", () => {
@@ -109,7 +109,7 @@ describe("Phase 1G-R1A4 · resolveBuildSha precedence", () => {
   });
 
   it("ignores an invalid git result and returns 'unknown'", () => {
-    expect(resolveBuildSha({}, () => "not-a-sha")).toBe("unknown");
+    expect(resolveBuildSha({}, () => "not-a-sha", () => null)).toBe("unknown");
   });
 
   it("regex accepts 40-char hex only", () => {

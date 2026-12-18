@@ -14,10 +14,10 @@ import { guidedAnswer } from '@/lib/guidedAssistant';
 
 const DriverWorkConversation = lazy(() => import('@/components/home/DriverWorkConversation'));
 
-export const ASSISTANT_NAME = 'HaulTracker Assistant';
-export const GUIDED_LABEL = 'Guided help · Free';
-export const AI_LABEL = 'AI answers · Pro';
-export const AI_DISABLED_COPY = 'AI answers are being prepared and are not available yet. Guided help remains available.';
+export const ASSISTANT_NAME = 'Guided Help';
+export const GUIDED_LABEL = 'Guided Help · Free';
+export const AI_LABEL = 'Optional AI · Pro';
+export const AI_DISABLED_COPY = 'Optional AI is off and not available yet. Guided Help remains available and free.';
 const MODES: Mode[] = ['guided', 'ai'];
 const TAB_ID = (m: Mode) => `ht-assistant-tab-${m}`;
 const PANEL_ID = 'ht-assistant-tabpanel';
@@ -146,15 +146,15 @@ function LauncherBody({ pathname, navKey, isAgency, hidden }: { pathname: string
           <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2">
             <MessageCircle className="h-5 w-5 shrink-0 text-accent" aria-hidden />
             <DialogPrimitive.Title className="min-w-0 flex-1 truncate text-base font-semibold">{ASSISTANT_NAME}</DialogPrimitive.Title>
-            <Button variant="ghost" size="icon" className="h-11 w-11 text-foreground" aria-label={expanded ? 'Shrink assistant' : 'Expand assistant'} aria-pressed={expanded} onClick={() => setExpanded((v) => !v)}>
+            <Button variant="ghost" size="icon" className="h-11 w-11 text-foreground" aria-label={expanded ? 'Shrink Guided Help' : 'Expand Guided Help'} aria-pressed={expanded} onClick={() => setExpanded((v) => !v)}>
               {expanded ? <Minimize2 className="h-4 w-4" aria-hidden /> : <Maximize2 className="h-4 w-4" aria-hidden />}
             </Button>
             <DialogPrimitive.Close asChild>
-              <Button variant="ghost" size="icon" className="h-11 w-11 text-foreground" aria-label="Close assistant"><X className="h-4 w-4" /></Button>
+              <Button variant="ghost" size="icon" className="h-11 w-11 text-foreground" aria-label="Close Guided Help"><X className="h-4 w-4" /></Button>
             </DialogPrimitive.Close>
           </div>
-          <DialogPrimitive.Description className="sr-only">Guided help and AI answers for your workspace.</DialogPrimitive.Description>
-          <div role="tablist" aria-label="Assistant mode" aria-orientation="horizontal" onKeyDown={onTabKey} className="flex shrink-0 gap-2 border-b border-border p-2">
+          <DialogPrimitive.Description className="sr-only">Guided Help for your workspace, with optional AI when enabled.</DialogPrimitive.Description>
+          <div role="tablist" aria-label="Help mode" aria-orientation="horizontal" onKeyDown={onTabKey} className="flex shrink-0 gap-2 border-b border-border p-2">
             {MODES.map((m) => (
               <button
                 key={m} ref={(el) => { tabRefs.current[m] = el; }} type="button" role="tab" id={TAB_ID(m)} aria-controls={PANEL_ID}
@@ -187,7 +187,7 @@ function GuidedPanel({ audience, path, setPath }: { audience: GuideAudience; pat
   const [answer, setAnswer] = useState<ReturnType<typeof guidedAnswer> | null>(null);
   return (
     <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4" data-testid="assistant-guided" data-audience={audience}>
-      <p className="text-[13px] text-secondary-foreground">Step-by-step guidance and links. Not AI-generated.</p>
+      <p className="text-[13px] text-secondary-foreground">Step-by-step guidance and links. Built-in rules, not AI-generated.</p>
       <div className="space-y-2">
         <label className="sr-only" htmlFor="guided-question">Ask guided help</label>
         <div className="flex gap-2">
@@ -282,7 +282,7 @@ function AiPanel({ onUseGuided }: { onUseGuided: () => void }) {
         {s.availability === 'idle' || s.availability === 'loading' ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading…</p>
         ) : s.availability === 'ready' && s.contexts.length === 0 ? (
-          <p className="text-sm text-muted-foreground">AI answers are included with Driver Pro, paid Recruiter and paid Agency plans, within the access you already have. Guided help stays free.</p>
+          <p className="text-sm text-muted-foreground">Optional AI is a capped paid extra on Driver Pro, paid Recruiter and paid Agency plans, and only runs when enabled. Guided Help stays free.</p>
         ) : (
           <>
             {s.messagesCursor && <Button variant="ghost" size="sm" onClick={() => a.loadOlderMessages()} disabled={s.messagesLoading}>Load older messages</Button>}
@@ -302,13 +302,13 @@ function AiPanel({ onUseGuided }: { onUseGuided: () => void }) {
             <Info className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden />
             <div className="min-w-0 space-y-2">
               <p className="text-sm font-medium text-foreground">{AI_DISABLED_COPY}</p>
-              <Button type="button" size="sm" variant="outline" className="min-h-[44px] border-border text-foreground" onClick={onUseGuided}>Switch to Free help</Button>
+              <Button type="button" size="sm" variant="outline" className="min-h-[44px] border-border text-foreground" onClick={onUseGuided}>Switch to Guided Help</Button>
             </div>
           </div>
         ) : (
         <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (canSend) { nearBottom.current = true; void a.send(); } }}>
           <Textarea
-            aria-label="Message the AI assistant" rows={2} className="min-h-[44px] flex-1 resize-none"
+            aria-label="Message optional AI" rows={2} className="min-h-[44px] flex-1 resize-none"
             value={s.draft} maxLength={s.maxChars} onChange={(e) => a.setDraft(e.target.value)}
             disabled={s.availability !== 'ready' || !ctx || !s.generationEnabled}
           />

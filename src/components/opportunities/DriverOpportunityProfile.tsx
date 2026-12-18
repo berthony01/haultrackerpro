@@ -386,10 +386,10 @@ export function DriverOpportunityProfile({ onBack, onSaveSuccess }: Props) {
           Opportunity Preferences
         </h1>
         <p className="text-sm text-muted-foreground">
-          This is your recruiter-facing / job-matching information used to match you with opportunities. It is separate from your account settings and from your Leaderboard Identity.
+          This is your recruiter-facing / job-matching information used to match you with opportunities. It is separate from your account settings.
         </p>
         <p className="text-xs text-muted-foreground/80 mt-2">
-          Your HaulTrackerPro sign-in and Leaderboard Identity stay the same. These preferences only improve opportunity matches and show approved recruiters what you choose to share.
+          Your HaulTrackerPro sign-in stays the same. These preferences only improve opportunity matches and show approved recruiters what you choose to share.
         </p>
       </Card>
 
@@ -419,7 +419,7 @@ export function DriverOpportunityProfile({ onBack, onSaveSuccess }: Props) {
 
       <Section icon={User} title="Recruiter Contact Information">
         <p className="text-xs text-muted-foreground -mt-1">
-          These are the contact details used for opportunity applications and recruiter sharing according to your privacy choices below. Changing them does not change your sign-in email or your Leaderboard Identity.
+          These are the contact details used for opportunity applications and recruiter sharing according to your privacy choices below. Changing them does not change your sign-in email.
         </p>
         <Grid>
           <Field label="Name shown to recruiters">

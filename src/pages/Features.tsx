@@ -28,7 +28,7 @@ export default function Features() {
 
   return (
     <div className="min-h-screen" style={{ background: 'hsl(220, 20%, 8%)' }}>
-      <SEOHead title="Features — Truck Driver Profit, Expense, RPM & Back-Office Agency Tools | HaulTrackerPro" description="Track loads, fuel, expenses, real RPM, profit, contracts, parking, referrals, and settlement statements — plus driver assistants and a back-office agency workflow for managing approved driver clients with permission-based access." path="/features" jsonLd={buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Features', path: '/features' }])} />
+      <SEOHead title="Features — Truck Driver Profit, Expense, RPM & Back-Office Agency Tools | HaulTrackerPro" description="Track loads, fuel, expenses, real RPM, profit, contracts, referrals, and settlement statements — plus driver assistants and a back-office agency workflow for managing approved driver clients with permission-based access." path="/features" jsonLd={buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Features', path: '/features' }])} />
       <MarketingHeader />
 
 
@@ -66,7 +66,7 @@ export default function Features() {
             )}
             {cat.category === 'Contract Protection' && (
               <p className="text-xs mb-5 max-w-3xl" style={{ color: 'hsl(220, 10%, 50%)' }}>
-                Review recruiter-sent contracts before you approve an opportunity, sign, or get marked hired. AI contract review is informational only and does not replace reading the full agreement or speaking with a qualified attorney.
+                Review recruiter-sent contracts before you approve an opportunity, sign, or get marked hired. Contract checks are rule-based and informational only and does not replace reading the full agreement or speaking with a qualified attorney.
               </p>
             )}
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
@@ -131,7 +131,7 @@ export default function Features() {
             Want a deeper breakdown?
           </h2>
           <p className="text-sm mb-4 max-w-2xl" style={{ color: 'hsl(220, 10%, 55%)' }}>
-            Explore trucking resources on profit tracking, real RPM, load profit calculators, 1099 expenses, contract clarity, parking, referrals, and recruiter tools.
+            Explore trucking resources on profit tracking, real RPM, load profit calculators, 1099 expenses, contract clarity, referrals, and recruiter tools.
           </p>
           <div className="flex flex-col sm:flex-row gap-3">
             <Button onClick={() => navigate('/resources')} className="rounded-xl font-bold gap-2" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)' }}>

@@ -134,42 +134,20 @@ beforeEach(() => {
 // ---------------------------------------------------------------------------
 // Leaderboard Identity — PublicProfileSection
 // ---------------------------------------------------------------------------
-describe('Phase 1N-C · Leaderboard Identity clarity', () => {
-  it('renders the Leaderboard Identity heading and drops "Public Profile"', () => {
-    renderLeaderboard();
-    // Heading paragraph (case-sensitive, exact) — button label uses
-    // lowercase "leaderboard identity" so a case-insensitive match would
-    // legitimately find both nodes.
-    expect(screen.getByText('Leaderboard Identity')).toBeInTheDocument();
-    expect(screen.queryByText('Public Profile')).toBeNull();
+describe('Fix Batch 1 · no leaderboard identity', () => {
+  it('PublicProfileSection renders nothing', () => {
+    const { container } = renderLeaderboard();
+    expect(container.textContent).toBe('');
+    expect(screen.queryByText(/Leaderboard Identity/i)).toBeNull();
   });
 
-  it('explains leaderboard-only purpose and anonymous default', () => {
-    renderLeaderboard();
-    const copy = screen.getByText(
-      (_, el) =>
-        el?.tagName === 'P' &&
-        /weekly leaderboard/i.test(el.textContent ?? '') &&
-        /not your recruiter or job profile/i.test(el.textContent ?? '') &&
-        /Driver\s*#XXXX/i.test(el.textContent ?? ''),
-    );
-    expect(copy).toBeInTheDocument();
-  });
-
-  it('uses the "Save leaderboard identity" button label', () => {
-    renderLeaderboard();
-    expect(
-      screen.getByRole('button', { name: /Save leaderboard identity/i }),
-    ).toBeInTheDocument();
-  });
-
-  it('success toast wording is "Leaderboard identity updated" (source contract)', () => {
+  it('profile toast no longer mentions a leaderboard (source contract)', () => {
     const src = fs.readFileSync(
       path.resolve(__dirname, '../hooks/useDriverProfile.ts'),
       'utf8',
     );
-    expect(src).toContain("'Leaderboard identity updated'");
-    expect(src).not.toContain("'Public profile updated'");
+    expect(src).toContain("'Profile updated'");
+    expect(src).not.toMatch(/leaderboard/i);
   });
 });
 
@@ -177,7 +155,7 @@ describe('Phase 1N-C · Leaderboard Identity clarity', () => {
 // Opportunity Preferences — recruiter-facing framing and contact section
 // ---------------------------------------------------------------------------
 describe('Phase 1N-C · Opportunity Preferences recruiter framing', () => {
-  it('identifies itself as recruiter-facing and distinct from account/leaderboard', () => {
+  it('identifies itself as recruiter-facing and distinct from account settings', () => {
     renderOpp();
     expect(screen.getByRole('heading', { name: /Opportunity Preferences/i })).toBeInTheDocument();
     const copy = screen.getByText((_, el) => {
@@ -185,7 +163,7 @@ describe('Phase 1N-C · Opportunity Preferences recruiter framing', () => {
       const t = el.textContent ?? '';
       return /recruiter-facing/i.test(t) &&
         /separate/i.test(t) &&
-        /Leaderboard Identity/i.test(t);
+        /account settings/i.test(t);
     });
     expect(copy).toBeInTheDocument();
   });

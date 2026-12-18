@@ -172,7 +172,7 @@ export function ExpenseForm({ onSubmit, onCancel, loading, loads = [], initialDa
 
   const handleAIButton = (type: 'voice' | 'receipt') => {
     if (!isPro) {
-      setUpgradeFeature(type === 'voice' ? 'AI Voice Logging' : 'AI Receipt Scanning');
+      setUpgradeFeature(type === 'voice' ? 'Voice expense logging' : 'Receipt scanning');
       setShowUpgrade(true);
       return;
     }

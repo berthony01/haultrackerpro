@@ -23,7 +23,7 @@ export const SEO_PUBLIC_ROUTES: readonly SeoPublicRoute[] = [
   {
     path: "/features",
     title: "Features — Truck Driver Profit, Expense, RPM & Back-Office Agency Tools | HaulTrackerPro",
-    description: "Track loads, fuel, expenses, real RPM, profit, contracts, parking, referrals, and settlement statements — plus driver assistants and a back-office agency workflow for managing approved driver clients with permission-based access.",
+    description: "Track loads, fuel, expenses, real RPM, profit, contracts, referrals, and settlement statements — plus driver assistants and a back-office agency workflow for managing approved driver clients with permission-based access.",
   },
   {
     path: "/pricing",
@@ -188,12 +188,12 @@ export const SEO_PUBLIC_ROUTES: readonly SeoPublicRoute[] = [
   {
     path: "/trucking-contract-review",
     title: "AI Trucking Contract Review for Drivers",
-    description: "Review trucking contracts with AI-assisted summaries, risk flags, and plain-English explanations before you approve or sign. Informational only, not legal advice.",
+    description: "Review trucking contracts with rule-based checks, risk flags, and plain-English explanations before you approve or sign. Informational only, not legal advice.",
   },
   {
     path: "/owner-operator-contract-review",
     title: "Owner-Operator Contract Review Tool",
-    description: "Understand owner-operator agreements with AI-assisted contract summaries, risk flags, and approval workflow protection before moving forward.",
+    description: "Understand owner-operator agreements with rule-based contract checks, risk flags, and approval workflow protection before moving forward.",
   },
   {
     path: "/lease-purchase-contract-red-flags",
@@ -203,7 +203,7 @@ export const SEO_PUBLIC_ROUTES: readonly SeoPublicRoute[] = [
   {
     path: "/trucking-escrow-agreement-review",
     title: "Trucking Escrow Agreement Review",
-    description: "Review trucking escrow terms, deductions, refund conditions, and holdback language with AI-assisted summaries and plain-English explanations.",
+    description: "Review trucking escrow terms, deductions, refund conditions, and holdback language with rule-based checks and plain-English explanations.",
   },
   {
     path: "/1099-truck-driver-contract-protection",
@@ -212,13 +212,13 @@ export const SEO_PUBLIC_ROUTES: readonly SeoPublicRoute[] = [
   },
   {
     path: "/ai-contract-review-for-truckers",
-    title: "AI Contract Review for Truckers",
-    description: "Use AI-assisted contract review to understand trucking agreements, identify risk flags, and make clearer decisions before approving or signing.",
+    title: "Contract Review for Truckers",
+    description: "Use rule-based contract checks to understand trucking agreements, identify risk flags, and make clearer decisions before approving or signing.",
   },
   {
     path: "/resources",
     title: "Trucking Resources for Profit, Expenses, Contracts & Recruiting | HaulTrackerPro",
-    description: "Free trucking guides for owner-operators, 1099 drivers, and recruiters — load profit, real RPM, expenses, contracts, parking, and referral tracking.",
+    description: "Free trucking guides for owner-operators, 1099 drivers, and recruiters — load profit, real RPM, expenses, contracts and referral tracking.",
   },
   {
     path: "/resources/truck-driver-profit-tracking",
@@ -244,11 +244,6 @@ export const SEO_PUBLIC_ROUTES: readonly SeoPublicRoute[] = [
     path: "/resources/trucking-contract-clarity",
     title: "Trucking Contract Clarity Guide for Drivers | HaulTrackerPro",
     description: "Learn how to review trucking contracts more carefully — payment terms, chargebacks, non-compete, and termination clauses.",
-  },
-  {
-    path: "/resources/truck-parking-tracker",
-    title: "Truck Parking Tracker Guide | HaulTrackerPro",
-    description: "Learn how driver-reported truck parking availability and community updates can help you plan stops with better visibility.",
   },
   {
     path: "/resources/driver-referral-tracking",
@@ -283,7 +278,7 @@ export const SEO_PUBLIC_ROUTES: readonly SeoPublicRoute[] = [
   {
     path: "/recruiter/guide",
     title: "Recruiter User Guide | HaulTrackerPro",
-    description: "Step-by-step guide for trucking recruiters: add the recruiter workspace, complete your profile to unlock standard posting, request Verified Recruiter badge review separately, manage applicants, and use Growth/Fleet contract-management with AI-assisted risk review.",
+    description: "Step-by-step guide for trucking recruiters: add the recruiter workspace, complete your profile to unlock standard posting, request Verified Recruiter badge review separately, manage applicants, and use Growth/Fleet contract-management with rule-based risk checks.",
   },
   {
     path: "/recruiter/updates",

@@ -55,7 +55,7 @@ export const DOCS_CATEGORY_LABELS: Readonly<Record<DocsCategory, string>> = Obje
   agencies: 'Agencies',
   billing_subscriptions: 'Billing & Subscriptions',
   accounts_roles_data: 'Accounts, Roles & Data',
-  ai_ocr_calculations: 'AI, OCR & Calculations',
+  ai_ocr_calculations: 'Smart Tools, OCR & Calculations',
   opportunities_contracts_safety: 'Opportunities, Contracts & Safety',
 });
 
@@ -273,12 +273,12 @@ const DOCS_ENTRIES: readonly DocsEntry[] = Object.freeze(
         keywords: ['consent', 'history', 'policy', 'preferences'],
       },
 
-      // AI, OCR & Calculations
+      // Smart Tools, OCR & Calculations
       {
         id: 'ai-ocr-calculations-limits',
-        title: 'AI, OCR & calculation limitations',
+        title: 'Smart tools, OCR & calculation limitations',
         description:
-          'How to interpret AI, OCR, contract analysis, and calculation output — and where independent review is required before you rely on any of it.',
+          'How to interpret smart-tool, OCR, contract check, and calculation output — and where independent review is required before you rely on any of it.',
         category: 'ai_ocr_calculations',
         audiences: ['all'],
         route: '/docs/ai-ocr-calculation-limitations',

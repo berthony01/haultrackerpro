@@ -35,7 +35,7 @@ const features = [
   { icon: Users, title: 'Reach financially serious drivers', desc: 'HaulTrackerPro drivers track real profit, RPM, and deductions. They evaluate opportunities by the numbers.' },
   { icon: Handshake, title: 'In-app applicant pipeline', desc: 'Review interest, manage driver contact requests, and track status from one dashboard — no spreadsheets.' },
   { icon: BarChart3, title: 'Free standard posting', desc: 'Complete, active recruiter workspaces can keep 1 standard opportunity active for free, with unlimited drafts. Paid plans increase active limits and add premium tools.' },
-  { icon: Search, title: 'Recruiter contract-management + AI risk review (Growth & Fleet)', desc: "Growth and Fleet unlock the recruiter contract-management dashboard and AI-assisted risk review. Universal driver protections — review, approve, request changes, reject, optional in-app signature, and the hired-status protection that requires driver approval before hiring — apply to every driver plan." },
+  { icon: Search, title: 'Recruiter contract-management + rule-based risk checks (Growth & Fleet)', desc: "Growth and Fleet unlock the recruiter contract-management dashboard and rule-based risk checks. Universal driver protections — review, approve, request changes, reject, optional in-app signature, and the hired-status protection that requires driver approval before hiring — apply to every driver plan." },
   { icon: Share2, title: 'Driver-to-driver referral tracking', desc: 'Drivers can refer other drivers to your opportunities. Track referral progress, set your external referral terms, and see referral analytics. Referral bonuses, if offered, are paid externally by you — HaulTrackerPro does not process referral payments.' },
 ];
 
@@ -44,7 +44,7 @@ const steps = [
   { n: '2', title: 'Accept posting terms and unlock standard posting', desc: 'Once your profile is complete, posting terms are accepted, and your account is active, standard posting is unlocked.' },
   { n: '3', title: 'Publish your first standard opportunity', desc: 'Enter lanes, pay, equipment, and deductions. Free Recruiter Standard allows 1 active listing at a time, plus unlimited drafts.' },
   { n: '4', title: 'Optionally request Verified Recruiter badge review', desc: 'The Verified Recruiter badge shown on driver listings is a separate trust-display review. Pending or rejected badge review does not by itself disable standard posting.' },
-  { n: '5', title: 'Manage applicants and add premium tools when needed', desc: 'Drivers who request info show up in your pipeline. Upgrade to Starter, Growth, or Fleet when you want premium visibility, recruiter contract-management with AI risk review, and analytics.' },
+  { n: '5', title: 'Manage applicants and add premium tools when needed', desc: 'Drivers who request info show up in your pipeline. Upgrade to Starter, Growth, or Fleet when you want premium visibility, recruiter contract-management with rule-based risk checks, and analytics.' },
 ];
 
 type RecruiterPlanCard = {
@@ -94,7 +94,7 @@ const plans: RecruiterPlanCard[] = [
       'Featured-listing eligibility',
       'Recruiter reports (PDF + CSV)',
       'Recruiter contract-management dashboard / contract upload-management interface',
-      'AI-assisted contract risk review',
+      'rule-based contract risk checks',
       'Full referral progress tracking',
       'Pipeline analytics',
       'Opportunity performance insights',
@@ -136,7 +136,7 @@ const faqs = [
   { q: 'Do drivers see my direct contact info?', a: 'Only after a driver opts in by requesting more information on your opportunity. Driver-initiated contact only — no scraping or off-platform solicitation is allowed.' },
   { q: 'Can drivers refer other drivers to my opportunity?', a: 'Yes. Drivers can refer another driver to your opportunity. You see each referral in your pipeline and can mark it contacted, interviewed, hired, closed, or marked paid externally. HaulTrackerPro tracks referral progress only — referral bonuses, if offered, are paid externally by you according to your own terms.' },
   { q: 'Does HaulTrackerPro pay referral bonuses?', a: 'No. HaulTrackerPro does not process, hold, or guarantee referral payments. You set your external referral terms, and you pay any bonus directly to the referring driver outside the platform.' },
-  { q: 'Can I post before paying?', a: 'Yes. Complete, active recruiter workspaces can keep 1 standard opportunity active for free with unlimited drafts. Paid plans increase active listing limits and unlock premium tools like priority placement, featured listings, and recruiter contract-management with AI risk review. You can cancel anytime from Recruiter Settings → Billing.' },
+  { q: 'Can I post before paying?', a: 'Yes. Complete, active recruiter workspaces can keep 1 standard opportunity active for free with unlimited drafts. Paid plans increase active listing limits and unlock premium tools like priority placement, featured listings, and recruiter contract-management with rule-based risk checks. You can cancel anytime from Recruiter Settings → Billing.' },
 ];
 
 export default function RecruiterLanding() {
@@ -169,7 +169,7 @@ export default function RecruiterLanding() {
           </h1>
           <p className="text-base sm:text-lg max-w-2xl mx-auto" style={{ color: MUTED }}>
             HaulTrackerPro connects recruiters with financially serious owner-operators and
-            lease drivers. Structured postings, in-app pipeline, contract-management with AI risk
+            lease drivers. Structured postings, in-app pipeline, contract-management with rule-based risk
             review on Growth & Fleet — all in one place.
             <span className="block mt-2 text-xs">
               Driver?{' '}

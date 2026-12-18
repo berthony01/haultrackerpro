@@ -64,7 +64,7 @@ const FILTERS: Array<{ value: string; label: string }> = [
   { value: "rejected", label: "Rejected" },
   { value: "changes_requested", label: "Changes requested" },
   { value: "approved", label: "Approved" },
-  { value: "missing_ai_review", label: "Missing AI review" },
+  { value: "missing_ai_review", label: "Missing contract check" },
   { value: "failed_parse", label: "Failed parse" },
 ];
 
@@ -288,7 +288,7 @@ export function AdminContractsPanel() {
                       {r.ai_review.risk_tier} {r.ai_review.risk_score != null ? `· ${Number(r.ai_review.risk_score).toFixed(0)}` : ""}
                     </Badge>
                   ) : (
-                    <Badge variant="outline" className="text-xs whitespace-nowrap">No AI review</Badge>
+                    <Badge variant="outline" className="text-xs whitespace-nowrap">No contract check</Badge>
                   )}
                 </TableCell>
                 <TableCell className="text-xs">
@@ -309,7 +309,7 @@ export function AdminContractsPanel() {
         <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2"><FileText className="h-4 w-4" /> Contract detail</DialogTitle>
-            <DialogDescription>Admin moderation view. AI findings are read-only.</DialogDescription>
+            <DialogDescription>Admin moderation view. Check findings are read-only.</DialogDescription>
           </DialogHeader>
 
           {detailLoading && <p className="text-sm text-muted-foreground">Loading...</p>}
@@ -330,7 +330,7 @@ export function AdminContractsPanel() {
                     <Badge variant={tierBadgeVariant(detail.current_ai_review.risk_tier)} className="text-xs">
                       {detail.current_ai_review.risk_tier} · score {detail.current_ai_review.risk_score != null ? Number(detail.current_ai_review.risk_score).toFixed(0) : "—"}
                     </Badge>
-                  ) : <span className="text-muted-foreground">No AI review on current version</span>}
+                  ) : <span className="text-muted-foreground">No contract check on current version</span>}
                 </div>
                 <div className="text-muted-foreground">Created</div>
                 <div>{fmtDate(detail.contract.created_at)}</div>
@@ -369,10 +369,10 @@ export function AdminContractsPanel() {
 
               {/* AI review — current version only */}
               <section>
-                <h4 className="text-xs uppercase tracking-wider text-muted-foreground font-bold mb-1">AI review (current version)</h4>
+                <h4 className="text-xs uppercase tracking-wider text-muted-foreground font-bold mb-1">Contract check (current version)</h4>
                 {(() => {
                   const ai = detail.current_ai_review;
-                  if (!ai) return <p className="text-xs text-muted-foreground">No AI review on current version.</p>;
+                  if (!ai) return <p className="text-xs text-muted-foreground">No contract check on current version.</p>;
                   return (
                     <div className="space-y-2 text-xs">
                       {ai.summary && <p className="rounded bg-muted/40 p-2">{ai.summary}</p>}

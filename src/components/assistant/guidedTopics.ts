@@ -1,5 +1,5 @@
 /**
- * Deterministic Free guided-help menus for the floating HaulTracker Assistant.
+ * Deterministic Free guided-help menus for the floating Guided Help.
  * Static content only: no model calls, no data reads. Every `to` is an existing app route.
  */
 import type { GuideAudience } from '@/components/assistant/HaulTrackerAssistantLauncher';
@@ -17,9 +17,9 @@ export type GuideTopic = {
 
 const DOCS: GuideLink = { label: 'Help docs', to: '/docs', hint: 'Guides and answers.' };
 const ASSISTANT_ACCESS: GuideTopic = {
-  id: 'ai-access', label: 'About AI answers',
-  body: 'Guided help is free and is not AI-generated. AI answers are a paid feature and only appear when your plan and the server allow them.',
-  links: [{ label: 'Pricing', to: '/pricing', hint: 'Plans that include AI answers.' }, { label: 'Privacy Policy', to: '/privacy', hint: 'How assistant data is handled.' }],
+  id: 'ai-access', label: 'About optional AI',
+  body: 'Guided Help is free and uses built-in rules, not AI. Optional AI is a capped paid extra and only runs when your plan and the server allow it. It is off by default.',
+  links: [{ label: 'Pricing', to: '/pricing', hint: 'Plans and what they include.' }, { label: 'Privacy Policy', to: '/privacy', hint: 'How help data is handled.' }],
 };
 
 export const GUIDE_TOPICS: Record<GuideAudience, GuideTopic[]> = {

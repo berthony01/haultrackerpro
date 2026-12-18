@@ -250,7 +250,7 @@ describe('persistent navigation remains separate from human Conversations', () =
     expect(screen.getByRole('button', { name: 'Conversations' })).toBeTruthy();
     const opened = vi.fn((e: Event) => e.preventDefault());
     window.addEventListener('haultracker:open-assistant', opened);
-    fireEvent.click(screen.getByRole('button', { name: 'HaulTracker Assistant' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Guided Help' }));
     window.removeEventListener('haultracker:open-assistant', opened);
     expect(opened).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('location').textContent).not.toMatch(/find-work|ai-assistant/);
@@ -264,11 +264,11 @@ describe('persistent navigation remains separate from human Conversations', () =
     fireEvent.click(screen.getByRole('button', { name: 'More' }));
     expect(screen.getByText('Conversations')).toBeTruthy();
     expect(screen.getByText('Opportunity Preferences')).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: /HaulTracker Assistant/ })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /Guided Help/ })).toHaveLength(1);
     expect(screen.queryByText('AI assistant')).toBeNull();
     const opened = vi.fn((e: Event) => e.preventDefault());
     window.addEventListener('haultracker:open-assistant', opened);
-    fireEvent.click(screen.getByRole('button', { name: /HaulTracker Assistant/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Guided Help/ }));
     window.removeEventListener('haultracker:open-assistant', opened);
     expect(opened).toHaveBeenCalledTimes(1);
     expect(screen.queryByText('Talk to HaulTracker')).toBeNull();
