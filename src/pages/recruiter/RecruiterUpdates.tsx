@@ -16,7 +16,7 @@ export default function RecruiterUpdates() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background pb-16">
+    <div className="min-h-dvh bg-background pb-16">
       <SEOHead
         title="What's New for Recruiters | HaulTrackerPro"
         description="Recent updates and improvements for HaulTrackerPro recruiters."

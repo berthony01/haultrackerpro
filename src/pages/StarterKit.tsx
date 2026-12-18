@@ -77,7 +77,7 @@ export default function StarterKit() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden" style={{ background: BG }}>
+    <div className="min-h-dvh overflow-x-hidden" style={{ background: BG }}>
       <SEOHead
         title="Free Trucker Starter Kit — CDL Study, Checklists & Guides | HaulTrackerPro"
         description="Download the Free Trucker Starter Kit — CDL study companion, test day checklist, owner-operator paperwork list, and the first 30 days success guide. Built for new and aspiring truck drivers."

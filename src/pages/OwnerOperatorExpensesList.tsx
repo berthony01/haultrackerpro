@@ -29,7 +29,7 @@ export default function OwnerOperatorExpensesList() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Owner Operator Expenses List | Complete Guide for Truck Drivers"
         description="Learn the most common owner operator trucking expenses including fuel, maintenance, parking, tolls, truck supplies, and operating costs."

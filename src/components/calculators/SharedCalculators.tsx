@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Calculator } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -25,6 +25,7 @@ export function LoadProfitCalculatorCard({
   allowVariantToggle?: boolean;
 }) {
   const navigate = useNavigate();
+  const uid = useId().replace(/:/g, '');
   const [variant, setVariant] = useState<'gross' | 'rate'>(initialVariant);
   const [miles, setMiles] = useState('');
   const [pay, setPay] = useState('');
@@ -79,7 +80,7 @@ export function LoadProfitCalculatorCard({
   ];
 
   return (
-    <Card data-testid="shared-load-profit-calculator">
+    <Card data-testid="shared-load-profit-calculator" className="overflow-hidden rounded-3xl border-border/70 shadow-sm">
       <CardHeader>
         <CardTitle className="text-xl">Load Profit Calculator</CardTitle>
         {allowVariantToggle && (
@@ -89,12 +90,15 @@ export function LoadProfitCalculatorCard({
           </div>
         )}
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-5 px-5 pb-6 sm:px-7">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {fields.map((field) => (
-            <div key={field.label} className="space-y-1.5">
-              <Label>{field.label}</Label>
+          {fields.map((field) => { const id = `${uid}-${field.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`; return (
+            <div key={field.label} className="space-y-2">
+              <Label htmlFor={id} className="text-sm font-semibold">{field.label}</Label>
               <Input
+                id={id}
+                name={id}
+                autoComplete="off"
                 type="number"
                 inputMode="decimal"
                 placeholder={field.placeholder}
@@ -105,9 +109,9 @@ export function LoadProfitCalculatorCard({
                 }}
               />
             </div>
-          ))}
+          ); })}
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           Nonfuel cost per mile excludes fuel and is charged on loaded plus deadhead miles. Enter fuel only in Fuel Cost.
         </p>
         {submitted && calculation.ok === false && (
@@ -117,32 +121,31 @@ export function LoadProfitCalculatorCard({
           <Calculator className="h-4 w-4" /> Calculate profit
         </Button>
         {result && (
-          <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 space-y-3 text-center">
-            <div className="grid grid-cols-2 gap-4">
+          <div aria-live="polite" className="rounded-3xl border border-primary/25 bg-primary/5 p-6 space-y-5 text-center">
+            <div>
+              <p className="text-sm font-medium text-muted-foreground">Estimated Profit</p>
+              <p className={`mt-1 text-4xl font-black tabular-nums tracking-tight ${result.operatingProfit >= 0 ? 'text-primary' : 'text-destructive'}`}>{formatCurrency(result.operatingProfit)}</p>
+              <p className="mt-1 text-sm text-muted-foreground">Real rate ${realRpm(result.grossRevenue, Number(miles) || 0, Number(deadheadMiles) || 0).allMilesRpm.toFixed(2)} per mile on all miles</p>
+            </div>
+            <div className="grid grid-cols-2 gap-4 text-left">
               <div>
                 <p className="text-sm text-muted-foreground">Rate Per Mile</p>
-                <p className="text-2xl font-black">${result.ratePerMile.toFixed(2)}</p>
+                <p className="text-xl font-bold tabular-nums">${result.ratePerMile.toFixed(2)}</p>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Real Rate Per Mile (all miles)</p>
-                <p className="text-2xl font-black">${realRpm(result.grossRevenue, Number(miles) || 0, Number(deadheadMiles) || 0).allMilesRpm.toFixed(2)}</p>
+                <p className="text-xl font-bold tabular-nums">${realRpm(result.grossRevenue, Number(miles) || 0, Number(deadheadMiles) || 0).allMilesRpm.toFixed(2)}</p>
                 {realRpm(result.grossRevenue, Number(miles) || 0, Number(deadheadMiles) || 0).warning && (
                   <p className="text-xs text-muted-foreground">{realRpm(result.grossRevenue, Number(miles) || 0, Number(deadheadMiles) || 0).warning}</p>
                 )}
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Estimated Total Cost</p>
-                <p className="text-2xl font-black">{formatCurrency(result.totalExpenses)}</p>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Estimated Profit</p>
-                <p className={`text-2xl font-black ${result.operatingProfit >= 0 ? 'text-primary' : 'text-destructive'}`}>
-                  {formatCurrency(result.operatingProfit)}
-                </p>
+                <p className="text-xl font-bold tabular-nums">{formatCurrency(result.totalExpenses)}</p>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Profit Per Mile (all miles)</p>
-                <p className={`text-2xl font-black ${result.operatingProfitPerMile >= 0 ? 'text-primary' : 'text-destructive'}`}>
+                <p className={`text-xl font-bold tabular-nums ${result.operatingProfitPerMile >= 0 ? 'text-primary' : 'text-destructive'}`}>
                   ${result.operatingProfitPerMile.toFixed(2)}
                 </p>
               </div>
@@ -165,6 +168,7 @@ export function LoadProfitCalculatorCard({
 
 export function FuelCostCalculatorCard({ source: _source }: { source: string }) {
   const navigate = useNavigate();
+  const uid = useId().replace(/:/g, '');
   const [miles, setMiles] = useState('');
   const [fuelPrice, setFuelPrice] = useState('');
   const [mpg, setMpg] = useState('');
@@ -172,20 +176,23 @@ export function FuelCostCalculatorCard({ source: _source }: { source: string }) 
   const hasInput = fuelPrice !== '' && mpg !== '';
 
   return (
-    <Card data-testid="shared-fuel-calculator">
+    <Card data-testid="shared-fuel-calculator" className="overflow-hidden rounded-3xl border-border/70 shadow-sm">
       <CardHeader>
         <CardTitle className="text-xl">Fuel Cost Calculator</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-5 px-5 pb-6 sm:px-7">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
             { label: 'Trip Miles', value: miles, set: setMiles, placeholder: 'e.g. 1200' },
             { label: 'Diesel Price Per Gallon ($)', value: fuelPrice, set: setFuelPrice, placeholder: 'e.g. 3.90' },
             { label: 'Truck MPG', value: mpg, set: setMpg, placeholder: 'e.g. 6.5' },
-          ].map((field) => (
-            <div key={field.label} className="space-y-1.5">
-              <Label>{field.label}</Label>
+          ].map((field) => { const id = `${uid}-${field.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`; return (
+            <div key={field.label} className="space-y-2">
+              <Label htmlFor={id} className="text-sm font-semibold">{field.label}</Label>
               <Input
+                id={id}
+                name={id}
+                autoComplete="off"
                 type="number"
                 inputMode="decimal"
                 placeholder={field.placeholder}
@@ -193,7 +200,7 @@ export function FuelCostCalculatorCard({ source: _source }: { source: string }) 
                 onChange={(e) => field.set(e.target.value)}
               />
             </div>
-          ))}
+          ); })}
         </div>
         {hasInput && !result && (
           <p role="alert" className="text-sm text-destructive">
@@ -205,15 +212,15 @@ export function FuelCostCalculatorCard({ source: _source }: { source: string }) 
             <div className="grid grid-cols-3 gap-4">
               <div>
                 <p className="text-sm text-muted-foreground">Gallons Needed</p>
-                <p className="text-2xl font-black">{result.gallons.toLocaleString()}</p>
+                <p className="text-xl font-bold tabular-nums">{result.gallons.toLocaleString()}</p>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Trip Fuel Cost</p>
-                <p className="text-2xl font-black">{formatCurrency(result.totalCost)}</p>
+                <p className="text-xl font-bold tabular-nums">{formatCurrency(result.totalCost)}</p>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Fuel Cost Per Mile</p>
-                <p className="text-2xl font-black">${result.costPerMile.toFixed(3)}</p>
+                <p className="text-xl font-bold tabular-nums">${result.costPerMile.toFixed(3)}</p>
               </div>
             </div>
             <Button

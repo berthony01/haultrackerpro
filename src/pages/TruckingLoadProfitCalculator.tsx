@@ -9,7 +9,7 @@ import { LoadProfitCalculatorCard } from '@/components/calculators/SharedCalcula
 export default function TruckingLoadProfitCalculator() {
   const navigate = useNavigate();
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Trucking Load Profit Calculator | Is This Load Worth It?"
         description="Calculate your real profit before accepting a trucking load. Enter load pay, miles, and expenses to see rate per mile, total cost, and estimated profit."

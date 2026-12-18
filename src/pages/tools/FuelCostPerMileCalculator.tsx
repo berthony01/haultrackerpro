@@ -4,7 +4,7 @@ import { FuelCostCalculatorCard } from '@/components/calculators/SharedCalculato
 
 export default function FuelCostPerMileCalculator() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Fuel Cost Per Mile Calculator for Truckers | HaulTrackerPro"
         description="Calculate your fuel cost per mile and per load. Free trucking fuel cost calculator for owner operators."

@@ -53,7 +53,7 @@ export default function ContentCalendarAdmin() {
   if (!isAdmin) return null;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Content Calendar Admin"
         description="Admin-only 12-week SEO content calendar."

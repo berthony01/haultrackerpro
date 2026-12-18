@@ -233,6 +233,8 @@ const App = () => (
             <ActingAsBanner />
             <PendingDelegationBanner />
 
+            <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:min-h-[44px] focus:rounded-xl focus:bg-primary focus:px-5 focus:py-3 focus:font-bold focus:text-primary-foreground">Skip to main content</a>
+            <div id="main-content" tabIndex={-1}>
             <Suspense fallback={<PageFallback />}>
             <Routes>
               <Route path="/" element={<PublicRoute><Landing /></PublicRoute>} />
@@ -351,6 +353,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
+            </div>
             <GlobalAssistantLauncher />
             </AiAssistantProvider>
             </WorkConversationDraftProvider>

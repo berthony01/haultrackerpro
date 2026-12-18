@@ -20,7 +20,7 @@ export default function TruckerCostPerMileBreakdown() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Trucker Cost Per Mile Breakdown | Complete Analysis"
         description="Detailed trucker cost per mile breakdown covering fuel, truck payments, insurance, maintenance, tires, and every operating expense category."

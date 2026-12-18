@@ -841,7 +841,7 @@ export default function FAQ() {
   }, [query, bestMatchId]);
 
   return (
-    <div className="marketing-shell min-h-screen">
+    <div className="marketing-shell min-h-dvh">
       <SEOHead
         title="FAQ — Truck Driver Profit Tracking & Recruiter Platform | HaulTrackerPro"
         description="Answers about tracking load profit, fuel and expenses, RPM, reports, recruiter opportunities, and driver referral tracking on HaulTrackerPro."

@@ -132,7 +132,7 @@ export function OwnerQaModePanel() {
             disabled={isLoading || isMutating}
             onValueChange={(v) => setPending(v)}
           >
-            <SelectTrigger id="owner-qa-persona-select" className="w-[300px]">
+            <SelectTrigger id="owner-qa-persona-select" className="w-full max-w-[300px]">
               <SelectValue placeholder="Actual Account" />
             </SelectTrigger>
             <SelectContent>

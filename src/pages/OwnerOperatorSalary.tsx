@@ -20,7 +20,7 @@ export default function OwnerOperatorSalary() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Owner Operator Salary | How Much Do Owner Operators Make?"
         description="Learn how much owner operator truck drivers make and how expenses affect trucking profit."

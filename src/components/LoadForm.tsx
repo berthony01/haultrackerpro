@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
 import { format as formatDate, subDays } from 'date-fns';
 
 /**
@@ -51,7 +51,7 @@ import { toast } from 'sonner';
 import { SmartChips } from '@/components/SmartChips';
 import { MultiStopEditor } from '@/components/MultiStopEditor';
 import { PasteLoadParser } from '@/components/PasteLoadParser';
-import { ScanLoadModal } from '@/components/ScanLoadModal';
+const ScanLoadModal = lazy(() => import('@/components/ScanLoadModal').then((m) => ({ default: m.ScanLoadModal })));
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { ParsedLoadData } from '@/lib/parseLoadText';
 import { resolveImportedLoadDate, resolveImportedDropoffDate } from '@/lib/sourceDate';
@@ -1546,7 +1546,7 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
       </CardContent>
 
       {/* Scan Load Modal */}
-      <ScanLoadModal
+      {showScanLoad && (<Suspense fallback={null}><ScanLoadModal
         open={showScanLoad}
         onOpenChange={setShowScanLoad}
         onParsed={(data: ParsedLoadData) => {
@@ -1605,7 +1605,7 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
             setMultiStopBanner(null);
           }
         }}
-      />
+      /></Suspense>)}
 
       {/* Scan Upgrade Modal */}
       {showScanUpgrade && (

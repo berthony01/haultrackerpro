@@ -83,7 +83,7 @@ export function PageNav({
           onClick={handleBack}
           aria-label={hasSafeHistory ? 'Go back' : `Back to ${resolvedHomeLabel}`}
           data-testid="pagenav-back"
-          className="-ml-2 h-8 px-2 text-muted-foreground hover:text-foreground"
+          className="-ml-2 min-h-[44px] px-3 text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="mr-1 h-4 w-4" />
           Back
@@ -95,7 +95,7 @@ export function PageNav({
         asChild
         variant="ghost"
         size="sm"
-        className="h-8 px-2 text-muted-foreground hover:text-foreground"
+        className="min-h-[44px] px-3 text-muted-foreground hover:text-foreground"
       >
         <Link to={resolvedHomeTo} aria-label={`Go to ${resolvedHomeLabel}`}>
           <Home className="mr-1 h-4 w-4" />

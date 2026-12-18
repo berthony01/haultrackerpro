@@ -21,7 +21,7 @@ export default function TruckingProfitCalculator() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Trucking Profit Calculator | Estimate Owner Operator Profit"
         description="Calculate trucking profit after expenses, fuel, parking, and taxes. Use the trucking profit calculator built for owner operators."

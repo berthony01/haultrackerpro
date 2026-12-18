@@ -19,7 +19,7 @@ export default function OwnerOperatorExpenseTracker() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Owner Operator Expense Tracker | Track Trucking Expenses Easily"
         description="Track trucking expenses like parking, tolls, maintenance, and supplies with an expense tracker designed for owner operators."

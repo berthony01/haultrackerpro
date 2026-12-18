@@ -9,7 +9,7 @@ export default function TruckDriverPerDiem() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Truck Driver Per Diem | How the Per Diem Deduction Works"
         description="Learn how truck driver per diem works, how much you can deduct, and how to calculate your per diem deduction as a driver or owner operator."

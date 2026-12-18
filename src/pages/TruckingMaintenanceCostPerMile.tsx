@@ -18,7 +18,7 @@ export default function TruckingMaintenanceCostPerMile() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Trucking Maintenance Cost Per Mile | Repair Costs Guide"
         description="Learn how to calculate trucking maintenance cost per mile including tires, brakes, engine work, and preventive upkeep."

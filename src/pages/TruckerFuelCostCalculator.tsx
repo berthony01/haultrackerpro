@@ -10,7 +10,7 @@ export default function TruckerFuelCostCalculator() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Trucker Fuel Cost Calculator | Estimate Diesel Expenses"
         description="Estimate diesel expenses per trip and per mile with the trucker fuel cost calculator, based on your truck MPG and diesel price."

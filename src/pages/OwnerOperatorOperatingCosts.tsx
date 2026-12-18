@@ -23,7 +23,7 @@ export default function OwnerOperatorOperatingCosts() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Owner Operator Operating Costs | Fixed & Variable Expenses"
         description="Complete breakdown of owner operator operating costs including fixed expenses like insurance and truck payments, and variable costs like fuel and maintenance."

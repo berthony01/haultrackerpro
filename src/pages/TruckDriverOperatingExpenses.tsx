@@ -22,7 +22,7 @@ export default function TruckDriverOperatingExpenses() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Truck Driver Operating Expenses | Full Cost Guide"
         description="Complete guide to truck driver operating expenses including fuel, maintenance, insurance, truck payments, and all costs of running a trucking business."

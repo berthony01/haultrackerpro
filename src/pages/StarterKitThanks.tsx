@@ -43,7 +43,7 @@ export default function StarterKitThanks() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden" style={{ background: BG }}>
+    <div className="min-h-dvh overflow-x-hidden" style={{ background: BG }}>
       <SEOHead
         title="Your Free Trucker Starter Kit Is Ready | HaulTrackerPro"
         description="Download the Free Trucker Starter Kit — CDL study, checklists, and trucking guidance from HaulTrackerPro."

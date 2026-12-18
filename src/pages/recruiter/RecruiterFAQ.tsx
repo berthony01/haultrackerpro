@@ -98,7 +98,7 @@ const jsonLd = {
 export default function RecruiterFAQ() {
   const navigate = useNavigate();
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <SEOHead
         title="Recruiter FAQ | HaulTrackerPro"
         description="Answers for recruiters: unlocking standard posting after profile completion, separate Verified Recruiter badge review, billing, applicants, and contract workflow tools on HaulTrackerPro."

@@ -297,7 +297,7 @@ export default function Auth() {
   const helper = helpers[capability];
 
   return (
-    <div className="min-h-screen px-4 py-8" style={{ background: NAVY_BG }}>
+    <div className="min-h-dvh px-4 py-8" style={{ background: NAVY_BG }}>
       <SEOHead title="Sign in | HaulTrackerPro" description="Sign in to HaulTrackerPro." path="/auth" noindex />
       <div className="max-w-5xl mx-auto">
         <button
@@ -475,6 +475,8 @@ export default function Auth() {
                   </Label>
                   <Input
                     id="name"
+                    name="name"
+                    autoComplete="name"
                     placeholder="Your name"
                     value={form.name}
                     onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
@@ -489,6 +491,9 @@ export default function Auth() {
                 </Label>
                 <Input
                   id="email"
+                  name="email"
+                  autoComplete="email"
+                  inputMode="email"
                   type="email"
                   placeholder="you@example.com"
                   value={form.email}
@@ -532,6 +537,8 @@ export default function Auth() {
                 </Label>
                 <Input
                   id="password"
+                  name="password"
+                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                   type="password"
                   placeholder="••••••••"
                   value={form.password}

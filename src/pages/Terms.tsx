@@ -14,7 +14,7 @@ export default function Terms() {
 
 
   return (
-    <div className="marketing-shell min-h-screen">
+    <div className="marketing-shell min-h-dvh">
       <SEOHead title="Terms of Service | HaulTrackerPro" description="Terms and conditions for using HaulTrackerPro." path="/terms" />
       <MarketingHeader />
       <header className="border-b border-border">

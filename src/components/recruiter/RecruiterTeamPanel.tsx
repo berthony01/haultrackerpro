@@ -473,7 +473,7 @@ export function RecruiterTeamPanel({
                 {mutable && (
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <Select value={m.role} onValueChange={(v) => void changeRole(m, v)}>
-                      <SelectTrigger className="h-9 w-[220px]" aria-label="Descriptive role label">
+                      <SelectTrigger className="min-h-[44px] w-full sm:w-[220px]" aria-label="Descriptive role label">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

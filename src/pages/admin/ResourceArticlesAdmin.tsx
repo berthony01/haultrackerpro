@@ -538,7 +538,7 @@ export default function ResourceArticlesAdmin() {
   if (!isAdmin) return null;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead title="Resource Articles Admin" description="Admin-only resource article manager" path="/admin/resource-articles" noindex />
 
       <header className="sticky top-0 z-40 bg-background border-b border-border">

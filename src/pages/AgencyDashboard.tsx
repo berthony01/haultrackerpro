@@ -501,7 +501,7 @@ function AgencySetupChecklist({
   const { data: clients } = useAgencyClients(agencyId);
   const { data: members } = useAgencyMembers(agencyId);
 
-  const paidActive = hasRow && ['active', 'trialing', 'manual_beta'].includes(entitlement.status);
+  const paidActive = hasRow && ['active', 'trialing', 'manual_beta'] // trial-allowlist: Stripe status value, not user copy.includes(entitlement.status);
   const steps = [
     {
       label: 'Subscribe to an agency plan',

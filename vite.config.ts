@@ -100,8 +100,9 @@ export default defineConfig(({ mode }) => ({
           // chunk. Doing so created a Rollup TDZ cycle (`Cannot access 'P' before
           // initialization` in vendor-charts) that crashed app boot on every
           // route. Let Rollup handle Recharts' transitive graph naturally.
-          if (/[\\/]node_modules[\\/](jspdf|jspdf-autotable|html2canvas|dompurify)[\\/]/.test(id)) return 'vendor-pdf';
-          if (/[\\/]node_modules[\\/]tesseract\.js/.test(id)) return 'vendor-ocr';
+          // Do NOT manualChunk jspdf/tesseract: naming them vendor chunks
+          // made Vite modulepreload PDF/OCR on every page. They are only
+          // reached via dynamic import, so Rollup keeps them lazy.
           return undefined;
         },
       },

@@ -74,6 +74,16 @@ describe("SEO prerender transform", () => {
     expect(transformSeoHtml(INDEX_HTML, "/no-such-route")).toBe(INDEX_HTML);
   });
 
+  it("re-applying routes never nests root, prerender, or splash", () => {
+    const home = findSeoRoute("/")!;
+    const route = findSeoRoute("/pricing")!;
+    const html = applySeoRoute(applySeoRoute(INDEX_HTML, home), route);
+    expect(count(html, /<div id="root">/g)).toBe(1);
+    expect(count(html, /<main data-prerender/g)).toBe(1);
+    expect(html).not.toContain("htp-spin");
+    expect(html).toContain("fonts.googleapis.com");
+  });
+
   it("maps routes to output files", () => {
     expect(seoRouteOutputFile("/")).toBe("index.html");
     expect(seoRouteOutputFile("/features")).toBe("features/index.html");

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { classifyCategory } from '@/lib/expenseClassifier';
 import { Badge } from '@/components/ui/badge';
 import { ExpenseInsert, Expense, EXPENSE_CATEGORIES } from '@/hooks/useExpenses';
@@ -14,7 +14,7 @@ import { Receipt, X, AlertCircle, Mic, Camera, RefreshCcw, Lock } from 'lucide-r
 import { format, parseISO } from 'date-fns';
 import { toast } from 'sonner';
 import { VoiceExpenseModal } from '@/components/VoiceExpenseModal';
-import { ReceiptScanModal } from '@/components/ReceiptScanModal';
+const ReceiptScanModal = lazy(() => import('@/components/ReceiptScanModal').then((m) => ({ default: m.ReceiptScanModal })));
 import { ProUpgradeModal } from '@/components/ProUpgradeModal';
 import type { ParsedExpense } from '@/lib/parseExpenseText';
 import { categorizeExpense } from '@/lib/categorizeExpense';
@@ -386,7 +386,7 @@ export function ExpenseForm({ onSubmit, onCancel, loading, loads = [], initialDa
 
       {/* AI Modals */}
       <VoiceExpenseModal open={showVoice} onOpenChange={setShowVoice} onAutofill={handleAutofill} />
-      <ReceiptScanModal open={showReceipt} onOpenChange={setShowReceipt} onAutofill={handleAutofill} />
+      {showReceipt && (<Suspense fallback={null}><ReceiptScanModal open={showReceipt} onOpenChange={setShowReceipt} onAutofill={handleAutofill} /></Suspense>)}
       <ProUpgradeModal open={showUpgrade} onOpenChange={setShowUpgrade} featureName={upgradeFeature} />
     </>
   );

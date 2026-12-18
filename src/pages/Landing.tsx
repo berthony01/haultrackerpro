@@ -42,8 +42,8 @@ const OFFWHITE = 'hsl(42, 33%, 96%)';
 const OFFWHITE_ALT = 'hsl(42, 25%, 92%)';
 const INK = 'hsl(220, 25%, 14%)';
 const INK_MUTED = 'hsl(220, 12%, 38%)';
-const TEAL = 'hsl(185, 65%, 38%)';
-const TEAL_ON_LIGHT = 'hsl(185, 65%, 28%)';
+const TEAL = MARKETING.amberBright;
+const TEAL_ON_LIGHT = 'hsl(25, 100%, 33%)';
 const AMBER_ON_LIGHT = 'hsl(25, 100%, 33%)';
 
 export default function Landing() {
@@ -120,9 +120,7 @@ export default function Landing() {
     { label: 'Features', href: '/features' },
     { label: 'Pricing', href: '/pricing' },
     { label: 'For Recruiters', href: '/recruiters' },
-    { label: 'Assistants & Agencies', href: '/assistants-agencies' },
     { label: 'Resources', href: '/resources' },
-    { label: 'Find Work', href: '/find-work' },
   ];
 
   const mobileNav: Array<{ label: string; kind: 'scroll' | 'link'; href?: string }> = [
@@ -192,7 +190,7 @@ export default function Landing() {
   ];
 
   return (
-    <div className="min-h-screen overflow-x-hidden" style={{ background: NAVY_BG }}>
+    <div className="min-h-dvh overflow-x-hidden" style={{ background: NAVY_BG }}>
       <SEOHead
         title="HaulTrackerPro | Trucking Work, Recruiting & Business Tools"
         description="Find trucking opportunities, track loads and expenses, manage recruiter workflows, and support driver clients through approved assistant and agency access."
@@ -322,14 +320,14 @@ export default function Landing() {
             className="absolute inset-0 pointer-events-none"
             style={{
               background:
-                'radial-gradient(ellipse 70% 55% at 20% -5%, hsl(25, 95%, 53%, 0.18) 0%, transparent 65%), radial-gradient(ellipse 45% 40% at 90% 30%, hsl(185, 65%, 38%, 0.10) 0%, transparent 70%)',
+                'radial-gradient(ellipse 70% 55% at 20% -5%, hsl(25, 95%, 53%, 0.18) 0%, transparent 65%), radial-gradient(ellipse 45% 40% at 90% 30%, hsl(25, 95%, 53%, 0.06) 0%, transparent 70%)',
             }}
           />
           <div
             className="absolute inset-x-0 top-0 h-px pointer-events-none"
             style={{ background: 'linear-gradient(90deg, transparent, hsl(25, 95%, 53%, 0.5), transparent)' }}
           />
-          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-12 sm:pb-16 grid gap-10 lg:grid-cols-[55%_45%] lg:items-center">
+          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-14 sm:pb-20 grid gap-12 lg:grid-cols-[55%_45%] lg:items-center">
             <div className="text-left">
               <div
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-4"
@@ -337,11 +335,11 @@ export default function Landing() {
               >
                 <Sparkles className="h-3.5 w-3.5" /> Built by a working truck driver
               </div>
-              <h1 className="text-4xl leading-[1.05] sm:text-6xl font-black tracking-tight text-white">
+              <h1 className="text-4xl leading-[1.08] sm:text-5xl lg:text-6xl font-black tracking-tight text-white">
                 Gross pay is not profit. Know what every load really makes.
               </h1>
               <p
-                className="mt-4 text-base sm:text-lg leading-relaxed max-w-xl"
+                className="mt-5 text-base sm:text-lg leading-[1.7] max-w-xl"
                 style={{ color: TEXT_MUTED }}
               >
                 HaulTrackerPro shows drivers the real numbers after deadhead, fuel, and expenses,
@@ -407,7 +405,7 @@ export default function Landing() {
                   </div>
                   <div>
                     <dt style={{ color: TEXT_MUTED }}>Sample net</dt>
-                    <dd className="font-mono text-lg font-black text-white">$1,953.00 <span className="text-xs font-bold" style={{ color: TEXT_MUTED }}>($1.95 net / all miles)</span></dd>
+                    <dd className="font-mono text-2xl font-black tabular-nums" style={{ color: AMBER_BRIGHT }}>$1,953.00 <span className="block text-xs font-bold" style={{ color: TEXT_MUTED }}>($1.95 net / all miles)</span></dd>
                   </div>
                 </dl>
                 <p className="mt-3 text-xs leading-relaxed" style={{ color: TEXT_MUTED }}>
@@ -430,7 +428,7 @@ export default function Landing() {
 
         {/* Front door 1 — calculator result first, before any signup */}
         <section id="load-calculator" className="scroll-mt-20 border-t" style={{ borderColor: 'hsl(220, 16%, 14%)' }} data-testid="home-calculator-section">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid gap-8 lg:grid-cols-[40%_60%] lg:items-start">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 grid gap-8 lg:grid-cols-[40%_60%] lg:items-start">
             <div className="text-left">
               <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>Free load profit calculator</p>
               <h2 className="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-white">See what a load really makes. No account needed.</h2>
@@ -451,7 +449,7 @@ export default function Landing() {
 
         {/* Front door 2 — Starter Kit second */}
         <section className="border-t" style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 10%)' }} data-testid="home-starter-kit-section">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-left max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-widest" style={{ color: AMBER_BRIGHT }}>Free Trucker Starter Kit</p>
               <h2 className="mt-2 text-2xl sm:text-3xl font-black tracking-tight text-white">New driver? Start with the free kit.</h2>
@@ -477,7 +475,7 @@ export default function Landing() {
           style={{ borderColor: 'hsl(220, 16%, 14%)' }}
           data-testid="how-it-works-section"
         >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid gap-8 lg:grid-cols-[40%_60%]">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 grid gap-8 lg:grid-cols-[40%_60%]">
             <div className="text-left">
               <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>
                 For drivers
@@ -554,16 +552,16 @@ export default function Landing() {
           data-testid="hero-audience-paths"
           style={{ background: OFFWHITE }}
         >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
             <h2 className="text-2xl sm:text-4xl font-black tracking-tight" style={{ color: INK }}>
               Built around the work you do.
             </h2>
-            <div className="mt-8 space-y-6">
+            <div className="mt-10 space-y-6">
               {audiences.map((a, i) => (
                 <article
                   key={a.key}
                   data-testid={a.sectionTestId}
-                  className="grid gap-6 md:grid-cols-2 md:items-center rounded-xl border px-5 py-7 sm:px-8 sm:py-9"
+                  className="grid gap-8 md:grid-cols-2 md:items-center rounded-3xl border px-6 py-8 sm:px-10 sm:py-10"
                   style={{
                     background: i % 2 === 0 ? 'hsl(0, 0%, 100%)' : OFFWHITE_ALT,
                     borderColor: 'hsl(42, 15%, 85%)',
@@ -649,7 +647,7 @@ export default function Landing() {
           style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 10%)' }}
           data-testid="role-overview-section"
         >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
             <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>
               Separate steps. Driver approval in between.
             </p>
@@ -715,7 +713,7 @@ export default function Landing() {
           style={{ borderColor: 'hsl(220, 16%, 14%)' }}
           data-testid="secondary-tools-section"
         >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
             <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEXT_DIM }}>
               Also inside HaulTrackerPro
             </p>
@@ -740,7 +738,7 @@ export default function Landing() {
                 >
                   <span
                     className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
-                    style={{ background: 'hsl(185, 65%, 38%, 0.2)', color: TEAL }}
+                    style={{ background: 'hsl(25, 95%, 53%, 0.14)', color: TEAL }}
                   >
                     <s.icon className="h-5 w-5" aria-hidden="true" />
                   </span>
@@ -763,7 +761,7 @@ export default function Landing() {
           style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 10%)' }}
           data-testid="trust-section"
         >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
             <div
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-4"
               style={{ background: 'hsl(25, 95%, 53%, 0.12)', color: AMBER_BRIGHT }}
@@ -831,7 +829,7 @@ export default function Landing() {
 
         {/* Closing call to action */}
         <section className="border-t" style={{ borderColor: 'hsl(220, 16%, 14%)' }} data-testid="closing-cta">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 text-center">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 text-center">
             <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>
               Built by a working Class A truck driver
             </p>
@@ -851,13 +849,6 @@ export default function Landing() {
                 style={{ background: AMBER, color: CTA_INK }}
               >
                 Start Free <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={focusConversation}
-                className="min-h-[44px] h-auto whitespace-normal rounded-xl border border-sidebar-border font-bold"
-              >
-                Find Work
               </Button>
               <Button
                 variant="ghost"

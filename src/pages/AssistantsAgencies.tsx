@@ -87,7 +87,7 @@ export default function AssistantsAgencies() {
   const assistantCtaLabel = user ? 'Open Assistant Access Center' : 'Sign in for Assistant Access';
 
   return (
-    <div className="min-h-screen" style={{ background: NAVY_BG }}>
+    <div className="min-h-dvh" style={{ background: NAVY_BG }}>
       <SEOHead
         title="Assistants & Agencies — Trucking Back-Office Side Hustle | HaulTrackerPro"
         description="Use HaulTrackerPro to help truckers manage loads, expenses, fuel logs, and reports. Build a back-office side hustle or run a multi-driver trucking agency, with driver-approved access and full audit logs."

@@ -38,7 +38,7 @@ export default function ResourcesHub() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Trucking Resources for Profit, Expenses, Contracts & Recruiting | HaulTrackerPro"
         description="Free trucking guides for owner-operators, 1099 drivers, and recruiters — load profit, real RPM, expenses, contracts and referral tracking."

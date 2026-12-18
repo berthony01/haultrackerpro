@@ -48,7 +48,7 @@ const jsonLd = {
 export default function RecruiterGuide() {
   const navigate = useNavigate();
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <SEOHead
         title="Recruiter User Guide | HaulTrackerPro"
         description="Step-by-step guide for trucking recruiters: add the recruiter workspace, complete your profile to unlock standard posting, request Verified Recruiter badge review separately, manage applicants, and use Growth/Fleet contract-management with rule-based risk checks."

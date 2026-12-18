@@ -24,7 +24,6 @@ const NAV_LINKS: { label: string; href: string }[] = [
   { label: 'For Recruiters', href: '/recruiters' },
   { label: 'Assistants & Agencies', href: '/assistants-agencies' },
   { label: 'Resources', href: '/resources' },
-  { label: 'Find Work', href: '/find-work' },
 ];
 
 
@@ -53,7 +52,7 @@ export function MarketingHeader({ primaryCta }: MarketingHeaderProps) {
       <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 h-16">
         <button
           onClick={() => navigate('/')}
-          className="flex items-center gap-2"
+          className="flex min-h-[44px] items-center gap-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           aria-label="HaulTrackerPro home"
         >
           <Truck className="h-6 w-6" style={{ color: AMBER }} />
@@ -127,7 +126,7 @@ export function MarketingHeader({ primaryCta }: MarketingHeaderProps) {
                   setOpen(false);
                   navigate(item.href);
                 }}
-                className="w-full text-left px-3 py-3 rounded-lg text-sm font-medium hover:bg-white/5"
+                className="w-full min-h-[48px] text-left px-3 py-3 rounded-lg text-sm font-medium hover:bg-white/5"
                 style={{ color: TEXT_MUTED }}
               >
                 {item.label}

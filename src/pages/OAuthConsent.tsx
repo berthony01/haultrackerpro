@@ -83,7 +83,7 @@ export default function OAuthConsent() {
 
   return (
     <AppShell>
-      <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-10">
+      <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-5 py-10">
         <div className="rounded-2xl border border-border bg-card p-6 shadow-lg">
           <div className="mb-4 flex items-center gap-2">
             <Shield className="h-5 w-5 text-primary" />

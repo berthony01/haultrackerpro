@@ -121,7 +121,7 @@ const jsonLd = {
 
 export default function HowToUseHaulTrackerPro() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <SEOHead
         title="How to Use HaulTrackerPro | Load, Expense, and Profit Tracking Guide"
         description="Learn how to use HaulTrackerPro to log loads, track expenses, monitor fuel costs, calculate profit, and manage your trucking business like a pro."

@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 export default function ComparisonShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   return (
-    <div className="min-h-screen" style={{ background: 'hsl(220, 20%, 8%)' }}>
+    <div className="min-h-dvh" style={{ background: 'hsl(220, 20%, 8%)' }}>
       <nav className="sticky top-0 z-50 border-b" style={{ background: 'hsl(220, 20%, 8%)', borderColor: 'hsl(220, 16%, 16%)' }}>
         <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 h-16">
           <button onClick={() => navigate('/')} className="flex items-center gap-2">

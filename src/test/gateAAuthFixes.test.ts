@@ -101,7 +101,7 @@ describe('Gate A: startGoogleSignIn', () => {
     expect(calls).toEqual([
       {
         provider: 'google',
-        options: { redirectTo: `${PAGES_DEV}/?next=%2Fassistant`, skipBrowserRedirect: true },
+        options: { redirectTo: `${PAGES_DEV}/?next=%2Fassistant`, skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } },
       },
     ]);
     expect(navigate).toHaveBeenCalledWith(

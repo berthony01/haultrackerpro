@@ -36,7 +36,31 @@
       })();
     </script>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      // App-route refresh guard: hosts with SPA fallback serve the home
+      // prerender file for /dashboard etc. Hide that marketing prerender
+      // before first paint on app paths and show the dark splash instead,
+      // so refresh never flashes home text behind the app. Keep this list
+      // in sync with SEO_APP_FALLBACK_PREFIXES in vite/seoPrerenderPlugin.ts.
+      (function () {
+        var app = ['/dashboard','/auth','/admin','/agency','/ai-assistant','/assistant','/conversations','/dispatch','/driver','/find-work','/install','/owner-qa','/parking','/professional-profile','/recruiter/applications','/recruiter/invite','/recruiter/manage','/recruiter/onboarding','/recruiter/reports','/reset-password','/safety','/start','/telegram','/updates','/a','/docs','/starter-kit/thanks'];
+        var path = window.location.pathname;
+        var isApp = app.some(function (p) { return path === p || path.indexOf(p + '/') === 0; });
+        if (isApp) {
+          document.documentElement.className += ' htp-app-route';
+          var s = document.createElement('style');
+          s.textContent = '[data-prerender]{display:none!important}body{background:#070B14}html.htp-app-route body::before{content:"HaulTrackerPro";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#070B14;color:#E5E7EB;font:800 1.25rem Inter,-apple-system,sans-serif;letter-spacing:-0.01em;z-index:9999}';
+          document.head.appendChild(s);
+        }
+      })();
+    </script>
+    <meta name="color-scheme" content="dark light" />
+    <style>html,body{background:#070B14;margin:0}</style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" /></noscript>
     <title>HaulTrackerPro | Trucking Work, Recruiting &amp; Business Tools</title>
     <meta name="description" content="Find trucking opportunities, track loads and expenses, manage recruiter workflows, and support driver clients through approved assistant and agency access.">
     <meta name="keywords" content="trucker bookkeeping app, trucking profit tracker, owner operator expense tracker">
@@ -47,7 +71,7 @@
          3) Paste it here, click Update in Lovable to redeploy, then click Verify in GSC
          4) After verification, submit https://haultrackerpro.com/sitemap.xml -->
     <meta name="google-site-verification" content="" />
-    <meta name="theme-color" content="#f97316" />
+    <meta name="theme-color" content="#070B14" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="apple-touch-icon" href="/pwa-icon-192.png" />
@@ -83,7 +107,7 @@
     </script>
   </head>
 
-  <body>
+  <body style="background:#070B14">
     <div id="root">
       <!-- Pre-hydration splash. React replaces this on mount.
            Crawlers without JS get the prerendered body below. -->

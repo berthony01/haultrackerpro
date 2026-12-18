@@ -23,7 +23,7 @@ export default function TruckingExpensesList() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SEOHead
         title="Trucking Expenses List | Complete Owner Operator Expense Guide"
         description="A complete list of trucking expenses owner operators should track including fuel, tolls, maintenance, parking, supplies, and communication costs."
