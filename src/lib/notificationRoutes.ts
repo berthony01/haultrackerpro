@@ -19,9 +19,12 @@ export function routeForNotification(n: Pick<NotificationRow, 'type' | 'payload'
     if (thread && /^[0-9a-f-]{36}$/i.test(thread)) qs.set('thread', thread);
     return `/conversations?${qs.toString()}`;
   }
-  // Dispatch assignments and company load updates
-  if (type === 'load_status' || type.startsWith('load_status_')) return '/dashboard?page=loads';
-  if (type.startsWith('dispatch') || type.startsWith('load_assign') || type === 'load_assigned' || type === 'assignment_created' || type === 'assignment_updated') {
+  // Dispatch assignments and company load updates. The driver who was
+  // assigned a load lands on their own loads; dispatch-side families land
+  // on the dispatch board. Safety families land on the safety home.
+  if (type === 'load_assigned' || type === 'load_status' || type.startsWith('load_status_')) return '/dashboard?page=loads';
+  if (type.startsWith('safety')) return '/safety';
+  if (type.startsWith('dispatch') || type.startsWith('load_assign') || type === 'assignment_created' || type === 'assignment_updated') {
     return '/dispatch';
   }
   // Company connection requests and decisions
@@ -61,6 +64,8 @@ export function routeForNotification(n: Pick<NotificationRow, 'type' | 'payload'
     case 'assistant_pay_edit_requested':
     case 'assistant_activity_digest':
       return '/driver/assistant-control';
+    case 'assistant_pay_edit_decided':
+      return '/assistant';
     case 'opportunity_alert_match':
     case 'saved_opportunity_expiring':
       return '/find-work';
@@ -82,6 +87,9 @@ export function routeForNotification(n: Pick<NotificationRow, 'type' | 'payload'
       if (type.startsWith('contract_')) return 'contracts';
       if (type.startsWith('agency_')) return '/agency';
       if (type.startsWith('assistant_')) return '/assistant';
-      return null;
+      if (type.startsWith('referral_')) return 'opportunities';
+      if (type.startsWith('opportunity_') || type.startsWith('saved_opportunity_')) return '/find-work';
+      // Unknown family: land on the workspace home instead of nowhere.
+      return '/dashboard';
   }
 }

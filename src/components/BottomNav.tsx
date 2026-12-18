@@ -174,6 +174,7 @@ export function BottomNav(props: BottomNavProps) {
 
   const recruiterActiveMoreItems: MoreItem[] = [
     { label: 'Dispatch', icon: Truck, onClick: () => goHref('/dispatch'), description: 'Assign loads and confirm deliveries.' },
+    { label: 'Safety', icon: Truck, onClick: () => goHref('/safety'), description: 'Watch loads, alerts, and status. No pay editing.' },
     { label: 'Conversations', icon: MessageSquare, onClick: () => goHref('/conversations?workspace=recruiter') },
     { label: 'Guided Help', icon: Sparkles, onClick: openAssistant, description: 'Step-by-step help. Free.' },
     { label: 'Recruiter Command Center', icon: Handshake, onClick: () => go('recruiter-access') },

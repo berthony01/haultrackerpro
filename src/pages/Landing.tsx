@@ -159,7 +159,7 @@ export default function Landing() {
       ],
       workflow: ['Post an opportunity', 'Manage inquiries', 'Continue the conversation'],
       actions: [
-        { testid: 'hero-path-hire-drivers', label: 'Recruiting Tools', onClick: () => navigate('/recruiters'), primary: true },
+        { testid: 'hero-path-hire-drivers', label: 'Recruiting Tools', onClick: () => navigate('/recruiters'), primary: false },
       ],
       sectionTestId: undefined,
       ctaTestId: undefined,
@@ -176,7 +176,7 @@ export default function Landing() {
       ],
       workflow: ['Driver approves access', 'Support their records', 'Work within granted permissions'],
       actions: [
-        { testid: 'hero-path-assistants-agencies', label: 'Assistant & Agency Tools', onClick: () => navigate('/assistants-agencies'), primary: true },
+        { testid: 'hero-path-assistants-agencies', label: 'Assistant & Agency Tools', onClick: () => navigate('/assistants-agencies'), primary: false },
       ],
       sectionTestId: undefined,
       ctaTestId: undefined,

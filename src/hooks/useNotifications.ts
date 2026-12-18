@@ -27,6 +27,9 @@ export interface NotificationPreferences {
   agency_events: boolean;
   conversation_events: boolean;
   telegram_enabled: boolean;
+  load_events: boolean;
+  settlement_events: boolean;
+  job_match_events: boolean;
 }
 
 const LIST_LIMIT = 30;

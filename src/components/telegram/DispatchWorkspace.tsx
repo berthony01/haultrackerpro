@@ -9,6 +9,7 @@ import { DispatchIntent, dispatchMiles, localDispatchDate, validDeliveryDate, ty
 import { dispatchRpc, useDispatchWorkspace, type DispatchQuery } from '@/hooks/useDispatchWorkspace';
 import { DispatchLoadForm } from './dispatch/DispatchLoadForm';
 import { DispatchOpsPanel } from './DispatchOpsPanel';
+import { OnboardingChecklistCard } from '@/components/OnboardingChecklistCard';
 import { fetchDispatchPreselect, type DispatchPreselect } from '@/hooks/useTelegramDispatchGroups';
 import { miniAppGroupChatId, readMiniAppRuntime } from '@/lib/telegramMiniApp';
 import '@/styles/dispatch-workspace.css';
@@ -59,7 +60,6 @@ export function DispatchWorkspace({ recruiterId }: { recruiterId: string }) {
   const [query, setQuery] = useState<DispatchQuery>({ relationship: '', bucket: 'active', status: '', offset: 0, date: localDispatchDate(), driverOffset: 0 });
   const workspace = useDispatchWorkspace(recruiterId, query);
   const [add, setAdd] = useState(false);
-  const [opsOpen, setOpsOpen] = useState(false);
   const [confirm, setConfirm] = useState<{ load: DispatchLoad; status: 'completed' | 'cancelled'; scope: string } | null>(null);
   const [delivery, setDelivery] = useState('');
   const [busy, setBusy] = useState(false);
@@ -117,17 +117,25 @@ export function DispatchWorkspace({ recruiterId }: { recruiterId: string }) {
     {feedback && !confirm && <p role="status" className="dispatch-feedback"><CheckCircle2 className="h-4 w-4 shrink-0" />{feedback}</p>}
     {workspace.error && <div role="alert" className="dispatch-error"><div className="flex items-start gap-2"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /><p>{workspace.error}</p></div><Button className="dispatch-secondary mt-3" variant="outline" onClick={() => void workspace.refresh()}>Retry</Button></div>}
     {workspace.permissions.view && <>
+      {/* Fix Batch 2: the status board and exceptions are the dispatch home.
+          They render first and visible, never behind a toggle. */}
+      {page && workspace.verified && workspace.permissions.view && <DispatchOpsPanel recruiterId={recruiterId} drivers={drivers} loads={page.loads} canDispatch={workspace.permissions.create} onChanged={() => void workspace.refresh(true)} />}
+      {page && (
+        <OnboardingChecklistCard
+          title="Dispatcher setup checklist"
+          testId="dispatcher-onboarding-checklist"
+          items={[
+            { key: 'connect', label: 'Connect a driver who approved your company', done: (page.driver_total ?? 0) > 0 },
+            { key: 'load', label: 'Add a load with the agreed pay', done: page.total > 0 || page.summaries.some((x) => x.active_count + x.completed_count > 0) },
+            { key: 'board', label: 'Work the status board and exceptions queue above', done: page.total > 0 },
+            { key: 'safety', label: 'Invite safety staff with view, status, and alerts only', done: false, optional: true },
+          ]}
+        />
+      )}
       <div className="dispatch-surface space-y-3"><div className="grid min-w-0 gap-3 sm:grid-cols-2"><div className="space-y-2"><Label className="dispatch-label" htmlFor="dispatch-filter-driver">Driver</Label><Select value={query.relationship || 'all'} onValueChange={v => filter({ relationship: v === 'all' ? '' : v })}><SelectTrigger className="dispatch-field" id="dispatch-filter-driver"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All connected drivers</SelectItem>{drivers.map(d => <SelectItem key={d.relationship_id} value={d.relationship_id}>{d.display_name}</SelectItem>)}</SelectContent></Select></div><div className="space-y-2"><Label className="dispatch-label" htmlFor="dispatch-summary-date">Summary date</Label><Input className="dispatch-field" id="dispatch-summary-date" type="date" value={query.date} onChange={e => { if (e.target.value) filter({ date: e.target.value }); }} /></div></div></div>
       {(page?.driver_total ?? 0) > 50 && <div className="flex items-center gap-2"><Button className="dispatch-secondary" variant="outline" size="icon" aria-label="Previous drivers" disabled={query.driverOffset === 0} onClick={() => filter({ driverOffset: query.driverOffset - 50, relationship: '' })}><ChevronLeft className="h-4 w-4" /></Button><span className="text-xs">Drivers {query.driverOffset + 1}–{Math.min(query.driverOffset + 50, page?.driver_total ?? 0)}</span><Button className="dispatch-secondary" variant="outline" size="icon" aria-label="Next drivers" disabled={query.driverOffset + 50 >= (page?.driver_total ?? 0)} onClick={() => filter({ driverOffset: query.driverOffset + 50, relationship: '' })}><ChevronRight className="h-4 w-4" /></Button></div>}
       {add && workspace.permissions.create && <div hidden={!!workspace.error}><DispatchLoadForm key={workspace.scope} drivers={drivers} enabled={workspace.verified && !workspace.loading} save={save} close={() => setAdd(false)} initialRelationshipId={preselect?.relationship_id ?? null} preselectNote={preselect?.relationship_id ? (preselect.source === 'group' ? 'Preselected from this Telegram group. You can change the driver.' : 'Preselected from the connected Telegram group. You can change the driver.') : null} /></div>}
       {page?.summaries.map(s => <DriverSummary key={s.relationship_id} summary={s} weekStart={page.week_start} />)}
-      {page && <div className="space-y-3">
-        <Button variant="outline" className="dispatch-secondary w-full" aria-expanded={opsOpen}
-          onClick={() => setOpsOpen(open => !open)}>
-          {opsOpen ? 'Hide operations board' : 'Operations board: status, exceptions, detention, ratecons, handoff, settlement packet'}
-        </Button>
-        {opsOpen && <DispatchOpsPanel recruiterId={recruiterId} drivers={drivers} loads={page.loads} canDispatch={workspace.permissions.create} onChanged={() => void workspace.refresh(true)} />}
-      </div>}
       <div className="space-y-3"><div className="dispatch-view-switch" aria-label="Load lists"><Button className="dispatch-view-toggle" variant="ghost" aria-pressed={query.bucket === 'active'} onClick={() => filter({ bucket: 'active', status: '' })}>Active</Button><Button className="dispatch-view-toggle" variant="ghost" aria-pressed={query.bucket === 'history'} onClick={() => filter({ bucket: 'history', status: '' })}>History</Button></div><Select value={query.status || 'all'} onValueChange={v => filter({ status: v === 'all' ? '' : v })}><SelectTrigger aria-label="Load status" className="dispatch-field w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All statuses</SelectItem>{(query.bucket === 'active' ? ['pending', 'en_route'] : ['completed', 'cancelled']).map(s => <SelectItem key={s} value={s}>{s.replace('_', ' ')}</SelectItem>)}</SelectContent></Select></div>
       <div className="flex items-center justify-between gap-2"><h2 className="text-lg font-bold">{query.bucket === 'active' ? 'Active loads' : 'Load history'}</h2>{page && <span className="dispatch-count">{page.total} {loadWord(page.total)}</span>}</div>
       {workspace.loading && !page && <div className="dispatch-surface space-y-3" aria-label="Loading dispatch loads"><div className="h-4 w-1/2 rounded bg-slate-700/60" /><div className="h-20 rounded-xl bg-slate-800/70" /><p className="dispatch-caption">Your loads will appear here.</p></div>}

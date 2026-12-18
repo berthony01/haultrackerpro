@@ -60,6 +60,7 @@ const driverItems: NavItem[] = [
 const recruiterActiveItems: NavItem[] = [
   { id: 'recruiter-access', label: 'Recruiter Command Center', icon: Handshake },
   { id: 'nav:dispatch', label: 'Dispatch', icon: Truck, href: '/dispatch' },
+  { id: 'nav:safety', label: 'Safety', icon: Truck, href: '/safety' },
   { id: 'recruiter-access:manager', label: 'Manage Opportunities', icon: ClipboardList },
   { id: 'recruiter-access:applications', label: 'Applications', icon: Users },
   { id: 'recruiter-access:reports', label: 'Reports', icon: BarChart3 },

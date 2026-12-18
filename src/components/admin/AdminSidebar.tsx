@@ -8,7 +8,7 @@ export interface AdminNavItem {
 }
 
 export const ADMIN_NAV: AdminNavItem[] = [
-  { value: 'overview', label: 'Overview', icon: BarChart3 },
+  { value: 'overview', label: 'Health', icon: BarChart3 },
   { value: 'activation', label: 'Activation', icon: TrendingUp },
   { value: 'users', label: 'Users', icon: Users },
   { value: 'drivers', label: 'Drivers', icon: Trophy },
@@ -25,6 +25,16 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { value: 'moderation', label: 'Moderation', icon: Shield },
   { value: 'emails', label: 'Emails', icon: Mail },
   { value: 'audit-logs', label: 'Audit Logs', icon: ScrollText },
+];
+
+/** Fix Batch 2: the 17 admin tools grouped by job, health first. Every
+ * tool stays reachable; no tool is dropped. */
+export const ADMIN_NAV_GROUPS: { label: string; values: string[] }[] = [
+  { label: 'Health', values: ['overview', 'activation', 'moderation', 'feedback'] },
+  { label: 'People', values: ['users', 'drivers', 'leads', 'admins'] },
+  { label: 'Hiring', values: ['opportunities', 'applications', 'recruiters', 'recruiter-leaderboard', 'referrals'] },
+  { label: 'Money and records', values: ['billing', 'contracts'] },
+  { label: 'System', values: ['emails', 'audit-logs'] },
 ];
 
 interface AdminSidebarProps {
@@ -55,8 +65,11 @@ export function AdminSidebar({ value, onChange, role, email }: AdminSidebarProps
         </span>
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto pr-1">
-        {ADMIN_NAV.map((item) => {
+      <nav className="flex-1 space-y-4 overflow-y-auto pr-1" aria-label="Admin tools">
+        {ADMIN_NAV_GROUPS.map((group) => (
+          <div key={group.label} className="space-y-1">
+            <p className="px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/35">{group.label}</p>
+            {ADMIN_NAV.filter((item) => group.values.includes(item.value)).map((item) => {
           const Icon = item.icon;
           const active = value === item.value;
           return (
@@ -74,8 +87,10 @@ export function AdminSidebar({ value, onChange, role, email }: AdminSidebarProps
               <Icon className={`h-4 w-4 ${active ? 'text-primary' : 'text-white/50 group-hover:text-white/80'}`} />
               <span className="font-medium">{item.label}</span>
             </button>
-          );
-        })}
+            );
+            })}
+          </div>
+        ))}
       </nav>
 
       <div className="space-y-2">

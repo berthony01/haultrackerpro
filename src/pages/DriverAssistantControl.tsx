@@ -32,6 +32,7 @@ import {
   Info,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { PayEditApprovalPanel } from '@/components/assistant/PayEditApprovalPanel';
 import { useAuth } from '@/hooks/useAuth';
 import { useAssistants } from '@/hooks/useAssistants';
 import { useAssistantsWithSource, type AssistantWithSourceRow } from '@/hooks/useAssistantsWithSource';
@@ -127,6 +128,9 @@ export default function DriverAssistantControl() {
           </p>
         </CardContent>
       </Card>
+
+      {/* Fix Batch 2: pay edits wait for the driver here, before anything else. */}
+      <PayEditApprovalPanel />
 
       {/* Pending delegation approvals — priority surface */}
       <Card>
