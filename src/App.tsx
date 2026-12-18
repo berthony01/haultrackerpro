@@ -266,6 +266,7 @@ const App = () => (
               <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
               <Route path="/truck-driver-tax-deductions" element={<TruckDriverTaxDeductions />} />
               <Route path="/owner-operator-expense-tracker" element={<OwnerOperatorExpenseTracker />} />
+              <Route path="/calculator" element={<Navigate to="/trucking-load-profit-calculator" replace />} />
               <Route path="/trucking-profit-calculator" element={<Navigate to="/trucking-load-profit-calculator" replace />} />
               <Route path="/trucker-bookkeeping-guide" element={<TruckerBookkeepingGuide />} />
               <Route path="/truck-driver-expenses" element={<TruckDriverExpenses />} />

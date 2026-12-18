@@ -232,6 +232,22 @@ export function seoPrerenderPlugin(): Plugin {
       const appShell = setMeta(built, "name", "robots", "noindex,nofollow")
         .replace(/<main data-prerender="true"[\s\S]*?<\/main>/i, splash);
       writeFileSync(path.join(outDir, "app.html"), appShell);
+      // Static shell copies at every app prefix: hosts that ignore
+      // _redirects (Lovable, direct-upload Pages) still serve the dark
+      // shell, not home prerender, for /dashboard, /auth, etc.
+      for (const prefix of SEO_APP_FALLBACK_PREFIXES) {
+        const rel = prefix.slice(1);
+        const dir = path.join(outDir, rel);
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(path.join(dir, "index.html"), appShell);
+        writeFileSync(path.join(outDir, `${rel}.html`), appShell);
+      }
+      // /calculator guess-URL: send to the real calculator.
+      const calcDir = path.join(outDir, "calculator");
+      mkdirSync(calcDir, { recursive: true });
+      const calcRedirect = appShell.replace("</head>", '<meta http-equiv="refresh" content="0;url=/trucking-load-profit-calculator/"></head>');
+      writeFileSync(path.join(calcDir, "index.html"), calcRedirect);
+      writeFileSync(path.join(outDir, "calculator.html"), calcRedirect);
       writeFileSync(path.join(outDir, "_redirects"), redirectsFileFor());
     },
   };
