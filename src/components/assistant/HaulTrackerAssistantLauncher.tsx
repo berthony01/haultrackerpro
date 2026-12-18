@@ -10,6 +10,7 @@ import { useActingContext } from '@/hooks/useActingContext';
 import { useAiAssistant } from '@/hooks/useAiAssistant';
 import { useMyAgency } from '@/hooks/useAgency';
 import { GUIDE_TOPICS, findTopicPath, type GuideTopic } from '@/components/assistant/guidedTopics';
+import { guidedAnswer } from '@/lib/guidedAssistant';
 
 const DriverWorkConversation = lazy(() => import('@/components/home/DriverWorkConversation'));
 
@@ -182,9 +183,33 @@ function GuidedPanel({ audience, path, setPath }: { audience: GuideAudience; pat
   const current: GuideTopic | undefined = trail[trail.length - 1];
   const choices = current ? current.children ?? [] : GUIDE_TOPICS[audience];
   const ids = trail.map((t) => t.id);
+  const [question, setQuestion] = useState('');
+  const [answer, setAnswer] = useState<ReturnType<typeof guidedAnswer> | null>(null);
   return (
     <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4" data-testid="assistant-guided" data-audience={audience}>
       <p className="text-[13px] text-secondary-foreground">Step-by-step guidance and links. Not AI-generated.</p>
+      <div className="space-y-2">
+        <label className="sr-only" htmlFor="guided-question">Ask guided help</label>
+        <div className="flex gap-2">
+          <input id="guided-question" value={question} onChange={(e) => setQuestion(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && question.trim()) setAnswer(guidedAnswer(question, audience)); }}
+            placeholder="Ask: what did I make this week?"
+            className="min-h-[44px] flex-1 rounded-md border border-border/60 bg-transparent px-3 text-sm" />
+          <Button size="sm" className="min-h-[44px]" disabled={!question.trim()}
+            onClick={() => setAnswer(guidedAnswer(question, audience))}>Ask</Button>
+        </div>
+        {answer && (
+          <div role="status" className="rounded-md border border-border/60 p-3 text-sm">
+            <p>{answer.text}</p>
+            {answer.hits.map((h) => (
+              <p key={h.label} className="mt-1.5 text-[13px] text-secondary-foreground">
+                {h.to ? <Link to={h.to} className="font-medium text-primary hover:underline">{h.label}</Link> : <span className="font-medium">{h.label}</span>}
+                {h.body ? ` — ${h.body}` : ''}
+              </p>
+            ))}
+          </div>
+        )}
+      </div>
       {current ? (
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" className="h-9 px-2" onClick={() => setPath(ids.slice(0, -1))}><ChevronLeft className="mr-1 h-4 w-4" aria-hidden />Back</Button>

@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { Camera, Loader2, Check, Image as ImageIcon, AlertCircle, Sparkles, ShieldCheck, Wand2 } from 'lucide-react';
 import { parseLoadText, ParsedLoadData } from '@/lib/parseLoadText';
 import { isValidISODate, isWithinSanityWindow } from '@/lib/sourceDate';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
 /** Phase 29A: normalize AI-returned stop_type to the app's vocabulary. */
@@ -27,62 +26,8 @@ interface ScanLoadModalProps {
   onParsed: (data: ParsedLoadData) => void;
 }
 
-/** Try AI parsing of OCR text, fall back to regex */
+/** Deterministic rate-con parse of OCR text. No AI spend; review before save. */
 async function parseWithAI(ocrText: string): Promise<{ data: ParsedLoadData; usedAI: boolean }> {
-  try {
-    const { data, error } = await supabase.functions.invoke('ai-insight', {
-      body: { type: 'parse_ratecon', context: { text: ocrText } },
-    });
-
-    if (error) throw error;
-
-    const parsed = data?.parsed;
-    if (parsed && (parsed.pickup_location || parsed.dropoff_location || parsed.loaded_miles != null || parsed.total_miles != null || parsed.flat_rate != null || parsed.estimated_pay != null)) {
-      // Phase 29B: normalize AI stop list and surface the final Drop's
-      // stop_date as dropoff_date when top-level dropoff_date is missing.
-      const rawStops: any[] = Array.isArray(parsed.stops) ? parsed.stops : [];
-      const normalizedStops = rawStops.map((s: any) => ({
-        location: s.location,
-        stop_type: normalizeStopType(s.stop_type),
-        stop_date: safeStopDate(s.stop_date),
-      }));
-      let derivedDropoffDate: string | undefined;
-      if (!parsed.dropoff_date && normalizedStops.length > 0) {
-        // Find highest-index Drop with a valid stop_date.
-        for (let i = normalizedStops.length - 1; i >= 0; i--) {
-          if (normalizedStops[i].stop_type === 'Drop' && normalizedStops[i].stop_date) {
-            derivedDropoffDate = normalizedStops[i].stop_date;
-            break;
-          }
-        }
-      }
-      const result: ParsedLoadData = {
-        pickup_location: parsed.pickup_location || undefined,
-        dropoff_location: parsed.dropoff_location || undefined,
-        load_date: parsed.load_date || undefined,
-        dropoff_date: parsed.dropoff_date || derivedDropoffDate || undefined,
-        loaded_miles: parsed.loaded_miles?.toString() || undefined,
-        deadhead_miles: parsed.deadhead_miles != null ? parsed.deadhead_miles.toString() : undefined,
-        total_miles: parsed.total_miles != null ? parsed.total_miles.toString() : undefined,
-        rate_per_mile: parsed.rate_per_mile?.toString() || undefined,
-        deadhead_rate_per_mile: parsed.deadhead_rate_per_mile != null ? parsed.deadhead_rate_per_mile.toString() : undefined,
-        flat_rate: parsed.flat_rate != null ? parsed.flat_rate.toString() : undefined,
-        gross_revenue: parsed.estimated_pay?.toString() || undefined,
-        notes: parsed.notes || undefined,
-        mileage_warning: parsed.mileage_warning || undefined,
-        pay_model_suggestion: parsed.pay_model_suggestion || undefined,
-        // Phase 29B: align with paste parser — multi-stop iff >= 2 stops.
-        // LoadForm normalization further decides whether interior stops exist.
-        multiStopDetected: normalizedStops.length >= 2,
-        detectedStopsCount: normalizedStops.length,
-        stops: normalizedStops.length > 0 ? normalizedStops : undefined,
-      };
-      return { data: result, usedAI: true };
-    }
-  } catch (err) {
-    console.error('AI rate con parsing failed, falling back to regex:', err);
-  }
-
   return { data: parseLoadText(ocrText), usedAI: false };
 }
 
@@ -243,7 +188,7 @@ export function ScanLoadModal({ open, onOpenChange, onParsed }: ScanLoadModalPro
               <div className="flex items-start gap-2 rounded-lg bg-muted/50 p-2.5">
                 <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  Your image is read on your device. The extracted text may be sent to our AI to help fill the form. Nothing is saved until you review and confirm.
+                  Your image is read on your device and the form is filled from the text found. Nothing is saved until you review and confirm.
                 </p>
               </div>
             </div>
@@ -293,7 +238,7 @@ export function ScanLoadModal({ open, onOpenChange, onParsed }: ScanLoadModalPro
               {usedAI && (
                 <div className="flex items-center gap-1.5 px-2">
                   <Sparkles className="h-3 w-3 text-primary" />
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-primary">AI-Enhanced Extraction</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-primary">Auto-filled from scan</span>
                 </div>
               )}
 

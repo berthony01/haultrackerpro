@@ -16,7 +16,7 @@ const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY") ?? "";
 // Model spend is OFF unless explicitly enabled AND the gateway key exists.
-const ENABLED = Deno.env.get("ASSISTANT_CHAT_ENABLED") === "true" && LOVABLE_API_KEY.length > 0;
+const ENABLED = Deno.env.get("AI_MODE") === "ai" && Deno.env.get("ASSISTANT_CHAT_ENABLED") === "true" && LOVABLE_API_KEY.length > 0;
 
 const service = SUPABASE_URL && SERVICE_KEY
   ? createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } })

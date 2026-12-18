@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { aiSpendAllowed, reserveAiUsage, finalizeAiUsage, callGatewayBounded } from "../_shared/ai-guard.ts";
+import { articleOutlineDeterministic } from "../_shared/deterministic.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -169,14 +171,6 @@ serve(async (req) => {
       });
     }
 
-    if (!apiKey) {
-      return new Response(JSON.stringify({
-        error: "AI draft generation is not configured yet. You can still create articles manually.",
-        configured: false,
-      }), {
-        status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
 
     const body = await req.json().catch(() => ({}));
     const topic = String(body.topic ?? "").trim().slice(0, 200);
@@ -212,41 +206,44 @@ Related internal links available: ${related_links.join(", ") || "(none)"}
 ${calendarBrief ? `\n${renderBrief(calendarBrief)}\n` : ""}
 Write the COMPLETE, publish-ready article now — finished prose only, no outline, no placeholders, no notes to the editor. Return JSON only — no prose before or after.`;
 
-    const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: userPrompt },
-        ],
-        response_format: { type: "json_object" },
-      }),
-    });
-
-    if (!aiRes.ok) {
-      const errText = await aiRes.text();
-      return new Response(JSON.stringify({ error: "AI provider error", detail: errText }), {
-        status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    const aiJson = await aiRes.json();
-    const raw = aiJson?.choices?.[0]?.message?.content ?? "";
+    const envGet = (n: string) => Deno.env.get(n) ?? undefined;
     let draft: Record<string, unknown>;
-    try {
-      draft = JSON.parse(raw);
-    } catch {
-      return new Response(JSON.stringify({ error: "Model did not return valid JSON" }), {
-        status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    let generatedByAi = false;
+    if (!aiSpendAllowed("article_draft", envGet) || !apiKey) {
+      draft = articleOutlineDeterministic({ topic, audience, angle, target_keyword, related_links }) as unknown as Record<string, unknown>;
+    } else {
+      const reservation = await reserveAiUsage(supabase as never, {
+        userId: userData.user.id, feature: "article_draft",
+        inputChars: userPrompt.length, model: "google/gemini-2.5-flash",
+        idempotencyKey: typeof body.idempotency_key === "string" ? body.idempotency_key : null,
       });
+      if (!reservation.allowed) {
+        draft = articleOutlineDeterministic({ topic, audience, angle, target_keyword, related_links }) as unknown as Record<string, unknown>;
+      } else {
+        if (reservation.alert_80) console.log(JSON.stringify({ fn: "generate-resource-article-draft", event: "ai_budget_80_alert" }));
+        try {
+          const ai = await callGatewayBounded({
+            apiKey, feature: "article_draft", model: "google/gemini-2.5-flash",
+            systemPrompt: SYSTEM_PROMPT, userPrompt,
+            responseFormat: { type: "json_object" },
+          });
+          draft = JSON.parse(ai.content || "{}");
+          generatedByAi = true;
+          await finalizeAiUsage(supabase as never, reservation.usage_id, "completed");
+        } catch (e) {
+          await finalizeAiUsage(supabase as never, reservation.usage_id, "failed");
+          return new Response(JSON.stringify({ error: "AI provider error", detail: (e as Error).message }), {
+            status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+      }
     }
 
     // Always return draft to client — never auto-write to DB.
     return new Response(JSON.stringify({
       draft,
-      generated_by_ai: true,
+      generated_by_ai: generatedByAi,
+      mode: generatedByAi ? "ai" : "deterministic",
       ai_generation_prompt: userPrompt,
       topic_cluster,
     }), {

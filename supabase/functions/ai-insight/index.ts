@@ -7,6 +7,15 @@ import {
   resolveDelegatedRecruiterCapability,
   type DelegationDbClient,
 } from "./delegation.ts";
+import {
+  aiSpendAllowed, resolveAiMode, reserveAiUsage, finalizeAiUsage,
+  callGatewayBounded, INPUT_CAPS, deterministicPayload, type AiFeature,
+} from "../_shared/ai-guard.ts";
+import {
+  laneAdviceText, weeklyReportText, taxTipsText,
+  parseExpensesDeterministic, parseRateconDeterministic,
+  parseOpportunityDeterministic,
+} from "../_shared/deterministic.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -33,7 +42,7 @@ const SYSTEM_PROMPTS: Record<string, string> = {
 
   weekly_report: `You are a trucking business analyst writing a weekly performance report for an owner-operator. Given the week's stats (loads, miles, revenue, expenses, deadhead, RPM, fuel costs), write a 3-4 paragraph narrative summary. Highlight the best and worst loads, flag any anomalies (high deadhead >25%, RPM drops, fuel spikes), and mention the estimated quarterly tax set-aside if applicable. Write in a professional but friendly tone. Use dollar amounts and percentages. Do not use markdown headers.`,
 
-  tax_tips: `You are a trucking tax advisor. Given an owner-operator's quarterly expense summary (categories, per diem days, deduction totals), provide 2-3 specific tax optimization suggestions. Mention IRS per diem rates ($80/day for 2024-2025), potential missed deductions, and any red flags. Be specific with dollar estimates where possible. This is not official tax advice — always note that. Do not use markdown headers.`,
+  tax_tips: `You are a trucking tax advisor. Given an owner-operator's quarterly expense summary (categories, per diem days, deduction totals), provide 2-3 specific tax optimization suggestions. Mention per-diem logging for days away from home (do not state a dollar rate), potential missed deductions, and any red flags. Be specific with dollar estimates where possible. This is not official tax advice — always note that. Do not use markdown headers.`,
 
   parse_expense: `You are an expense data extractor for a trucking app. Given natural language text (possibly from voice input), extract one or more expenses. Return structured data using the provided tool.`,
 
@@ -219,52 +228,6 @@ function simpleHash(str: string): string {
   return Math.abs(hash).toString(36);
 }
 
-// ── Call Lovable AI Gateway ──────────────────────────────────────────
-async function callAI(
-  apiKey: string,
-  model: string,
-  systemPrompt: string,
-  userPrompt: string,
-  tools?: unknown[],
-  toolChoice?: unknown,
-): Promise<{ content: string; toolCalls?: unknown[] }> {
-  const body: Record<string, unknown> = {
-    model,
-    messages: [
-      { role: "system", content: systemPrompt },
-      { role: "user", content: userPrompt },
-    ],
-  };
-  if (tools) {
-    body.tools = tools;
-    body.tool_choice = toolChoice;
-  }
-
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(body),
-  });
-
-  if (!res.ok) {
-    const errText = await res.text();
-    log("AI gateway error", { status: res.status, body: errText });
-    if (res.status === 429) throw new Error("AI rate limit exceeded. Please try again in a moment.");
-    if (res.status === 402) throw new Error("AI credits exhausted. Please contact support.");
-    throw new Error(`AI gateway error: ${res.status}`);
-  }
-
-  const data = await res.json();
-  const choice = data.choices?.[0];
-  return {
-    content: choice?.message?.content || "",
-    toolCalls: choice?.message?.tool_calls,
-  };
-}
-
 // ── Main handler ─────────────────────────────────────────────────────
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -272,8 +235,8 @@ serve(async (req) => {
   }
 
   try {
-    const apiKey = Deno.env.get("LOVABLE_API_KEY");
-    if (!apiKey) { console.error("[ai-insight] missing api key"); throw new Error("AI service unavailable"); }
+    const apiKey = Deno.env.get("LOVABLE_API_KEY") ?? "";
+    const envGet = (n: string) => Deno.env.get(n) ?? undefined;
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
@@ -399,6 +362,64 @@ serve(async (req) => {
     }
 
 
+    // ── parse_opportunity gate (Batch 1 spend closure) ─────────────
+    // Direct web callers must be a recruiter owner/staff who can manage
+    // opportunities (or admin). Delegated Telegram path already checked
+    // capability above and is unchanged. Checked BEFORE any spend, in
+    // every AI_MODE, so deterministic extraction is gated too.
+    let workspaceId: string | null = null;
+    if (type === "parse_opportunity") {
+      if (delegatedActorUserId !== null) {
+        const cap = await resolveDelegatedRecruiterCapability(
+          supabase as unknown as DelegationDbClient, delegatedActorUserId);
+        workspaceId = cap?.recruiterId ?? null;
+      } else {
+        const { data: rows, error: rpcErr } = await supabase.rpc(
+          "resolve_recruiter_actor_for_user", { _user_id: userId });
+        const permitted = !rpcErr && Array.isArray(rows)
+          ? rows.find((r: Record<string, unknown>) => r?.can_manage_opportunities === true)
+          : null;
+        if (permitted) workspaceId = String(permitted.recruiter_id);
+        else {
+          const { data: admin } = await supabase.from("admin_users")
+            .select("user_id").eq("user_id", userId).maybeSingle();
+          if (!admin) {
+            log("parse_opportunity gate blocked", { userId });
+            return new Response(JSON.stringify({ error: "Recruiter workspace access required" }), {
+              status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+            });
+          }
+        }
+      }
+    }
+
+    // ── Input bounds before any spend ────────────────────────────────
+    const feature = type as AiFeature;
+    const contextStrEarly = JSON.stringify(context);
+    if (contextStrEarly.length > INPUT_CAPS[feature]) {
+      return new Response(JSON.stringify({ error: "Input too large" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // ── Deterministic default: zero gateway calls ────────────────────
+    if (!aiSpendAllowed(feature, envGet) || !apiKey) {
+      const text = typeof (context as Record<string, unknown>)?.text === "string"
+        ? String((context as Record<string, unknown>).text) : "";
+      let content = ""; let parsed: unknown = null;
+      if (type === "lane_advice") content = laneAdviceText(context);
+      else if (type === "weekly_report") content = weeklyReportText(context);
+      else if (type === "tax_tips") content = taxTipsText(context);
+      else if (type === "parse_expense") { parsed = { expenses: parseExpensesDeterministic(text) }; content = JSON.stringify(parsed); }
+      else if (type === "parse_ratecon") { parsed = parseRateconDeterministic(text); content = JSON.stringify(parsed); }
+      else if (type === "parse_opportunity") { parsed = parseOpportunityDeterministic(text); content = JSON.stringify(parsed); }
+      const bodyOut: Record<string, unknown> = deterministicPayload({ content, cached: false });
+      if (parsed) bodyOut.parsed = parsed;
+      return new Response(JSON.stringify(bodyOut), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const model = MODEL_MAP[type] || "google/gemini-3-flash-preview";
     const contextStr = JSON.stringify(context);
     const contextHash = simpleHash(contextStr);
@@ -435,27 +456,63 @@ serve(async (req) => {
       }
     }
 
-    // ── Call AI ──────────────────────────────────────────────────────
+    // ── Reserve-then-call ledger (caps + budget breaker) ─────────────
+    const reservation = await reserveAiUsage(supabase as never, {
+      userId, workspaceId, feature, inputChars: contextStr.length, model,
+      idempotencyKey: typeof body.idempotency_key === "string" ? body.idempotency_key : null,
+    });
+    if (!reservation.allowed) {
+      log("AI reserve blocked", { type, reason: reservation.reason });
+      // Cap/budget reached: serve deterministic instead of spending.
+      const text = typeof (context as Record<string, unknown>)?.text === "string"
+        ? String((context as Record<string, unknown>).text) : "";
+      let content = ""; let parsed: unknown = null;
+      if (type === "lane_advice") content = laneAdviceText(context);
+      else if (type === "weekly_report") content = weeklyReportText(context);
+      else if (type === "tax_tips") content = taxTipsText(context);
+      else if (type === "parse_expense") { parsed = { expenses: parseExpensesDeterministic(text) }; content = JSON.stringify(parsed); }
+      else if (type === "parse_ratecon") { parsed = parseRateconDeterministic(text); content = JSON.stringify(parsed); }
+      else if (type === "parse_opportunity") { parsed = parseOpportunityDeterministic(text); content = JSON.stringify(parsed); }
+      const bodyOut: Record<string, unknown> = deterministicPayload({
+        content, cached: false, cap_reason: reservation.reason ?? "cap",
+      });
+      if (parsed) bodyOut.parsed = parsed;
+      return new Response(JSON.stringify(bodyOut), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (reservation.alert_80) log("AI budget 80% alert", { month_used: reservation.month_used, month_ceiling: reservation.month_ceiling });
+
+    // ── Call AI (bounded: max_tokens, 30s timeout, no retry) ─────────
     let result: { content: string; toolCalls?: unknown[] };
+    const callAI = (tools?: unknown[], toolChoice?: unknown) =>
+      callGatewayBounded({ apiKey, feature, model, systemPrompt, userPrompt: contextStr, tools, toolChoice });
+    try {
 
     if (type === "parse_expense") {
-      result = await callAI(apiKey, model, systemPrompt, contextStr, [PARSE_EXPENSE_TOOL], {
+      result = await callAI([PARSE_EXPENSE_TOOL], {
         type: "function",
         function: { name: "extract_expenses" },
       });
     } else if (type === "parse_ratecon") {
-      result = await callAI(apiKey, model, systemPrompt, contextStr, [PARSE_RATECON_TOOL], {
+      result = await callAI([PARSE_RATECON_TOOL], {
         type: "function",
         function: { name: "extract_load" },
       });
     } else if (type === "parse_opportunity") {
-      result = await callAI(apiKey, model, systemPrompt, contextStr, [PARSE_OPPORTUNITY_TOOL], {
+      result = await callAI([PARSE_OPPORTUNITY_TOOL], {
         type: "function",
         function: { name: "extract_opportunity" },
       });
     } else {
-      result = await callAI(apiKey, model, systemPrompt, contextStr);
+      result = await callAI();
     }
+
+    } catch (e) {
+      await finalizeAiUsage(supabase as never, reservation.usage_id, "failed");
+      throw e;
+    }
+    await finalizeAiUsage(supabase as never, reservation.usage_id, "completed");
 
     // ── Extract structured data from tool calls ─────────────────────
     let responseContent: string;

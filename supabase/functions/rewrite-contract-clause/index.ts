@@ -4,6 +4,8 @@
 // - Stateless: does NOT persist results in v1.
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { aiSpendAllowed, reserveAiUsage, finalizeAiUsage, callGatewayBounded } from "../_shared/ai-guard.ts";
+import { rewriteClauseDeterministic } from "../_shared/deterministic.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -157,43 +159,40 @@ serve(async (req) => {
       }
     }
 
-    // Call Lovable AI Gateway.
+    // Deterministic default (AI_MODE): template + glossary, zero spend.
+    const envGet = (n: string) => Deno.env.get(n) ?? undefined;
     let parsed: any = null;
-    try {
-      const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${LOVABLE_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "google/gemini-2.5-flash",
-          messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            {
-              role: "user",
-              content: `Explain the following clause in plain English for an owner-operator truck driver.\n\n---BEGIN CLAUSE---\n${clauseText}\n---END CLAUSE---`,
-            },
-          ],
-          tools: [TOOL],
-          tool_choice: { type: "function", function: { name: "rewrite_clause" } },
-        }),
+    let mode = "deterministic";
+    if (!aiSpendAllowed("rewrite_clause", envGet) || !LOVABLE_API_KEY) {
+      parsed = rewriteClauseDeterministic(clauseText);
+    } else {
+      const reservation = await reserveAiUsage(admin as never, {
+        userId, feature: "rewrite_clause", inputChars: clauseText.length,
+        model: "google/gemini-2.5-flash",
+        idempotencyKey: typeof body?.idempotency_key === "string" ? body.idempotency_key : null,
       });
-      if (!aiRes.ok) {
-        const errText = await aiRes.text();
-        if (aiRes.status === 429)
-          return json({ error: "AI is busy. Please try again in a moment." }, 429);
-        if (aiRes.status === 402)
-          return json({ error: "AI credits exhausted. Please contact support." }, 402);
-        throw new Error(`AI gateway error ${aiRes.status}: ${errText.slice(0, 300)}`);
+      if (!reservation.allowed) {
+        parsed = rewriteClauseDeterministic(clauseText);
+      } else {
+        if (reservation.alert_80) console.log(JSON.stringify({ fn: "rewrite-contract-clause", event: "ai_budget_80_alert" }));
+        try {
+          const ai = await callGatewayBounded({
+            apiKey: LOVABLE_API_KEY, feature: "rewrite_clause", model: "google/gemini-2.5-flash",
+            systemPrompt: SYSTEM_PROMPT,
+            userPrompt: `Explain the following clause in plain English for an owner-operator truck driver.\n\n---BEGIN CLAUSE---\n${clauseText}\n---END CLAUSE---`,
+            tools: [TOOL], toolChoice: { type: "function", function: { name: "rewrite_clause" } },
+          });
+          const tc: any = ai.toolCalls?.[0];
+          if (!tc?.function?.arguments) throw new Error("AI did not return a structured explanation");
+          parsed = JSON.parse(tc.function.arguments);
+          mode = "ai";
+          await finalizeAiUsage(admin as never, reservation.usage_id, "completed");
+        } catch (e) {
+          await finalizeAiUsage(admin as never, reservation.usage_id, "failed");
+          console.error("[rewrite-contract-clause] AI error", e);
+          return json({ error: (e as Error).message || "AI explanation failed" }, 502);
+        }
       }
-      const data = await aiRes.json();
-      const tc = data?.choices?.[0]?.message?.tool_calls?.[0];
-      if (!tc?.function?.arguments) throw new Error("AI did not return a structured explanation");
-      parsed = JSON.parse(tc.function.arguments);
-    } catch (e) {
-      console.error("[rewrite-contract-clause] AI error", e);
-      return json({ error: (e as Error).message || "AI explanation failed" }, 502);
     }
 
     const result = {
@@ -207,7 +206,7 @@ serve(async (req) => {
         "This explanation is informational only. HaulTrackerPro is not a law firm and does not provide legal advice. Read the full contract and consider speaking with a qualified attorney before signing.",
     };
 
-    return json({ ok: true, result });
+    return json({ ok: true, result, mode, ai_used: mode === "ai" });
   } catch (e) {
     console.error("[rewrite-contract-clause] error", e);
     return json({ error: (e as Error).message || "Server error" }, 500);

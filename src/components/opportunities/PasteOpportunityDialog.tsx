@@ -66,7 +66,7 @@ export async function extractOpportunityFromText(text: string): Promise<Extracte
   if (error) throw new Error(error.message || 'Extraction failed');
   const parsed = (data as { parsed?: ExtractedOpportunity })?.parsed;
   if (!parsed || typeof parsed !== 'object') {
-    throw new Error('AI returned no structured data. Try cleaner text.');
+    throw new Error('No structured data found. Try cleaner text.');
   }
   return parsed;
 }
@@ -155,7 +155,7 @@ export function PasteOpportunityDialog({ open, onOpenChange, onExtracted }: Prop
           />
 
           <p className="text-[11px] text-muted-foreground">
-            We send only the text you paste to our AI extractor. Nothing is saved until you click Submit on the form.
+            Fields are extracted from the text you paste for your review. Nothing is saved until you click Submit on the form.
           </p>
         </div>
 

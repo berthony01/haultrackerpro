@@ -4,9 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Mic, MicOff, Loader2, Keyboard, Check, Square, Sparkles } from 'lucide-react';
-import { parseExpenseText, ParsedExpense } from '@/lib/parseExpenseText';
+import { parseExpenseText, parseExpensesText, ParsedExpense } from '@/lib/parseExpenseText';
 import { useExpenseAutomation } from '@/hooks/useExpenseAutomation';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
 interface VoiceExpenseModalProps {
@@ -23,33 +22,10 @@ const SpeechRecognitionAPI =
 // How long to wait after the last word before auto-stopping (ms)
 const SILENCE_TIMEOUT = 3000;
 
-/** Try AI parsing first, fall back to regex */
+/** Deterministic parse: number words, multi-expense, dictionary. No AI spend. */
 async function parseWithAI(text: string): Promise<{ expenses: ParsedExpense[]; usedAI: boolean }> {
-  try {
-    const { data, error } = await supabase.functions.invoke('ai-insight', {
-      body: { type: 'parse_expense', context: { text } },
-    });
-
-    if (error) throw error;
-
-    const parsed = data?.parsed;
-    if (parsed?.expenses?.length > 0) {
-      const mapped: ParsedExpense[] = parsed.expenses.map((e: any) => ({
-        amount: e.amount ?? null,
-        category: e.category ?? null,
-        notes: e.notes ?? null,
-        date: e.date ?? null,
-        confidence: 0.9,
-      }));
-      return { expenses: mapped, usedAI: true };
-    }
-  } catch (err) {
-    console.error('AI parse failed, falling back to regex:', err);
-  }
-
-  // Fallback to regex
-  const result = parseExpenseText(text);
-  return { expenses: [result], usedAI: false };
+  const expenses = parseExpensesText(text);
+  return { expenses: expenses.length ? expenses : [parseExpenseText(text)], usedAI: false };
 }
 
 export function VoiceExpenseModal({ open, onOpenChange, onAutofill }: VoiceExpenseModalProps) {
@@ -316,7 +292,7 @@ export function VoiceExpenseModal({ open, onOpenChange, onAutofill }: VoiceExpen
           {isParsing && (
             <div className="flex flex-col items-center gap-3 py-4">
               <Loader2 className="h-8 w-8 text-primary animate-spin" />
-              <p className="text-xs text-muted-foreground">AI is parsing your expense...</p>
+              <p className="text-xs text-muted-foreground">Reading your expense...</p>
             </div>
           )}
 
@@ -351,7 +327,7 @@ export function VoiceExpenseModal({ open, onOpenChange, onAutofill }: VoiceExpen
                   <p className="text-xs text-muted-foreground">You said:</p>
                   {usedAI && (
                     <span className="flex items-center gap-0.5 text-[9px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-1.5 py-0.5 rounded-full">
-                      <Sparkles className="h-2.5 w-2.5" /> AI Parsed
+                      <Sparkles className="h-2.5 w-2.5" /> Auto-filled
                     </span>
                   )}
                 </div>
