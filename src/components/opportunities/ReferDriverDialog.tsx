@@ -43,12 +43,14 @@ export function ReferDriverDialog({
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [note, setNote] = useState('');
+  const [consent, setConsent] = useState(false);
 
   const reset = () => {
     setName('');
     setEmail('');
     setPhone('');
     setNote('');
+    setConsent(false);
   };
 
   const hasContact =
@@ -151,6 +153,10 @@ export function ReferDriverDialog({
           </div>
 
           <ReferralTermsDisplay settings={settings} isLoading={settingsLoading} />
+          <label className="flex items-start gap-2 text-xs">
+            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-5 w-5" />
+            <span>This driver knows I am referring them and said I can share their contact info. Bonus terms shown here lock to this referral when I send it.</span>
+          </label>
 
           <DialogFooter className="gap-2 sm:gap-2">
             <Button
@@ -161,7 +167,7 @@ export function ReferDriverDialog({
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={create.isPending || !hasContact || !isPro}>
+            <Button type="submit" disabled={create.isPending || !hasContact || !isPro || !consent}>
               {create.isPending ? 'Sending…' : 'Send Referral'}
             </Button>
           </DialogFooter>

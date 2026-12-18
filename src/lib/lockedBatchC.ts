@@ -235,3 +235,17 @@ export const PARKING_PRIVATE_COPY =
   'Private parking spots only. Save spots you trust and only you see them. HaulTrackerPro does not promise live public parking availability.';
 export const AI_DETERMINISTIC_COPY =
   'Smart tools use fixed rules first and show their work. You review every field before it saves. AI help is off unless a plan says it is on.';
+export const REFERRAL_STAGE_RANK: Record<string, number> = {
+  referral_sent: 0, recruiter_contacted: 2, application_started: 3,
+  interview_scheduled: 4, offer_sent: 5, contract_sent: 6, hired: 7,
+  waiting_period_started: 8, waiting_period_completed: 9,
+  eligible_for_bonus: 10, marked_paid_externally: 11,
+};
+export function referralTransitionAllowed(from: string, to: string): boolean {
+  if (to === 'closed_not_hired') return (REFERRAL_STAGE_RANK[from] ?? 0) < 7;
+  if (to === 'marked_paid_externally') return from === 'eligible_for_bonus';
+  return (REFERRAL_STAGE_RANK[to] ?? -1) >= (REFERRAL_STAGE_RANK[from] ?? 0);
+}
+export function bonusDueDate(hiredAt: string, waitingDays: number): string {
+  return new Date(new Date(hiredAt).getTime() + waitingDays * 86400000).toISOString();
+}

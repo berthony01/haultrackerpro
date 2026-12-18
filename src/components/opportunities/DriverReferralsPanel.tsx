@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -168,6 +170,7 @@ function ReferralRow({
 
       {expanded && (
         <div className="mt-4 space-y-4">
+          <LockedBonusTerms referralId={referral.id} status={referral.status} />
           <ReferralTermsForRecruiter recruiterId={referral.recruiter_id} />
           <ReferralTimeline referralId={referral.id} />
         </div>
@@ -234,5 +237,42 @@ function EmptyState({
       <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">{body}</p>
       {action}
     </Card>
+  );
+}
+
+
+function LockedBonusTerms({ referralId, status }: { referralId: string; status: string }) {
+  const qc = useQueryClient();
+  const { data } = useQuery({
+    queryKey: ['my-referral-bonus-terms', referralId],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc('my_referral_bonus_terms', { _referral_id: referralId });
+      if (error) throw error;
+      return data as any;
+    },
+  });
+  async function confirm(received: boolean) {
+    await (supabase as any).rpc('confirm_referral_receipt', { _referral_id: referralId, _received: received });
+    await qc.invalidateQueries({ queryKey: ['my-referral-bonus-terms', referralId] });
+  }
+  if (!data) return null;
+  return (
+    <div className="rounded-lg border p-3 space-y-2 text-sm">
+      <p className="font-bold">Locked bonus terms for this referral</p>
+      <p className="text-muted-foreground">
+        {data.bonus_amount_snapshot != null ? `$${data.bonus_amount_snapshot}` : 'Amount not stated'}
+        {data.waiting_period_days_snapshot != null ? `, waiting period ${data.waiting_period_days_snapshot} days` : ''}
+        {data.bonus_due_at ? `, bonus due ${new Date(data.bonus_due_at).toLocaleDateString()}` : ''}
+      </p>
+      {data.bonus_terms_snapshot && <p className="text-xs text-muted-foreground">{data.bonus_terms_snapshot}</p>}
+      {status === 'marked_paid_externally' && data.referrer_receipt_status === 'pending' && (
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" className="min-h-[48px]" onClick={() => void confirm(true)}>I received the bonus</Button>
+          <Button size="sm" variant="outline" className="min-h-[48px]" onClick={() => void confirm(false)}>Not paid yet</Button>
+        </div>
+      )}
+      {data.referrer_receipt_status === 'confirmed' && <p className="text-xs font-bold">You confirmed receipt.</p>}
+      {data.referrer_receipt_status === 'not_paid' && <p className="text-xs font-bold">Flagged not paid. Admin was notified.</p>}
+    </div>
   );
 }
