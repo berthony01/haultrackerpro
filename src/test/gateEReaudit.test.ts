@@ -83,6 +83,10 @@ describe('Gate E strict re-audit fixes', () => {
     expect(manifest.short_name).toBe('HaulTrackerPro');
   });
 
+  it('pwa plugin does not overwrite the branded manifest', () => {
+    expect(read('vite.config.ts')).toContain('manifest: false');
+  });
+
   it('pricing states no card required and cancel any time', () => {
     const pricing = read('src/pages/Pricing.tsx');
     expect(pricing).toContain('no card required');
