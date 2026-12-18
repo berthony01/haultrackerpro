@@ -20,6 +20,7 @@ export function routeForNotification(n: Pick<NotificationRow, 'type' | 'payload'
     return `/conversations?${qs.toString()}`;
   }
   // Dispatch assignments and company load updates
+  if (type === 'load_status' || type.startsWith('load_status_')) return '/dashboard?page=loads';
   if (type.startsWith('dispatch') || type.startsWith('load_assign') || type === 'load_assigned' || type === 'assignment_created' || type === 'assignment_updated') {
     return '/dispatch';
   }
@@ -57,7 +58,12 @@ export function routeForNotification(n: Pick<NotificationRow, 'type' | 'payload'
     case 'assistant_revoked':
       return '/driver/assistant-control';
     case 'assistant_accepted':
-      return 'settings';
+    case 'assistant_pay_edit_requested':
+    case 'assistant_activity_digest':
+      return '/driver/assistant-control';
+    case 'opportunity_alert_match':
+    case 'saved_opportunity_expiring':
+      return '/find-work';
     case 'agency_client_request_approved':
     case 'agency_client_request_declined':
     case 'agency_client_request_cancelled':

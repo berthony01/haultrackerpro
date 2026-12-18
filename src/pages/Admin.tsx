@@ -26,6 +26,7 @@ import { AdminApplicationsPanel } from '@/components/admin/applications/AdminApp
 import { AdminRecruiterLeaderboardPanel } from '@/components/admin/recruiters/AdminRecruiterLeaderboardPanel';
 import { INTERNAL_TEST_ACCOUNTS } from '@/lib/internalTestAccounts';
 import { OwnerQaModePanel } from '@/components/admin/OwnerQaModePanel';
+import { AdminOversightNote } from '@/components/LockedBatchB2Panels';
 
 
 interface OverviewData {
@@ -710,6 +711,7 @@ export default function Admin() {
           <TabsContent value="overview" className="space-y-4">
             <OwnerQaModePanel />
             <AdminOverviewPremium overview={overview} onGoToTab={setTab} />
+            <AdminOversightNote />
           </TabsContent>
 
 

@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { PageNav } from '@/components/layout/PageNav';
 import { useAuth } from '@/hooks/useAuth';
+import { AgencyLifecycleNote } from '@/components/LockedBatchB2Panels';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -124,10 +125,11 @@ export default function AgencyDashboard() {
             Switch Workspace
           </Button>
           <Button variant="outline" size="sm" data-testid="agency-ai-assistant-link" onClick={() => navigate('/ai-assistant')}>
-            AI assistant
+            Smart help
           </Button>
         </div>
       </header>
+      <AgencyLifecycleNote />
 
       {!agency ? (
         <CreateAgencyCard />

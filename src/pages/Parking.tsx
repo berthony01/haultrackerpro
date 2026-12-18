@@ -52,7 +52,7 @@ export default function Parking() {
               <p className="text-label">Driver Network</p>
               <h1 className="text-2xl font-black font-heading leading-tight tracking-tight">Parking Finder</h1>
               <p className="text-sm text-muted-foreground mt-0.5">
-                Drivers helping drivers in real time. Tap a spot to report or verify.
+                Community signal is counts only. No names, no notes, no exact times. Your private spots stay yours.
               </p>
             </div>
           </div>

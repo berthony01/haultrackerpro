@@ -52,6 +52,7 @@ import { LOWER_48_STATE_CODES } from './RecruiterOpportunityForm';
 import type { DriverOpportunityProfile } from '@/hooks/opportunities/useDriverOpportunityProfile';
 import { OpportunityMatchBadge } from './OpportunityMatchBadge';
 import { RecruiterTrustBadge } from './RecruiterTrustBadge';
+import { ApplyConsentNote } from '@/components/LockedBatchB2Panels';
 
 interface Props {
   opportunity: Opportunity;
@@ -367,7 +368,9 @@ export function OpportunityCard({
       )}
 
       {/* Row 7 — single dominant primary action */}
-      <Button onClick={onView} className="w-full">View Details</Button>
+      <p className="text-xs text-muted-foreground">One post, every door: Find Work, Mini App Jobs and the public job page show the same pay, home time and equipment. Save it to get expiry alerts. Contact stays private until you apply.</p>
+      <ApplyConsentNote />
+      <Button onClick={onView} className="w-full min-h-[48px] text-base font-bold">View Details</Button>
     </Card>
   );
 }

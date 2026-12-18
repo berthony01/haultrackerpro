@@ -26,6 +26,7 @@ import { QuarterlyReminderSettings } from '@/components/QuarterlyReminderSetting
 import { CSVImport } from '@/components/CSVImport';
 import { PublicProfileSection } from '@/components/PublicProfileSection';
 import { TelegramConnectionSection } from '@/components/TelegramConnectionSection';
+import { SettingsSectionsNav, SupportDoor } from '@/components/LockedBatchB2Panels';
 
 import { supabase } from '@/integrations/supabase/client';
 import { useAdmin } from '@/hooks/useAdmin';
@@ -257,10 +258,12 @@ export function SettingsView({ onBack }: SettingsViewProps) {
         </Button>
         <div>
           <h1 className="text-2xl font-black font-heading">Settings</h1>
-          <p className="text-sm text-muted-foreground">Customize your experience</p>
+          <p className="text-sm text-muted-foreground">Profile, Pay, Privacy, Connections, Notifications, Billing, Data. Money first, plain words.</p>
         </div>
       </div>
 
+      <SettingsSectionsNav />
+      <div id="settings-profile" /><div id="settings-pay" /><div id="settings-privacy" /><div id="settings-connections" /><div id="settings-notifications" /><div id="settings-billing" /><div id="settings-data" />
       <Accordion type="multiple" defaultValue={["account", "defaults"]} className="space-y-3">
 
       <AccordionItem value="account" className="border-none">
@@ -375,6 +378,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
         </div>
 
         <TelegramConnectionSection />
+        <SupportDoor />
 
 
 
@@ -702,7 +706,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           <AdminDashboardLink />
           <div className="flex items-center gap-2 pt-1">
             <Mail className="h-3.5 w-3.5 text-muted-foreground/50" />
-            <p className="text-xs text-muted-foreground">support@haultrackerpro.app</p>
+            <p className="text-xs text-muted-foreground">support@haultrackerpro.com</p>
           </div>
         </div>
 
