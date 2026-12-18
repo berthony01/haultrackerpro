@@ -191,9 +191,12 @@ describe('RW-3 (3-5) — Assistant Access Center discoverability', () => {
     );
   }
 
-  it('keeps the exact h1 and the not-a-separate-dashboard explanation', () => {
+  it('keeps the workspace name and the not-a-separate-dashboard explanation', () => {
     renderAssistant();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Assistant Access Center');
+    // Fix Batch 5: plain-question h1, workspace name stays as the eyebrow
+    // and section heading for discoverability.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Who needs your help today?');
+    expect(screen.getAllByText('Assistant Access Center').length).toBeGreaterThan(0);
     expect(
       screen.getByText(/isn't a separate dashboard or analytics workspace/i),
     ).toBeInTheDocument();
@@ -396,8 +399,10 @@ describe('RW-3 (9) — Recruiter Command Center surface', () => {
 describe('RW-3 (10) — Agency Console surface', () => {
   const agencySrc = src('src/pages/AgencyDashboard.tsx');
 
-  it('h1 remains Agency Console', () => {
-    expect(agencySrc).toMatch(/<h1[^>]*>Agency Console<\/h1>/);
+  it('plain-question h1 with Agency Console name kept', () => {
+    // Fix Batch 5 premium plain headings supersede the name-only h1.
+    expect(agencySrc).toContain('What work needs doing today?');
+    expect(agencySrc).toContain('Agency Console');
   });
 
   it('Switch Workspace button still navigates to /start', () => {

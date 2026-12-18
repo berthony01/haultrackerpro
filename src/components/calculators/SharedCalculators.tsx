@@ -18,7 +18,7 @@ import { realRpm } from '@/lib/lockedBatchB2';
 export function LoadProfitCalculatorCard({
   variant: initialVariant,
   source,
-  allowVariantToggle = false,
+  allowVariantToggle = true,
 }: {
   variant: 'gross' | 'rate';
   source: string;
@@ -42,11 +42,12 @@ export function LoadProfitCalculatorCard({
           variant === 'gross'
             ? { kind: 'gross', grossPay: pay }
             : { kind: 'rate', ratePerMile: pay },
+        deadheadMiles,
         nonFuelCostPerMile: nonFuelCpm,
         fuel: { kind: 'total', totalCost: fuelCost },
         otherExpenses,
       }),
-    [miles, pay, nonFuelCpm, fuelCost, otherExpenses, variant],
+    [miles, deadheadMiles, pay, nonFuelCpm, fuelCost, otherExpenses, variant],
   );
   const result = submitted && calculation.ok ? calculation.estimate : null;
 
@@ -70,7 +71,7 @@ export function LoadProfitCalculatorCard({
       set: setPay,
       placeholder: variant === 'gross' ? 'e.g. 3200' : 'e.g. 2.50',
     },
-    { label: 'Total Miles', value: miles, set: setMiles, placeholder: 'e.g. 1200' },
+    { label: 'Loaded Miles', value: miles, set: setMiles, placeholder: 'e.g. 1200' },
     { label: 'Nonfuel Cost Per Mile ($, optional)', value: nonFuelCpm, set: setNonFuelCpm, placeholder: 'e.g. 0.85' },
     { label: 'Fuel Cost ($, optional)', value: fuelCost, set: setFuelCost, placeholder: 'e.g. 400' },
     { label: 'Other Expenses ($, optional)', value: otherExpenses, set: setOtherExpenses, placeholder: 'e.g. 100' },
@@ -107,7 +108,7 @@ export function LoadProfitCalculatorCard({
           ))}
         </div>
         <p className="text-xs text-muted-foreground">
-          Nonfuel cost per mile excludes fuel. Enter fuel only in Fuel Cost.
+          Nonfuel cost per mile excludes fuel and is charged on loaded plus deadhead miles. Enter fuel only in Fuel Cost.
         </p>
         {submitted && calculation.ok === false && (
           <div role="alert" className="text-sm text-destructive">{calculation.errors.join(' ')}</div>
@@ -140,7 +141,7 @@ export function LoadProfitCalculatorCard({
                 </p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Profit Per Mile</p>
+                <p className="text-sm text-muted-foreground">Profit Per Mile (all miles)</p>
                 <p className={`text-2xl font-black ${result.operatingProfitPerMile >= 0 ? 'text-primary' : 'text-destructive'}`}>
                   ${result.operatingProfitPerMile.toFixed(2)}
                 </p>

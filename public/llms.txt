@@ -16,9 +16,9 @@ HaulTrackerPro replaces notebooks and spreadsheets with a mobile-first system de
 - [Resources](/resources): Trucking resource hub — guides on profit tracking, real RPM, 1099 expenses, contracts, referrals, and recruiter tools.
 - [Recruiters](/recruiters): Recruiter workspace, plans, and posting rules.
 - [Assistants & Agencies](/assistants-agencies): Approved assistant and agency support for driver records.
-- [Recruiter Features](/recruiter/features): Tools available for verified trucking recruiters.
+- [Recruiter Features](/recruiter/features): Recruiter tools. Standard posting unlocks after profile completion and posting terms; the Verified Recruiter badge is a separate optional review.
 - [Recruiter FAQ](/recruiter/faq): Common questions from trucking recruiters and carriers.
-- [Recruiter Guide](/recruiter/guide): How recruiters get verified and post opportunities.
+- [Recruiter Guide](/recruiter/guide): How recruiters complete their profile, accept posting terms, and post opportunities. DOT/MC is required only for Carrier/Motor Carrier accounts.
 - [Recruiter Updates](/recruiter/updates): Latest changes to recruiter tools.
 - [Contact](/contact): One support door, support@haultrackerpro.com.
 - [Status](/status): Live browser checks, not an uptime monitor.

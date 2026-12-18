@@ -1337,7 +1337,7 @@ export default function Admin() {
                 value={emailStatus}
                 onValueChange={(val) => { setEmailStatus(val); fetchEmails(val, emailTemplate); }}
               >
-                <SelectTrigger className="w-[150px]">
+                <SelectTrigger className="w-full max-w-[150px] min-h-11">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1426,7 +1426,7 @@ export default function Admin() {
                               <Button
                                 size="sm"
                                 variant="ghost"
-                                className="h-7 px-2 gap-1"
+                                className="min-h-11 px-2 gap-1"
                                 disabled={retryingId === e.id}
                                 onClick={() => handleRetryEmail(e)}
                               >

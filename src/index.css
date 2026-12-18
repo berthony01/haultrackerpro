@@ -489,3 +489,24 @@ body.app-shell-active .nav-active-label {
   h1, h2, h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
 }
+
+/* Fix Batch 5 premium unification: one summary affordance everywhere.
+   Collapsed sections read the same in dispatch, agency, and admin. */
+details > summary {
+  list-style: none;
+  min-height: 44px;
+}
+details > summary::-webkit-details-marker { display: none; }
+details > summary::after {
+  content: "";
+  margin-left: auto;
+  width: 0.5rem;
+  height: 0.5rem;
+  flex-shrink: 0;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 160ms ease;
+  opacity: 0.7;
+}
+details[open] > summary::after { transform: rotate(225deg); }

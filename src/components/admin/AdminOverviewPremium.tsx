@@ -120,8 +120,38 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
   ];
   const max = Math.max(1, ...series);
 
+  const attention = [
+    { label: 'recruiters pending review', count: overview.recruiters_pending, tab: 'recruiters' },
+    { label: 'opportunities pending', count: overview.opportunities_pending, tab: 'opportunities' },
+    { label: 'flagged opportunities', count: overview.opportunities_flagged, tab: 'opportunities' },
+    { label: 'past-due billing', count: overview.recruiter_billing_past_due, tab: 'billing' },
+  ].filter((a) => a.count > 0);
+  const firstAttention = attention[0];
+
   return (
     <div className="space-y-5">
+      {/* Fix Batch 5: one primary, the queue that needs attention first. */}
+      <section className="premium-card flex flex-wrap items-center justify-between gap-3 p-4" data-testid="admin-attention-queue">
+        <div className="min-w-0">
+          <h2 className="text-base font-black text-white">
+            {firstAttention
+              ? `${attention.reduce((n, a) => n + a.count, 0)} item${attention.reduce((n, a) => n + a.count, 0) === 1 ? '' : 's'} need attention`
+              : 'Nothing is waiting in the counted queues'}
+          </h2>
+          <p className="text-sm text-white/60">
+            {firstAttention
+              ? attention.map((a) => `${a.count} ${a.label}`).join(' · ')
+              : 'Moderation and feedback still deserve a look. Health numbers are below.'}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => onGoToTab(firstAttention ? firstAttention.tab : 'moderation')}
+          className="min-h-11 shrink-0 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+        >
+          {firstAttention ? 'Open first queue' : 'Check moderation'}
+        </button>
+      </section>
       {/* KPI row */}
       <section>
         <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.22em] text-white/40">Users & Subscriptions</p>

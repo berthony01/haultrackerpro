@@ -61,6 +61,7 @@ import {
   type RecruiterTransition,
 } from '@/lib/opportunities/applicationStatus';
 import { ApplicationTimeline } from './ApplicationTimeline';
+import { ApplicantStatusHistory } from './ApplicantStatusHistory';
 import {
   pipelineCounts,
   hireConversionRate,
@@ -130,6 +131,7 @@ export function RecruiterApplicationsDashboard({ onBack }: Props) {
   const { threads } = useRecruiterConversationThreads(profile?.id, conversationsAllowed, true);
   const recruiterBilling = useRecruiterBilling();
   const canUseContractWorkflow = recruiterBilling.canUseContractWorkflowTools === true;
+  const canUseApplicantStatusHistory = recruiterBilling.canUseApplicantStatusHistory === true;
   const {
     recruiterApplications,
     isLoadingRecruiter,
@@ -285,7 +287,7 @@ export function RecruiterApplicationsDashboard({ onBack }: Props) {
       readinessMap.get(a.id)?.readiness === 'driver_approved';
     const isOpen = !!expandedTimeline[a.id];
     return (
-      <Card key={a.id} className="p-5 border-border/60">
+      <Card key={a.id} className="premium-card p-5 border-border/60">
         <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
           <div className="min-w-0">
             <h3 className="text-base font-bold text-foreground">
@@ -426,7 +428,7 @@ export function RecruiterApplicationsDashboard({ onBack }: Props) {
 
         <button
           type="button"
-          className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+          className="min-h-11 text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
           onClick={() => setExpandedTimeline((m) => ({ ...m, [a.id]: !m[a.id] }))}
         >
           {isOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
@@ -435,6 +437,13 @@ export function RecruiterApplicationsDashboard({ onBack }: Props) {
         {isOpen && (
           <div className="mt-3 rounded-lg border border-border/60 bg-muted/20 p-3">
             <ApplicationTimeline applicationId={a.id} />
+            {canUseApplicantStatusHistory ? (
+              <ApplicantStatusHistory applicationId={a.id} />
+            ) : (
+              <p className="mt-3 text-xs text-muted-foreground" data-testid="applicant-status-history-locked">
+                Applicant status history is included with paid recruiter plans (Starter and up).
+              </p>
+            )}
           </div>
         )}
       </Card>

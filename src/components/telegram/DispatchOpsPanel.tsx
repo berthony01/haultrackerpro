@@ -155,15 +155,15 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
     <section className="dispatch-surface space-y-3" aria-label="Exceptions queue">
       <h2 className="text-lg font-bold">Exceptions queue ({data?.exceptions.length ?? 0})</h2>
       {(data?.exceptions ?? []).length === 0
-        ? <p className="dispatch-caption">No open exceptions. Late, declined, missing POD, pay mismatch and unaccepted loads land here.</p>
+        ? <p className="dispatch-caption">No open exceptions. Late, declined, missing POD{canDispatch ? ', pay mismatch' : ''} and unaccepted loads land here.</p>
         : data!.exceptions.map((e, i) => <div key={`${e.load_id}-${e.kind}-${i}`} className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm"><span className="font-semibold">{e.label}</span> · {e.load_reference || 'Load'} · {e.display_name}</p>
-            <Button size="sm" variant="outline" className="dispatch-secondary" disabled={busy}
+            {(canDispatch || e.kind !== 'pay_mismatch') && <Button size="sm" variant="outline" className="dispatch-secondary" disabled={busy}
               onClick={() => void act(() => dispatchRpc('dispatch_resolve_exception', {
                 _recruiter_id: recruiterId, _load_id: e.load_id, _kind: e.kind, _note: null,
-              }), 'Exception marked resolved. The load record itself was not changed.')}>Resolve</Button>
+              }), 'Exception marked resolved. The load record itself was not changed.')}>Resolve</Button>}
           </div>)}
-      {(data?.pending_accessorials ?? []).map(a => <div key={a.id} className="flex flex-wrap items-center justify-between gap-2">
+      {canDispatch && (data?.pending_accessorials ?? []).map(a => <div key={a.id} className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm"><span className="font-semibold capitalize">{a.kind}</span> captured · {money(Number(a.amount))}
           {a.minutes != null ? ` · ${a.minutes} min` : ''}{a.note ? ` · ${a.note}` : ''}</p>
         {canDispatch && <span className="flex gap-2">
@@ -236,7 +236,7 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
       </div>}
     </section></details>}
 
-    <details className="dispatch-surface" data-testid="ops-collapsed-handoff"><summary className="flex min-h-11 cursor-pointer items-center font-bold">Shift handoff</summary><section className="space-y-3 pt-3" aria-label="Shift handoff">
+    {canDispatch && <details className="dispatch-surface" data-testid="ops-collapsed-handoff"><summary className="flex min-h-11 cursor-pointer items-center font-bold">Shift handoff</summary><section className="space-y-3 pt-3" aria-label="Shift handoff">
       {(data?.handoffs ?? []).map(h => <div key={h.id} className="text-sm">
         <p className="dispatch-caption">{new Date(h.created_at).toLocaleString()}</p>
         <p className="whitespace-pre-wrap">{h.note}</p>
@@ -254,7 +254,7 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
           if (!r.error) { setHandoff(''); setOpenItems(''); }
           return r;
         }, 'Shift handoff saved for the next dispatcher.')}>Save handoff</Button>
-    </section></details>
+    </section></details>}
 
     {canDispatch && <details className="dispatch-surface" data-testid="ops-collapsed-packet"><summary className="flex min-h-11 cursor-pointer items-center font-bold">Settlement-ready packet</summary><section className="space-y-3 pt-3" aria-label="Settlement packet">
       <div className="grid min-w-0 gap-3 sm:grid-cols-3">

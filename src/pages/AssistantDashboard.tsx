@@ -46,7 +46,7 @@ export default function AssistantDashboard() {
   const { managedDrivers, isLoadingManagedDrivers, beginActingAs } = useActingContext();
   const { driverWorkspaceAllowed, isLoading: workspaceLoading, setViewMode } = useViewMode();
   const navigate = useNavigate();
-  const { data: invites } = useMyPendingAssistantInvites();
+  const { data: invites, refetch: refetchInvites, isFetching: invitesFetching } = useMyPendingAssistantInvites();
   const { data: activity } = useMyAssistantAudit(20);
   const { data: agency } = useMyAgency();
   const qc = useQueryClient();
@@ -109,38 +109,18 @@ export default function AssistantDashboard() {
     <AppShell>
     <div className="container mx-auto max-w-5xl px-4 py-6 space-y-6">
       <PageNav home={{ label: 'Assistant', to: '/assistant' }} trail={[{ label: 'Assistant Access Center' }]} />
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold flex items-center gap-2">
-            <Users className="h-6 w-6 text-primary" />
-            Assistant Access Center
-          </h1>
-          <p className="text-sm text-muted-foreground max-w-2xl">
-            Drivers who've invited you appear here. Choose a driver to start managing their
-            paperwork — loads, expenses, fuel logs, and reports — within the permissions
-            they granted you. This isn't a separate dashboard or analytics workspace.
-          </p>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          className="min-h-11"
-          data-testid="assistant-switch-workspace"
-          onClick={() => navigate('/start')}
-        >
-          <ArrowLeftRight className="mr-1.5 h-3.5 w-3.5" />
-          Switch Workspace
-        </Button>
-        <Button variant="outline" size="sm" className="min-h-11" data-testid="assistant-ai-assistant-link" onClick={() => navigate('/ai-assistant')}>
-          Guided Help
-        </Button>
-      </header>
+      {/* Fix Batch 5: invitations and managed drivers are the first screen.
+          Explanation and workspace switches sit below the work. */}
+      <div>
+        <p className="text-sm font-semibold text-primary">Assistant Access Center</p>
+        <h1 className="text-2xl font-black tracking-tight">Who needs your help today?</h1>
+      </div>
 
       {/* Pending invites */}
       {pendingCount > 0 && (
         <section className="space-y-2">
           <h2 className="text-sm font-medium text-muted-foreground">Pending invitations</h2>
-          <div className="rounded-md border divide-y">
+          <div className="premium-card divide-y divide-border/60">
             {invites!.map((inv) => (
               <div
                 key={inv.id}
@@ -171,21 +151,25 @@ export default function AssistantDashboard() {
         {isLoadingManagedDrivers ? (
           <p className="text-sm text-muted-foreground">Loading…</p>
         ) : managedDrivers.length === 0 ? (
-          <Card>
+          <Card className="premium-card">
             <CardContent className="py-8 text-center space-y-3">
               <p className="font-medium">No approved drivers yet</p>
               <p className="text-sm text-muted-foreground max-w-md mx-auto">
                 Once a driver invites you, their account will appear here. You can help with
                 loads, expenses, fuel logs, and reports after they approve your access.
               </p>
+              <p className="text-sm text-muted-foreground max-w-md mx-auto">
+                A driver invites you from their account. When the invitation lands,
+                it appears at the top of this page and you tap Accept. Nothing is
+                shared with you before that.
+              </p>
               <div className="flex flex-wrap justify-center gap-2 pt-1">
-                <Button size="sm" variant="outline" onClick={() => navigate('/dashboard')}>
+                <Button size="sm" className="min-h-11" disabled={invitesFetching} onClick={() => void refetchInvites()} data-testid="assistant-empty-primary">
+                  {invitesFetching ? 'Checking…' : 'Check for invitations'}
+                </Button>
+                <Button size="sm" variant="outline" className="min-h-11" onClick={() => navigate('/dashboard')}>
                   <LayoutDashboard className="mr-1.5 h-3.5 w-3.5" />
                   Open Driver Dashboard
-                </Button>
-                <Button size="sm" onClick={() => navigate('/agency')}>
-                  <Building2 className="mr-1.5 h-3.5 w-3.5" />
-                  Create Agency Workspace
                 </Button>
               </div>
             </CardContent>
@@ -308,6 +292,29 @@ export default function AssistantDashboard() {
           </div>
         )}
       </section>
+
+      <header className="premium-card flex flex-wrap items-start justify-between gap-3 p-4">
+        <div className="space-y-1 min-w-0">
+          <h2 className="text-lg font-black flex items-center gap-2">
+            <Users className="h-5 w-5 text-primary" />
+            Assistant Access Center
+          </h2>
+          <p className="text-sm text-muted-foreground max-w-2xl">
+            Drivers who've invited you appear above. Choose a driver to start managing their
+            paperwork — loads, expenses, fuel logs, and reports — within the permissions
+            they granted you. This isn't a separate dashboard or analytics workspace.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" className="min-h-11" data-testid="assistant-switch-workspace" onClick={() => navigate('/start')}>
+            <ArrowLeftRight className="mr-1.5 h-3.5 w-3.5" />
+            Switch Workspace
+          </Button>
+          <Button variant="outline" size="sm" className="min-h-11" data-testid="assistant-ai-assistant-link" onClick={() => navigate('/ai-assistant')}>
+            Guided Help
+          </Button>
+        </div>
+      </header>
 
       <LiveAssistantWorkQueue />
       <OnboardingChecklistCard

@@ -83,9 +83,9 @@ export default function AgencyDashboard() {
 
   // Notification deep-link: /agency?workItem=:id focuses the work queue tab.
   const focusedWorkItemId = new URLSearchParams(location.search).get('workItem');
-  const [activeTab, setActiveTab] = useState<string>('work');
+  const [activeTab, setActiveTab] = useState<string>('');
   useEffect(() => {
-    if (focusedWorkItemId) setActiveTab('work');
+    if (focusedWorkItemId) setActiveTab('');
   }, [focusedWorkItemId]);
 
   if (!user) {
@@ -111,29 +111,15 @@ export default function AgencyDashboard() {
     <AppShell>
     <div className="container mx-auto max-w-3xl px-4 py-6 space-y-6">
       <PageNav home={{ label: 'Agency', to: '/agency' }} trail={[{ label: 'Agency Console' }]} />
-      <header className="space-y-2 rounded-lg border border-border/60 bg-card/40 p-4">
-        <div className="flex items-center gap-2">
-          <Building2 className="h-6 w-6 text-primary" />
-          <h1 className="text-2xl font-semibold">Agency Console</h1>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Back-office workspace for managing client drivers. This is a separate
-          workspace from your Driver Dashboard and recruiter home — nothing
-          you do here touches your own loads, expenses, or fuel logs.
-        </p>
-        <div className="flex flex-wrap gap-2 pt-1">
-          <Button variant="outline" size="sm" className="min-h-11" onClick={() => navigate('/start')}>
-            Switch Workspace
-          </Button>
-          <Button variant="outline" size="sm" className="min-h-11" data-testid="agency-ai-assistant-link" onClick={() => navigate('/ai-assistant')}>
-            Guided Help
-          </Button>
-        </div>
-      </header>
-      <AgencyLifecycleNote />
+      {/* Fix Batch 5: the work queue is the first screen. Header explanation,
+          lifecycle note, and tabs all sit below the day's work. */}
+      <div>
+        <p className="text-sm font-semibold text-primary">Agency Console</p>
+        <h1 className="text-2xl font-black tracking-tight">What work needs doing today?</h1>
+      </div>
 
       {!agency ? (
-        <CreateAgencyCard />
+        <><CreateAgencyCard /><AgencyLifecycleNote /></>
       ) : (
         (() => {
           const role = agency.my_role;
@@ -146,7 +132,6 @@ export default function AgencyDashboard() {
           // Fix Batch 2: work queue is the agency home. Daily work first,
           // setup and admin tools after. Tab values are unchanged.
           const tabs: { value: string; label: string; show: boolean }[] = [
-            { value: 'work', label: 'Work queue', show: true },
             { value: 'requests', label: 'Requests', show: showRequests },
             // AM-1C-C: Clients visibility is the read-only `clients_view`
             // workspace permission, never a role label.
@@ -167,9 +152,15 @@ export default function AgencyDashboard() {
 
           ].filter((t) => t.show);
 
-          const safeActive = tabs.some((t) => t.value === activeTab) ? activeTab : 'work';
+          const safeActive = tabs.some((t) => t.value === activeTab) ? activeTab : '';
           return (
             <div className="space-y-4">
+            <WorkQueueSection
+              agencyId={agency.id}
+              focusedWorkItemId={focusedWorkItemId}
+              canViewAllWorkItems={canViewAllWorkItems}
+              canManageWorkItems={canManageWorkItems}
+            />
             <Tabs value={safeActive} onValueChange={setActiveTab} className="space-y-4">
               <TabsList className="flex h-auto w-full flex-wrap justify-start" data-testid="agency-tabs">
                 {tabs.map((t) => (
@@ -216,17 +207,6 @@ export default function AgencyDashboard() {
               <TabsContent value="settlements">
                 <AgencySettlementsPanel agencyId={agency.id} />
               </TabsContent>
-              <TabsContent value="work">
-                {/* AM-1C-E: the tab stays broadly visible so assigned-member
-                    narrow self-service remains reachable; exact AM-1B
-                    permissions decide broad filters and management. */}
-                <WorkQueueSection
-                  agencyId={agency.id}
-                  focusedWorkItemId={focusedWorkItemId}
-                  canViewAllWorkItems={canViewAllWorkItems}
-                  canManageWorkItems={canManageWorkItems}
-                />
-              </TabsContent>
               {canViewAudit && (
                 <TabsContent value="activity">
                   <AgencyAuditSection agencyId={agency.id} />
@@ -247,6 +227,26 @@ export default function AgencyDashboard() {
               )}
 
             </Tabs>
+              <header className="premium-card space-y-2 p-4">
+                <div className="flex items-center gap-2">
+                  <Building2 className="h-6 w-6 text-primary" />
+                  <h2 className="text-lg font-black">Agency Console</h2>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Back-office workspace for managing client drivers. This is a separate
+                  workspace from your Driver Dashboard and recruiter home — nothing
+                  you do here touches your own loads, expenses, or fuel logs.
+                </p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Button variant="outline" size="sm" className="min-h-11" onClick={() => navigate('/start')}>
+                    Switch Workspace
+                  </Button>
+                  <Button variant="outline" size="sm" className="min-h-11" data-testid="agency-ai-assistant-link" onClick={() => navigate('/ai-assistant')}>
+                    Guided Help
+                  </Button>
+                </div>
+              </header>
+              <AgencyLifecycleNote />
               {/* Onboarding checklist mounted on the work-queue home, not
                   buried in Setup. It hides itself once setup is complete. */}
               <AgencySetupChecklist

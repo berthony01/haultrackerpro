@@ -140,7 +140,7 @@ export default function TruckingExpensesList() {
             <h2 className="text-2xl font-black font-heading">How HaulTrackerPro Helps</h2>
           </div>
           <p className="text-muted-foreground leading-relaxed">
-            HaulTrackerPro tracks loads, expenses, and profit automatically. Log expenses in seconds from your phone, categorize them instantly, and have clean records ready for tax season. No spreadsheets, no shoeboxes — just organized data that shows exactly where your money goes.
+            You log loads and expenses in seconds from your phone, and HaulTrackerPro calculates profit from your records. Categorize each expense and keep clean records ready for tax season. No spreadsheets, no shoeboxes — just organized data that shows exactly where your money goes.
           </p>
         </section>
 

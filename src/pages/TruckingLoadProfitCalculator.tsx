@@ -46,16 +46,17 @@ export default function TruckingLoadProfitCalculator() {
           <Card>
             <CardContent className="p-5 space-y-3">
               <p className="text-sm text-muted-foreground leading-relaxed">
-                A driver is offered a load paying <strong className="text-foreground">$3,200</strong> for <strong className="text-foreground">1,200 miles</strong>. Their estimated nonfuel cost per mile (excluding fuel) is <strong className="text-foreground">$1.50</strong>, with <strong className="text-foreground">$400</strong> in fuel and <strong className="text-foreground">$100</strong> in tolls.
+                A driver is offered a load paying <strong className="text-foreground">$3,200</strong> for <strong className="text-foreground">1,200 loaded miles</strong>, plus <strong className="text-foreground">150 deadhead miles</strong> to reach pickup (1,350 miles all in). Their estimated nonfuel cost per mile (excluding fuel) is <strong className="text-foreground">$1.50</strong>, with <strong className="text-foreground">$400</strong> in fuel and <strong className="text-foreground">$100</strong> in tolls.
               </p>
               <div className="rounded-lg bg-muted/50 p-4 space-y-1 text-sm">
-                <p className="font-semibold text-foreground">Rate Per Mile: $3,200 ÷ 1,200 = $2.67/mile</p>
-                <p className="font-semibold text-foreground">Total Cost: ($1.50 × 1,200) + $400 + $100 = $2,300</p>
-                <p className="font-semibold text-foreground">Estimated Profit: $3,200 − $2,300 = <span className="text-primary">$900</span></p>
-                <p className="font-semibold text-foreground">Profit Per Mile: $900 ÷ 1,200 = <span className="text-primary">$0.75/mile</span></p>
+                <p className="font-semibold text-foreground">Rate Per Loaded Mile: $3,200 ÷ 1,200 = $2.67/mile</p>
+                <p className="font-semibold text-foreground">Real Rate Per Mile (all miles): $3,200 ÷ 1,350 = $2.37/mile</p>
+                <p className="font-semibold text-foreground">Total Cost: ($1.50 × 1,350 all miles) + $400 + $100 = $2,525</p>
+                <p className="font-semibold text-foreground">Estimated Profit: $3,200 − $2,525 = <span className="text-primary">$675</span></p>
+                <p className="font-semibold text-foreground">Profit Per Mile (all miles): $675 ÷ 1,350 = <span className="text-primary">$0.50/mile</span></p>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                This load is profitable. Without knowing total costs, the driver might only look at the $2.67 rate per mile — but real profit depends on expenses.
+                This load is still profitable, but deadhead cut the profit from $900 to $675. Judging on the $2.67 loaded rate alone hides that; real profit depends on all miles and total costs.
               </p>
             </CardContent>
           </Card>
@@ -87,9 +88,9 @@ export default function TruckingLoadProfitCalculator() {
 
         {/* CTA */}
         <section className="rounded-xl border border-primary/20 bg-primary/5 p-6 text-center space-y-3">
-          <h2 className="text-xl font-black font-heading">Track Every Load Automatically</h2>
+          <h2 className="text-xl font-black font-heading">Keep Every Load in One Place</h2>
           <p className="text-sm text-muted-foreground max-w-lg mx-auto leading-relaxed">
-            Stop guessing your trucking profit. HaulTrackerPro automatically tracks loads, expenses, and real profit per mile — so you always know which loads are worth running.
+            Stop guessing your trucking profit. You log each load and expense, and HaulTrackerPro calculates real profit per mile from your records, so you know which loads are worth running.
           </p>
           <Button size="lg" className="rounded-xl gap-2" onClick={() => navigate('/auth?mode=signup&intent=driver')}>
             Start Free <Sparkles className="h-4 w-4" />

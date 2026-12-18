@@ -43,13 +43,13 @@ export function AdminShell({ value, onChange, role, email, children, mobileNav }
                 variant="ghost"
                 size="icon"
                 onClick={() => navigate('/')}
-                className="h-9 w-9 text-white/70 hover:bg-white/5 hover:text-white"
+                className="min-h-11 min-w-11 text-white/70 hover:bg-white/5 hover:text-white"
                aria-label="Go back">
                 <ArrowLeft className="h-4 w-4" />
               </Button>
               <div className="min-w-0 flex-1">
                 <h1 className="truncate text-lg font-black tracking-tight text-white sm:text-xl">
-                  Admin Dashboard
+                  What needs attention?
                 </h1>
                 <p className="hidden text-[11px] text-white/50 sm:block">
                   Real-time overview of your HaulTrackerPro platform.
@@ -60,7 +60,7 @@ export function AdminShell({ value, onChange, role, email, children, mobileNav }
                 <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
                 <Input
                   placeholder="Search anything…"
-                  className="h-9 w-64 border-white/10 bg-white/[0.04] pl-8 text-sm text-white placeholder:text-white/40 focus-visible:ring-primary/40"
+                  className="min-h-11 w-64 border-white/10 bg-white/[0.04] pl-8 text-sm text-white placeholder:text-white/40 focus-visible:ring-primary/40"
                 />
               </div>
 
@@ -71,10 +71,14 @@ export function AdminShell({ value, onChange, role, email, children, mobileNav }
               </span>
             </div>
 
-            {mobileNav && <div className="px-4 pb-3 lg:hidden">{mobileNav}</div>}
           </header>
 
           <div className="p-4 sm:p-6">{children}</div>
+          {mobileNav && (
+            <div className="sticky bottom-0 z-20 border-t border-white/10 bg-[#05070C]/95 px-4 py-3 backdrop-blur-xl lg:hidden" data-testid="admin-mobile-nav-bottom">
+              {mobileNav}
+            </div>
+          )}
         </main>
       </div>
     </div>

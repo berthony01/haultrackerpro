@@ -49,7 +49,7 @@
 .dispatch-stat-number span { color: #bdcadb; font-size: 12px; font-weight: 500; }
 .dispatch-stat-detail { margin-top: 7px; color: #c5f2dc; font-size: 15px; font-weight: 600; }
 .dispatch-other-totals { border-top: 1px solid #344256; padding-top: 12px; }
-.dispatch-other-totals summary, .dispatch-extra-fees summary { cursor: pointer; min-height: 30px; color: #e2e8f0; font-size: 13px; font-weight: 600; }
+.dispatch-other-totals summary, .dispatch-extra-fees summary { cursor: pointer; min-height: 44px; color: #e2e8f0; font-size: 13px; font-weight: 600; }
 .dispatch-other-totals summary span, .dispatch-extra-fees summary span { display: block; margin: 5px 0 0 14px; font-weight: 400; }
 .dispatch-view-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; border: 1px solid #485970; border-radius: 14px; background: #0d1725; padding: 4px; }
 .dispatch-view-switch .dispatch-view-toggle { min-height: 44px; height: auto; border-radius: 10px; color: #cbd5e1; font-weight: 650; }

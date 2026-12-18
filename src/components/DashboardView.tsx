@@ -513,9 +513,9 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
         </div>
         {showCustom && (
           <div className="flex gap-2 items-center animate-fade-in">
-            <Input type="date" value={customFrom} onChange={e => setCustomFrom(e.target.value)} className="h-9 text-xs flex-1 rounded-xl" />
+            <Input type="date" value={customFrom} onChange={e => setCustomFrom(e.target.value)} className="min-h-11 text-xs flex-1 rounded-xl" />
             <span className="text-xs text-muted-foreground">to</span>
-            <Input type="date" value={customTo} onChange={e => setCustomTo(e.target.value)} className="h-9 text-xs flex-1 rounded-xl" />
+            <Input type="date" value={customTo} onChange={e => setCustomTo(e.target.value)} className="min-h-11 text-xs flex-1 rounded-xl" />
           </div>
         )}
         {(() => {

@@ -145,8 +145,8 @@ export default function TruckingCostPerMile() {
             <h2 className="text-2xl font-black font-heading">How HaulTrackerPro Helps</h2>
           </div>
           <p className="text-muted-foreground leading-relaxed">
-            HaulTrackerPro tracks expenses automatically and helps drivers understand their real
-            operating costs. Every expense you log — fuel, maintenance, parking, tolls, and more —
+            You log your expenses and HaulTrackerPro helps you understand your real
+            operating costs from those records. Every expense you log — fuel, maintenance, parking, tolls, and more —
             feeds into a clear picture of what it costs to run your truck. With accurate data, you
             can calculate your cost per mile, evaluate loads with confidence, and make smarter
             business decisions.

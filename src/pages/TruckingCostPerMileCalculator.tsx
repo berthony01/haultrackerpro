@@ -163,9 +163,9 @@ export default function TruckingCostPerMileCalculator() {
 
         {/* CTA */}
         <section className="rounded-xl border border-primary/20 bg-primary/5 p-6 text-center space-y-3">
-          <h2 className="text-xl font-black font-heading">Track It Automatically</h2>
+          <h2 className="text-xl font-black font-heading">Track It in One Place</h2>
           <p className="text-sm text-muted-foreground max-w-lg mx-auto leading-relaxed">
-            HaulTrackerPro automatically tracks your expenses and calculates profit per load — so you always know your real cost per mile.
+            You log your expenses and loads, and HaulTrackerPro calculates profit per load from your records, so you know your real cost per mile.
           </p>
           <Button size="lg" className="rounded-xl gap-2" onClick={() => navigate('/auth?mode=signup&intent=driver')}>
             Start Free <Sparkles className="h-4 w-4" />

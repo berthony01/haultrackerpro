@@ -674,6 +674,7 @@ export function useRecruiterBilling() {
     canViewAdvancedRecruiterReports:
       capabilities.canViewAdvancedRecruiterReports,
     canUseContractWorkflowTools: capabilities.canUseContractWorkflowTools,
+    canUseApplicantStatusHistory: capabilities.canUseApplicantStatusHistory,
     canUseReferralTracking: capabilities.canUseReferralTracking,
     canUseTeamSeats: capabilities.canUseTeamSeats,
     canUseBulkOpportunityTools: capabilities.canUseBulkOpportunityTools,

@@ -118,7 +118,7 @@ export default function TruckingExpenseCategories() {
             <h2 className="text-2xl font-black font-heading">How HaulTrackerPro Helps</h2>
           </div>
           <p className="text-muted-foreground leading-relaxed">
-            HaulTrackerPro automatically organizes every expense into the right category. Log fuel, maintenance, parking, tolls, and more — each expense is tagged and sorted instantly. See categorized breakdowns by week or month, and have clean, organized records ready for your accountant or tax filing.
+            Log fuel, maintenance, parking, tolls, and more, pick a category for each expense, and HaulTrackerPro keeps them organized by category. See categorized breakdowns by week or month, and have clean, organized records ready for your accountant or tax filing.
           </p>
         </section>
 

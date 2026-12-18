@@ -100,23 +100,32 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold nav-active-label">Safety workspace</p>
-          <h1 className="break-words text-2xl font-black">{companyName}</h1>
+          <h1 className="break-words text-2xl font-black">Which loads need follow-up?</h1>
+          <p className="text-sm font-semibold">{companyName}</p>
           <p className="mt-1 max-w-xl text-sm text-muted-foreground">
             Watch active loads, follow up on alerts, and update status. Pay and settlements
             are not shown here and cannot be edited from safety access.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button className="min-h-11" data-testid="safety-primary-action" onClick={() => {
-            const target = alerts[0]?.load ?? loads[0];
-            if (target) document.getElementById(`safety-load-${target.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            else document.getElementById('safety-alerts')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }}>
-            {alerts.length > 0 ? `Review ${alerts.length} alert${alerts.length === 1 ? '' : 's'}` : 'Review active loads'}
-          </Button>
-          <Button variant="outline" className="min-h-11" onClick={() => void workspace.refresh()} disabled={workspace.loading}>
-            <RefreshCw className={`h-4 w-4 ${workspace.loading ? 'animate-spin motion-reduce:animate-none' : ''}`} /> Refresh
-          </Button>
+          {/* Fix Batch 5: the primary is a real queue or an honest empty
+              state. With nothing waiting, Refresh is the only action. */}
+          {alerts.length > 0 ? (
+            <Button className="min-h-11" data-testid="safety-primary-action" onClick={() => {
+              document.getElementById(`safety-load-${alerts[0].load.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}>
+              Review {alerts.length} alert{alerts.length === 1 ? '' : 's'}
+            </Button>
+          ) : loads.length === 0 ? (
+            <Button className="min-h-11" data-testid="safety-primary-action" onClick={() => void workspace.refresh()} disabled={workspace.loading}>
+              <RefreshCw className={`h-4 w-4 ${workspace.loading ? 'animate-spin motion-reduce:animate-none' : ''}`} /> Check for loads
+            </Button>
+          ) : null}
+          {(alerts.length > 0 || loads.length > 0) && (
+            <Button variant="outline" className="min-h-11" onClick={() => void workspace.refresh()} disabled={workspace.loading}>
+              <RefreshCw className={`h-4 w-4 ${workspace.loading ? 'animate-spin motion-reduce:animate-none' : ''}`} /> Refresh
+            </Button>
+          )}
         </div>
       </header>
 
@@ -155,7 +164,7 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
             </p>
           </div>
         ) : (
-          loads.map((load) => (
+          loads.map((load, loadIndex) => (
             <article key={load.id} id={`safety-load-${load.id}`} className="premium-card scroll-mt-24 space-y-3 p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -208,7 +217,7 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
                     </div>
                   ) : (
                     <div className="flex flex-wrap gap-2">
-                      <Button className="min-h-11 flex-1" disabled={busyId === load.id} onClick={() => setConfirming({ loadId: load.id, status: 'completed' })}>
+                      <Button variant={loadIndex === 0 && alerts.length === 0 ? 'default' : 'outline'} className="min-h-11 flex-1" disabled={busyId === load.id} onClick={() => setConfirming({ loadId: load.id, status: 'completed' })}>
                         <Check className="h-4 w-4" /> Mark delivered
                       </Button>
                       <Button variant="outline" className="min-h-11 flex-1" disabled={busyId === load.id} onClick={() => setConfirming({ loadId: load.id, status: 'cancelled' })}>

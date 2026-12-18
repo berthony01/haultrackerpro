@@ -29,7 +29,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.access = { isLoading: false, error: null, recruiterHubAllowed: true, recruiterAccessKind: 'capability', recruiterCapabilityStatus: 'active', recruiterOperationsAllowed: true,
     staffLoading: false, staffWorkspaceError: null, staffSelectionRequired: false, staffWorkspaces: [], selectedStaffWorkspace: null, setViewMode: vi.fn(), selectStaffWorkspace: vi.fn(), clearStaffWorkspaceSelection: vi.fn() };
-  h.acting = { isActingAsAssistant: false, isLoadingManagedDrivers: false };
+  h.acting = { isActingAsAssistant: false, isLoadingManagedDrivers: false, managedDrivers: [], actingDriver: null, permissions: {}, beginActingAs: vi.fn(), exitActingAs: vi.fn() };
   h.profile = { profile: { id: 'recruiter-qa', user_id: uid, company_name: 'Synthetic QA Carrier' }, isLoading: false, isSuspended: false, canPost: true };
   h.perms = { isLoading: false, error: null, canViewOpportunities: true, canCreateOpportunities: true, canViewApplications: true, canManageApplicationStatus: false, canRequestApplicationContact: false, canViewConversations: true, canReplyConversations: false };
 });
