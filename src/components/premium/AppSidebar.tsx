@@ -58,7 +58,7 @@ const driverItems: NavItem[] = [
 ];
 
 const recruiterActiveItems: NavItem[] = [
-  { id: 'recruiter-access', label: 'Recruiter Command Center', icon: Handshake },
+  { id: 'recruiter-access', label: 'Recruiter home', icon: Handshake },
   { id: 'nav:dispatch', label: 'Dispatch', icon: Truck, href: '/dispatch' },
   { id: 'nav:safety', label: 'Safety', icon: Truck, href: '/safety' },
   { id: 'recruiter-access:manager', label: 'Manage Opportunities', icon: ClipboardList },
@@ -72,7 +72,7 @@ const recruiterActiveItems: NavItem[] = [
 ];
 
 const recruiterHubOnlyItems: NavItem[] = [
-  { id: 'recruiter-access', label: 'Recruiter Command Center', icon: Handshake },
+  { id: 'recruiter-access', label: 'Recruiter home', icon: Handshake },
   { id: 'nav:switch-workspace', label: 'Switch Workspace', icon: ArrowLeftRight, href: '/start' },
 ];
 
@@ -133,7 +133,7 @@ export function AppSidebar(props: AppSidebarProps) {
   const consoleLabel = loading
     ? 'Loading…'
     : isRecruiterConsole
-      ? 'Recruiter Command Center'
+      ? 'Recruiter home'
       : 'Driver Dashboard';
 
   return (

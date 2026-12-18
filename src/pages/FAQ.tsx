@@ -706,7 +706,7 @@ const faqs: Faq[] = [
   {
     id: 'contract-legal-advice',
     question: 'Does HaulTrackerPro give legal advice?',
-    answer: 'No. contract checks is informational only. HaulTrackerPro is not a law firm and does not create an attorney-client relationship. Drivers should read the full contract and speak with a qualified attorney for legal advice.',
+    answer: 'No. contract checks are informational only. HaulTrackerPro is not a law firm and does not create an attorney-client relationship. Drivers should read the full contract and speak with a qualified attorney for legal advice.',
     keywords: 'contract legal advice attorney lawyer',
   },
   {

@@ -96,14 +96,14 @@ export default function Features() {
             Opportunities Built Around Real Numbers
           </h2>
           <p className="text-sm mb-6 max-w-2xl" style={{ color: 'hsl(220, 10%, 55%)' }}>
-            HaulTrackerPro connects drivers and approved recruiters through a structured, profit-first opportunity ecosystem.
+            HaulTrackerPro connects drivers and recruiters through a structured, profit-first opportunity ecosystem. Standard posting opens when a recruiter profile is complete; the Verified Recruiter badge is a separate, optional trust review.
           </p>
           <div className="grid sm:grid-cols-2 gap-3 mb-6">
             {[
               'Opportunity Preferences for accurate matching',
               'Profit Intelligence applied to every opportunity',
               'Deterministic match scores (no black-box AI claims)',
-              'Approved recruiter access only',
+              'Recruiter posting after profile completion; Verified badge review is separate',
               'Applications & request-info dashboard',
               'Estimates only — no guaranteed jobs or income',
             ].map((t) => (

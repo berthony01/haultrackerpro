@@ -12,13 +12,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
@@ -28,7 +21,7 @@ interface AddParkingModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
-type LocType = 'truck_stop' | 'rest_area' | 'warehouse' | 'street' | 'private';
+type LocType = 'private';
 
 export function AddParkingModal({ open, onOpenChange }: AddParkingModalProps) {
   const { user } = useAuth();
@@ -38,14 +31,15 @@ export function AddParkingModal({ open, onOpenChange }: AddParkingModalProps) {
   const [address, setAddress] = useState('');
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
-  const [type, setType] = useState<LocType>('truck_stop');
+  // Fix Batch 4: every saved spot is private. No public type choice.
+  const [type] = useState<LocType>('private');
   const [isPaid, setIsPaid] = useState(false);
   const [overnight, setOvernight] = useState(true);
   const [truckFriendly, setTruckFriendly] = useState(true);
 
   const reset = () => {
     setName(''); setAddress(''); setLatitude(''); setLongitude('');
-    setType('truck_stop'); setIsPaid(false); setOvernight(true); setTruckFriendly(true);
+    setIsPaid(false); setOvernight(true); setTruckFriendly(true);
   };
 
   const handleSubmit = async () => {
@@ -142,19 +136,9 @@ export function AddParkingModal({ open, onOpenChange }: AddParkingModalProps) {
           <Button type="button" variant="outline" size="sm" onClick={useMyLocation}>
             Use my current location
           </Button>
-          <div>
-            <Label>Type</Label>
-            <Select value={type} onValueChange={(v) => setType(v as LocType)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="truck_stop">Truck stop</SelectItem>
-                <SelectItem value="rest_area">Rest area</SelectItem>
-                <SelectItem value="warehouse">Warehouse</SelectItem>
-                <SelectItem value="street">Street</SelectItem>
-                <SelectItem value="private">Private lot</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <p className="rounded-lg border border-border/60 p-3 text-sm text-muted-foreground">
+            Private spot. Only you see it, free on every plan. There is no public parking list.
+          </p>
           <div className="flex items-center justify-between">
             <Label htmlFor="ppaid">Paid parking</Label>
             <Switch id="ppaid" checked={isPaid} onCheckedChange={setIsPaid} />

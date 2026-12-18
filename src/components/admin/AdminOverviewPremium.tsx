@@ -1,4 +1,4 @@
-import { Users, Crown, TrendingUp, BarChart3, CreditCard, RefreshCw, Sparkles, Shield, Trophy, Gift, Building2, Briefcase, Mail, Send, AlertTriangle, CheckCircle2, Gauge } from 'lucide-react';
+import { Users, Crown, TrendingUp, BarChart3, CreditCard, RefreshCw, Sparkles, Shield, Truck, MapPin, Gift, Building2, Briefcase, Mail, Send, AlertTriangle, CheckCircle2, Gauge } from 'lucide-react';
 import { AdminMetricCard } from './AdminMetricCard';
 import { AdminQuickActions } from './AdminQuickActions';
 import { AdminSystemHealth } from './AdminSystemHealth';
@@ -18,10 +18,8 @@ interface OverviewData {
   total_fuel_logs: number;
   fuel_logs_7d: number;
   recurring_templates_active: number;
-  parking_locations_total: number;
-  parking_reports_7d: number;
-  parking_verifications_7d: number;
-  driver_points_active_users: number;
+  private_parking_spots_total: number;
+  active_drivers_week: number;
   lead_magnet_signups_total: number;
   lead_magnet_signups_7d: number;
   lead_magnet_signups_30d: number;
@@ -261,7 +259,8 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
           <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">Driver Activity</p>
           <div className="space-y-2">
             {[
-              { l: 'Active Drivers', v: overview.driver_points_active_users, i: Trophy },
+              { l: 'Drivers with loads this week', v: overview.active_drivers_week, i: Truck },
+              { l: 'Private parking spots saved', v: overview.private_parking_spots_total, i: MapPin },
             ].map((r) => (
               <div key={r.l} className="flex items-center justify-between rounded-lg bg-white/[0.02] px-2.5 py-1.5">
                 <span className="flex items-center gap-2 text-xs text-white/70"><r.i className="h-3.5 w-3.5 text-primary/70" />{r.l}</span>
@@ -311,7 +310,7 @@ export function AdminOverviewPremium({ overview, onGoToTab }: Props) {
         loads7d={overview.loads_7d}
         expenses7d={overview.expenses_7d}
         fuel7d={overview.fuel_logs_7d}
-        activeDrivers={overview.driver_points_active_users}
+        activeDrivers={overview.active_drivers_week}
       />
     </div>
   );

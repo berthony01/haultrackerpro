@@ -220,10 +220,11 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
             <HelpCircle className="h-4 w-4" /> How It Works
           </Button>
           <Button
+            variant="outline"
             size="sm"
             onClick={handlePost}
             data-testid="post-opportunity-button"
-            className="bg-primary text-primary-foreground hover:bg-primary/90"
+            className="min-h-11"
           >
             <PlusCircle className="h-4 w-4" /> Post an Opportunity
           </Button>
@@ -243,7 +244,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
       {/* Page header */}
       <div>
         <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground mb-1">
-          Recruiter Command Center
+          Your recruiter home
         </h1>
         <p className="text-sm text-muted-foreground">
           Post structured opportunities and connect with professional drivers.
@@ -453,7 +454,7 @@ function SnapshotStat({ label, value, loading }: { label: string; value: number 
       {loading ? (
         <Skeleton className="h-6 w-10 mt-1" />
       ) : (
-        <p className="font-mono text-xl font-black text-foreground mt-1 whitespace-nowrap">{value}</p>
+        <p className="font-mono text-xl font-black text-foreground mt-1 break-words">{value}</p>
       )}
     </div>
   );

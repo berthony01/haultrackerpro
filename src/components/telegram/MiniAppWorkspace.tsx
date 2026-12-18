@@ -17,6 +17,7 @@ import { isDriverMiniAppView, type MiniAppView } from '@/lib/telegramMiniApp';
 const DriverMiniAppWorkspace = lazy(() => import('./DriverMiniAppWorkspace').then(m => ({ default: m.DriverMiniAppWorkspace })));
 import { MiniAppNotice } from './MiniAppNotice';
 import { DispatchWorkspace } from './DispatchWorkspace';
+import { AssistantMiniAppWorkspace } from './AssistantMiniAppWorkspace';
 
 export type MiniAppNavigate = (view: MiniAppView, thread?: string | null) => void;
 export type MiniAppWorkspaceProps = { view: MiniAppView; thread: string | null; navigate: MiniAppNavigate };
@@ -137,7 +138,11 @@ export function MiniAppWorkspace(props: MiniAppWorkspaceProps) {
   if (!acting.isActingAsAssistant && isDriverMiniAppView(props.view)) {
     return <Suspense fallback={<MiniAppNotice title="Loading your loads…" />}><DriverMiniAppWorkspace view={props.view} navigate={props.navigate} thread={props.thread} onSelectThread={(id) => props.navigate('inbox', id)} /></Suspense>;
   }
-  if (access.error || acting.isActingAsAssistant) return <MiniAppNotice title="Workspace unavailable">Open your own HaulTracker workspace on the website to check access.</MiniAppNotice>;
+  // Fix Batch 4: assistant granted-scope view. Acting as an assistant, or
+  // opening view=assistant, lands here instead of a dead end. No default
+  // access; the component renders only driver-granted scopes, view only.
+  if (props.view === 'assistant' || acting.isActingAsAssistant) return <AssistantMiniAppWorkspace />;
+  if (access.error) return <MiniAppNotice title="Workspace unavailable">Open your own HaulTracker workspace on the website to check access.</MiniAppNotice>;
   if (access.recruiterAccessKind === 'capability') {
     if (!access.recruiterHubAllowed) return <MiniAppNotice title="Workspace unavailable" />;
     if (access.recruiterCapabilityStatus === 'setup') return <><MiniAppNotice title="Complete your recruiter profile">Add your company details and accept the posting terms to begin.</MiniAppNotice><RecruiterOnboarding onBack={() => props.navigate('home')} /></>;

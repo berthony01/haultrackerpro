@@ -26,6 +26,10 @@ export interface HandlerDeps {
   verifyToken(token: string): Promise<string | null>;
   /** User-token client RPC (publishable key + caller JWT). RLS + auth.uid apply. */
   userRpc(token: string, fn: string, args: Record<string, unknown>): Promise<RpcResult>;
+  /** Fix Batch 4: shared AI ledger reserve (monthly breaker + daily cap).
+   * Optional for older tests; production wiring always provides it. */
+  serviceAiReserve?(args: { userId: string; inputChars: number }): Promise<{ allowed: boolean; usageId: string | null }>;
+  serviceAiFinalize?(args: { usageId: string; success: boolean }): Promise<void>;
   /** Service client RPC - ONLY used for assistant_finalize_turn. */
   serviceFinalize(args: { reservationId: string; leaseId: string; success: boolean; content: string | null; sources: string[] | null }): Promise<RpcResult>;
   /** Raw gateway transport. Exactly one call per admitted turn. */
@@ -352,7 +356,18 @@ async function handleInner(req: Request, deps: HandlerDeps): Promise<Response> {
     const live = await rpc('assistant_thread_live', { _thread_id: thread });
     if (live.error || live.data !== true || !(await stillSame())) { await fail(); return err(403, 'forbidden'); }
 
+    // Fix Batch 4: assistant-chat spends through the shared AI ledger
+    // and monthly budget breaker, same as every other AI feature.
+    let aiUsageId: string | null = null;
+    if (deps.serviceAiReserve) {
+      const reserved = await deps.serviceAiReserve({ userId: actor, inputChars: content.length + contextText.length });
+      if (!reserved.allowed) { await fail(); return json(429, { error: 'limited', reason: 'ai_budget' }); }
+      aiUsageId = reserved.usageId;
+    }
     const reply = await callModel(deps, history, contextText, content);
+    if (aiUsageId && deps.serviceAiFinalize) {
+      try { await deps.serviceAiFinalize({ usageId: aiUsageId, success: Boolean(reply) }); } catch { /* ledger finalize is best-effort */ }
+    }
     if (!reply) { await fail(); return err(503, 'failed'); }
 
     const fin = await deps.serviceFinalize({ reservationId, leaseId, success: true, content: reply, sources: keys });

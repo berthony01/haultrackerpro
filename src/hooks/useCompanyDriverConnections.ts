@@ -8,7 +8,7 @@ export interface CompanyConnections { invites: CompanyDriverInvite[]; relationsh
 type ConnectionRpc = (fn: 'company_driver_connections' | 'company_driver_invite' | 'company_driver_respond' | 'company_driver_revoke', args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }>;
 const rpc = supabase.rpc.bind(supabase) as unknown as ConnectionRpc;
 
-export function useCompanyDriverConnections(recruiterId?: string) {
+export function useCompanyDriverConnections(recruiterId?: string, enabled = true) {
   const { user } = useAuth();
   return useQuery({
     queryKey: ['company-driver-connections', user?.id, recruiterId ?? 'driver'],
@@ -19,7 +19,7 @@ export function useCompanyDriverConnections(recruiterId?: string) {
       if (!result || !Array.isArray(result.invites) || !Array.isArray(result.relationships) || typeof result.can_invite !== 'boolean') throw new Error('Connections could not be verified.');
       return result;
     },
-    enabled: !!user?.id,
+    enabled: enabled && !!user?.id,
     refetchInterval: 30_000,
     refetchIntervalInBackground: false,
   });

@@ -73,6 +73,7 @@ const freePlan = [
   'Basic monthly summary',
   'View finalized settlement statements issued to you',
   'Basic settlement reconciliation (confirm or clear a load match)',
+  'Private parking spots only you can see (free on every plan)',
 ];
 
 const proPlan = [
@@ -87,7 +88,6 @@ const proPlan = [
   'PDF & profit report exports',
   'Unlimited Paste Load Parser',
   '"Pro Saved You Time" dashboard card',
-  'Private parking spots only you can see',
   'Advanced settlement reconciliation and manual outside-settlement records',
 ];
 
@@ -250,7 +250,7 @@ export default function HowToUseHaulTrackerPro() {
               <CardContent className="p-6 space-y-4">
                 <div className="flex items-center gap-2">
                   <h3 className="text-lg font-bold font-heading">Pro</h3>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded-full">Free to start</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded-full">Optional upgrade</span>
                 </div>
                 <ul className="space-y-2">
                   {proPlan.map((p) => (

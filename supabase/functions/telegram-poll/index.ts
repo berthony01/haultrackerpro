@@ -436,11 +436,44 @@ function buildLedger(supabase: RpcClient, pilotOnly = false): TelegramPollLedger
         | { is_new?: boolean; result_code?: string; workspaces?: unknown }
         | null;
       const resultCode = (row?.result_code ?? "") as TelegramResultCode;
+      // Fix Batch 4: assistant menu entry, granted scopes only. Shown
+      // only when this linked account is an active assistant for at
+      // least one driver; no default access is implied or granted here.
+      let assistantButtons: TelegramInlineButton[][] = [];
+      let assistantText = "";
+      if (resultCode !== "menu_unlinked") {
+        try {
+          const { data: link } = await supabase
+            .from("telegram_user_links")
+            .select("user_id")
+            .eq("telegram_user_id", input.telegramUserId)
+            .eq("status", "active")
+            .maybeSingle();
+          if (link?.user_id) {
+            const { count } = await supabase
+              .from("driver_assistants")
+              .select("id", { count: "exact", head: true })
+              .eq("assistant_user_id", link.user_id)
+              .eq("status", "active");
+            if ((count ?? 0) > 0) {
+              assistantButtons = [[{ text: "🤝 Assistant", url: `${APP_BASE_URL}/telegram?view=assistant` }]];
+              assistantText = "\n\nAssistant: view only the loads and expenses each driver granted you. No dispatch or pay changes in Telegram.";
+            }
+          }
+        } catch {
+          assistantButtons = [];
+          assistantText = "";
+        }
+      }
+      const baseText = composeMenuText(resultCode, row?.workspaces, input.command);
+      const baseButtons = composeMenuButtons(resultCode, row?.workspaces, input.command);
       return {
         isNew: row?.is_new === true,
         resultCode,
-        menuText: composeMenuText(resultCode, row?.workspaces, input.command),
-        menuButtons: composeMenuButtons(resultCode, row?.workspaces, input.command),
+        menuText: baseText ? baseText + assistantText : (assistantText ? assistantText.trim() : null),
+        menuButtons: [...assistantButtons, ...(baseButtons ?? [])].length
+          ? [...assistantButtons, ...(baseButtons ?? [])]
+          : null,
       };
     },
     // RB-2B. Private-chat Accept / Pass. The database derives the acting

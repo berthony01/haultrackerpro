@@ -218,6 +218,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
       const dateStr = new Date().toISOString().split('T')[0];
       a.href = url;
       a.download = `haultrackerpro_full_export_${dateStr}.json`;
+      window.localStorage.setItem('htp_last_export_at', new Date().toISOString());
       a.click();
       URL.revokeObjectURL(url);
       toast.success('Data exported successfully!');

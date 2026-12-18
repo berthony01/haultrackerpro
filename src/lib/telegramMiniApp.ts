@@ -1,4 +1,4 @@
-export const MINI_APP_VIEWS = ['home', 'post', 'opportunities', 'applications', 'conversations', 'dispatch', 'account', 'today', 'loads', 'money', 'more', 'inbox'] as const;
+export const MINI_APP_VIEWS = ['home', 'post', 'opportunities', 'applications', 'conversations', 'dispatch', 'account', 'today', 'loads', 'money', 'more', 'inbox', 'assistant'] as const;
 /** Driver Mini App tabs (locked Dec 18): own data only, never group money.
  * Batch D adds 'inbox' inside More: the driver's own conversation threads,
  * same records and privacy as the website inbox, never a group surface. */
@@ -67,6 +67,7 @@ export function isMiniAppLocation(pathname: string, search = ''): boolean {
 }
 
 export function websitePathForMiniApp(view: MiniAppView): string {
+  if (view === 'assistant') return '/assistant';
   if (view === 'inbox') return '/conversations?workspace=driver';
   if (isDriverMiniAppView(view)) return '/dashboard';
   if (view === 'conversations') return '/conversations?workspace=recruiter';

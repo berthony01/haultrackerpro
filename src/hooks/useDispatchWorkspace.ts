@@ -46,7 +46,12 @@ export function useDispatchWorkspace(recruiterId: string, query: DispatchQuery) 
         const result = await dispatchRpc('dispatch_mini_read', { _recruiter_id: recruiterId, _relationship_id: q.relationship || null, _bucket: q.bucket, _status: q.status || null, _offset: q.offset, _limit: 25, _as_of: q.date, _driver_offset: q.driverOffset });
         if (!valid()) return;
         if (result.error) { accessDenied = deniedByServer(result.error); throw new Error('Dispatch loads could not be loaded. Retry or check workspace access.'); }
-        const page = result.data as DispatchPage | null;
+        const rawPage = result.data as DispatchPage | null;
+        // Fix Batch 4 safety lock: view/status-only staff (safety preset)
+        // never carry pay in client state. Dispatch permission keeps it.
+        const page = rawPage && !permissions.create
+          ? { ...rawPage, loads: rawPage.loads.map((l) => ({ ...l, estimated_pay: null })) }
+          : rawPage;
         if (!page || !Array.isArray(page.loads) || !Array.isArray(page.drivers) || !Array.isArray(page.summaries) || !Number.isFinite(page.total)) throw new Error('The dispatch response could not be verified.');
         setState({ scope, queryKey, permissions, page, error: null, loading: false, verified: true });
       } catch (error) {

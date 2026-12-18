@@ -112,8 +112,13 @@
     @apply border-border;
   }
 
+  html, body {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
   body {
     @apply bg-background text-foreground font-body antialiased;
+    text-rendering: optimizeLegibility;
     line-height: 1.6;
   }
 
@@ -474,4 +479,13 @@ body.app-shell-active .nav-active-label {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Fix Batch 4 premium polish: consistent focus, media bounds, tap targets */
+@layer base {
+  img, video, canvas, svg { max-width: 100%; }
+  :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+  button, [role="button"], a { -webkit-tap-highlight-color: transparent; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
 }

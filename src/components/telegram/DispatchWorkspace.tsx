@@ -37,7 +37,7 @@ function DriverSummary({ summary: s, weekStart }: { summary: DispatchPage['summa
   </section>;
 }
 
-function LoadCard({ load, canUpdate, disabled, onStatus }: { load: DispatchLoad; canUpdate: boolean; disabled: boolean; onStatus: (load: DispatchLoad, status: 'completed' | 'cancelled') => void }) {
+function LoadCard({ load, canUpdate, canDispatch, disabled, onStatus }: { load: DispatchLoad; canUpdate: boolean; canDispatch: boolean; disabled: boolean; onStatus: (load: DispatchLoad, status: 'completed' | 'cancelled') => void }) {
   return <article className="dispatch-load-card">
     <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
       <div className="min-w-0 flex-1"><p className="dispatch-caption">Load reference</p><h2 className="break-words text-lg font-bold tracking-tight">{load.load_reference || 'Reference not supplied'}</h2></div>
@@ -51,7 +51,7 @@ function LoadCard({ load, canUpdate, disabled, onStatus }: { load: DispatchLoad;
       <div className="flex min-w-0 gap-3"><MapPin className="mt-1 h-4 w-4 shrink-0 text-sky-200" aria-hidden="true" /><div className="min-w-0"><p className="dispatch-caption">Delivery</p><p className="break-words font-semibold">{load.dropoff_location}</p><p className="dispatch-caption">Scheduled {dateLabel(load.dropoff_date)}</p></div></div>
     </div>
     {load.status === 'completed' && <p className="dispatch-delivery-date"><CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />Actual delivery: {load.actual_delivery_date ? dateLabel(load.actual_delivery_date) : 'Date unconfirmed'}</p>}
-    <div className="grid min-w-0 grid-cols-2 gap-3"><div className="dispatch-load-metric"><p className="dispatch-caption">Operating miles</p><p>{number(dispatchMiles(load))}<span> mi</span></p></div><div className="dispatch-load-metric"><p className="dispatch-caption">Agreed pay</p><p className="text-orange-200">{money(load.estimated_pay)}</p></div></div>
+    <div className="grid min-w-0 grid-cols-2 gap-3"><div className="dispatch-load-metric"><p className="dispatch-caption">Operating miles</p><p>{number(dispatchMiles(load))}<span> mi</span></p></div>{canDispatch && <div className="dispatch-load-metric"><p className="dispatch-caption">Agreed pay</p><p className="text-orange-200">{money(load.estimated_pay)}</p></div>}</div>
     {canUpdate && ['pending', 'en_route'].includes(load.status) && <div className="dispatch-load-actions"><Button className="dispatch-confirm" disabled={disabled} onClick={() => onStatus(load, 'completed')}><Check className="h-4 w-4" />Mark Delivered</Button><Button variant="outline" className="dispatch-danger" disabled={disabled} onClick={() => onStatus(load, 'cancelled')}><X className="h-4 w-4" />Cancel Load</Button></div>}
   </article>;
 }
@@ -120,18 +120,6 @@ export function DispatchWorkspace({ recruiterId }: { recruiterId: string }) {
       {/* Fix Batch 2: the status board and exceptions are the dispatch home.
           They render first and visible, never behind a toggle. */}
       {page && workspace.verified && workspace.permissions.view && <DispatchOpsPanel recruiterId={recruiterId} drivers={drivers} loads={page.loads} canDispatch={workspace.permissions.create} onChanged={() => void workspace.refresh(true)} />}
-      {page && (
-        <OnboardingChecklistCard
-          title="Dispatcher setup checklist"
-          testId="dispatcher-onboarding-checklist"
-          items={[
-            { key: 'connect', label: 'Connect a driver who approved your company', done: (page.driver_total ?? 0) > 0 },
-            { key: 'load', label: 'Add a load with the agreed pay', done: page.total > 0 || page.summaries.some((x) => x.active_count + x.completed_count > 0) },
-            { key: 'board', label: 'Work the status board and exceptions queue above', done: page.total > 0 },
-            { key: 'safety', label: 'Invite safety staff with view, status, and alerts only', done: false, optional: true },
-          ]}
-        />
-      )}
       <div className="dispatch-surface space-y-3"><div className="grid min-w-0 gap-3 sm:grid-cols-2"><div className="space-y-2"><Label className="dispatch-label" htmlFor="dispatch-filter-driver">Driver</Label><Select value={query.relationship || 'all'} onValueChange={v => filter({ relationship: v === 'all' ? '' : v })}><SelectTrigger className="dispatch-field" id="dispatch-filter-driver"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All connected drivers</SelectItem>{drivers.map(d => <SelectItem key={d.relationship_id} value={d.relationship_id}>{d.display_name}</SelectItem>)}</SelectContent></Select></div><div className="space-y-2"><Label className="dispatch-label" htmlFor="dispatch-summary-date">Summary date</Label><Input className="dispatch-field" id="dispatch-summary-date" type="date" value={query.date} onChange={e => { if (e.target.value) filter({ date: e.target.value }); }} /></div></div></div>
       {(page?.driver_total ?? 0) > 50 && <div className="flex items-center gap-2"><Button className="dispatch-secondary" variant="outline" size="icon" aria-label="Previous drivers" disabled={query.driverOffset === 0} onClick={() => filter({ driverOffset: query.driverOffset - 50, relationship: '' })}><ChevronLeft className="h-4 w-4" /></Button><span className="text-xs">Drivers {query.driverOffset + 1}–{Math.min(query.driverOffset + 50, page?.driver_total ?? 0)}</span><Button className="dispatch-secondary" variant="outline" size="icon" aria-label="Next drivers" disabled={query.driverOffset + 50 >= (page?.driver_total ?? 0)} onClick={() => filter({ driverOffset: query.driverOffset + 50, relationship: '' })}><ChevronRight className="h-4 w-4" /></Button></div>}
       {add && workspace.permissions.create && <div hidden={!!workspace.error}><DispatchLoadForm key={workspace.scope} drivers={drivers} enabled={workspace.verified && !workspace.loading} save={save} close={() => setAdd(false)} initialRelationshipId={preselect?.relationship_id ?? null} preselectNote={preselect?.relationship_id ? (preselect.source === 'group' ? 'Preselected from this Telegram group. You can change the driver.' : 'Preselected from the connected Telegram group. You can change the driver.') : null} /></div>}
@@ -140,7 +128,19 @@ export function DispatchWorkspace({ recruiterId }: { recruiterId: string }) {
       <div className="flex items-center justify-between gap-2"><h2 className="text-lg font-bold">{query.bucket === 'active' ? 'Active loads' : 'Load history'}</h2>{page && <span className="dispatch-count">{page.total} {loadWord(page.total)}</span>}</div>
       {workspace.loading && !page && <div className="dispatch-surface space-y-3" aria-label="Loading dispatch loads"><div className="h-4 w-1/2 rounded bg-slate-700/60" /><div className="h-20 rounded-xl bg-slate-800/70" /><p className="dispatch-caption">Your loads will appear here.</p></div>}
       {page && page.loads.length === 0 && <div className="dispatch-surface py-7 text-center"><Truck className="mx-auto mb-3 h-7 w-7 text-slate-400" /><p className="font-semibold">{page.driver_total === 0 ? 'No active connected drivers.' : 'No loads match these filters.'}</p><p className="dispatch-caption mt-2">{page.driver_total === 0 ? 'Connect a driver from your workspace on HaulTrackerPro.com.' : query.bucket === 'active' ? 'New loads start here as Pending.' : 'Delivered and cancelled loads appear in History.'}</p></div>}
-      {page?.loads.map(load => <LoadCard key={load.id} load={load} canUpdate={workspace.permissions.status} disabled={!workspace.verified || busy} onStatus={startStatus} />)}
+      {page?.loads.map(load => <LoadCard key={load.id} load={load} canUpdate={workspace.permissions.status} canDispatch={workspace.permissions.create} disabled={!workspace.verified || busy} onStatus={startStatus} />)}
+      {page && (
+        <OnboardingChecklistCard
+          title="Dispatcher setup checklist"
+          testId="dispatcher-onboarding-checklist"
+          items={[
+            { key: 'connect', label: 'Connect a driver who approved your company', done: (page.driver_total ?? 0) > 0 },
+            { key: 'load', label: 'Add a load with the agreed pay', done: page.total > 0 || page.summaries.some((x) => x.active_count + x.completed_count > 0) },
+            { key: 'board', label: 'Work the status board and exceptions queue above', done: page.total > 0 },
+            { key: 'safety', label: 'Invite safety staff with view, status, and alerts only', done: false, optional: true, actionLabel: 'Open safety home', onAction: () => { window.location.href = '/safety'; } },
+          ]}
+        />
+      )}
       {page && <div className="flex items-center justify-between gap-2"><Button className="dispatch-secondary" size="icon" variant="outline" aria-label="Previous loads" disabled={query.offset === 0 || workspace.loading} onClick={() => setQuery(q => ({ ...q, offset: Math.max(0, q.offset - 25) }))}><ChevronLeft className="h-4 w-4" /></Button><span className="text-sm text-slate-300">{page.total === 0 ? '0' : `${query.offset + 1}–${Math.min(query.offset + 25, page.total)}`} of {page.total}</span><Button className="dispatch-secondary" size="icon" variant="outline" aria-label="Next loads" disabled={query.offset + 25 >= page.total || workspace.loading} onClick={() => setQuery(q => ({ ...q, offset: q.offset + 25 }))}><ChevronRight className="h-4 w-4" /></Button></div>}
     </>}
     <AlertDialog open={!!confirm && confirm.scope === workspace.scope && workspace.permissions.status && !workspace.error}>

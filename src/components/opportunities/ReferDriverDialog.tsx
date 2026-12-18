@@ -74,6 +74,7 @@ export function ReferDriverDialog({
         referred_driver_email: email,
         referred_driver_phone: phone,
         referred_driver_note: note,
+        consent_confirmed: consent,
       },
       {
         onSuccess: () => {

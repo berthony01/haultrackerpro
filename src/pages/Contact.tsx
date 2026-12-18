@@ -21,13 +21,13 @@ export default function Contact() {
             Contact <span style={{ color: 'hsl(25, 95%, 53%)' }}>HaulTrackerPro</span>
           </h1>
           <p className="text-base max-w-2xl leading-relaxed" style={{ color: 'hsl(220, 10%, 60%)' }}>
-            Questions about your account, billing, recruiter postings, or assistant access? Reach the team by email, or check the Help Center for guides first. Include the email on your account and what you tapped, so support can find the record. No response-time promise is made on this page.
+            Questions about your account, billing, recruiter postings, or assistant access? There is one support door: email support@haultrackerpro.com. Include the email on your account and what you tapped, so support can find the record. No response-time promise is made on this page.
           </p>
         </section>
         <section className="grid sm:grid-cols-3 gap-4">
           <div className="p-6 rounded-2xl border space-y-3" style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(220, 16%, 16%)' }}>
             <Mail className="h-6 w-6" style={{ color: 'hsl(25, 95%, 53%)' }} />
-            <h2 className="text-base font-bold" style={{ color: 'hsl(0, 0%, 100%)' }}>Email support</h2>
+            <h2 className="text-base font-bold" style={{ color: 'hsl(0, 0%, 100%)' }}>Email support (one door)</h2>
             <p className="text-sm leading-relaxed" style={{ color: 'hsl(220, 10%, 55%)' }}>
               <a href="mailto:support@haultrackerpro.com" className="font-semibold hover:underline" style={{ color: 'hsl(25, 95%, 60%)' }}>
                 support@haultrackerpro.com

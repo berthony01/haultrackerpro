@@ -90,7 +90,6 @@ export function NotificationPreferencesPanel() {
           description="Private bot alerts for conversation messages and load updates. No message text or pay is sent to Telegram."
           checked={p.telegram_enabled}
           onChange={(v) => upsert.mutate({ telegram_enabled: v })}
-          disabled={!p.conversation_events}
         />
         <Row
           id="np-loads"
