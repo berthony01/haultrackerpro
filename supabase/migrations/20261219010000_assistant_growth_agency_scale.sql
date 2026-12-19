@@ -388,8 +388,8 @@ BEGIN
       'SELECT * INTO _d FROM public.agency_delegation_requests WHERE id=_id;',
       'SELECT * INTO _d FROM public.agency_delegation_requests WHERE id=_id FOR UPDATE;');
     patched := replace(patched,
-      'IF _d.status <> ''pending_driver_approval'' THEN RAISE EXCEPTION ''Already decided'' USING ERRCODE=''22023''; END IF;',
-      'IF _d.status <> ''pending_driver_approval'' THEN RAISE EXCEPTION ''Already decided'' USING ERRCODE=''22023''; END IF;'
+      'IF _d.status<>''pending_driver_approval'' THEN RAISE EXCEPTION ''Already decided'' USING ERRCODE=''22023''; END IF;',
+      'IF _d.status<>''pending_driver_approval'' THEN RAISE EXCEPTION ''Already decided'' USING ERRCODE=''22023''; END IF;'
       || E'\n  PERFORM pg_advisory_xact_lock(hashtextextended(_d.agency_id::text || ''|agency_client_capacity'', 0));'
       || E'\n  PERFORM pg_advisory_xact_lock(hashtextextended(_d.member_user_id::text || ''|assistant_one_driver'', 0));');
     IF patched = d OR patched NOT LIKE '%agency_client_capacity%' OR patched NOT LIKE '%FOR UPDATE%' THEN
