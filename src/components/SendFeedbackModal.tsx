@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -12,14 +12,21 @@ import { toast } from 'sonner';
 interface SendFeedbackModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Preset category, e.g. 'bug' from Report a Bug. */
+  initialCategory?: string;
 }
 
-export function SendFeedbackModal({ open, onOpenChange }: SendFeedbackModalProps) {
+export function SendFeedbackModal({ open, onOpenChange, initialCategory }: SendFeedbackModalProps) {
   const { user } = useAuth();
   const [category, setCategory] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  // Report a Bug must open with Bug already chosen, not a blank form.
+  useEffect(() => {
+    if (open && initialCategory) setCategory(initialCategory);
+  }, [open, initialCategory]);
 
   const handleSubmit = async () => {
     if (!category || !message.trim() || !user) return;

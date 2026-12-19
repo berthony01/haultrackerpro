@@ -197,7 +197,7 @@ const ARTICLE_DELETION: DocsArticle = {
     {
       heading: 'Before you request permanent deletion',
       paragraphs: [
-        'Driver export: Settings, Data, Export All My Data. Save rate confirmations, contracts, and other original files separately; document records in an export may be metadata, not the actual files. After successful deletion, exported records you did not save are intended to be irrecoverable.',
+        'Driver export: Settings → Your data → Export All My Data. Save rate confirmations, contracts, and other original files separately; document records in an export may be metadata, not the actual files. After successful deletion, exported records you did not save are intended to be irrecoverable.',
       ],
       callouts: [
         {
@@ -215,7 +215,7 @@ const ARTICLE_DELETION: DocsArticle = {
         'The current, controlled order of operations is:',
       ],
       bullets: [
-        'Driver: Settings, Delete Account. Recruiter: Recruiter Settings, Delete account. Type DELETE to confirm.',
+        'Driver: Settings → Your data → Delete Account. Recruiter: Recruiter Settings, Delete account. Type DELETE to confirm.',
         'Assistant, agency, dispatcher, and safety-only users do not have a delete button in those workspaces; use /contact or support@haultrackerpro.com.',
         'Deletion removes the whole personal login, not one role.',
         'Agency-owner block — if any agency still records you as owner, the request is refused until ownership is transferred. Archiving does not unblock deletion.',

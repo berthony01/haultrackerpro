@@ -79,6 +79,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
   const [initialized, setInitialized] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
+  const [feedbackCategory, setFeedbackCategory] = useState('');
   const [exporting, setExporting] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
   const [openSections, setOpenSections] = useState<string[]>([]);
@@ -242,13 +243,13 @@ export function SettingsView({ onBack }: SettingsViewProps) {
       <div id="settings-profile" />
       <AccordionItem value="account" className="border-none">
         <AccordionTrigger className="relative px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
-          <span className="flex items-center gap-2 text-sm font-bold"><User className="h-4 w-4 text-primary" /> Profile</span><span className="absolute left-10 bottom-1.5 text-[11px] font-normal text-muted-foreground">Email and plan</span>
+          <span className="flex items-center gap-2 text-sm font-bold"><User className="h-4 w-4 text-primary" /> Profile</span><span className="absolute left-10 bottom-1.5 text-[11px] font-normal text-muted-foreground">Your sign-in email</span>
         </AccordionTrigger>
         <AccordionContent className="pb-0 pt-3 space-y-3">
 
       {/* Account info */}
       <div className="premium-card p-4 space-y-3">
-          <p className="text-label">Account</p>
+          <p className="text-label">Profile</p>
           <div className="flex items-center gap-2">
             <Lock className="h-3.5 w-3.5 text-muted-foreground/50" />
             <p className="text-sm font-medium truncate">{user?.email}</p>
@@ -256,17 +257,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           <p className="text-[10px] text-muted-foreground/50 flex items-center gap-1">
             <Shield className="h-3 w-3" /> Encrypted in transit
           </p>
-          <div className="flex items-center gap-2 mt-1">
-            {subscription.isLoading ? (
-              <span className="inline-flex items-center gap-1 rounded-lg bg-muted px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                Checking plan…
-              </span>
-            ) : (
-              <span className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${isPro ? 'bg-warning/10 text-warning' : 'bg-primary/10 text-primary'}`}>
-                {isPro ? <><Crown className="h-3 w-3" /> Pro Plan</> : 'Free Plan'}
-              </span>
-            )}
-          </div>
+          <p className="text-xs text-muted-foreground">Your plan and billing live in Plan &amp; billing below.</p>
       </div>
 
 
@@ -282,7 +273,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
       {/* Defaults */}
       <div className="premium-card p-4 space-y-4">
-          <p className="text-label">Defaults</p>
+          <p className="text-label">Pay defaults for new loads</p>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
@@ -386,7 +377,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
       {/* Company & Pay */}
       <div className="premium-card p-4 space-y-4">
           <p className="text-label flex items-center gap-1.5">
-            <Building2 className="h-3.5 w-3.5" /> Company & Pay
+            <Building2 className="h-3.5 w-3.5" /> Company and pay type
           </p>
 
           <div className="space-y-1.5">
@@ -443,6 +434,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
         </AccordionContent>
       </AccordionItem>
 
+      <div id="settings-taxes" />
       <AccordionItem value="taxes" className="border-none">
         <AccordionTrigger className="relative px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
           <span className="flex items-center gap-2 text-sm font-bold"><Calculator className="h-4 w-4 text-primary" /> Reports & taxes</span><span className="absolute left-10 bottom-1.5 text-[11px] font-normal text-muted-foreground">Optional tax set-aside and reminders</span>
@@ -489,18 +481,15 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
       {/* Support */}
       <div className="premium-card p-4 space-y-3">
-          <p className="text-label">Support</p>
-          <Button variant="outline" className="w-full h-11 rounded-xl font-bold gap-2 justify-start" onClick={() => setShowFeedbackModal(true)}>
+          <p className="text-label">Feedback and guides</p>
+          <Button variant="outline" className="w-full h-11 rounded-xl font-bold gap-2 justify-start" onClick={() => { setFeedbackCategory('suggestion'); setShowFeedbackModal(true); }}>
             <MessageSquare className="h-4 w-4 text-primary" /> Send Feedback
           </Button>
-          <Button variant="outline" className="w-full h-11 rounded-xl font-bold gap-2 justify-start" onClick={() => setShowFeedbackModal(true)}>
+          <Button variant="outline" className="w-full h-11 rounded-xl font-bold gap-2 justify-start" onClick={() => { setFeedbackCategory('bug'); setShowFeedbackModal(true); }}>
             <Bug className="h-4 w-4 text-destructive" /> Report a Bug
           </Button>
           <Button variant="outline" className="w-full h-11 rounded-xl font-bold gap-2 justify-start" onClick={() => navigate('/faq')}>
             <HelpCircle className="h-4 w-4 text-warning" /> FAQ
-          </Button>
-          <Button variant="outline" className="w-full h-11 rounded-xl font-bold gap-2 justify-start" onClick={() => navigate('/features')}>
-            <Sparkles className="h-4 w-4 text-primary" /> View All Features
           </Button>
           <Button variant="outline" className="w-full h-11 rounded-xl font-bold gap-2 justify-start" onClick={() => navigate('/how-to-use-haultrackerpro')}>
             <BookOpen className="h-4 w-4 text-primary" /> User Guide
@@ -513,10 +502,6 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           </Button>
 
           <AdminDashboardLink />
-          <div className="flex items-center gap-2 pt-1">
-            <Mail className="h-3.5 w-3.5 text-muted-foreground/50" />
-            <p className="text-xs text-muted-foreground">support@haultrackerpro.com</p>
-          </div>
         </div>
 
       {/* Legal */}
@@ -633,7 +618,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
       {/* Billing */}
       <div className="premium-card p-4 space-y-3">
           <p className="text-label flex items-center gap-1.5">
-            <CreditCard className="h-3.5 w-3.5" /> Billing
+            <CreditCard className="h-3.5 w-3.5" /> Plan & billing
           </p>
           {isAdmin ? (
             <p className="text-xs text-muted-foreground">Pro access granted via admin role. No billing required.</p>
@@ -689,7 +674,9 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
       <PlatformReferralPanel />
 
-      {/* Pro Plan Features */}
+      {/* Pro features list: free drivers only. Pro and admin already have
+          it, so no upgrade card for them. The one free upgrade button sits in the Plan & billing card above. */}
+      {!isPro && !isAdmin && !subscription.isLoading && !isAdminLoading && (
       <div className="premium-card overflow-hidden">
         <div className="bg-gradient-to-r from-primary/10 to-primary/5 px-4 py-3 border-b border-border/40">
           <div className="flex items-center gap-2">
@@ -712,13 +699,9 @@ export function SettingsView({ onBack }: SettingsViewProps) {
               </div>
             </div>
           ))}
-          <div className="pt-2">
-            <Button className="w-full h-11 rounded-xl font-bold gap-2" onClick={() => navigate('/pricing')}>
-              <Crown className="h-4 w-4" /> View Pricing & Upgrade
-            </Button>
-          </div>
         </div>
       </div>
+      )}
 
         </AccordionContent>
       </AccordionItem>
@@ -735,7 +718,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
       {/* Data Management */}
       <div className="premium-card p-4 space-y-3">
-          <p className="text-label">Data</p>
+          <p className="text-label">Your data</p>
           <p className="text-xs text-muted-foreground">Your data is yours. Export it free on every plan, any time, with no lock-in. The file includes loads, expenses, settlements, saved parking spots, saved opportunities, applications, referrals and document records, read in full with no silent row cap. Keep the file as your backup.</p>
           <Button variant="outline" className="w-full h-11 rounded-xl font-bold gap-2" onClick={handleExportData} disabled={exporting}>
             <Download className="h-4 w-4" />
@@ -754,7 +737,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
       {/* Modals */}
       <DeleteAccountModal open={showDeleteModal} onOpenChange={setShowDeleteModal} />
-      <SendFeedbackModal open={showFeedbackModal} onOpenChange={setShowFeedbackModal} />
+      <SendFeedbackModal open={showFeedbackModal} onOpenChange={setShowFeedbackModal} initialCategory={feedbackCategory} />
     </div>
   );
 }

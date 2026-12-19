@@ -44,7 +44,8 @@ describe('plans and driver pages', () => {
     expect(a.stripePriceCreated).toBe(false); expect(a.annualEstimate).toBe(200);
   });
   it('settings sections locked order', () => {
-    expect([...SETTINGS_SECTIONS]).toEqual(['Profile', 'Pay', 'Privacy', 'Connections', 'Notifications', 'Billing', 'Data']);
+    expect(SETTINGS_SECTIONS.map((s) => s.label)).toEqual(['Profile', 'Pay defaults', 'Reports & taxes', 'Help, privacy & legal', 'Telegram & assistants', 'Notifications', 'Plan & billing', 'Your data']);
+    expect(SETTINGS_SECTIONS.map((s) => s.hash)).toEqual(['settings-profile', 'settings-pay', 'settings-taxes', 'settings-privacy', 'settings-connections', 'settings-notifications', 'settings-billing', 'settings-data']);
   });
 });
 

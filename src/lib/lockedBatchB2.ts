@@ -82,7 +82,18 @@ export function annualPrepare(monthly: number) {
 }
 
 // ---------- Driver settings sections ----------
-export const SETTINGS_SECTIONS = ['Profile', 'Pay', 'Privacy', 'Connections', 'Notifications', 'Billing', 'Data'] as const;
+// Chip labels match the grouped Settings headings exactly (PR #180 groups).
+// Hashes keep the long-standing deep-link ids; Reports & taxes was missing.
+export const SETTINGS_SECTIONS = [
+  { label: 'Profile', hash: 'settings-profile' },
+  { label: 'Pay defaults', hash: 'settings-pay' },
+  { label: 'Reports & taxes', hash: 'settings-taxes' },
+  { label: 'Help, privacy & legal', hash: 'settings-privacy' },
+  { label: 'Telegram & assistants', hash: 'settings-connections' },
+  { label: 'Notifications', hash: 'settings-notifications' },
+  { label: 'Plan & billing', hash: 'settings-billing' },
+  { label: 'Your data', hash: 'settings-data' },
+] as const;
 export const DRIVER_MONEY_FIRST = ['Week net', 'Pay still pending', 'Short pay flags', 'Add load', 'Add expense'] as const;
 
 // ---------- Opportunity: one post, all doors, truth card ----------
