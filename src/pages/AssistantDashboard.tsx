@@ -46,6 +46,7 @@ import { ASSISTANT_AGENCY_PLANS } from '@/lib/agencyPlans';
 import { MyProfessionalProfileCard } from '@/components/profiles/ProfessionalProfileCard';
 import { LiveAssistantWorkQueue } from '@/components/LockedBatchCPanels';
 import { OnboardingChecklistCard } from '@/components/OnboardingChecklistCard';
+import { openHaulTrackerAssistant } from '@/components/assistant/HaulTrackerAssistantLauncher';
 
 /** Plain words a driver and assistant both understand. Server keys unchanged. */
 export const PLAIN_PERMISSION_LABELS: Record<AssistantPermissionKey, string> = {
@@ -116,7 +117,7 @@ export default function AssistantDashboard() {
       await qc.invalidateQueries({ queryKey: ['managed-drivers'] });
       await qc.invalidateQueries({ queryKey: ['my-pending-assistant-invites'] });
       await qc.invalidateQueries({ queryKey: ['user-capabilities'] });
-      toast({ title: 'Invitation accepted', description: 'Driver tools are on. You can start managing right away.' });
+      toast({ title: 'Invitation accepted', description: 'That driver now shows under My drivers. Open their card to start helping.' });
     } catch (e: any) {
       const message = String(e?.message ?? '');
       const needsAgency =
@@ -175,8 +176,12 @@ export default function AssistantDashboard() {
   const freeDriverLimit = ASSISTANT_AGENCY_PLANS.assistant_free.limits.activeClientLimit ?? 3;
   const starterPlan = ASSISTANT_AGENCY_PLANS.agency_starter;
   const atFreeLimit = !agency && activeCount >= freeDriverLimit;
-  const verdict = isLoadingManagedDrivers
+  const summaryLoading = isLoadingManagedDrivers || invitesQuery.isLoading;
+  const summaryError = !summaryLoading && (isErrorManagedDrivers || invitesQuery.isError);
+  const verdict = summaryLoading
     ? 'Loading the drivers who approved you.'
+    : summaryError
+      ? 'Your drivers and invitations could not be verified. This does not mean access was removed; try again below.'
     : pendingCount > 0
       ? `${pendingCount} invitation${pendingCount === 1 ? '' : 's'} waiting for your answer. Nothing is shared until you accept.`
       : activeCount > 0
@@ -213,8 +218,8 @@ export default function AssistantDashboard() {
 
       {/* Summary strip + free-3 rule / Agency gate in one place. */}
       <section aria-label="Your assistant summary" className="grid gap-3 sm:grid-cols-3">
-        <StatCard icon={<Users className="h-5 w-5" />} label="Drivers you help" value={activeCount} note="Approved drivers, active now" />
-        <StatCard icon={<Inbox className="h-5 w-5" />} label="Invitations waiting" value={pendingCount} note="Pending invites. No access until you accept" />
+        <StatCard icon={<Users className="h-5 w-5" />} label="Drivers you help" value={summaryLoading || summaryError ? '—' : activeCount} note={summaryLoading ? 'Checking' : summaryError ? 'Could not verify' : 'Approved drivers, active now'} />
+        <StatCard icon={<Inbox className="h-5 w-5" />} label="Invitations waiting" value={summaryLoading || summaryError ? '—' : pendingCount} note={summaryLoading ? 'Checking' : summaryError ? 'Could not verify' : 'Pending invites. No access until you accept'} />
         <div
           data-testid="assistant-free-limit"
           className="premium-card flex flex-col justify-between gap-3 p-4"
@@ -483,8 +488,12 @@ export default function AssistantDashboard() {
             <ArrowLeftRight className="mr-1.5 h-4 w-4" />
             Switch Workspace
           </Button>
-          <Button variant="outline" className="min-h-12" data-testid="assistant-ai-assistant-link" onClick={() => navigate('/ai-assistant')}>
-            Guided Help
+          <Button variant="outline" className="min-h-12" data-testid="assistant-guided-help-link"
+            onClick={() => { if (!openHaulTrackerAssistant()) navigate('/docs/roles-access-relationships'); }}>
+            Guided Help (free)
+          </Button>
+          <Button variant="outline" className="min-h-12" onClick={() => navigate('/docs/roles-access-relationships')}>
+            Read the assistant guide
           </Button>
         </div>
       </section>
@@ -574,7 +583,7 @@ function StatCard({
 }: {
   icon: React.ReactNode;
   label: string;
-  value: number;
+  value: number | string;
   note: string;
 }) {
   return (

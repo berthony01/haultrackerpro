@@ -27,6 +27,7 @@ import {
   useRevokeAgencyDelegation, formatAgencyAuditAction,
 } from '@/hooks/useAgencyWorkflow';
 import { ASSISTANT_PERMISSION_KEYS, PERMISSION_LABELS } from '@/lib/assistantPermissions';
+import { openHaulTrackerAssistant } from '@/components/assistant/HaulTrackerAssistantLauncher';
 
 /**
  * Driver Assistant Control. Every source is scoped server-side to the
@@ -69,11 +70,19 @@ export default function DriverAssistantControl() {
   const past = assistants.filter((a) => a.status === 'revoked' || a.status === 'expired');
   const pendingApprovals = pendingQuery.data ?? [];
   const waitingCount = pendingApprovals.length + pendingInvites.length;
-  const verdict = pendingApprovals.length > 0
-    ? `${pendingApprovals.length} agency ${pendingApprovals.length === 1 ? 'request needs' : 'requests need'} your decision.`
-    : active.length > 0
-      ? `${active.length} ${active.length === 1 ? 'person has' : 'people have'} access you approved.`
-      : 'Nobody has assistant access right now.';
+  const summaryLoading = assistantsQuery.isLoading || pendingQuery.isLoading;
+  const summaryError = !summaryLoading && (!!assistantsQuery.error || !!pendingQuery.error);
+  const verdict = summaryLoading
+    ? 'Checking who has access to your account.'
+    : summaryError
+      ? 'Assistant access could not be verified. Nothing was changed; try again below.'
+      : pendingApprovals.length > 0
+        ? `${pendingApprovals.length} agency ${pendingApprovals.length === 1 ? 'request needs' : 'requests need'} your decision.`
+        : active.length > 0
+          ? `${active.length} ${active.length === 1 ? 'person has' : 'people have'} access you approved.${pendingInvites.length > 0 ? ` ${pendingInvites.length} invite${pendingInvites.length === 1 ? '' : 's'} waiting to be accepted.` : ''}`
+          : pendingInvites.length > 0
+            ? `Nobody has assistant access yet. ${pendingInvites.length} invite${pendingInvites.length === 1 ? ' is' : 's are'} waiting to be accepted.`
+            : 'Nobody has assistant access right now.';
 
   return (
     <AppShell>
@@ -97,8 +106,8 @@ export default function DriverAssistantControl() {
             </div>
 
             <div className="mt-6 grid gap-3 sm:grid-cols-3" aria-label="Assistant access summary">
-              <SummaryStat label="Active assistants" value={active.length} note="Access you approved" />
-              <SummaryStat label="Waiting" value={waitingCount} note="Invites and agency approvals" />
+              <SummaryStat label="Active assistants" value={summaryLoading || summaryError ? '—' : active.length} note={summaryLoading ? 'Checking' : summaryError ? 'Could not verify' : 'Access you approved'} />
+              <SummaryStat label="Waiting" value={summaryLoading || summaryError ? '—' : waitingCount} note={summaryLoading ? 'Checking' : summaryError ? 'Could not verify' : 'Invites and agency approvals'} />
               <SummaryStat label="Your control" value="Anytime" note="Revoke access immediately" />
             </div>
 
@@ -107,6 +116,15 @@ export default function DriverAssistantControl() {
               <Step icon={Eye} title="2. Choose access" body="Pick a plain preset, then adjust permissions." />
               <Step icon={LockKeyhole} title="3. Stay in control" body="Review activity and revoke whenever you want." />
             </ol>
+            <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+              <Button variant="outline" className="min-h-12" data-testid="assistant-control-guided-help"
+                onClick={() => { if (!openHaulTrackerAssistant()) navigate('/docs/roles-access-relationships'); }}>
+                Guided Help (free)
+              </Button>
+              <Button variant="outline" className="min-h-12" onClick={() => navigate('/docs/roles-access-relationships')}>
+                Read the assistant guide
+              </Button>
+            </div>
           </div>
         </header>
 
@@ -243,19 +261,20 @@ export default function DriverAssistantControl() {
             </div>
             <div>
               <h2 className="font-bold">Past assistants</h2>
-              {past.length === 0 ? <EmptyState title="No past assistants" body="Revoked or expired access will be listed here for your record." /> : (
+              <QueryState query={assistantsQuery} empty={past.length === 0} emptyTitle="No past assistants"
+                emptyBody="Revoked or expired access will be listed here for your record.">
                 <div className="mt-3 space-y-2">
                   {past.map((a) => (
                     <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/60 p-3 text-sm">
                       <span className="break-all">{a.invite_email}</span>
                       <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Badge variant="outline">{a.status}</Badge>
+                        <Badge variant="outline">{a.status === 'revoked' ? 'Access ended' : 'Expired'}</Badge>
                         {a.revoked_at && <>ended {new Date(a.revoked_at).toLocaleDateString()}</>}
                       </span>
                     </div>
                   ))}
                 </div>
-              )}
+              </QueryState>
             </div>
           </div>
         </details>
@@ -368,7 +387,7 @@ function AssistantRow({ row }: { row: AssistantWithSourceRow }) {
         <div className="min-w-0 flex-1">
           <p className="break-all font-bold">{row.invite_email}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
-            <Badge variant={row.status === 'active' ? 'default' : 'secondary'}>{pending ? 'Waiting to accept' : row.status}</Badge>
+            <Badge variant={row.status === 'active' ? 'default' : 'secondary'}>{pending ? 'Waiting to accept' : row.status === 'active' ? 'Active' : row.status === 'revoked' ? 'Access ended' : 'Expired'}</Badge>
             <Badge variant="outline">{isAgency ? `via ${row.agency_name ?? 'agency'}` : 'Direct invite'}</Badge>
           </div>
         </div>

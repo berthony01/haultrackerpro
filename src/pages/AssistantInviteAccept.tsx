@@ -93,6 +93,8 @@ export default function AssistantInviteAccept() {
                 Helping a 4th driver needs an Agency Workspace. Agency Starter is $29/month after a 7-day trial and covers up to 10 clients.
               </p>
               <Button className="min-h-12 w-full" onClick={accept}>Accept invitation</Button>
+              <Button variant="outline" className="min-h-12 w-full" onClick={() => navigate('/assistant')}>Not now</Button>
+              <p className="text-center text-xs text-muted-foreground">Not now accepts nothing. The invitation stays waiting on your My drivers home until it expires or the driver cancels it.</p>
             </>
           )}
 
@@ -110,10 +112,10 @@ export default function AssistantInviteAccept() {
                 <CheckCircle2 className="mx-auto h-10 w-10 text-primary" aria-hidden="true" />
                 <h2 className="mt-3 text-xl font-black">You are in</h2>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-                  Driver tools are on. Open your assistant dashboard to see the driver and the access they granted.
+                  The driver now shows on your My drivers home, with the access they granted listed on their card.
                 </p>
               </div>
-              <Button className="min-h-12 w-full" onClick={() => navigate('/assistant')}>Go to assistant dashboard</Button>
+              <Button className="min-h-12 w-full" onClick={() => navigate('/assistant')}>Go to My drivers home</Button>
             </>
           )}
 
