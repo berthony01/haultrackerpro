@@ -12,10 +12,12 @@ export interface OpportunityFilters {
 }
 
 export function useOpportunities(filters: OpportunityFilters = {}) {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
 
   const query = useQuery({
-    queryKey: ['opportunities', filters],
+    // User-scoped: a different signed-in driver must never read the
+    // previous driver's cached list (visibility is per-account).
+    queryKey: ['opportunities', user?.id, filters],
     queryFn: async () => {
       // Phase 28B: drivers no longer have direct SELECT on the recruiter
       // table, so we cannot join it client-side. Use the safe RPC that
@@ -37,7 +39,10 @@ export function useOpportunities(filters: OpportunityFilters = {}) {
 
   return {
     opportunities: query.data ?? [],
-    isLoading: query.isLoading,
+    // Auth still resolving counts as loading: the query is disabled
+    // until a user exists, and isLoading alone would flash the empty
+    // state before the session is restored.
+    isLoading: authLoading || query.isLoading,
     isError: query.isError,
     error: query.error,
     refetch: query.refetch,

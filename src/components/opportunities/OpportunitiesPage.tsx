@@ -74,7 +74,7 @@ import { OpportunityDetail } from './OpportunityDetail';
 import { DriverOpportunityProfile } from './DriverOpportunityProfile';
 import { DriverApplicationsPanel } from './DriverApplicationsPanel';
 import { DriverReferralsPanel } from './DriverReferralsPanel';
-import { UserCog, ArrowRight, CheckCircle2, Mailbox, Info, UserPlus, Compass } from 'lucide-react';
+import { UserCog, ArrowRight, CheckCircle2, Mailbox, Info, UserPlus, Compass, Bookmark } from 'lucide-react';
 import { calculateOpportunityFinancials } from '@/lib/opportunities/opportunityProfit';
 import { calculateOpportunityMatch, type MatchTier } from '@/lib/opportunities/opportunityMatch';
 import {
@@ -155,6 +155,7 @@ export function OpportunitiesPage({ onUpgrade, onViewChange, onFindWork }: Props
   const [trailerType, setTrailerType] = useState<string>(ANY);
   const [minGross, setMinGross] = useState<string>('');
   const [paidDeadheadOnly, setPaidDeadheadOnly] = useState(false);
+  const [savedOnly, setSavedOnly] = useState(false);
   const [matchTierFilter, setMatchTierFilter] = useState<string>(ANY);
   const [sortBy, setSortBy] = useState<string>('recommended');
 
@@ -225,7 +226,8 @@ export function OpportunitiesPage({ onUpgrade, onViewChange, onFindWork }: Props
   const filtered = useMemo<Entry[]>(() => {
     const min = Number(minGross) || 0;
     const q = search.trim().toLowerCase();
-    const base = canonicalRows.filter(({ canonical: c }) => {
+    const base = canonicalRows.filter(({ opportunity: row, canonical: c }) => {
+      if (savedOnly && !savedIds.has(row.id)) return false;
       if (q) {
         const parts: string[] = [c.identity.title];
         if (c.identity.companyName.state === 'provided') parts.push(c.identity.companyName.value);
@@ -312,7 +314,7 @@ export function OpportunitiesPage({ onUpgrade, onViewChange, onFindWork }: Props
       });
     }
     return sorted;
-  }, [canonicalRows, search, employment, teamSetup, routeType, trailerType, minGross, paidDeadheadOnly, matchEnabled, profile, matchTierFilter, sortBy]);
+  }, [canonicalRows, search, employment, teamSetup, routeType, trailerType, minGross, paidDeadheadOnly, savedOnly, savedIds, matchEnabled, profile, matchTierFilter, sortBy]);
 
   const kpis = useMemo(() => {
     const total = canonicalRows.length;
@@ -328,6 +330,24 @@ export function OpportunitiesPage({ onUpgrade, onViewChange, onFindWork }: Props
     const avg = total > 0 ? Math.round(sumScore / total) : 0;
     return { total, completeCount, avg, grossDisclosed };
   }, [canonicalRows]);
+
+  const activeFilterCount =
+    (search.trim() ? 1 : 0) +
+    [employment, teamSetup, routeType, trailerType, matchTierFilter].filter((v) => v !== ANY).length +
+    (minGross ? 1 : 0) +
+    (paidDeadheadOnly ? 1 : 0) +
+    (savedOnly ? 1 : 0);
+  const clearFilters = () => {
+    setSearch('');
+    setEmployment(ANY);
+    setTeamSetup(ANY);
+    setRouteType(ANY);
+    setTrailerType(ANY);
+    setMinGross('');
+    setPaidDeadheadOnly(false);
+    setSavedOnly(false);
+    setMatchTierFilter(ANY);
+  };
 
   const handleToggleSave = (id: string) => {
     const isSaved = savedIds.has(id);
@@ -416,11 +436,12 @@ export function OpportunitiesPage({ onUpgrade, onViewChange, onFindWork }: Props
           </div>
         </Card>
         <EmptyState
+          role="alert"
           title="Unable to load opportunities"
           body={error && (error as Error).message ? (error as Error).message : 'Something went wrong while loading opportunities. Please try again.'}
           action={
-            <Button variant="outline" onClick={() => refetch()}>
-              <RefreshCw className="h-4 w-4" /> Retry
+            <Button variant="outline" onClick={() => refetch()} className="min-h-12">
+              <RefreshCw aria-hidden="true" className="h-4 w-4" /> Retry
             </Button>
           }
         />
@@ -530,118 +551,146 @@ export function OpportunitiesPage({ onUpgrade, onViewChange, onFindWork }: Props
   }
 
 
+  const verdict = isLoading
+    ? 'Loading openings for you…'
+    : kpis.total === 0
+      ? 'No openings posted yet. Your saved jobs, requests, and preferences stay ready below.'
+      : `${kpis.total} opening${kpis.total === 1 ? '' : 's'} to compare · ${kpis.completeCount} complete listing${kpis.completeCount === 1 ? '' : 's'} · ${saved.length} saved by you`;
+
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* Header */}
-      <Card className="p-6 border-border/60 bg-gradient-to-br from-card via-card to-primary/5">
-        <div className="flex items-start gap-4">
+    <div className="space-y-5 animate-fade-in">
+      {/* Verdict-first hero */}
+      <Card className="relative overflow-hidden p-5 sm:p-6 border-border/60 bg-gradient-to-br from-card via-card to-primary/10">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/10 blur-2xl" />
+        <div className="relative flex items-start gap-4">
           <div className="rounded-2xl bg-primary p-3 shadow-primary shrink-0">
-            <BriefcaseBusiness className="h-6 w-6 text-primary-foreground" />
+            <BriefcaseBusiness aria-hidden="true" className="h-6 w-6 text-primary-foreground" />
           </div>
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground mb-1">
               Opportunities
             </h1>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-base font-semibold text-foreground" role="status">{verdict}</p>
+            <p className="text-sm text-muted-foreground mt-1">
               Compare trucking opportunities using disclosed pay, operating terms, and listing transparency.
             </p>
+            <div className="flex flex-wrap gap-2 mt-3">
+              {[
+                { icon: ShieldCheck, label: 'Listing transparency scored' },
+                { icon: DollarSign, label: 'Disclosed pay compared' },
+                { icon: CheckCircle2, label: 'You control your preferences' },
+              ].map(({ icon: ChipIcon, label }) => (
+                <span key={label} className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/60 px-2.5 py-1 text-xs font-medium text-foreground">
+                  <ChipIcon aria-hidden="true" className="h-3.5 w-3.5 text-primary" /> {label}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </Card>
 
-      {/* Find Work conversation entry */}
-      {onFindWork && (
-        <Card className="p-5 border-border/60">
-          <div className="flex items-start gap-4">
-            <div className="rounded-2xl bg-primary/15 p-3 shrink-0">
-              <Compass className="h-5 w-5 text-primary" />
+      {/* Compact action tiles: Find Work / Preferences / Requests / Referrals */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        {onFindWork && (
+          <Card className="p-4 border-border/60 flex flex-col">
+            <div className="flex items-center gap-2.5 mb-2">
+              <span className="rounded-xl bg-primary/15 p-2 shrink-0"><Compass aria-hidden="true" className="h-5 w-5 text-primary" /></span>
+              <h3 className="text-base font-bold text-foreground">Find Work</h3>
             </div>
-            <div className="min-w-0 flex-1">
-              <h3 className="text-base font-bold text-foreground mb-1">Find Work</h3>
-              <p className="text-sm text-muted-foreground mb-3">
-                Tell HaulTracker what you are looking for and see real openings. Nothing is saved
-                until you review and save your preferences.
-              </p>
-              <Button data-testid="opportunities-find-work" onClick={onFindWork} variant="outline">
-                Start Find Work <ArrowRight className="h-4 w-4" />
-              </Button>
+            <p className="text-sm text-muted-foreground flex-1">
+              Tell HaulTracker what you are looking for and see real openings. Nothing is saved
+              until you review and save your preferences.
+            </p>
+            <Button data-testid="opportunities-find-work" onClick={onFindWork} variant="outline" className="w-full min-h-12 mt-3">
+              Start Find Work <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Button>
+          </Card>
+        )}
+
+        {profileIsError ? (
+          <Card className="p-4 border-border/60 flex flex-col" role="alert">
+            <div className="flex items-center gap-2.5 mb-2">
+              <span className="rounded-xl bg-primary/15 p-2 shrink-0"><UserCog aria-hidden="true" className="h-5 w-5 text-primary" /></span>
+              <h3 className="text-base font-bold text-foreground">Unable to load your preferences</h3>
             </div>
+            <p className="text-sm text-muted-foreground flex-1">
+              Something went wrong while loading your Opportunity Preferences.
+            </p>
+            <Button variant="outline" onClick={() => refetchProfile()} className="w-full min-h-12 mt-3">
+              <RefreshCw aria-hidden="true" className="h-4 w-4" /> Retry
+            </Button>
+          </Card>
+        ) : profileLoading ? (
+          <Card className="p-4 border-border/60" role="status" aria-label="Loading your preferences">
+            <Skeleton className="h-6 w-2/3 mb-3" />
+            <Skeleton className="h-4 w-full mb-2" />
+            <Skeleton className="h-4 w-4/5 mb-4" />
+            <Skeleton className="h-12 w-full" />
+          </Card>
+        ) : (
+          <ProfileEntryCard
+            state={!profile ? 'none' : profile.profile_completed ? 'complete' : 'incomplete'}
+            profile={profile}
+            onClick={openPreferencesManual}
+          />
+        )}
+
+        <Card className="p-4 border-border/60 flex flex-col">
+          <div className="flex items-center gap-2.5 mb-2">
+            <span className="rounded-xl bg-primary/15 p-2 shrink-0"><Mailbox aria-hidden="true" className="h-5 w-5 text-primary" /></span>
+            <h3 className="text-base font-bold text-foreground">My Requests</h3>
           </div>
+          <p className="text-sm text-muted-foreground flex-1">
+            Track the opportunities you requested information about.
+          </p>
+          <Button onClick={() => setShowDriverApps(true)} variant="outline" className="w-full min-h-12 mt-3">
+            View My Requests <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </Button>
         </Card>
-      )}
 
-      {/* Opportunity Preferences entry card */}
-      {profileIsError ? (
-        <EmptyState
-          title="Unable to load your preferences"
-          body="Something went wrong while loading your Opportunity Preferences."
-          action={
-            <Button variant="outline" onClick={() => refetchProfile()}>
-              <RefreshCw className="h-4 w-4" /> Retry
-            </Button>
-          }
-        />
-      ) : !profileLoading && (
-        <ProfileEntryCard
-          state={!profile ? 'none' : profile.profile_completed ? 'complete' : 'incomplete'}
-          profile={profile}
-          onClick={openPreferencesManual}
-        />
-      )}
-
-      {/* My Requests entry */}
-      <Card className="p-5 border-border/60">
-        <div className="flex items-start gap-4">
-          <div className="rounded-2xl bg-primary/15 p-3 shrink-0">
-            <Mailbox className="h-5 w-5 text-primary" />
+        <Card className="p-4 border-border/60 flex flex-col">
+          <div className="flex items-center gap-2.5 mb-2">
+            <span className="rounded-xl bg-primary/15 p-2 shrink-0"><UserPlus aria-hidden="true" className="h-5 w-5 text-primary" /></span>
+            <h3 className="text-base font-bold text-foreground">My Referrals</h3>
           </div>
-          <div className="min-w-0 flex-1">
-            <h3 className="text-base font-bold text-foreground mb-1">My Requests</h3>
-            <p className="text-sm text-muted-foreground mb-3">
-              Track the opportunities you requested information about.
-            </p>
-            <Button onClick={() => setShowDriverApps(true)} variant="outline">
-              View My Requests <ArrowRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      </Card>
-
-      {/* My Referrals entry */}
-      <Card className="p-5 border-border/60">
-        <div className="flex items-start gap-4">
-          <div className="rounded-2xl bg-primary/15 p-3 shrink-0">
-            <UserPlus className="h-5 w-5 text-primary" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <h3 className="text-base font-bold text-foreground mb-1">My Referrals</h3>
-            <p className="text-sm text-muted-foreground mb-3">
-              Track drivers you've referred to opportunities. Bonuses, if offered, are paid externally by the recruiter.
-            </p>
-            <Button onClick={() => setShowReferrals(true)} variant="outline">
-              View My Referrals <ArrowRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      </Card>
+          <p className="text-sm text-muted-foreground flex-1">
+            Track drivers you've referred to opportunities. Bonuses, if offered, are paid externally by the recruiter.
+          </p>
+          <Button onClick={() => setShowReferrals(true)} variant="outline" className="w-full min-h-12 mt-3">
+            View My Referrals <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </Button>
+        </Card>
+      </div>
 
       {/* KPI strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
         <Kpi icon={BriefcaseBusiness} label="Available" value={kpis.total.toString()} />
         <Kpi icon={ShieldCheck} label="Complete Listings" value={kpis.completeCount.toString()} />
         <Kpi icon={Gauge} label="Avg. Transparency" value={`${kpis.avg}/100`} />
         <Kpi icon={DollarSign} label="Gross Disclosed" value={kpis.grossDisclosed.toString()} />
+        <Kpi icon={Bookmark} label="Saved" value={saved.length.toString()} />
       </div>
 
       {/* Filters */}
       <Card className="p-4 border-border/60 space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="text-base font-bold text-foreground">Openings</h2>
+          <span className="text-sm text-muted-foreground" role="status">
+            {isLoading ? 'Loading…' : `Showing ${filtered.length} of ${kpis.total}`}
+          </span>
+          {activeFilterCount > 0 && (
+            <Button variant="ghost" size="sm" onClick={clearFilters} className="ml-auto min-h-11">
+              Reset filters ({activeFilterCount})
+            </Button>
+          )}
+        </div>
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Search title, company, location…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9"
+            className="pl-9 h-12" aria-label="Search opportunities"
           />
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -693,6 +742,7 @@ export function OpportunitiesPage({ onUpgrade, onViewChange, onFindWork }: Props
               value={minGross}
               onChange={(e) => setMinGross(e.target.value)}
               aria-label="Min recurring weekly gross"
+              className="h-12"
             />
           </div>
           <FilterSelect
@@ -709,16 +759,22 @@ export function OpportunitiesPage({ onUpgrade, onViewChange, onFindWork }: Props
           />
         </div>
         <div className="flex flex-wrap items-center gap-3 pt-1">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-h-11">
             <Switch checked={paidDeadheadOnly} onCheckedChange={setPaidDeadheadOnly} id="paid-dh" />
             <label htmlFor="paid-dh" className="text-sm text-foreground cursor-pointer">
               Paid deadhead only
             </label>
           </div>
+          <div className="flex items-center gap-2 min-h-11">
+            <Switch checked={savedOnly} onCheckedChange={setSavedOnly} id="saved-only" />
+            <label htmlFor="saved-only" className="text-sm text-foreground cursor-pointer">
+              Saved only
+            </label>
+          </div>
           {matchEnabled && (
             <div className="ml-auto min-w-[180px]">
               <Select value={matchTierFilter} onValueChange={setMatchTierFilter}>
-                <SelectTrigger aria-label="Match tier">
+                <SelectTrigger aria-label="Match tier" className="h-12">
                   <SelectValue placeholder="All matches" />
                 </SelectTrigger>
                 <SelectContent>
@@ -736,7 +792,7 @@ export function OpportunitiesPage({ onUpgrade, onViewChange, onFindWork }: Props
 
       {/* List */}
       {isLoading ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4" role="status" aria-label="Loading opportunities">
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-64 w-full" />
           ))}
@@ -746,8 +802,8 @@ export function OpportunitiesPage({ onUpgrade, onViewChange, onFindWork }: Props
           title="No opportunities yet"
           body="Recruiters are joining HaulTrackerPro now. Check back soon for new openings."
           action={
-            <Button variant="outline" onClick={() => refetch()}>
-              <RefreshCw className="h-4 w-4" /> Refresh
+            <Button variant="outline" onClick={() => refetch()} className="min-h-12">
+              <RefreshCw aria-hidden="true" className="h-4 w-4" /> Refresh
             </Button>
           }
         />
@@ -756,19 +812,7 @@ export function OpportunitiesPage({ onUpgrade, onViewChange, onFindWork }: Props
           title="No results match your filters"
           body="Try clearing filters or broadening your criteria."
           action={
-            <Button
-              variant="outline"
-              onClick={() => {
-                setSearch('');
-                setEmployment(ANY);
-                setTeamSetup(ANY);
-                setRouteType(ANY);
-                setTrailerType(ANY);
-                setMinGross('');
-                setPaidDeadheadOnly(false);
-                setMatchTierFilter(ANY);
-              }}
-            >
+            <Button variant="outline" onClick={clearFilters} className="min-h-12">
               Clear filters
             </Button>
           }
@@ -822,7 +866,7 @@ function FilterSelect({
     <div>
       <label className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">{label}</label>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger aria-label={label}>
+        <SelectTrigger aria-label={label} className="h-12">
           <SelectValue placeholder={includeAny ? 'Any' : undefined} />
         </SelectTrigger>
         <SelectContent>
@@ -836,9 +880,9 @@ function FilterSelect({
   );
 }
 
-function EmptyState({ title, body, action }: { title: string; body: string; action?: React.ReactNode }) {
+function EmptyState({ title, body, action, role }: { title: string; body: string; action?: React.ReactNode; role?: string }) {
   return (
-    <Card className="p-10 border-dashed border-border/60 text-center">
+    <Card className="p-10 border-dashed border-border/60 text-center" role={role}>
       <div className="mx-auto mb-3 inline-flex rounded-2xl bg-muted/40 p-3">
         <Inbox className="h-6 w-6 text-muted-foreground" />
       </div>
@@ -883,57 +927,42 @@ function ProfileEntryCard({
   const Icon = cfg.icon;
 
   return (
-    <Card className="p-5 border-primary/30 bg-gradient-to-br from-primary/5 via-card to-card">
-      <div className="flex items-start gap-4">
-        <div className="rounded-2xl bg-primary/15 p-3 shrink-0">
-          <Icon className="h-5 w-5 text-primary" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <h3 className="text-base font-bold text-foreground mb-1">{cfg.title}</h3>
-          <p className="text-sm text-muted-foreground mb-3">{cfg.body}</p>
-          {state === 'complete' && profile && (
-            <div className="flex flex-wrap gap-2 mb-3 text-xs">
-              {profile.preferred_driver_type && (
-                <Badge variant="outline">{profile.preferred_driver_type}</Badge>
-              )}
-              {profile.preferred_route_type && (
-                <Badge variant="outline">{profile.preferred_route_type}</Badge>
-              )}
-              {(profile.min_weekly_net || profile.min_weekly_gross) && (
-                <Badge variant="outline">
-                  Min ${Number(profile.min_weekly_net || profile.min_weekly_gross).toLocaleString()}/wk
-                  {profile.min_weekly_net ? ' net' : ' gross'}
-                </Badge>
-              )}
-              <Badge variant="outline" className="capitalize">
-                {String(profile.visibility).replace('_', ' ')}
-              </Badge>
-            </div>
-          )}
-          {state === 'complete' ? (
-            <p className="text-xs text-muted-foreground/80 mb-3 flex items-start gap-1.5">
-              <Info className="h-3 w-3 mt-0.5 shrink-0" />
-              <span>Preferences only affect match quality and what approved recruiters see when you request info. Your HaulTrackerPro account is unchanged.</span>
-            </p>
-          ) : (
-            <div className="mb-3 rounded-lg border border-border/40 bg-muted/30 p-3">
-              <div className="flex items-start gap-2">
-                <Info className="h-3.5 w-3.5 text-muted-foreground mt-0.5 shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-foreground mb-0.5">Why Opportunity Preferences?</p>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Your main HaulTrackerPro account stays the same. These preferences only help improve match quality and show approved recruiters the information you choose to share when you request info.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-          <Button onClick={onClick} variant={state === 'complete' ? 'outline' : 'default'}>
-            {cfg.cta} <ArrowRight className="h-4 w-4" />
-          </Button>
-        </div>
+    <Card className="p-4 border-primary/30 bg-gradient-to-br from-primary/5 via-card to-card flex flex-col">
+      <div className="flex items-center gap-2.5 mb-2">
+        <span className="rounded-xl bg-primary/15 p-2 shrink-0"><Icon aria-hidden="true" className="h-5 w-5 text-primary" /></span>
+        <h3 className="text-base font-bold text-foreground">{cfg.title}</h3>
       </div>
+      <p className="text-sm text-muted-foreground">{cfg.body}</p>
+      {state === 'complete' && profile && (
+        <div className="flex flex-wrap gap-2 mt-3 text-xs">
+          {profile.preferred_driver_type && (
+            <Badge variant="outline">{profile.preferred_driver_type}</Badge>
+          )}
+          {profile.preferred_route_type && (
+            <Badge variant="outline">{profile.preferred_route_type}</Badge>
+          )}
+          {(profile.min_weekly_net || profile.min_weekly_gross) && (
+            <Badge variant="outline">
+              Min ${Number(profile.min_weekly_net || profile.min_weekly_gross).toLocaleString()}/wk
+              {profile.min_weekly_net ? ' net' : ' gross'}
+            </Badge>
+          )}
+          <Badge variant="outline" className="capitalize">
+            {String(profile.visibility).replace('_', ' ')}
+          </Badge>
+        </div>
+      )}
+      <p className="text-xs text-muted-foreground/80 mt-3 flex items-start gap-1.5 flex-1">
+        <Info aria-hidden="true" className="h-3 w-3 mt-0.5 shrink-0" />
+        <span>
+          {state === 'complete'
+            ? 'Preferences only affect match quality and what approved recruiters see when you request info. Your HaulTrackerPro account is unchanged.'
+            : 'Why Opportunity Preferences? Your main HaulTrackerPro account stays the same. These preferences only help improve match quality and show approved recruiters the information you choose to share when you request info.'}
+        </span>
+      </p>
+      <Button onClick={onClick} variant={state === 'complete' ? 'outline' : 'default'} className="w-full min-h-12 mt-3">
+        {cfg.cta} <ArrowRight aria-hidden="true" className="h-4 w-4" />
+      </Button>
     </Card>
   );
 }
-

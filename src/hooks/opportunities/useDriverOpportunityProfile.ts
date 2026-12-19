@@ -7,7 +7,7 @@ export type DriverOpportunityProfile = Tables<'driver_opportunity_profiles'>;
 export type DriverOpportunityProfileUpsert = Omit<TablesInsert<'driver_opportunity_profiles'>, 'user_id'>;
 
 export function useDriverOpportunityProfile() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const qc = useQueryClient();
 
   const profileQuery = useQuery({
@@ -50,7 +50,7 @@ export function useDriverOpportunityProfile() {
 
   return {
     profile: profileQuery.data ?? null,
-    isLoading: profileQuery.isLoading,
+    isLoading: authLoading || profileQuery.isLoading,
     isError: profileQuery.isError,
     error: profileQuery.error as Error | null,
     refetch: profileQuery.refetch,

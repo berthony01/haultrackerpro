@@ -1,4 +1,5 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Check, ChevronLeft, ChevronRight, RefreshCw, Search, ShieldCheck, Truck, X } from 'lucide-react';
@@ -13,7 +14,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useViewMode } from '@/hooks/useViewMode';
 import { useRecruiterProfile } from '@/hooks/opportunities/useRecruiterProfile';
 import { dispatchRpc, useDispatchWorkspace } from '@/hooks/useDispatchWorkspace';
-const SafetyFleetAssets = lazy(() => import('@/components/safety/SafetyFleetAssets').then((m) => ({ default: m.SafetyFleetAssets })));
+const SafetyFleetAssets = lazyWithRetry(() => import('@/components/safety/SafetyFleetAssets').then((m) => ({ default: m.SafetyFleetAssets })), 'SafetyFleetAssets');
 import { localDispatchDate, validDeliveryDate, type DispatchLoad } from '@/lib/dispatchWorkspace';
 
 /**

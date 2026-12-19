@@ -14,7 +14,8 @@
  * Index. No useUserRole, admin, billing, plan, recruiter profile,
  * localStorage, sessionStorage, or URL parsing participates here.
  */
-import { useCallback, useEffect, useState, lazy, Suspense } from 'react';
+import { useCallback, useEffect, useState, Suspense } from 'react';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { RecruiterAccessPage } from './RecruiterAccessPage';
@@ -44,8 +45,8 @@ import {
 import type { UserCapabilityStatus } from '@/lib/userCapabilities';
 import type { RecruiterStaffWorkspace } from '@/lib/recruiterStaffWorkspaceResolution';
 
-const RecruiterReportsPanel = lazy(() =>
-  import('@/components/recruiter/RecruiterReportsPanel').then(m => ({ default: m.RecruiterReportsPanel }))
+const RecruiterReportsPanel = lazyWithRetry(() =>
+  import('@/components/recruiter/RecruiterReportsPanel').then(m => ({ default: m.RecruiterReportsPanel })), 'RecruiterReportsPanel'
 );
 
 interface Props {

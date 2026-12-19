@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ExternalLink, LogOut, ShieldCheck, Truck } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
@@ -9,7 +10,7 @@ import { MiniAppNotice } from '@/components/telegram/MiniAppNotice';
 import { loadMiniAppRuntime, readMiniAppRuntime, miniAppView, miniAppPath, miniAppConnectionMessage, miniAppGroupChatId, openMiniAppWebsite, isDriverMiniAppView, MINI_APP_BOT_URL, type MiniAppView } from '@/lib/telegramMiniApp';
 import '@/styles/telegram-mini-app.css';
 
-const MiniAppWorkspace = lazy(() => import('@/components/telegram/MiniAppWorkspace').then(module => ({ default: module.MiniAppWorkspace })));
+const MiniAppWorkspace = lazyWithRetry(() => import('@/components/telegram/MiniAppWorkspace').then(module => ({ default: module.MiniAppWorkspace })), 'MiniAppWorkspace');
 
 function ConnectedWorkspace({ userId, token, view, thread, navigate }: { userId: string; token: string; view: MiniAppView; thread: string | null; navigate: (view: MiniAppView, thread?: string | null) => void }) {
   const { user } = useAuth();
