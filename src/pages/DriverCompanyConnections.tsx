@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Building2, CheckCircle2, Eye, Lock, MailCheck, ShieldCheck, UserCheck } from 'lucide-react';
+import {
+  ArrowLeft, Building2, CheckCircle2, EyeOff, Inbox, Loader2, MailCheck,
+  ShieldCheck, TriangleAlert, UserCheck,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
@@ -20,16 +23,46 @@ import {
 import SEOHead from '@/components/SEOHead';
 import { DriverReportCardPanel } from '@/components/proof/DriverReportCardPanel';
 
-function initials(name?: string | null) {
-  const parts = (name || 'Company workspace').trim().split(/\s+/).filter(Boolean);
-  return parts.slice(0, 2).map(part => part[0]?.toUpperCase()).join('') || 'C';
+/** Initial tile so each company reads as a distinct, scannable row. */
+function CompanyMark({ name }: { name?: string | null }) {
+  const initial = (name ?? 'C').trim().charAt(0).toUpperCase() || 'C';
+  return (
+    <span aria-hidden="true"
+      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-base font-black text-primary">
+      {initial}
+    </span>
+  );
 }
 
-function CompanyMark({ name }: { name?: string | null }) {
+function SectionHeading({ id, icon: Icon, title, count, blurb }: {
+  id: string; icon: typeof MailCheck; title: string; count: number; blurb: string;
+}) {
   return (
-    <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-sm font-black tracking-wide text-primary">
-      {initials(name)}
-    </span>
+    <div className="space-y-1">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-border/60 bg-muted/30">
+          <Icon className="h-5 w-5 text-primary" aria-hidden="true" />
+        </span>
+        <h2 id={id} className="text-lg font-bold tracking-tight">{title}</h2>
+        <span aria-label={`${count} total`}
+          className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary">
+          {count}
+        </span>
+      </div>
+      <p className="text-sm leading-relaxed text-muted-foreground">{blurb}</p>
+    </div>
+  );
+}
+
+function EmptyState({ icon: Icon, title, body }: { icon: typeof Inbox; title: string; body: string }) {
+  return (
+    <div className="premium-card flex flex-col items-center gap-2 px-5 py-8 text-center">
+      <span className="flex h-12 w-12 items-center justify-center rounded-full border border-border/60 bg-muted/30">
+        <Icon className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+      </span>
+      <p className="font-semibold">{title}</p>
+      <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{body}</p>
+    </div>
   );
 }
 
@@ -76,10 +109,27 @@ function DriverConnections() {
     }
   }
 
-  if (query.isLoading) return <p role="status" className="premium-card p-6 text-sm text-muted-foreground">Loading company connections…</p>;
+  if (query.isLoading) return (
+    <div role="status" aria-label="Loading company connections" className="premium-card space-y-3 p-5">
+      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />
+        Loading company connections…
+      </p>
+      <div aria-hidden="true" className="space-y-2">
+        <div className="skeleton-shimmer h-14" />
+        <div className="skeleton-shimmer h-14" />
+      </div>
+    </div>
+  );
   if (query.error) return (
-    <div role="alert" className="premium-card space-y-3 p-6">
-      <p>Company connections could not be verified.</p>
+    <div role="alert" className="premium-card space-y-3 p-5">
+      <p className="flex items-center gap-2 font-semibold">
+        <TriangleAlert className="h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />
+        Company connections could not be verified.
+      </p>
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        Nothing was changed. Check your connection and try again.
+      </p>
       <Button className="min-h-12" variant="outline" onClick={() => void query.refetch()}>Retry</Button>
     </div>
   );
@@ -89,83 +139,87 @@ function DriverConnections() {
   ];
   const connected = (query.data?.relationships ?? []).filter(row => row.status === 'active');
   return (
-    <div className="space-y-5">
-      {feedback && <p role={feedback.error ? 'alert' : 'status'} className="rounded-2xl border border-primary/30 bg-primary/10 p-4 text-sm font-medium">{feedback.message}</p>}
-      <div className="grid grid-cols-2 gap-3" aria-label="Connection summary">
-        <div className="premium-card p-4 sm:p-5">
-          <p className="text-label">Requests to review</p>
-          <p className="mt-2 text-3xl font-black tracking-tight">{invites.length}</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Nothing connects until you approve it.</p>
-        </div>
-        <div className="premium-card p-4 sm:p-5">
-          <p className="text-label">Connected companies</p>
-          <p className="mt-2 text-3xl font-black tracking-tight">{connected.length}</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Only approved companies can assign work.</p>
-        </div>
-      </div>
-      <div className="grid items-start gap-5 lg:grid-cols-2">
-      <section className="premium-card space-y-4 p-5 sm:p-6" aria-labelledby="pending-company-connections">
-        <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><MailCheck className="h-5 w-5" aria-hidden="true" /></span>
-          <div className="min-w-0">
-            <h2 id="pending-company-connections" className="text-lg font-bold tracking-tight">Requests to review</h2>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Review the company name and consent details before accepting or declining.</p>
-          </div>
-        </div>
+    <div className="space-y-8">
+      {feedback && (
+        <p role={feedback.error ? 'alert' : 'status'}
+          className={`flex items-start gap-2.5 rounded-xl border p-4 text-sm font-medium ${feedback.error
+            ? 'border-destructive/40 bg-destructive/10'
+            : 'border-success/40 bg-success/10'}`}>
+          {feedback.error
+            ? <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
+            : <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />}
+          {feedback.message}
+        </p>
+      )}
+      <section className="space-y-4" aria-labelledby="pending-company-connections">
+        <SectionHeading id="pending-company-connections" icon={MailCheck}
+          title="Requests to review" count={invites.length}
+          blurb="Review the company name and consent details before accepting or declining. Nothing connects until you approve it." />
         {invites.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-border bg-muted/10 px-5 py-8 text-center">
-            <CheckCircle2 className="mx-auto h-8 w-8 text-primary" aria-hidden="true" />
-            <p className="mt-3 font-semibold">No pending requests</p>
-            <p className="mx-auto mt-1 max-w-sm text-sm leading-relaxed text-muted-foreground">Ask your company to invite the verified email you use here. You can return to the dashboard without connecting.</p>
-          </div>
+          <EmptyState icon={Inbox} title="No pending requests"
+            body="Ask your company to invite the verified email you use here. You can return to the dashboard without connecting." />
         )}
         {invites.map(invite => (
-          <article key={invite.id} className="space-y-4 rounded-2xl border border-primary/25 bg-primary/[0.04] p-4 sm:p-5">
-            <div className="flex min-w-0 items-center gap-3">
+          <article key={invite.id} className="premium-card space-y-4 p-5 sm:p-6">
+            <div className="flex min-w-0 items-start gap-3.5">
               <CompanyMark name={invite.company_name} />
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <h3 className="break-words text-lg font-bold tracking-tight">{invite.company_name || 'Company workspace'}</h3>
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary">Waiting for your approval</p>
+                <p className="mt-0.5 text-xs font-semibold uppercase tracking-wider text-primary">
+                  Connection request
+                </p>
               </div>
+              {invite.expires_at && (
+                <span className="shrink-0 rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground">
+                  Expires {invite.expires_at.slice(0, 10)}
+                </span>
+              )}
             </div>
-            <p className="text-sm leading-relaxed text-muted-foreground">{COMPANY_CONNECTION_CONSENT}</p>
-            {invite.expires_at && <p className="text-xs text-muted-foreground">Request expires {invite.expires_at.slice(0, 10)}.</p>}
+            <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
+              <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
+                What you are approving
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{COMPANY_CONNECTION_CONSENT}</p>
+            </div>
             <div className="flex flex-col gap-2 sm:flex-row">
-              <Button className="min-h-12 flex-1" disabled={busy} onClick={() => void handleResponse(invite.id, true, invite.legacy)}>Accept connection</Button>
-              <Button className="min-h-12 flex-1" variant="outline" disabled={busy} onClick={() => void handleResponse(invite.id, false, invite.legacy)}>Decline</Button>
+              <Button className="btn-orange-glow min-h-12 flex-1 font-bold" disabled={busy}
+                onClick={() => void handleResponse(invite.id, true, invite.legacy)}>
+                {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
+                Accept connection
+              </Button>
+              <Button className="min-h-12 flex-1 sm:flex-none sm:px-8" variant="outline" disabled={busy}
+                onClick={() => void handleResponse(invite.id, false, invite.legacy)}>
+                Decline
+              </Button>
             </div>
           </article>
         ))}
       </section>
-      <section className="premium-card space-y-4 p-5 sm:p-6" aria-labelledby="active-company-connections">
-        <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Building2 className="h-5 w-5" aria-hidden="true" /></span>
-          <div className="min-w-0">
-            <h2 id="active-company-connections" className="text-lg font-bold tracking-tight">Connected companies</h2>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">These companies can assign work under the access you approved.</p>
-          </div>
-        </div>
+      <section className="space-y-4" aria-labelledby="active-company-connections">
+        <SectionHeading id="active-company-connections" icon={Building2}
+          title="Connected companies" count={connected.length}
+          blurb="These companies can assign work under the access you approved. Disconnecting keeps your existing records." />
         {connected.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-border bg-muted/10 px-5 py-8 text-center">
-            <Building2 className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
-            <p className="mt-3 font-semibold">No companies connected yet</p>
-            <p className="mx-auto mt-1 max-w-sm text-sm leading-relaxed text-muted-foreground">After you accept a request, that company will appear here. You can disconnect later and keep your existing records.</p>
-          </div>
+          <EmptyState icon={Building2} title="No companies connected yet"
+            body="After you accept a request, that company will appear here. You can disconnect later and keep your existing records." />
         )}
-        {connected.map(company => (
-          <div key={company.id} className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/60 bg-muted/10 p-4">
-            <div className="flex min-w-0 items-center gap-3">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          {connected.map(company => (
+            <div key={company.id} className="premium-card flex min-w-0 flex-wrap items-center gap-3.5 p-4 sm:p-5">
               <CompanyMark name={company.company_name} />
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="break-words font-bold">{company.company_name || 'Company workspace'}</p>
-                <p className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-primary"><CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Connected</p>
+                <p className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold text-success">
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Connected with your approval
+                </p>
               </div>
+              <Button className="min-h-12" variant="outline" disabled={busy}
+                onClick={() => setDisconnecting(company)}>Disconnect</Button>
             </div>
-            <Button className="min-h-12" variant="outline" disabled={busy} onClick={() => setDisconnecting(company)}>Disconnect</Button>
-          </div>
-        ))}
+          ))}
+        </div>
       </section>
-      </div>
       <AlertDialog open={!!disconnecting} onOpenChange={open => { if (!open && !busy) setDisconnecting(null); }}>
         <AlertDialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg">
           <AlertDialogHeader>
@@ -182,6 +236,12 @@ function DriverConnections() {
   );
 }
 
+const TRUST_POINTS = [
+  { icon: UserCheck, label: 'You approve every company' },
+  { icon: EyeOff, label: 'Private by default' },
+  { icon: ShieldCheck, label: 'No secret blacklist' },
+];
+
 export default function DriverCompanyConnections() {
   const access = useViewMode();
   const acting = useActingContext();
@@ -190,44 +250,60 @@ export default function DriverCompanyConnections() {
   return (
     <AppShell><main className="w-full px-4 py-6 sm:px-6 sm:py-8">
       <SEOHead title="Company connections | HaulTrackerPro" description="Manage company connections to your driver account." path="/driver/company-connections" noindex />
-      <div className="mx-auto w-full max-w-6xl space-y-5 sm:space-y-6">
-      <Button asChild variant="ghost" className="min-h-12 gap-2 px-2">
+      <div className="mx-auto w-full max-w-4xl space-y-8">
+      <Button asChild variant="outline" className="min-h-12 gap-2">
         <Link to="/dashboard" onClick={() => { if (allowed) access.setViewMode('driver'); }}>
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to dashboard
         </Link>
       </Button>
-      <header className="premium-card overflow-hidden">
-        <div className="bg-[radial-gradient(ellipse_at_top_right,hsl(25_100%_50%/0.16),transparent_55%)] p-5 sm:p-8">
-          <p className="text-label">Driver workspace</p>
-          <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Company connections</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">Choose which companies can assign loads to your driver account, and review every request before you approve it.</p>
-          <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-border/60 bg-background/30 p-4">
-              <UserCheck className="h-5 w-5 text-primary" aria-hidden="true" />
-              <h2 className="mt-3 text-sm font-bold">You approve first</h2>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Approval lets a company assign and update its loads and share settlements with you.</p>
-            </div>
-            <div className="rounded-2xl border border-border/60 bg-background/30 p-4">
-              <Lock className="h-5 w-5 text-primary" aria-hidden="true" />
-              <h2 className="mt-3 text-sm font-bold">Your money stays private</h2>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Your other loads, personal expenses, tax settings, and account access stay private.</p>
-            </div>
-            <div className="rounded-2xl border border-border/60 bg-background/30 p-4">
-              <Eye className="h-5 w-5 text-primary" aria-hidden="true" />
-              <h2 className="mt-3 text-sm font-bold">You see your record</h2>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Your report card below is yours. You choose if, and what, to share.</p>
-            </div>
+      <header className="premium-card relative overflow-hidden p-6 sm:p-8">
+        <div aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/15 blur-3xl" />
+        <div className="relative space-y-5">
+          <div>
+            <p className="text-label">Driver workspace</p>
+            <h1 className="mt-1.5 text-3xl font-black tracking-tight sm:text-4xl">Company connections</h1>
+            <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Choose which companies can assign loads to your driver account, and review
+              every request before you approve it. Your report card below belongs to you:
+              companies only see what you choose to share.
+            </p>
           </div>
-          <p className="mt-5 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-            <span><span className="font-bold text-foreground">Why connections matter.</span> A connection is permission you grant, and permission you can take back.</span>
-          </p>
+          <ul className="flex flex-wrap gap-2" aria-label="How connections protect you">
+            {TRUST_POINTS.map(({ icon: Icon, label }) => (
+              <li key={label}
+                className="flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-2 text-xs font-bold text-foreground">
+                <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
+                {label}
+              </li>
+            ))}
+          </ul>
+          <div className="rounded-xl border border-border/60 bg-muted/20 p-4 sm:p-5">
+            <h2 className="flex items-center gap-2 text-sm font-bold">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              Why connections matter
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+              Approval lets a company assign and update its loads and share settlements
+              with you. Your other loads, personal expenses, tax settings, and account
+              access stay private.
+            </p>
+          </div>
         </div>
       </header>
-      {loading ? <p role="status" className="premium-card p-6 text-sm text-muted-foreground">Checking your driver access…</p> : allowed ? (<><DriverConnections /><DriverReportCardPanel /></>) : (
-        <div role="alert" className="premium-card space-y-3 p-6">
-          <p>Open your own active driver workspace to review company requests.</p>
+      {loading ? (
+        <p role="status" className="premium-card flex items-center gap-2 p-5 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />
+          Checking your driver access…
+        </p>
+      ) : allowed ? (<><DriverConnections /><DriverReportCardPanel /></>) : (
+        <div role="alert" className="premium-card space-y-3 p-5 sm:p-6">
+          <p className="font-semibold">Open your own active driver workspace to review company requests.</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Company connections and your report card are private to your driver account,
+            so they only open inside your own workspace.
+          </p>
           <Button asChild className="min-h-12"><Link to="/start">Choose a workspace</Link></Button>
         </div>
       )}

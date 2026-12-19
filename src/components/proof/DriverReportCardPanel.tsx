@@ -4,7 +4,10 @@
  * exactly what their share link / PDF shows. Free for every verified
  * driver; no Pro gate anywhere in this panel. */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Copy, Link2, ShieldCheck, Star } from 'lucide-react';
+import {
+  BadgeDollarSign, Copy, Eye, EyeOff, Link2, Loader2, Lock,
+  ShieldCheck, Star, TriangleAlert,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
@@ -33,17 +36,28 @@ export function ReportCategoryCards({ categories }: {
   const cards = REPORT_CATEGORIES.filter(c => categories[c.key]);
   if (cards.length === 0) return null;
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-      {cards.map(({ key, label }) => {
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {cards.map(({ key, label, blurb }) => {
         const c = categories[key];
         const score = categoryScoreLabel(c);
+        const scored = c?.score != null;
+        const pct = scored ? Math.min(100, Math.max(0, ((c?.score ?? 0) / 5) * 100)) : 0;
         return (
-          <section key={key} className="flex min-w-0 flex-col rounded-2xl border border-border/60 bg-background/30 p-5 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{label}</p>
-            <p className="mt-2 break-words text-3xl font-black tracking-tight">{score.value}</p>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{score.detail}</p>
+          <section key={key} aria-label={`${label} score`}
+            className="flex min-w-0 flex-col rounded-2xl border border-border/60 bg-muted/20 p-5">
+            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{label}</p>
+            <p className="mt-2 flex items-baseline gap-1.5">
+              <span className={`break-words font-black tracking-tight ${scored ? 'text-3xl' : 'text-lg leading-snug'}`}>{score.value}</span>
+              {scored && <Star className="h-5 w-5 shrink-0 self-center text-primary" aria-hidden="true" />}
+            </p>
+            <div aria-hidden="true" className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
+              <div className="h-full rounded-full bg-gradient-to-r from-primary to-warning transition-all"
+                style={{ width: `${pct}%` }} />
+            </div>
+            <p className="mt-2.5 text-sm font-medium">{score.detail}</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{blurb}</p>
             {c && (c.disputed_count > 0 || c.expired_count > 0) && (
-              <p className="mt-3 rounded-xl bg-muted/30 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+              <p className="mt-2 rounded-lg bg-muted/40 px-2.5 py-1.5 text-xs leading-relaxed text-muted-foreground">
                 {c.disputed_count > 0 ? `${c.disputed_count} disputed and excluded while under review. ` : ''}
                 {c.expired_count > 0 ? `${c.expired_count} expired after 12 months and no longer counted.` : ''}
               </p>
@@ -64,47 +78,53 @@ export function ReportRatingList({ ratings, onDispute, busy }: {
 }) {
   const [notes, setNotes] = useState<Record<string, string>>({});
   if (ratings.length === 0) {
-    return <p className="rounded-2xl border border-dashed border-border bg-muted/10 px-5 py-8 text-center text-sm leading-relaxed text-muted-foreground">
-      No verified ratings yet. A rating can only come from a company you actually
-      worked with: a completed dispatched load or a verified hire.
-    </p>;
+    return (
+      <div className="rounded-2xl border border-dashed border-border px-5 py-7 text-center">
+        <Star className="mx-auto h-6 w-6 text-muted-foreground" aria-hidden="true" />
+        <p className="mt-2 font-semibold">No verified ratings yet</p>
+        <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-muted-foreground">
+          A rating can only come from a company you actually worked with: a completed
+          dispatched load or a verified hire.
+        </p>
+      </div>
+    );
   }
   return (
-    <ul className="space-y-3 sm:space-y-4">
+    <ul className="space-y-3">
       {ratings.map(r => {
         const dispute = disputeLabel(r);
         return (
-          <li key={r.id} className="min-w-0 rounded-2xl border border-border/60 bg-background/30 p-4 shadow-sm sm:p-5">
-            <p className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm font-semibold">
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-primary">
-                <Star className="h-4 w-4" aria-hidden />{r.score}/5
+          <li key={r.id} className="rounded-2xl border border-border/60 bg-muted/10 p-4 sm:p-5">
+            <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+              <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-black text-primary">
+                <Star className="h-3.5 w-3.5" aria-hidden="true" />{r.score}/5
               </span>
-              <span className="min-w-0 break-words">{categoryLabel(r.category)}</span>
-              <span className="min-w-0 break-words font-normal text-muted-foreground">from {r.company_name}</span>
+              <span>{categoryLabel(r.category)}</span>
+              <span>from {r.company_name}</span>
               <span className="text-xs font-normal text-muted-foreground">
                 {ratingDateLabel(r.created_at)}
               </span>
               {r.is_expired && (
-                <span className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-xs font-semibold">
+                <span className="rounded-full border border-border px-2 py-0.5 text-xs font-semibold">
                   Expired history
                 </span>
               )}
             </p>
-            <p className="mt-3 break-words text-sm leading-relaxed">{r.factual_basis}</p>
-            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-2.5 break-words text-sm leading-relaxed">{r.factual_basis}</p>
+            <p className="mt-1 text-xs text-muted-foreground">
               {r.basis_label}. Expires from scores {ratingDateLabel(r.expires_at)}.
             </p>
             {dispute && (
-              <div className="mt-4 rounded-2xl border border-border/60 bg-muted/30 p-4 text-sm leading-relaxed">
+              <div className="mt-3 rounded-xl border border-warning/30 bg-warning/5 p-3.5 text-sm">
                 <p className="font-semibold">{dispute}</p>
-                {r.dispute_note && <p className="mt-1 break-words">Driver note: {r.dispute_note}</p>}
+                {r.dispute_note && <p className="mt-0.5 break-words">Driver note: {r.dispute_note}</p>}
                 {r.company_response && (
-                  <p className="mt-2 break-words">
+                  <p className="mt-1 break-words">
                     <span className="font-semibold">Company response: </span>{r.company_response}
                   </p>
                 )}
                 {r.moderation_outcome && (
-                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     Moderation outcome: {r.moderation_outcome === 'dispute_upheld' ? 'dispute upheld' : 'dispute not upheld'}
                     {r.moderated_at ? ` on ${ratingDateLabel(r.moderated_at)}` : ''}
                     {r.moderation_note ? `. ${r.moderation_note}` : ''}
@@ -113,19 +133,19 @@ export function ReportRatingList({ ratings, onDispute, busy }: {
               </div>
             )}
             {onDispute && r.dispute_status !== 'upheld' && (
-              <div className="mt-4 space-y-3 rounded-2xl border border-border/60 bg-muted/10 p-4">
+              <div className="mt-3 space-y-2">
                 <label className="block text-sm font-semibold">
                   {r.dispute_status === 'none' ? 'Dispute with a factual correction' : 'Update your factual correction'}
-                  <Textarea className="mt-2" rows={2} maxLength={2000}
+                  <Textarea className="mt-1.5 min-h-12" rows={2} maxLength={2000}
                     value={notes[r.id] ?? ''}
                     onChange={e => setNotes(prev => ({ ...prev, [r.id]: e.target.value }))}
                     placeholder="What fact is wrong, and what is correct? Example: POD was uploaded the same day, load paperwork shows it." />
                 </label>
-                <Button className="min-h-12 w-full sm:w-auto" variant="outline" disabled={busy}
+                <Button className="min-h-12" variant="outline" disabled={busy}
                   onClick={() => onDispute(r.id, (notes[r.id] ?? '').trim())}>
                   Dispute this rating
                 </Button>
-                <p className="text-xs leading-relaxed text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   While under review this rating is excluded from your scores, and your
                   note shows wherever the rating shows. The company can respond with
                   facts but can never edit or delete your dispute.
@@ -174,12 +194,28 @@ export function DriverReportCardPanel() {
 
   if (failed) return (
     <section className="premium-card p-5 sm:p-6" role="alert">
-      <h2 className="text-lg font-bold tracking-tight">Driver Report Card</h2>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Your report card could not be loaded. Try again.</p>
-      <Button className="mt-4 min-h-12 w-full sm:w-auto" variant="outline" onClick={() => { setFailed(false); void load(); }}>Try again</Button>
+      <h2 className="flex items-center gap-2 text-lg font-bold">
+        <TriangleAlert className="h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />
+        Driver Report Card
+      </h2>
+      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+        Your report card could not be loaded. Nothing was changed or shared. Try again.
+      </p>
+      <Button className="mt-3 min-h-12" variant="outline" onClick={() => { setFailed(false); void load(); }}>Try again</Button>
     </section>
   );
-  if (!data) return <p role="status" className="premium-card p-6 text-sm text-muted-foreground">Loading your report card…</p>;
+  if (!data) return (
+    <div role="status" aria-label="Loading your report card" className="premium-card space-y-3 p-5 sm:p-6">
+      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />
+        Loading your report card…
+      </p>
+      <div aria-hidden="true" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="skeleton-shimmer h-28" />
+        <div className="skeleton-shimmer h-28" />
+      </div>
+    </div>
+  );
 
   const verdict = reportCardVerdict(data);
   const problem = reportSlugProblem(slug);
@@ -259,167 +295,187 @@ export function DriverReportCardPanel() {
       : 'Report card PDF downloaded without a live QR. Publish your page or create a share link, then download again for the QR version.');
   };
 
+  const sharingState = data.settings.is_public
+    ? { icon: Eye, label: 'Public page published', detail: 'Anyone with your page name sees only the sections you turned on.' }
+    : data.settings.has_share_link
+      ? { icon: Link2, label: 'Private, share link active', detail: 'Only people you send the link to can open the sections you turned on.' }
+      : { icon: Lock, label: 'Private, not shared', detail: 'No recruiter or company can see this report card unless you share it.' };
+  const SharingIcon = sharingState.icon;
+
   return (
-    <section aria-label="Driver Report Card" className="premium-card min-w-0 space-y-6 p-5 sm:space-y-8 sm:p-6 lg:p-8">
-      <header className="rounded-2xl border border-primary/25 bg-primary/[0.04] bg-[radial-gradient(ellipse_at_top_right,hsl(25_100%_50%/0.16),transparent_55%)] p-5 sm:p-6">
+    <section aria-label="Driver Report Card" className="premium-card relative min-w-0 space-y-7 overflow-hidden p-5 sm:p-7">
+      <div aria-hidden="true"
+        className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-primary/10 blur-3xl" />
+      <header className="relative space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary nav-active-label">
-            <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden /> Driver Report Card
+          <p className="flex items-center gap-2 text-sm font-bold nav-active-label">
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" /> Driver Report Card
           </p>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden /> Private by default
-          </span>
+          <p className="flex items-center gap-2 rounded-full border border-success/40 bg-success/10 px-3.5 py-1.5 text-xs font-bold">
+            <SharingIcon className="h-4 w-4 text-success" aria-hidden="true" />
+            {sharingState.label}
+          </p>
         </div>
-        <h2 className="mt-3 break-words text-2xl font-black leading-tight tracking-tight sm:text-3xl">{verdict.headline}</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{verdict.nextAction}</p>
-        <p className="mt-4 rounded-xl border border-border/60 bg-background/40 p-4 text-sm leading-relaxed text-muted-foreground">{ANTI_BLACKLIST_COPY}</p>
-        <p className="mt-3 max-w-3xl text-xs leading-relaxed text-muted-foreground">
-          Free for every verified driver. No paid plan is needed to see, dispute, or
-          share your report card. Category scores show at 3 eligible verified
-          ratings, always with count and date range. Ratings expire from scores
-          after 12 months.
-        </p>
+        <div>
+          <h2 className="break-words text-2xl font-black tracking-tight">{verdict.headline}</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">{verdict.nextAction}</p>
+          <p className="mt-1.5 text-sm font-medium">{sharingState.detail}</p>
+        </div>
+        <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 sm:p-5">
+          <p className="text-sm leading-relaxed">{ANTI_BLACKLIST_COPY}</p>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            Free for every verified driver. No paid plan is needed to see, dispute, or
+            share your report card. Category scores show at 3 eligible verified
+            ratings, always with count and date range. Ratings expire from scores
+            after 12 months.
+          </p>
+        </div>
       </header>
 
       <ReportCategoryCards categories={data.categories} />
 
       {data.bonuses.length > 0 && (
-        <div className="space-y-4">
-          <div>
-            <h3 className="text-lg font-bold tracking-tight">Bonus criteria set for you</h3>
-            <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-              Terms are locked when the company sets them, before the period starts.
-              The goalposts cannot move. HaulTrackerPro tracks progress only; any
-              bonus is paid externally by the company and is not guaranteed.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
+        <div className="space-y-3">
+          <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight"><BadgeDollarSign className="h-5 w-5 text-primary" aria-hidden="true" />Bonus criteria set for you</h3>
+          <p className="text-sm text-muted-foreground">
+            Terms are locked when the company sets them, before the period starts.
+            The goalposts cannot move. HaulTrackerPro tracks progress only; any
+            bonus is paid externally by the company and is not guaranteed.
+          </p>
           {data.bonuses.map(b => (
-            <article key={b.id} className="flex min-w-0 flex-col rounded-2xl border border-border/60 bg-background/30 p-5 shadow-sm">
-              <p className="break-words text-base font-bold tracking-tight">
-                ${Number(b.amount).toLocaleString()} {categoryLabel(b.category)} bonus from {b.company_name}
+            <article key={b.id} className="rounded-2xl border border-primary/25 bg-primary/5 p-4 sm:p-5">
+              <p className="flex flex-wrap items-baseline gap-x-2 text-sm font-semibold">
+                <span className="text-2xl font-black tracking-tight text-primary">${Number(b.amount).toLocaleString()}</span>
+                {categoryLabel(b.category)} bonus from {b.company_name}
               </p>
-              <p className="mt-2 flex-1 break-words text-sm leading-relaxed text-muted-foreground">{b.plain_terms}</p>
-              <p className="mt-4 rounded-xl bg-primary/10 px-3 py-2 text-sm font-semibold leading-relaxed text-primary">{bonusProgressLabel(b)}</p>
+              <p className="mt-1 break-words text-sm text-muted-foreground">{b.plain_terms}</p>
+              <p className="mt-2 rounded-lg bg-muted/30 px-3 py-2 text-sm leading-relaxed">{bonusProgressLabel(b)}</p>
             </article>
           ))}
-          </div>
         </div>
       )}
 
-      <div className="space-y-4">
-        <div>
-          <h3 className="text-lg font-bold tracking-tight">Every rating about you</h3>
-          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-            You see every rating, who gave it, when, and the factual basis. There are
-            no anonymous-to-driver ratings and nothing hidden from you.
-          </p>
-        </div>
+      <div className="space-y-3">
+        <h3 className="text-lg font-bold tracking-tight">Every rating about you</h3>
+        <p className="text-sm text-muted-foreground">
+          You see every rating, who gave it, when, and the factual basis. There are
+          no anonymous-to-driver ratings and nothing hidden from you.
+        </p>
         <ReportRatingList ratings={data.ratings} busy={busy}
           onDispute={(id, note) => void dispute(id, note)} />
       </div>
 
-      <div className="space-y-5 rounded-2xl border border-border/60 bg-muted/10 p-5 sm:space-y-6 sm:p-6">
+      <div className="space-y-5 rounded-2xl border border-border/60 bg-muted/10 p-4 sm:p-6">
         <div>
-          <h3 className="text-lg font-bold tracking-tight">Sharing controls</h3>
-          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+          <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight"><EyeOff className="h-5 w-5 text-primary" aria-hidden="true" />Sharing controls</h3>
+          <p className="text-sm text-muted-foreground">
             Private by default. Choose exactly what a share link or public page
             shows, and who you send it to. Sections left off never leave your account.
           </p>
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          1. Choose what shows
+        </p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {REPORT_SECTIONS.map(section => (
-            <label key={section.key} className="flex min-h-12 items-start justify-between gap-3 rounded-2xl border border-border/60 bg-background/40 p-4 transition-colors hover:border-primary/40">
+            <label key={section.key} className="flex min-h-14 cursor-pointer items-start justify-between gap-3 rounded-xl border border-border/60 bg-background/40 p-3.5">
               <span className="min-w-0">
-                <span className="block text-sm font-semibold leading-snug">{section.label}</span>
-                <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{section.blurb}</span>
+                <span className="block text-sm font-semibold">{section.label}</span>
+                <span className="block text-xs text-muted-foreground">{section.blurb}</span>
               </span>
-              <Switch className="mt-0.5 shrink-0" aria-label={`Show ${section.label}`}
+              <Switch aria-label={`Show ${section.label}`}
                 checked={!!sections[section.key]}
                 onCheckedChange={checked => setSections(prev => ({ ...prev, [section.key]: checked }))} />
             </label>
           ))}
-          <label className="flex min-h-12 items-start justify-between gap-3 rounded-2xl border border-border/60 bg-background/40 p-4 transition-colors hover:border-primary/40">
+          <label className="flex min-h-14 cursor-pointer items-start justify-between gap-3 rounded-xl border border-border/60 bg-background/40 p-3.5">
             <span className="min-w-0">
-              <span className="block text-sm font-semibold leading-snug">Show my name</span>
-              <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">Off shows only "Verified driver".</span>
+              <span className="block text-sm font-semibold">Show my name</span>
+              <span className="block text-xs text-muted-foreground">Off shows only "Verified driver".</span>
             </span>
-            <Switch className="mt-0.5 shrink-0" aria-label="Show my name" checked={showName} onCheckedChange={setShowName} />
+            <Switch aria-label="Show my name" checked={showName} onCheckedChange={setShowName} />
           </label>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          2. Name your page
+        </p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="block text-sm font-semibold">
             Page name
-            <Input className="mt-2 min-h-12" value={slug} maxLength={48}
+            <Input className="mt-1 min-h-12" value={slug} maxLength={48}
               onChange={e => setSlug(e.target.value.toLowerCase())}
               placeholder="your-name" aria-describedby="report-slug-help" />
-            <span id="report-slug-help" className="mt-2 block break-words text-xs font-normal leading-relaxed text-muted-foreground">
+            <span id="report-slug-help" className="mt-1 block text-xs font-normal text-muted-foreground">
               {problem ?? `Your public page would be ${origin}/proof/driver/${slug.trim() || 'your-name'}`}
             </span>
           </label>
           <label className="block text-sm font-semibold">
             Headline (optional)
-            <Input className="mt-2 min-h-12" value={headline} maxLength={160}
+            <Input className="mt-1 min-h-12" value={headline} maxLength={160}
               onChange={e => setHeadline(e.target.value)}
               placeholder="What companies should know about working with you" />
           </label>
         </div>
 
-        <label className="flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-primary/25 bg-primary/[0.04] p-4">
+        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          3. Publish or keep private
+        </p>
+        <label className="flex min-h-12 items-center justify-between gap-3 rounded-lg border border-border/60 p-3">
           <span className="min-w-0">
-            <span className="block text-sm font-semibold leading-snug">Publish public page</span>
-            <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">Anyone with the page name can view the sections you turned on. Off means share link only.</span>
+            <span className="block text-sm font-semibold">Publish public page</span>
+            <span className="block text-xs text-muted-foreground">Anyone with the page name can view the sections you turned on. Off means share link only.</span>
           </span>
-          <Switch className="shrink-0" aria-label="Publish public page" checked={isPublic} onCheckedChange={setIsPublic} />
+          <Switch aria-label="Publish public page" checked={isPublic} onCheckedChange={setIsPublic} />
         </label>
 
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-          <Button className="min-h-12 w-full sm:w-auto" disabled={busy} onClick={() => void save()}>Save sharing settings</Button>
-          <Button className="min-h-12 w-full sm:w-auto" variant="outline" disabled={busy} onClick={() => void rotateLink()}>
+        <div className="flex flex-wrap gap-2">
+          <Button className="btn-orange-glow min-h-12 font-bold" disabled={busy} onClick={() => void save()}>Save sharing settings</Button>
+          <Button className="min-h-12" variant="outline" disabled={busy} onClick={() => void rotateLink()}>
             <Link2 className="mr-2 h-4 w-4" aria-hidden />
             {data.settings.has_share_link ? 'Regenerate share link' : 'Create share link'}
           </Button>
           {data.settings.has_share_link && (
-            <Button className="min-h-12 w-full sm:w-auto" variant="outline" disabled={busy} onClick={() => void revokeLink()}>
+            <Button className="min-h-12" variant="outline" disabled={busy} onClick={() => void revokeLink()}>
               Revoke share link
             </Button>
           )}
         </div>
         {data.settings.has_share_link && !shareUrl && (
-          <p className="rounded-xl bg-muted/30 p-4 text-sm leading-relaxed text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             A share link is active. For safety the link itself cannot be shown again.
             Regenerate it to get a fresh private link; the old private link stops working. A published public page stays live until you unpublish it.
           </p>
         )}
         {shareUrl && (
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center gap-2">
             <Input readOnly value={shareUrl} aria-label="Your report card share link" className="min-h-12 min-w-0 flex-1" />
-            <Button className="min-h-12 w-full shrink-0 sm:w-auto" variant="outline"
+            <Button className="min-h-12" variant="outline"
               onClick={() => { void navigator.clipboard?.writeText(shareUrl); setStatus('Share link copied.'); }}>
               <Copy className="mr-2 h-4 w-4" aria-hidden /> Copy link
             </Button>
           </div>
         )}
-        <div className="flex flex-col gap-4 rounded-2xl border border-border/60 bg-background/30 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-5">
-          <div className="min-w-0 space-y-3">
-            <Button className="min-h-12 w-full sm:w-auto" variant="outline" disabled={busy}
+        <div className="flex flex-wrap items-start gap-4">
+          <div className="space-y-2">
+            <Button className="min-h-12" variant="outline" disabled={busy}
               onClick={() => void downloadPdf()}>Download report card PDF</Button>
-            <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
+            <p className="max-w-md text-xs text-muted-foreground">
               The PDF shows only the sections you saved as shared, with counts, date
               ranges and dispute notes. It carries a live QR code to this profile,
               generated on your device, from your saved settings. Regenerating or revoking stops the old private share link, and any QR code that encodes that private link, from opening the live profile. It does not unpublish a public page; turn off Publish public page and save to close that. A PDF already downloaded stays readable; only its live QR/link stops working.
             </p>
           </div>
-          {liveUrl && (
-            <div className="shrink-0 self-center sm:self-start">
-              <LiveProofQr ref={qrRef} url={liveUrl} />
-            </div>
-          )}
+          {liveUrl && <LiveProofQr ref={qrRef} url={liveUrl} />}
         </div>
       </div>
 
-      {status && <p role="status" className="rounded-xl border border-primary/30 bg-primary/10 p-4 text-sm font-medium leading-relaxed">{status}</p>}
+      {status && (
+        <p role="status" aria-live="polite"
+          className="rounded-xl border border-primary/30 bg-primary/10 p-4 text-sm font-medium leading-relaxed">
+          {status}
+        </p>
+      )}
     </section>
   );
 }
