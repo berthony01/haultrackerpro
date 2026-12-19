@@ -11,6 +11,8 @@
  * public contract, so they can never reach a generated file.
  */
 
+import { computeSettlementVerdict } from './settlementVerdict';
+
 /* ------------------------------------------------------------- contracts - */
 
 export interface SettlementExportStatement {
@@ -109,10 +111,17 @@ function periodText(statement: SettlementExportStatement): string {
 
 /* ------------------------------------------------------------------- CSV - */
 
+export interface SettlementExportOptions {
+  /** False for a locked Free short flag: omit expected/short verdict figures. */
+  showShortAmount?: boolean;
+}
+
 export function buildSettlementCsv(
   statement: SettlementExportStatement,
   items: readonly SettlementExportItem[],
+  options?: SettlementExportOptions,
 ): string {
+  const showShort = options?.showShortAmount !== false;
   const lines: string[] = [];
 
   lines.push(csvRow([SETTLEMENT_EXPORT_TITLE]));
@@ -130,6 +139,16 @@ export function buildSettlementCsv(
   lines.push(csvRow(['Statement reference', statement.statementReference]));
   lines.push(csvRow(['Reported gross', statement.reportedGrossAmount]));
   lines.push(csvRow(['Reported net', statement.reportedNetAmount]));
+  const verdict = computeSettlementVerdict(items.map((i) => ({ itemType: i.itemType, category: i.category, amount: i.amount, expectedAmountSnapshot: i.expectedAmount })), statement.reportedNetAmount);
+  lines.push(csvRow(['Verdict', verdict.isShort ? (showShort ? 'Looks short' : 'May be short (Driver Pro shows the amount)') : verdict.status === 'ready' ? 'No short amount found' : 'Not enough lines to compare']));
+  if (showShort) lines.push(csvRow(['Expected gross', verdict.expectedGross]));
+  lines.push(csvRow(['Paid gross', verdict.paidGross]));
+  lines.push(csvRow(['Accessorials', verdict.accessorials]));
+  lines.push(csvRow(['Reimbursements', verdict.reimbursements]));
+  lines.push(csvRow(['Deductions and withholdings', verdict.deductions]));
+  if (showShort) lines.push(csvRow(['Expected net', verdict.expectedNet]));
+  if (showShort) lines.push(csvRow(['Short amount', verdict.shortAmount]));
+  lines.push(csvRow(['Next action', showShort ? verdict.nextAction : 'Basic reconciliation stays free. Driver Pro shows the short amount on every statement.']));
   lines.push(csvRow(['Notes', statement.notes]));
   lines.push(csvRow(['Generated', new Date().toISOString()]));
 
@@ -192,8 +211,9 @@ export function buildSettlementCsvFilename(
 export function downloadSettlementCsv(
   statement: SettlementExportStatement,
   items: readonly SettlementExportItem[],
+  options?: SettlementExportOptions,
 ): void {
-  const csv = buildSettlementCsv(statement, items);
+  const csv = buildSettlementCsv(statement, items, options);
   // Leading BOM keeps accented characters readable in spreadsheet apps.
   const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
@@ -226,7 +246,10 @@ function summaryRow(label: string, value: string | number | null | undefined): s
 export function buildSettlementPrintHtml(
   statement: SettlementExportStatement,
   items: readonly SettlementExportItem[],
+  options?: SettlementExportOptions,
 ): string {
+  const showShort = options?.showShortAmount !== false;
+  const verdict = computeSettlementVerdict(items.map((i) => ({ itemType: i.itemType, category: i.category, amount: i.amount, expectedAmountSnapshot: i.expectedAmount })), statement.reportedNetAmount);
   const summaryRows = [
     summaryRow('Statement source', statement.sourceLabel),
     summaryRow('Payer', statement.payerLabel),
@@ -240,6 +263,14 @@ export function buildSettlementPrintHtml(
     summaryRow('Statement reference', statement.statementReference),
     summaryRow('Reported gross', statement.reportedGrossAmount),
     summaryRow('Reported net', statement.reportedNetAmount),
+    summaryRow('Verdict', verdict.isShort ? (showShort ? `Looks short by ${verdict.shortAmount}` : 'May be short (Driver Pro shows the amount)') : verdict.status === 'ready' ? 'No short amount found' : 'Not enough lines to compare'),
+    showShort ? summaryRow('Expected gross', verdict.expectedGross) : '',
+    summaryRow('Paid gross', verdict.paidGross),
+    summaryRow('Accessorials', verdict.accessorials),
+    summaryRow('Reimbursements', verdict.reimbursements),
+    summaryRow('Deductions and withholdings', verdict.deductions),
+    showShort ? summaryRow('Expected net', verdict.expectedNet) : '',
+    summaryRow('Next action', showShort ? verdict.nextAction : 'Basic reconciliation stays free. Driver Pro shows the short amount on every statement.'),
     summaryRow('Notes', statement.notes),
   ].join('');
 
@@ -307,12 +338,13 @@ export function buildSettlementPrintHtml(
 export function printSettlement(
   statement: SettlementExportStatement,
   items: readonly SettlementExportItem[],
+  options?: SettlementExportOptions,
 ): void {
   const win = window.open('', '_blank');
   if (!win) {
     throw new Error('Unable to open print window');
   }
-  win.document.write(buildSettlementPrintHtml(statement, items));
+  win.document.write(buildSettlementPrintHtml(statement, items, options));
   win.document.close();
   win.focus();
   win.print();

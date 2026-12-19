@@ -71,7 +71,7 @@ export function useExpenses(dateRange?: DateRange, page?: number, options?: { en
       const buildQuery = () => {
         let q = supabase
           .from('expenses')
-          .select('*', { count: 'exact' })
+          .select('id,user_id,expense_date,category,amount,gallons,linked_load_id,notes,expense_type,created_at,updated_at', { count: 'exact' })
           .eq('user_id', targetUserId)
           .order('expense_date', { ascending: false });
         if (dateRange?.from) q = q.gte('expense_date', dateRange.from);
@@ -106,6 +106,7 @@ export function useExpenses(dateRange?: DateRange, page?: number, options?: { en
       return { expenses: all, totalCount: totalCount || all.length };
     },
     enabled: !!targetUserId && options?.enabled !== false,
+    staleTime: 5 * 60_000,
   });
 
   const addExpense = useMutation({

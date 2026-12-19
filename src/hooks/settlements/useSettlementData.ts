@@ -7,7 +7,7 @@
  * cache invalidation.
  */
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   getVisibleSettlementHeader,
@@ -89,6 +89,8 @@ export function useVisibleSettlements() {
   return useQuery({
     queryKey: settlementQueryKeys.list(),
     queryFn: () => listVisibleSettlements(),
+    staleTime: 5 * 60_000,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -103,6 +105,9 @@ export function useVisibleSettlementItems(settlementId: string) {
   return useQuery({
     queryKey: settlementQueryKeys.items(settlementId),
     queryFn: () => listVisibleSettlementItems(settlementId),
+    enabled: settlementId.length > 0,
+    staleTime: 5 * 60_000,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -111,6 +116,8 @@ export function useVisibleSettlementItemsForSettlements(settlementIds: readonly 
     queryKey: ['settlements', 'items-for', [...settlementIds].sort()],
     queryFn: () => listVisibleSettlementItemsForSettlements(settlementIds),
     enabled: settlementIds.length > 0,
+    staleTime: 5 * 60_000,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -118,13 +125,18 @@ export function useVisibleSettlementMatches(settlementItemIds: readonly string[]
   return useQuery({
     queryKey: settlementQueryKeys.matches(settlementItemIds),
     queryFn: () => listVisibleSettlementMatches(settlementItemIds),
+    enabled: settlementItemIds.length > 0,
+    staleTime: 60_000,
+    placeholderData: keepPreviousData,
   });
 }
 
-export function useVisibleSettlementEvents(settlementId: string) {
+export function useVisibleSettlementEvents(settlementId: string, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: settlementQueryKeys.events(settlementId),
     queryFn: () => listVisibleSettlementEvents(settlementId),
+    enabled: settlementId.length > 0 && options?.enabled !== false,
+    staleTime: 5 * 60_000,
   });
 }
 
@@ -132,6 +144,8 @@ export function useVisibleCarrierDriverRelationships() {
   return useQuery({
     queryKey: carrierDriverRelationshipQueryKeys.list(),
     queryFn: () => listVisibleCarrierDriverRelationships(),
+    staleTime: 5 * 60_000,
+    placeholderData: keepPreviousData,
   });
 }
 

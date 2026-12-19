@@ -37,6 +37,7 @@ interface ReportsViewProps {
    * `export_reports` may view but never download PDF / CSV / weekly CSV.
    */
   canExport?: boolean;
+  isLoading?: boolean;
 }
 
 
@@ -82,8 +83,10 @@ export function ReportsView({
   isPro = false,
   settingsOverride = null,
   canExport = true,
+  isLoading = false,
 }: ReportsViewProps) {
   const [dateRange, setDateRange] = useState<{ from?: string; to?: string }>({});
+  const [visibleWeekCount, setVisibleWeekCount] = useState(12);
   const { stops } = useLoadStops();
   const { settings: ownSettings } = useUserSettings();
   // Existing hook scopes reads/cache to the validated managed driver or self.
@@ -167,9 +170,7 @@ export function ReportsView({
     }
   };
 
-  return (
-    <div className="space-y-6 animate-fade-in">
-      <WeeklyMoneySummary input={(() => {
+  const weeklyMoneyInput = useMemo(() => {
         const since = Date.now() - 7 * 86400000;
         const done = loads.filter((l: any) => l.status === 'completed' && new Date(l.load_date).getTime() >= since);
         const gross = done.reduce((s: number, l: any) => s + Number(l.actual_pay_received ?? l.estimated_pay ?? 0), 0);
@@ -179,7 +180,11 @@ export function ReportsView({
         const pending = loads.filter((l: any) => l.status === 'completed' && !l.paid_date)
           .reduce((s: number, l: any) => s + Number(l.actual_pay_received ?? l.estimated_pay ?? 0), 0);
         return { gross, expenses: exp, miles, loadsCompleted: done.length, payPending: pending };
-      })()} />
+  }, [loads, expenses]);
+  if (isLoading && loads.length === 0 && expenses.length === 0) return (<div className="space-y-4" role="status" aria-label="Loading reports" data-testid="reports-loading"><div className="skeleton-shimmer h-28 rounded-2xl" /><div className="skeleton-shimmer h-40 rounded-2xl" /><div className="skeleton-shimmer h-40 rounded-2xl" /></div>);
+  return (
+    <div className="space-y-6 animate-fade-in">
+      <WeeklyMoneySummary input={weeklyMoneyInput} />
       {/* Header */}
       <div className="space-y-1">
         <p className="text-label">Analytics Center</p>
@@ -449,7 +454,7 @@ export function ReportsView({
         <p className="mb-3 text-xs text-muted-foreground">Expected and actual pay grouped by pay week within the selected range.</p>
         {summaries.length > 0 ? (
           <div className="space-y-2">
-            {summaries.map(s => (
+            {summaries.slice(0, visibleWeekCount).map(s => (
               <div key={s.startDate} className="premium-card p-4">
                 <div className="flex justify-between items-start mb-3 gap-3">
                   <p className="font-bold text-sm text-foreground">{s.weekLabel}</p>
@@ -488,6 +493,11 @@ export function ReportsView({
                 </Button>
               </div>
             ))}
+            {summaries.length > visibleWeekCount && (
+              <Button variant="outline" className="w-full" onClick={() => setVisibleWeekCount((n) => n + 12)}>
+                Show more weeks ({summaries.length - visibleWeekCount} remaining)
+              </Button>
+            )}
           </div>
         ) : (
           <p className="premium-card p-4 text-sm text-muted-foreground">No completed loads fall within this date range.</p>
