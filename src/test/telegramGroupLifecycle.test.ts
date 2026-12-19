@@ -7,6 +7,7 @@ import {
 } from '../../supabase/functions/_shared/telegram-load-lifecycle';
 import { classifyUpdate } from '../../supabase/functions/_shared/telegram-poll-ingest';
 import { LIFECYCLE_NEXT, stageOf } from '@/lib/loadLifecycle';
+import { dispatchInsights } from '@/lib/dispatchInsights';
 import { invitePathFromInput, miniAppView, websitePathForMiniApp } from '@/lib/telegramMiniApp';
 
 const load: LifecycleCardLoad = {
@@ -136,5 +137,16 @@ describe('opportunity guidance', () => {
     expect(opportunityMissingEssentials({ title: 'X' })).toContain('exact pay');
     expect(opportunityBaitRange({ description: 'Earn up to $2,000/week' })).toBe(true);
     expect(opportunityStrength({ title:'X', cpm:0.65, home_time:'weekly', trailer_type:'dry_van', hiring_state:'TX', route_type:'regional', description:'d', requirements:'r', estimated_weekly_miles:2400 })).toBe('Strong');
+  });
+});
+
+describe('dispatch data value', () => {
+  it('own-workspace lanes, deadhead, risk, weekly', () => {
+    const load = { id:'1', relationship_id:'r', display_name:'D', load_reference:'L1', pickup_location:'Dallas, TX', dropoff_location:'Houston, TX', load_date:'2026-12-18', dropoff_date:'2026-12-19', status:'pending', loaded_miles:240, deadhead_miles:60, total_miles:300, estimated_pay:750, actual_delivery_date:null } as never;
+    const ins = dispatchInsights([load, load], new Date('2026-12-18T12:00:00Z'));
+    expect(ins.topLanes[0].count).toBe(2);
+    expect(ins.deadheadPct).toBeCloseTo(20);
+    expect(ins.appointmentRisk).toBe(2);
+    expect(ins.weekly.pay).toBe(1500);
   });
 });

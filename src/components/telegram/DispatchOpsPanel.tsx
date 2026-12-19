@@ -5,6 +5,7 @@
  * capture never auto-approves pay and extract never guesses. */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { LoadTimeline } from '@/components/LoadTimeline';
+import { dispatchInsights } from '@/lib/dispatchInsights';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -173,6 +174,18 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
         })}
       </div>
     </section>
+
+    {canDispatch && (() => { const ins = dispatchInsights(loads); return <section className="dispatch-surface space-y-3" aria-label="Your dispatch data">
+      <h2 className="text-lg font-bold">Your dispatch data</h2>
+      <p className="dispatch-caption">Your workspace only. No other company data, nothing shared.</p>
+      <div className="grid min-w-0 gap-3 sm:grid-cols-3">
+        <div className="dispatch-stat"><p className="dispatch-caption">Deadhead share</p><p className="dispatch-stat-detail">{ins.deadheadPct === null ? 'No miles yet' : `${ins.deadheadPct.toFixed(1)}% of all miles`}</p></div>
+        <div className="dispatch-stat"><p className="dispatch-caption">Appointment risk</p><p className="dispatch-stat-detail">{ins.appointmentRisk} load{ins.appointmentRisk === 1 ? '' : 's'} due or overdue</p></div>
+        <div className="dispatch-stat"><p className="dispatch-caption">Last 7 days</p><p className="dispatch-stat-detail">{ins.weekly.loads} loads · {ins.weekly.completed} completed · {money(ins.weekly.pay)} agreed</p></div>
+      </div>
+      {ins.topLanes.length > 0 && <div className="space-y-1"><p className="dispatch-caption">Lane history, repeat lanes first</p>
+        {ins.topLanes.map(l => <p key={l.lane} className="text-sm">{l.lane} · {l.count}×{l.rpm !== null ? ` · $${l.rpm.toFixed(2)}/mi all miles` : ''}</p>)}</div>}
+    </section>; })()}
 
     <section className="dispatch-surface space-y-3" aria-label="Exceptions queue">
       <h2 className="text-lg font-bold">Exceptions queue ({data?.exceptions.length ?? 0})</h2>
