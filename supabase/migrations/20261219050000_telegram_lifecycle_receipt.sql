@@ -58,3 +58,18 @@ REVOKE ALL ON FUNCTION public.telegram_process_lifecycle_update(uuid,bigint,text
 GRANT EXECUTE ON FUNCTION public.telegram_process_lifecycle_update(uuid,bigint,text,bigint,bigint,text,text,uuid,bigint,text,text,text,text,uuid) TO service_role;
 
 COMMIT;
+
+-- Receipt result_code whitelist must include lifecycle codes.
+DO $do$
+DECLARE _def text;
+BEGIN
+  SELECT pg_get_constraintdef(oid) INTO _def FROM pg_constraint
+   WHERE conname='telegram_update_receipts_result_code_check'
+     AND conrelid='public.telegram_update_receipts'::regclass;
+  IF _def IS NOT NULL AND _def NOT LIKE '%lifecycle_card%' THEN
+    ALTER TABLE public.telegram_update_receipts
+      DROP CONSTRAINT telegram_update_receipts_result_code_check;
+    EXECUTE 'ALTER TABLE public.telegram_update_receipts ADD CONSTRAINT telegram_update_receipts_result_code_check '
+      || replace(_def, ']))', ',''lifecycle_card''::text,''lifecycle_updated''::text,''lifecycle_denied''::text,''lifecycle_unmapped''::text,''lifecycle_no_active_load''::text,''lifecycle_wrong_stage''::text,''document_needs_kind''::text,''document_attached''::text,''document_duplicate''::text,''document_already_handled''::text]))');
+  END IF;
+END $do$;
