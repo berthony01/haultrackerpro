@@ -88,7 +88,42 @@ function LoadCard({ load, onStatus, busy, onRespond, onCapture, onAdvance }: {
     </div>}
     {load.carrier_driver_relationship_id && <p className="mt-1 text-xs text-muted-foreground">
       Detention estimate uses 2 free hours at $25/hr. Dispatch approves the final amount.</p>}
+    {(load.status === 'completed' || stageOf(load) === 'delivered' || stageOf(load) === 'pod_uploaded') && <FacilityMemory load={load} />}
   </article>;
+}
+
+const FACILITY_TAGS = [
+  ['parking','Parking'],['no_parking','No parking'],['restroom','Restroom'],
+  ['long_wait','Long wait'],['rude_staff','Rude staff'],['safety_concern','Safety concern'],
+  ['hard_checkin','Hard check-in'],['good_experience','Good experience'],
+] as const;
+function FacilityMemory({ load }: { load: Load }) {
+  const [open, setOpen] = useState(false);
+  const [rating, setRating] = useState<number | null>(null);
+  const [tags, setTags] = useState<string[]>([]);
+  const [note, setNote] = useState('');
+  const [dont, setDont] = useState(false);
+  const [msg, setMsg] = useState('');
+  if (!open) return <Button variant="outline" className="mt-3 min-h-11 w-full" onClick={() => setOpen(true)}>
+    Rate this facility (optional)</Button>;
+  const save = async () => {
+    const r = await rpc('driver_save_facility_memory', { _load_id: load.id, _rating: rating, _tags: tags, _note: note || null, _dont_send_again: dont });
+    setMsg(r.error ? 'Could not save. Try again.' : 'Saved. Your company sees this warning before booking you there again. Not public.');
+  };
+  return <div className="mt-3 space-y-3 rounded-xl border border-border/60 p-3">
+    <p className="text-sm font-bold">Facility memory: {load.dropoff_location}</p>
+    <p className="text-xs text-muted-foreground">Optional, no cutoff. Company-private, verified visit. Come back later any time.</p>
+    <div className="flex gap-1" role="group" aria-label="Rating">{[1,2,3,4,5].map(n =>
+      <Button key={n} type="button" size="sm" className="min-h-11 flex-1" variant={rating===n?'default':'outline'} aria-pressed={rating===n} onClick={() => setRating(n)}>{n}★</Button>)}</div>
+    <div className="flex flex-wrap gap-2">{FACILITY_TAGS.map(([k,label]) =>
+      <Button key={k} type="button" size="sm" className="min-h-11" variant={tags.includes(k)?'default':'outline'} aria-pressed={tags.includes(k)}
+        onClick={() => setTags(tags.includes(k) ? tags.filter(t=>t!==k) : [...tags,k])}>{label}</Button>)}</div>
+    <Input aria-label="Facility note" maxLength={500} value={note} onChange={e=>setNote(e.target.value)} placeholder="Note (optional)" />
+    <Button type="button" variant={dont?'default':'outline'} className="min-h-11 w-full" aria-pressed={dont} onClick={() => setDont(!dont)}>
+      {dont ? '✓ ' : ''}Don’t send me here again</Button>
+    {msg && <p role="status" className="text-sm">{msg}</p>}
+    <Button className="min-h-11 w-full" onClick={() => { void save(); }}>Save facility memory</Button>
+  </div>;
 }
 
 function ExpenseQuickAdd({ linkedLoadId }: { linkedLoadId: string | null }) {

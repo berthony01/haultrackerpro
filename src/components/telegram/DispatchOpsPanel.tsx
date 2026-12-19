@@ -46,6 +46,7 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
   const [rateconText, setRateconText] = useState('');
   const [rateconFile, setRateconFile] = useState<File | null>(null);
   const [review, setReview] = useState<ReturnType<typeof rateconExtractReview> | null>(null);
+  const [facilityWarnings, setFacilityWarnings] = useState<{facility:string;rating:number|null;tags:string[];dont_send_again:boolean}[]>([]);
 
   const load = useCallback(async () => {
     const result = await Promise.resolve(
@@ -54,6 +55,11 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
     setError(null); setData(result.data as OpsData);
   }, [recruiterId]);
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => { if (!canDispatch) return; let live = true;
+    void Promise.resolve(dispatchRpc('dispatcher_facility_warnings', { _recruiter_id: recruiterId }))
+      .then(r => { if (live && !r.error) setFacilityWarnings(((r.data as {warnings?: typeof facilityWarnings})?.warnings) ?? []); })
+      .catch(() => {});
+    return () => { live = false; }; }, [canDispatch, recruiterId]);
 
   // No hidden default: the dispatcher picks the load on purpose, so a
   // charge or rate confirmation never lands on the first load by accident.
@@ -186,6 +192,14 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
       {ins.topLanes.length > 0 && <div className="space-y-1"><p className="dispatch-caption">Lane history, repeat lanes first</p>
         {ins.topLanes.map(l => <p key={l.lane} className="text-sm">{l.lane} · {l.count}×{l.rpm !== null ? ` · $${l.rpm.toFixed(2)}/mi all miles` : ''}</p>)}</div>}
     </section>; })()}
+
+    {canDispatch && facilityWarnings.length > 0 && <section className="dispatch-surface space-y-2" aria-label="Facility warnings">
+      <h2 className="text-lg font-bold">Facility warnings</h2>
+      <p className="dispatch-caption">Company-private verified driver visits. Check before booking a driver back there.</p>
+      {facilityWarnings.slice(0,10).map((w,i) => <p key={i} className="text-sm"><span className="font-semibold">{w.facility}</span>
+        {w.rating ? ` · ${w.rating}★` : ''}{w.tags?.length ? ` · ${w.tags.join(', ').replace(/_/g,' ')}` : ''}
+        {w.dont_send_again ? ' · Driver said: don’t send me again' : ''}</p>)}
+    </section>}
 
     <section className="dispatch-surface space-y-3" aria-label="Exceptions queue">
       <h2 className="text-lg font-bold">Exceptions queue ({data?.exceptions.length ?? 0})</h2>
