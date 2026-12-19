@@ -56,7 +56,7 @@ export function AgencySlugCard({ agencyId, isOwner }: { agencyId: string; isOwne
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           Share this link with drivers so they can request help. They still must approve any
           specific assistant before you can act on their account.
         </p>
@@ -64,7 +64,7 @@ export function AgencySlugCard({ agencyId, isOwner }: { agencyId: string; isOwne
         {billingCancelled && (
           <p className="text-xs text-muted-foreground">
             Agency billing is not active, so the request page is unavailable until billing is
-            restarted from Overview. You can still remove an existing link.
+            restarted from Setup & Billing. You can still remove an existing link.
           </p>
         )}
 

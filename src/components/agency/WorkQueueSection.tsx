@@ -114,12 +114,12 @@ export function WorkQueueSection({
     <Card className="premium-card" data-testid="agency-work-queue-first">
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle className="text-base flex items-center gap-2">
+          <CardTitle className="text-lg flex items-center gap-2">
             <ListTodo className="h-4 w-4 text-primary" />
             Work queue
           </CardTitle>
           {canManageWorkItems && (
-            <Button size="sm" onClick={() => setCreateOpen(true)}>
+            <Button className="min-h-11" onClick={() => setCreateOpen(true)}>
               <Plus className="mr-1 h-4 w-4" />
               New task
             </Button>
@@ -127,12 +127,12 @@ export function WorkQueueSection({
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           {canViewAllWorkItems
             ? "These are tasks your agency owes a client — not the client's own loads, expenses, or fuel records. Opening one routes you into that client's account using the delegation permissions they granted you."
             : "You'll only see work items assigned to you. Driver account access still requires driver-approved delegation."}
         </p>
-        <div className={canViewAllWorkItems ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-1 gap-2'}>
+        <div className={canViewAllWorkItems ? 'grid grid-cols-1 gap-2 sm:grid-cols-3' : 'grid grid-cols-1 gap-2'}>
 
 
           <Select value={status} onValueChange={(v) => setStatus(v as any)}>
@@ -185,7 +185,17 @@ export function WorkQueueSection({
         {isLoading ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />Loading…</p>
         ) : !items || items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No work waiting. New client tasks will land here first{canManageWorkItems ? ", or tap New task to add one" : ""}.</p>
+          <div className="space-y-3 rounded-xl border border-dashed border-border/80 p-4">
+            <p className="font-bold">No work waiting today.</p>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              New client tasks land here first. If a client needs something now, add it as a task so it does not get lost.
+            </p>
+            {canManageWorkItems && (
+              <Button className="min-h-11" onClick={() => setCreateOpen(true)}>
+                <Plus className="mr-1 h-4 w-4" /> Add a task
+              </Button>
+            )}
+          </div>
         ) : (
           <div className="space-y-2">
             {items.map((it) => (
@@ -300,7 +310,7 @@ function WorkItemRowView({
               }
             }}
           >
-            <SelectTrigger className="h-7 text-xs w-44">
+            <SelectTrigger className="min-h-11 w-44 text-sm">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -323,7 +333,7 @@ function WorkItemRowView({
                 key={l.key}
                 size="sm"
                 variant="outline"
-                className="h-7 px-2 text-xs gap-1"
+                className="min-h-11 px-3 text-sm gap-1"
                 onClick={l.onClick}
               >
                 <ExternalLink className="h-3 w-3" /> {l.label}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { PageNav } from '@/components/layout/PageNav';
@@ -22,7 +22,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Building2, Copy, Users, ShieldCheck } from 'lucide-react';
+import { Building2, CheckCircle2, Circle, Copy, Users, ShieldCheck } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   useAgencyMembers,
@@ -87,6 +87,18 @@ export default function AgencyDashboard() {
   // Notification deep-link: /agency?workItem=:id focuses the work queue tab.
   const focusedWorkItemId = new URLSearchParams(location.search).get('workItem');
   const [activeTab, setActiveTab] = useState<string>('');
+  const manageRef = useRef<HTMLDivElement>(null);
+  const manageHeadingRef = useRef<HTMLHeadingElement>(null);
+  // Every shortcut that changes the middle lane must also bring that lane
+  // into view and move focus there. Changing an off-screen tab looked like
+  // "nothing happened" from the bottom checklist (Bert, Dec 18 2026).
+  const openAgencyTab = (tab: string) => {
+    setActiveTab(tab);
+    requestAnimationFrame(() => {
+      manageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      manageHeadingRef.current?.focus({ preventScroll: true });
+    });
+  };
   // A work item deep link focuses the queue above the tabs. It must not
   // blank the tab area, so the stored tab is left alone here.
 
@@ -129,14 +141,29 @@ export default function AgencyDashboard() {
 
   return (
     <AppShell>
-    <div className="container mx-auto max-w-3xl px-4 py-6 space-y-6">
+    <div className="container mx-auto max-w-6xl px-4 py-6 space-y-6">
       <PageNav home={{ label: 'Agency', to: '/agency' }} trail={[{ label: 'Agency Console' }]} />
       {/* Fix Batch 5: the work queue is the first screen. Header explanation,
           lifecycle note, and tabs all sit below the day's work. */}
-      <div>
-        <p className="text-sm font-semibold text-primary">Agency Console</p>
-        <h1 className="text-2xl font-black tracking-tight">What work needs doing today?</h1>
-      </div>
+      <header className="premium-card flex flex-wrap items-start justify-between gap-4 p-5">
+        <div className="min-w-0 space-y-1">
+          <p className="text-sm font-semibold text-primary">Agency Console</p>
+          <h1 className="text-2xl font-black tracking-tight sm:text-3xl">What work needs doing today?</h1>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            Manage client drivers from one place. Setup first if anything is unfinished,
+            then today&apos;s work queue, then requests, clients, packages, and billing below.
+            This workspace never touches your own driver loads or money.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" className="min-h-11" onClick={() => navigate('/start')}>
+            Switch Workspace
+          </Button>
+          <Button variant="outline" className="min-h-11" data-testid="agency-ai-assistant-link" onClick={() => navigate('/ai-assistant')}>
+            Guided Help
+          </Button>
+        </div>
+      </header>
 
       {!agency ? (
         <><CreateAgencyCard /><AgencyLifecycleNote /></>
@@ -158,9 +185,9 @@ export default function AgencyDashboard() {
             { value: 'clients', label: 'Clients', show: canViewClients },
             // Settlements are visible to every active member; PostgreSQL, not
             // this tab, decides who may prepare or change a statement.
-            { value: 'settlements', label: 'Settlements', show: true },
-            { value: 'overview', label: 'Setup', show: true },
             { value: 'packages', label: 'Packages', show: showPackages },
+            { value: 'settlements', label: 'Settlements', show: true },
+            { value: 'overview', label: 'Setup & Billing', show: true },
             // AM-1C-FG: Activity visibility is the read-only `audit_view`
             // workspace permission, never a role label.
             { value: 'activity', label: 'Activity', show: canViewAudit },
@@ -175,40 +202,67 @@ export default function AgencyDashboard() {
           const safeActive = agencyVisibleTab(activeTab, tabs.map((t) => t.value));
           const visibleTabValues = new Set(tabs.map((t) => t.value));
           return (
-            <div className="space-y-4">
-            <section aria-label="Agency funnel" data-testid="agency-funnel" className="premium-card space-y-2 p-4">
-              <h2 className="text-base font-black">Your agency funnel</h2>
-              <ol className="flex flex-wrap gap-2 text-xs font-semibold">
-                {['Request link', 'Driver approves', 'Preset scopes', 'Work queue', 'Review'].map((s, i) => (
-                  <li key={s} className="rounded-full border px-3 py-1.5">{i + 1}. {s}</li>
-                ))}
-              </ol>
-              <p className="text-xs text-muted-foreground">
-                Switch into a client assigned to you right here. The banner always names whose data you are in.
-                Presets Paperwork, Bookkeeper and Full Office apply in Packages and at invite time; the driver approves and can revoke instantly.
-              </p>
-              {canViewClients && <AgencyClientSwitcher agencyId={agency.id} />}
-              <div className="flex flex-wrap gap-2">
-                {visibleTabValues.has('clients') && <Button variant="outline" size="sm" className="min-h-11" onClick={() => setActiveTab('clients')}>All clients</Button>}
-                {visibleTabValues.has('requests') && <Button variant="outline" size="sm" className="min-h-11" onClick={() => setActiveTab('requests')}>Client requests</Button>}
-                {visibleTabValues.has('packages') && <Button variant="outline" size="sm" className="min-h-11" onClick={() => setActiveTab('packages')}>Packages and presets</Button>}
-                {!visibleTabValues.has('clients') && !visibleTabValues.has('requests') && !visibleTabValues.has('packages') && (
-                  <p className="text-xs text-muted-foreground">Client, request, and package tools are not in your granted agency permissions. Your work queue above still shows work assigned to you.</p>
-                )}
-              </div>
-            </section>
-            <WorkQueueSection
-              agencyId={agency.id}
-              focusedWorkItemId={focusedWorkItemId}
-              canViewAllWorkItems={canViewAllWorkItems}
-              canManageWorkItems={canManageWorkItems}
-            />
-            <Tabs value={safeActive} onValueChange={setActiveTab} className="space-y-4">
-              <TabsList className="flex h-auto w-full flex-wrap justify-start" data-testid="agency-tabs">
-                {tabs.map((t) => (
-                  <TabsTrigger key={t.value} value={t.value}>{t.label}</TabsTrigger>
-                ))}
-              </TabsList>
+            <div className="space-y-5">
+              {/* 1. Setup / next action first. Never buried at the bottom. */}
+              <AgencySetupChecklist
+                agencyId={agency.id}
+                agencyName={agency.name}
+                isOwner={isOwner}
+                canViewPackages={canViewPackages}
+                canManagePackages={canManagePackages}
+                visibleTabs={visibleTabValues}
+                onOpenTab={openAgencyTab}
+              />
+              {/* 2. Today's work. */}
+              <WorkQueueSection
+                agencyId={agency.id}
+                focusedWorkItemId={focusedWorkItemId}
+                canViewAllWorkItems={canViewAllWorkItems}
+                canManageWorkItems={canManageWorkItems}
+              />
+              {/* 3. Plain client funnel. */}
+              <section aria-label="How clients come in" data-testid="agency-funnel" className="premium-card space-y-3 p-5">
+                <div>
+                  <h2 className="text-lg font-black">How clients come in</h2>
+                  <p className="text-sm text-muted-foreground">Your agency funnel, in plain words. Nothing starts until the driver approves.</p>
+                </div>
+                <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+                  {[
+                    ['Share request link', 'Send a driver your private link.'],
+                    ['Driver picks a package', 'They choose the help they want.'],
+                    ['Driver approves access', 'Paperwork, Bookkeeper and Full Office presets. They can revoke anytime.'],
+                    ['Work lands in your queue', 'Tasks you owe that client, in one list.'],
+                    ['Review and close out', 'Check the work, then mark it done.'],
+                  ].map(([title, detail], i) => (
+                    <li key={title} className="rounded-xl border border-border/70 bg-background/40 p-3">
+                      <p className="text-xs font-bold text-primary">Step {i + 1}</p>
+                      <p className="mt-1 text-sm font-bold">{title}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{detail}</p>
+                    </li>
+                  ))}
+                </ol>
+                {canViewClients && <AgencyClientSwitcher agencyId={agency.id} />}
+                <div className="flex flex-wrap gap-2">
+                  {visibleTabValues.has('requests') && <Button variant="outline" className="min-h-11" onClick={() => openAgencyTab('requests')}>Open Requests</Button>}
+                  {visibleTabValues.has('clients') && <Button variant="outline" className="min-h-11" onClick={() => openAgencyTab('clients')}>Open Clients</Button>}
+                  {visibleTabValues.has('packages') && <Button variant="outline" className="min-h-11" onClick={() => openAgencyTab('packages')}>Open Packages</Button>}
+                  {!visibleTabValues.has('clients') && !visibleTabValues.has('requests') && !visibleTabValues.has('packages') && (
+                    <p className="text-sm text-muted-foreground">Client, request, and package tools are not in your granted agency permissions. Your work queue above still shows work assigned to you.</p>
+                  )}
+                </div>
+              </section>
+              {/* 4. Manage lane. Every shortcut scrolls here and focuses the heading. */}
+              <div ref={manageRef} className="scroll-mt-24 space-y-3" data-testid="agency-manage">
+                <div>
+                  <h2 ref={manageHeadingRef} tabIndex={-1} className="text-lg font-black outline-none">Manage your agency</h2>
+                  <p className="text-sm text-muted-foreground">Requests, clients, packages, settlements, setup, activity, and team. Pick one; it opens right here.</p>
+                </div>
+                <Tabs value={safeActive} onValueChange={setActiveTab} className="space-y-4">
+                  <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 p-1" data-testid="agency-tabs">
+                    {tabs.map((t) => (
+                      <TabsTrigger key={t.value} value={t.value} className="min-h-11 flex-1 px-3 sm:flex-none">{t.label}</TabsTrigger>
+                    ))}
+                  </TabsList>
               <TabsContent value="overview" className="space-y-4">
                 <MyProfessionalProfileCard context="agency" />
                 <AgencyDetailCard agency={agency} canViewTeam={canViewTeam} />
@@ -221,6 +275,7 @@ export default function AgencyDashboard() {
                     Billing and plan limits are managed by the agency owner.
                   </p>
                 )}
+                <AgencyLifecycleNote />
               </TabsContent>
               {showPackages && (
                 <TabsContent value="packages">
@@ -269,36 +324,8 @@ export default function AgencyDashboard() {
                 </TabsContent>
               )}
 
-            </Tabs>
-              <header className="premium-card space-y-2 p-4">
-                <div className="flex items-center gap-2">
-                  <Building2 className="h-6 w-6 text-primary" />
-                  <h2 className="text-lg font-black">Agency Console</h2>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  Back-office workspace for managing client drivers. This is a separate
-                  workspace from your Driver Dashboard and recruiter home — nothing
-                  you do here touches your own loads, expenses, or fuel logs.
-                </p>
-                <div className="flex flex-wrap gap-2 pt-1">
-                  <Button variant="outline" size="sm" className="min-h-11" onClick={() => navigate('/start')}>
-                    Switch Workspace
-                  </Button>
-                  <Button variant="outline" size="sm" className="min-h-11" data-testid="agency-ai-assistant-link" onClick={() => navigate('/ai-assistant')}>
-                    Guided Help
-                  </Button>
-                </div>
-              </header>
-              <AgencyLifecycleNote />
-              {/* Onboarding checklist mounted on the work-queue home, not
-                  buried in Setup. It hides itself once setup is complete. */}
-              <AgencySetupChecklist
-                agencyId={agency.id}
-                isOwner={isOwner}
-                canManagePackages={canManagePackages}
-                visibleTabs={visibleTabValues}
-                onOpenTab={setActiveTab}
-              />
+                </Tabs>
+              </div>
             </div>
           );
         })()
@@ -514,98 +541,195 @@ function AgencyDetailCard({
 
 function AgencySetupChecklist({
   agencyId,
+  agencyName,
   isOwner,
+  canViewPackages,
   canManagePackages,
   visibleTabs,
   onOpenTab,
 }: {
   agencyId: string;
+  agencyName: string;
   isOwner: boolean;
+  canViewPackages: boolean;
   canManagePackages: boolean;
   visibleTabs: ReadonlySet<string>;
   onOpenTab: (tab: string) => void;
 }) {
   const { entitlement, hasRow, isLoading: entitlementLoading } = useAgencyEntitlement(agencyId);
-  const { data: packages } = useAgencyPackages(agencyId, { enabled: canManagePackages });
-  const { data: clients } = useAgencyClients(agencyId);
-  const { data: members } = useAgencyMembers(agencyId);
+  // View permission is enough to know whether a package exists. Manage-only
+  // members cannot see the list, so that step stays unknown for them instead
+  // of falsely showing incomplete.
+  const { data: packages, isLoading: packagesLoading } = useAgencyPackages(agencyId, {
+    enabled: canViewPackages,
+  });
+  const { data: clients, isLoading: clientsLoading } = useAgencyClients(agencyId);
+  const { data: members, isLoading: membersLoading } = useAgencyMembers(agencyId);
 
-  const paidActive = hasRow && ['active', 'trialing', 'manual_beta'] // trial-allowlist: Stripe status value, not user copy.includes(entitlement.status);
-  const steps = [
+  if (entitlementLoading || clientsLoading || membersLoading || (canViewPackages && packagesLoading)) {
+    return (
+      <section className="premium-card space-y-3 p-5" data-testid="agency-setup-checklist" aria-busy="true">
+        <h2 className="text-lg font-black">Agency setup</h2>
+        <p className="text-sm text-muted-foreground">Checking what is done and what is next…</p>
+        <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full w-1/3 rounded-full bg-primary/60" /></div>
+      </section>
+    );
+  }
+
+  const paidActive = hasRow && ['active', 'trialing', 'manual_beta'].includes(entitlement.status); // trial-allowlist: Stripe status value, not user copy
+  const packageCount = canViewPackages ? (packages?.length ?? 0) : null;
+  const clientCount = clients?.length ?? 0;
+  const activeMembers = (members ?? []).filter((m) => m.status === 'active').length;
+
+  type Step = {
+    label: string;
+    detail: string;
+    done: boolean;
+    optional?: boolean;
+    action?: { label: string; tab: string };
+  };
+  const steps: Step[] = [
     {
-      label: 'Subscribe to an agency plan',
+      label: 'Agency plan is active',
       detail: paidActive
-        ? 'Plan is active. Agency operations are unlocked.'
-        : `Paid-only workspace. Starter is $${ASSISTANT_AGENCY_PLANS.agency_starter.monthlyPrice}/month. Operations stay locked until you subscribe.`,
+        ? entitlement.status === 'manual_beta'
+          ? 'Manual beta access is active. Agency operations are unlocked; no payment was taken for this access.'
+          : 'Plan is active. Agency operations are unlocked.'
+        : `Start with Agency Starter at $${ASSISTANT_AGENCY_PLANS.agency_starter.monthlyPrice}/month after a 7-day trial, or choose a plan in Setup & Billing.`,
       done: paidActive,
-      action: isOwner ? { label: 'See plans below', tab: 'overview' } : undefined,
+      action: isOwner ? { label: 'Open Setup & Billing', tab: 'overview' } : undefined,
     },
     {
       label: 'Create a service package',
-      detail: (packages?.length ?? 0) > 0
-        ? `${packages!.length} package${packages!.length === 1 ? '' : 's'} ready for drivers to pick.`
-        : 'Drivers pick a package when they request your help.',
-      done: (packages?.length ?? 0) > 0,
+      detail:
+        packageCount === null
+          ? 'You can manage packages, but package viewing is not in your granted permissions.'
+          : packageCount > 0
+            ? `${packageCount} package${packageCount === 1 ? '' : 's'} ready for drivers to pick.`
+            : 'Drivers pick a package when they request your help. Create your first one in Packages.',
+      done: (packageCount ?? 0) > 0,
       action: { label: 'Open Packages', tab: 'packages' },
     },
     {
       label: 'Share your request link',
-      detail: 'Send drivers your private request link or custom slug from the overview card below.',
-      done: paidActive && (packages?.length ?? 0) > 0,
+      detail:
+        paidActive && (packageCount ?? 0) > 0
+          ? 'Ready to share. Copy your private request link from Setup & Billing and send it to drivers.'
+          : 'Your private request link lives in Setup & Billing. Share it after your plan and first package are ready.',
+      // Sharing itself happens outside the platform, so never claim it is
+      // done. This step completes when the first client arrives.
+      done: clientCount > 0,
+      action: { label: 'Get request link', tab: 'overview' },
+    },
+    {
+      label: 'First driver approves access',
+      detail:
+        clientCount > 0
+          ? `${clientCount} active client${clientCount === 1 ? '' : 's'}. Open their records from Clients.`
+          : 'When a driver requests help, assign a member in Requests. The driver approves before anyone can act.',
+      done: clientCount > 0,
       action: { label: 'Open Requests', tab: 'requests' },
     },
     {
-      label: 'First driver approves delegation',
-      detail: (clients?.length ?? 0) > 0
-        ? `${clients!.length} active client${clients!.length === 1 ? '' : 's'}. Open their records from the Clients tab.`
-        : 'Assign a member to a client request, send the delegation request, and the driver approves it.',
-      done: (clients?.length ?? 0) > 0,
-      action: { label: 'Open Clients', tab: 'clients' },
-    },
-    {
-      label: 'Invite your team (optional)',
-      detail: (members ?? []).filter((m) => m.status === 'active').length > 1
-        ? 'Team members are active.'
-        : 'Solo is fine. Invite teammates when the client list grows.',
-      done: (members ?? []).filter((m) => m.status === 'active').length > 1,
+      label: 'Invite your team',
+      detail:
+        activeMembers > 1
+          ? 'Team members are active.'
+          : 'Optional. Solo is fine; invite teammates when the client list grows.',
+      done: activeMembers > 1,
+      optional: true,
       action: { label: 'Open Team', tab: 'team' },
     },
   ];
-  const doneCount = steps.filter((step) => step.done).length;
-  if (!entitlementLoading && doneCount >= 4) return null;
+  const required = steps.filter((step) => !step.optional);
+  const doneCount = required.filter((step) => step.done).length;
+  const nextStep = required.find((step) => !step.done);
+  if (!nextStep) return null;
+  const pct = Math.round((doneCount / required.length) * 100);
 
   return (
-    <Card data-testid="agency-setup-checklist">
-      <CardHeader>
-        <CardTitle className="text-base">Agency setup checklist ({doneCount} of {steps.length})</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {steps.map((step) => (
-          <div key={step.label} className="flex flex-wrap items-start justify-between gap-2 text-sm">
-            <div className="min-w-0">
-              <p className="font-medium">
-                <span aria-hidden>{step.done ? '\u2713 ' : '\u25cb '}</span>
-                {step.label}
-              </p>
-              <p className="text-xs text-muted-foreground">{step.detail}</p>
-            </div>
-            {!step.done && step.action && visibleTabs.has(step.action.tab) && (
-              <Button size="sm" variant="outline" className="min-h-11" onClick={() => onOpenTab(step.action!.tab)}>
-                {step.action.label}
-              </Button>
-            )}
-            {!step.done && step.action && !visibleTabs.has(step.action.tab) && (
-              <span className="text-xs text-muted-foreground">Not in your granted permissions</span>
-            )}
-          </div>
-        ))}
-        {!isOwner && (
-          <p className="text-xs text-muted-foreground">
-            Billing is owner-managed. If a step is locked by plan limits, ask your agency owner to upgrade.
+    <section className="premium-card space-y-4 p-5" data-testid="agency-setup-checklist" aria-label="Agency setup checklist">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wide text-primary">{agencyName}</p>
+          <h2 className="text-xl font-black">Finish setting up your agency</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {doneCount} of {required.length} required steps done. Your next step is highlighted.
+            Every button opens the right section below and scrolls you to it.
           </p>
-        )}
-      </CardContent>
-    </Card>
+        </div>
+        <Badge variant="outline" className="min-h-8 px-3 text-sm">{pct}% ready</Badge>
+      </div>
+      <div
+        className="h-2.5 overflow-hidden rounded-full bg-muted"
+        role="progressbar"
+        aria-valuenow={pct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={`Agency setup ${pct}% complete`}
+      >
+        <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+      </div>
+      <ol className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {steps.map((step, index) => {
+          const isNext = step === nextStep;
+          return (
+            <li
+              key={step.label}
+              className={`flex h-full flex-col gap-2 rounded-xl border p-4 ${
+                isNext
+                  ? 'border-primary/70 bg-primary/10 shadow-[0_0_0_1px_hsl(var(--primary)/0.35)]'
+                  : 'border-border/70 bg-background/40'
+              }`}
+            >
+              <div className="flex items-start gap-2">
+                {step.done ? (
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" aria-hidden />
+                ) : (
+                  <Circle className={`mt-0.5 h-5 w-5 shrink-0 ${isNext ? 'text-primary' : 'text-muted-foreground'}`} aria-hidden />
+                )}
+                <div className="min-w-0">
+                  <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                    {step.optional ? 'Optional' : `Step ${index + 1}`}{isNext ? ' · Next step' : step.done ? ' · Done' : ''}
+                  </p>
+                  <h3 className="text-base font-black leading-snug">{step.label}</h3>
+                </div>
+              </div>
+              <p className="flex-1 text-sm leading-relaxed text-muted-foreground">{step.detail}</p>
+              {!step.done && step.action && visibleTabs.has(step.action.tab) && (
+                <Button
+                  className="min-h-11 w-full"
+                  variant={isNext ? 'default' : 'outline'}
+                  onClick={() => onOpenTab(step.action!.tab)}
+                >
+                  {step.action.label}
+                </Button>
+              )}
+              {!step.done && step.action && !visibleTabs.has(step.action.tab) && (
+                <p className="rounded-lg border border-border/70 px-3 py-2 text-sm text-muted-foreground">
+                  Not in your granted permissions. Ask the agency owner to grant it.
+                </p>
+              )}
+              {!step.done && !step.action && (
+                <p className="rounded-lg border border-border/70 px-3 py-2 text-sm text-muted-foreground">
+                  Billing is managed by the agency owner.
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      {!isOwner && (
+        <p className="text-sm text-muted-foreground">
+          Billing and plan limits are owner-managed. If a step is locked, ask your agency owner.
+        </p>
+      )}
+      {canManagePackages && !canViewPackages && (
+        <p className="text-sm text-muted-foreground">
+          You can create packages in Packages even though viewing existing packages is not granted.
+        </p>
+      )}
+    </section>
   );
 }
 

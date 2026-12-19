@@ -63,7 +63,7 @@ export function AgencyClientSwitcher({ agencyId }: { agencyId: string }) {
   }
   if (mine.length === 0) {
     return (
-      <p className="text-xs text-muted-foreground" data-testid="agency-client-switcher-empty">
+      <p className="text-sm leading-relaxed text-muted-foreground" data-testid="agency-client-switcher-empty">
         No clients assigned to you yet. When a driver approves a delegation for you, you can
         switch into their records from here.
       </p>
