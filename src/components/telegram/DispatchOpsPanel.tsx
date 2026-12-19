@@ -326,11 +326,13 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
       </div>
       <div className="space-y-2"><Label className="dispatch-label" htmlFor="ops-ratecon-file">Rate confirmation file</Label>
         <Input id="ops-ratecon-file" className="dispatch-field" type="file" accept="image/*,.pdf,.txt"
-          onChange={e => { if (scanning) { cancelScan(); setScanning(false); setBusy(false); }
+          onChange={e => { if (scanning) { cancelScan(); setScanning(false); setBusy(false);
+              setFeedback('Scan cancelled because the file changed. Nothing was extracted, saved, or attached.'); }
             setRateconFile(e.target.files?.[0] ?? null); setReview(null); }} /></div>
       <div className="space-y-2"><Label className="dispatch-label" htmlFor="ops-ratecon-text">Or paste rate confirmation text</Label>
         <textarea id="ops-ratecon-text" className="dispatch-field min-h-24 w-full rounded-md border px-3 py-2"
-          value={rateconText} onChange={e => { if (scanning) { cancelScan(); setScanning(false); setBusy(false); }
+          value={rateconText} onChange={e => { if (scanning) { cancelScan(); setScanning(false); setBusy(false);
+              setFeedback('Scan cancelled because the text changed. Nothing was extracted, saved, or attached.'); }
             setRateconText(e.target.value); setReview(null); }} /></div>
       <Button variant="outline" className="dispatch-secondary w-full min-h-11" disabled={busy} onClick={() => void extractRatecon()}>
         {scanning ? 'Reading image on this device…' : 'Extract fields for review'}</Button>

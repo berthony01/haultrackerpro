@@ -3,7 +3,7 @@
 // the synthetic rate-con / job / receipt PNGs in the goal screenshots folder
 // (confidence 94-95; blank image returned empty text at confidence 0).
 // No save, publish, outreach, payment, or paid AI in this suite.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { parseLoadText } from '@/lib/parseLoadText';
@@ -220,11 +220,34 @@ describe('every OCR surface uses the shared cancellable helper', () => {
     expect(read('src/lib/docs/docsArticles.ts')).toContain('image is never uploaded for scanning');
     expect(read('src/lib/docs/docsArticles.ts')).toContain('no third-party AI');
     expect(read('src/pages/HowToUseHaulTrackerPro.tsx')).toContain('never uploads it');
-    // No surface copy may call scanning an upload.
-    expect(read('src/lib/featureList.ts')).not.toContain('Upload a screenshot');
-    expect(read('src/pages/Pricing.tsx')).not.toContain('upload a rate con');
-    expect(read('src/components/ScanLoadModal.tsx')).not.toContain('Upload a screenshot');
     expect(read('src/lib/featureList.ts')).toContain('never uploaded');
+  });
+
+  it('no src copy calls scanning an upload (whole-src guard)', () => {
+    // Re-audit defect: residual upload-scan copy hid in LoadForm upgrade
+    // modal, Settings pro-feature list, and Receipt modal while the old
+    // guard only checked three files. Walk all of src (tests and generated
+    // Supabase types excluded) for affirmative upload-scan wording.
+    // Legitimate uploads (POD, contract PDF, confirmed ratecon attach to
+    // private storage) and negations (never/not uploaded) must not match.
+    const banned = [
+      /\bupload(?:s|ed|ing)?\s+(?:a\s+|an\s+|your\s+|the\s+)?(?:screenshot|rate\s*con|receipt|photo|image)s?\b/i,
+      /\buploaded\s+(?:rate\s*confirmations?|receipts?|screenshots?)\b/i,
+    ];
+    const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true })
+      .flatMap(e => e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`]);
+    const files = walk('src').filter(f => /\.(ts|tsx)$/.test(f)
+      && !f.startsWith('src/test/') && !f.startsWith('src/integrations/'));
+    expect(files.length).toBeGreaterThan(100);
+    for (const f of files) {
+      const body = read(f);
+      for (const re of banned) expect(body, `${f} matches ${re}`).not.toMatch(re);
+    }
+    // The three residual surfaces now say scan/choose on-device.
+    expect(read('src/components/LoadForm.tsx')).toContain('Scan a screenshot of your rate con on your device (never uploaded)');
+    expect(read('src/components/SettingsView.tsx')).toContain('Scan rate con screenshots on your device (never uploaded)');
+    expect(read('src/components/ReceiptScanModal.tsx')).toContain('Choose a photo of your receipt');
+    expect(read('src/components/ReceiptScanModal.tsx')).toContain('Choose Receipt Image');
   });
 
   it('every surface guards stale scan settlement after cancel/restart', () => {
@@ -391,5 +414,39 @@ describe('audit defects: DispatchOpsPanel cancel + unsupported file (rendered)',
     expect(await screen.findByLabelText('Rate confirmation extract review')).toBeTruthy();
     expect((screen.getByLabelText('Or paste rate confirmation text') as HTMLTextAreaElement).value)
       .toContain('TEST-OCR-1001');
+  });
+
+  it('changing the file mid-scan cancels and replaces stale reading feedback', async () => {
+    workerState.recognize.mockReturnValue(new Promise(() => undefined));
+    await renderOps();
+    fireEvent.change(screen.getByLabelText('Rate confirmation file'), { target: { files: [img()] } });
+    fireEvent.click(screen.getByRole('button', { name: 'Extract fields for review' }));
+    expect(await screen.findByText(/Reading the image on this device/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Rate confirmation file'), { target: { files: [img('other.png')] } });
+    expect(await screen.findByText(/Scan cancelled because the file changed\. Nothing was extracted, saved, or attached\./)).toBeTruthy();
+    expect(screen.queryByText(/Reading the image on this device/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Cancel scan' })).toBeNull();
+    expect(screen.queryByLabelText('Rate confirmation extract review')).toBeNull();
+    expect(workerState.terminate).toHaveBeenCalled();
+    expect((screen.getByRole('button', { name: 'Extract fields for review' }) as HTMLButtonElement).disabled).toBe(false);
+    // Late settlement of the cancelled scan must not overwrite the feedback.
+    await act(async () => undefined);
+    expect(screen.getByText(/Scan cancelled because the file changed/)).toBeTruthy();
+  });
+
+  it('editing the text mid-scan cancels and replaces stale reading feedback', async () => {
+    workerState.recognize.mockReturnValue(new Promise(() => undefined));
+    await renderOps();
+    fireEvent.change(screen.getByLabelText('Rate confirmation file'), { target: { files: [img()] } });
+    fireEvent.click(screen.getByRole('button', { name: 'Extract fields for review' }));
+    expect(await screen.findByText(/Reading the image on this device/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Or paste rate confirmation text'), { target: { value: 'typed instead' } });
+    expect(await screen.findByText(/Scan cancelled because the text changed\. Nothing was extracted, saved, or attached\./)).toBeTruthy();
+    expect(screen.queryByText(/Reading the image on this device/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Cancel scan' })).toBeNull();
+    expect(screen.queryByLabelText('Rate confirmation extract review')).toBeNull();
+    expect(workerState.terminate).toHaveBeenCalled();
+    await act(async () => undefined);
+    expect(screen.getByText(/Scan cancelled because the text changed/)).toBeTruthy();
   });
 });

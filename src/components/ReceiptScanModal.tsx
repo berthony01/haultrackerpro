@@ -121,7 +121,7 @@ export function ReceiptScanModal({ open, onOpenChange, onAutofill }: ReceiptScan
             Scan Receipt
           </DialogTitle>
           <DialogDescription className="text-xs">
-            Upload a photo of your receipt to auto-fill the expense form. The image is read on your device and is never uploaded; the first scan downloads the scanner files.
+            Choose a photo of your receipt to auto-fill the expense form. The image is read on your device and is never uploaded; the first scan downloads the scanner files.
           </DialogDescription>
         </DialogHeader>
 
@@ -146,7 +146,7 @@ export function ReceiptScanModal({ open, onOpenChange, onAutofill }: ReceiptScan
               onClick={() => fileRef.current?.click()}
             >
               <Upload className="h-8 w-8 text-primary" />
-              <span className="text-sm font-bold">Upload Receipt Image</span>
+              <span className="text-sm font-bold">Choose Receipt Image</span>
               <span className="text-[11px] text-muted-foreground">JPG, PNG, or take a photo</span>
             </Button>
           )}
