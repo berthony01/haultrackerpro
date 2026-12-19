@@ -10,7 +10,7 @@ describe("mobile audit fix Dec 18", () => {
     const body = prerenderBodyFor(findSeoRoute("/")!);
     expect(body).toContain("background:#070B14");
     expect(body).toContain("color:#E5E7EB");
-    expect(redirectsFileFor()).toContain("/dashboard /app.html 200");
+    expect(redirectsFileFor()).not.toContain("/app.html");
     expect(read("index.html")).toContain("viewport-fit=cover");
     expect(read("index.html")).toContain("htp-app-route");
     expect(read("public/manifest.webmanifest")).toContain('"background_color": "#070B14"');
