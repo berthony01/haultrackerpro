@@ -45,13 +45,13 @@ export interface DocsArticle {
   readonly category: DocsCategory;
   readonly audiences: readonly DocsAudience[];
   /** Fixed literal string date. Never runtime-generated. */
-  readonly reviewedForProductAccuracy: '2026-08-10';
+  readonly reviewedForProductAccuracy: '2026-12-19';
   readonly sections: readonly DocsArticleSection[];
   readonly callouts?: readonly DocsArticleCallout[];
   readonly relatedRoutes?: readonly DocsArticleRelatedRoute[];
 }
 
-const REVIEWED = '2026-08-10' as const;
+const REVIEWED = '2026-12-19' as const;
 
 // ---------------------------------------------------------------------------
 // Article 1 — Billing, renewals, cancellation, and permanent deletion
@@ -73,14 +73,30 @@ const ARTICLE_BILLING: DocsArticle = {
       ],
     },
     {
+      heading: 'Plans and limits covered here',
+      bullets: [
+        'Driver Free is free. Driver Pro is $19.99/month or $179.88/year.',
+        'Recruiter Standard is free with 1 active opportunity. Starter is $19/month with 5 active, Growth is $49/month with 15 active, and Fleet is $149/month with 25 active for existing or included Fleet access; new standalone Fleet checkout is preview-only. Team seats including the owner are Standard 1, Starter 2, Growth 5, and Fleet 15.',
+        'Agency Starter is $29/month for 2 members, 10 active driver clients, and 3 active packages. Team is $79/month for 5/25/25, Growth is $149/month for 15/100/100, and Scale is $249/month for 25/250/250; more than 250 active clients needs a custom plan.',
+        'Agency Starter includes Recruiter Starter recruiting access (5 active), Agency Team includes Recruiter Growth (15 active), and Agency Growth and Scale include Recruiter Fleet recruiting access (25 active). Agency-included recruiting does not grant carrier settlement authority or recruiter team seats.',
+        'A workspace uses one paid business plan path at a time: paid Recruiter or paid Agency, not both as separate paid business subscriptions for the same business workspace.',
+      ],
+    },
+    {
       heading: 'Previews and 7-day trials',
       paragraphs: [
-        'Driver Pro, Recruiter Starter, and Agency Starter each offer a preview so you can look before you commit, plus a 7-day trial with no card required. There is one trial per plan family, business trials cannot run at the same time, and the 7 days start when you activate the trial, not when you first open the preview.',
-        'A direct Driver Assistant pays no HaulTrackerPro fee and can help up to 3 Pro or trial drivers free. A 4th driver client needs a paid Agency Workspace: Starter ($29/month) up to 10 clients, Team ($79/month) up to 25, Growth ($149/month) up to 100, and Scale ($249/month) up to 250; more than 250 needs a custom plan.',
+        'Driver Pro, Recruiter Starter, and Agency Starter each offer a preview plus one 7-day trial with no card required. Prerequisites come first: turn on Driver tools, finish the recruiter profile, or create the agency. Recruiter and Agency business trials cannot run at the same time, and the 7 days start when you activate the trial, not when you first open the preview. No Growth, Fleet, Team, or Scale trial is offered.',
+        'A direct Driver Assistant pays no HaulTrackerPro fee and can help up to 3 Pro or trial drivers free. A 4th driver client needs a paid Agency Workspace. Drivers managed by a paid agency can stay on Driver Free.',
+        'A no-card trial may have no Stripe billing account yet. If no Manage Billing or Manage Subscription portal opens during a no-card trial, there may be nothing to cancel in Stripe; let the trial end or contact support if the status is unclear.',
       ],
     },
     {
       heading: 'Managing a subscription in the Stripe portal',
+      bullets: [
+        'Driver: Settings, Plan & billing, Manage Subscription.',
+        'Recruiter: Recruiter Settings, Manage billing.',
+        'Agency owner: Agency, Overview, Manage Billing. Agency members and admins cannot change agency billing.',
+      ],
       paragraphs: [
         'Billing management opens the Stripe-hosted customer portal. The portal is the source of truth for payment method, invoices, current status, and the effective / paid-through date of any change you make there.',
         'When you cancel a subscription in the portal, the portal displays whether cancellation is immediate or scheduled at period end, and shows the effective date. Read that status carefully before closing the tab.',
@@ -113,7 +129,7 @@ const ARTICLE_BILLING: DocsArticle = {
       heading: 'Refunds and proration',
       paragraphs: [
         'Refund and proration treatment depends on the applicable checkout terms, your payment status, and any published refund policy in effect for your plan or promotion.',
-        'HaulTrackerPro does not promise refunds or prorated refunds for every cancellation. If a charge looks incorrect, contact HaulTrackerPro through Settings → Send Feedback with your Stripe confirmation or receipt and we will review it.',
+        'HaulTrackerPro does not promise refunds or prorated refunds for every cancellation. If a charge looks incorrect, contact HaulTrackerPro with your Stripe confirmation or receipt and we will review it. Driver Settings and Recruiter Settings include Send Feedback; assistant, agency, dispatcher, and safety-only users should use /contact or support@haultrackerpro.com.',
       ],
     },
     {
@@ -126,16 +142,16 @@ const ARTICLE_BILLING: DocsArticle = {
     {
       heading: 'Agency billing has its own rules',
       paragraphs: [
-        'A direct Driver Assistant pays no HaulTrackerPro fee and can help up to 3 drivers free, as long as each inviting driver has Driver Pro or an active Pro trial. A 4th driver client needs a paid Agency Workspace: Starter ($29/month) covers up to 10 driver clients, Team ($79/month) up to 25, Growth ($149/month) up to 100, and Scale ($249/month) up to 250; more than 250 needs a custom plan. Drivers managed by a paid agency can stay on Driver Free.',
+        'Agency limits are members / active driver clients / active packages: Starter 2/10/3, Team 5/25/25, Growth 15/100/100, and Scale 25/250/250. Agency-included recruiting access follows the tier above and does not add recruiter team seats or carrier settlement authority.',
         'Agency billing is controlled by the active agency owner. An agency member or admin who leaves the workspace, or who deletes their personal HaulTrackerPro login, must not cancel the agency workspace subscription.',
-        'An agency owner cannot permanently delete their personal account until ownership is transferred to another user or the agency is closed through an approved support process.',
+        'A non-owner member can leave an agency. The owner can transfer ownership to an active member or archive the agency from Agency. Archiving only sets the agency lifecycle to archived; it does not cancel billing, change the owner, or unblock personal deletion. An agency owner cannot permanently delete their personal account until ownership is transferred.',
       ],
       callouts: [
         {
           tone: 'important',
           title: 'Agency owners are blocked from personal deletion',
           body:
-            'Attempting to delete the personal account while still owning an agency will be refused. Contact support to transfer ownership or close the agency first.',
+            'Attempting to delete the personal account while still owning an agency will be refused. Transfer ownership to an active member first; archiving alone is not enough.',
         },
       ],
     },
@@ -143,7 +159,7 @@ const ARTICLE_BILLING: DocsArticle = {
       heading: 'If a payment fails or status is unclear',
       paragraphs: [
         'A failed payment may restrict access. The portal / payment provider status controls, not the in-app messaging.',
-        'Save your Stripe confirmation or receipt and contact HaulTrackerPro through Settings → Send Feedback if the status shown is unclear or does not match what you expect.',
+        'Save your Stripe confirmation or receipt and contact HaulTrackerPro if the status shown is unclear or does not match what you expect. Driver Settings and Recruiter Settings include Send Feedback; assistant, agency, dispatcher, and safety-only users should use /contact or support@haultrackerpro.com.',
       ],
     },
   ],
@@ -181,7 +197,7 @@ const ARTICLE_DELETION: DocsArticle = {
     {
       heading: 'Before you request permanent deletion',
       paragraphs: [
-        'Export any driver records, load history, expense records, fuel logs, and reports you still need. After successful deletion these are intended to be irrecoverable.',
+        'Driver export: Settings, Data, Export All My Data. Save rate confirmations, contracts, and other original files separately; document records in an export may be metadata, not the actual files. After successful deletion, exported records you did not save are intended to be irrecoverable.',
       ],
       callouts: [
         {
@@ -199,8 +215,11 @@ const ARTICLE_DELETION: DocsArticle = {
         'The current, controlled order of operations is:',
       ],
       bullets: [
-        'Agency-owner block — if any agency profile/workspace still records you as its owner, the request is refused. The backend does not inspect an active/inactive qualifier; ownership alone triggers the block.',
-        'Stripe cancellation of every owned driver and recruiter subscription is attempted first.',
+        'Driver: Settings, Delete Account. Recruiter: Recruiter Settings, Delete account. Type DELETE to confirm.',
+        'Assistant, agency, dispatcher, and safety-only users do not have a delete button in those workspaces; use /contact or support@haultrackerpro.com.',
+        'Deletion removes the whole personal login, not one role.',
+        'Agency-owner block — if any agency still records you as owner, the request is refused until ownership is transferred. Archiving does not unblock deletion.',
+        'Stripe cancellation of driver and recruiter subscriptions owned by the login happens immediately before cleanup, not at period end.',
         'Then a single transactional database cleanup runs.',
         'Finally, the authentication user record is deleted last.',
       ],
@@ -218,7 +237,7 @@ const ARTICLE_DELETION: DocsArticle = {
       paragraphs: [
         'Assistant relationships tied to the departing user are removed. Driver-owned assistant relationships owned by the departing driver are also removed.',
         'Shared agency assignments may be cleared, while shared work items, requests, or historical records that belong to the agency workspace may remain with the workspace.',
-        'A departing non-owner agency membership is detached or revoked, without cancelling or deleting the agency workspace itself. Agency owners must transfer or close the workspace through support before personal deletion.',
+        'A departing non-owner agency membership is detached or revoked, without cancelling or deleting the agency workspace itself. Agency owners must transfer ownership before personal deletion; archiving is not enough.',
       ],
     },
     {
@@ -239,8 +258,8 @@ const ARTICLE_DELETION: DocsArticle = {
     {
       heading: 'If the deletion flow fails',
       paragraphs: [
-        'If the deletion flow reports an error — for example due to an owner block, a Stripe issue, or a transient network failure — contact HaulTrackerPro through Settings → Send Feedback and include the exact error message shown.',
-        'Do not repeatedly retry a destructive request while billing status is uncertain. Repeated submissions can complicate reconciliation.',
+        'If the deletion flow reports an error, save the exact error message. Driver Settings and Recruiter Settings include Send Feedback; assistant, agency, dispatcher, and safety-only users should use /contact or support@haultrackerpro.com.',
+        'If the response is lost after you submitted deletion, retrying the same deletion request is idempotent. If billing status is still uncertain after that, stop and contact support with the error and time.',
       ],
     },
   ],
@@ -272,13 +291,13 @@ const ARTICLE_ROLES: DocsArticle = {
         'Agency admin / member — acts only within the workspace permissions granted by the owner. Does not own agency billing.',
         'Recruiter — controls their recruiter profile and listings, and is responsible for authority to post and for truthful opportunity information.',
         'Dispatcher — invite-only company role. Dispatches loads to connected drivers, including through a bound Telegram group. A dispatcher needs a HaulTrackerPro account and the dispatcher role before group loads will work.',
-        'Safety — invite-only company role. Sees load status and alerts, but not driver pay; cannot dispatch or edit settlements. Private driver money never posts to a Telegram group.',
+        'Safety — invite-only company role. Can view loads, update load status, confirm delivery, cancel a load, get alerts, and write fleet records. Safety never dispatches loads and does not see or edit pay, settlements, reports, or team permissions. Private driver money never posts to a Telegram group.',
         'View-only staff — invite-only company role. Can view loads and status, but cannot create, assign, cancel, or change loads, pay, settlements, connections, or permissions.',
         'Creator — shares bonus-enabled jobs with a tracked link or QR, required disclosure, and no promise of income, hire, or bonus. Credit requires application through the link plus driver consent.',
         'Admin — platform moderation and dispute review. Admin access is not a customer plan and does not grant company Dispatch access.',
       ],
       paragraphs: [
-        'People only see the doors granted to their role. Inside the Telegram Mini App, a new person can create an account, sign in to an existing one, or accept an invite. Dispatcher and safety access comes from a company invite, not from joining a Telegram group.',
+        'Roles are granted, never self-picked. The six granted doors are Driver, Recruiter, Dispatch staff, Assistant, Agency, and Creator, with Admin as platform-only oversight. In the Telegram Mini App, self-signup is driver or recruiter only; confirm email, return, and sign in with email and password. Google sign-in is not available in the Mini App. Dispatcher, safety, assistant, and agency access is invite-only: paste the full invite link or sign in with the exact invited email. Joining a Telegram group grants nothing, and some recruiter surfaces open the website.',
       ],
       callouts: [
         {
@@ -290,10 +309,21 @@ const ARTICLE_ROLES: DocsArticle = {
       ],
     },
     {
+      heading: 'Assistant control, step by step',
+      paragraphs: [
+        'Open Driver workspace → Assistant control. The top verdict tells you who has access or what is waiting. Active assistants, pending invites, agency approvals, direct assistant activity, and agency activity are separate so a waiting invite is never confused with live access.',
+        'To invite your own assistant, you need Driver Pro or an active Pro trial. Enter the exact email for the assistant, start with Paperwork, Bookkeeper, or Full Office, fine-tune the individual permissions, choose 30, 90, or 180 days or access until you revoke it, then create the invitation. The assistant has no access until they sign in with that exact email and accept. Billing, plan, and account settings stay private, and pay edits still wait for driver approval.',
+        'A direct assistant pays no HaulTrackerPro fee and can help up to 3 Pro or trial drivers free. Helping a 4th driver needs an Agency Workspace: Agency Starter is $29/month after a 7-day trial and covers up to 10 driver clients. A driver managed by a paid agency can stay on Driver Free.',
+        'Cancel a pending invite before acceptance, or revoke active direct or agency access at any time from the person card. Access ends immediately after a confirmed revoke. Review direct and agency activity on the same page before deciding whether access should continue.',
+      ],
+    },
+    {
       heading: 'Ending a relationship — what works today',
       bullets: [
-        'Drivers can revoke assistant relationships they have granted, from the driver-side controls.',
+        'Drivers can revoke assistant relationships they have granted, from the driver-side controls. Assistant permission scopes are separate; revoking removes that assistant access, and Driver Control Center shows who can help.',
         'Drivers can accept or decline Company Connection requests and disconnect a connected company; disconnecting stops new access and keeps existing records.',
+        'Agency: a non-owner member can leave. The owner can transfer ownership to an active member. The owner can archive the agency; archive only changes lifecycle status and does not cancel billing, change owner, or unblock personal deletion.',
+        'Agency work tools include service packages, a private request link, a work queue, and an audit log, within member, active-client, and package limits.',
       ],
     },
     {
@@ -302,9 +332,7 @@ const ARTICLE_ROLES: DocsArticle = {
         'The following self-service controls are being designed but are not exposed in the current product. Do not assume they exist; use the listed workaround instead.',
       ],
       bullets: [
-        'A self-service assistant "leave driver" control is not yet available. The assistant should ask the driver or agency owner to revoke access, or contact HaulTrackerPro through Settings → Send Feedback.',
-        'A self-service agency-member "leave agency" control is not yet available. Contact the agency owner or admin, or contact support.',
-        'Self-service agency ownership transfer and self-service agency closure are not yet available. The owner must contact support, and cannot permanently delete the personal account first.',
+        'A self-service assistant "leave driver" control is not yet available. Ask the driver or agency owner to revoke access, or use /contact or support@haultrackerpro.com.',
         'A self-service recruiter-profile-only closure is not yet available. A recruiter may manage billing and listings; permanent personal deletion affects the login and every other context it owns.',
       ],
       callouts: [
@@ -312,7 +340,7 @@ const ARTICLE_ROLES: DocsArticle = {
           tone: 'important',
           title: 'Missing controls stay missing until announced',
           body:
-            'This article intentionally does not imply that the four self-service exit controls above exist yet. Follow the workaround listed for each.',
+            'Agency leave, ownership transfer, and archive are live in Agency. The missing controls above stay missing until announced; follow the workaround listed for each.',
         },
       ],
     },
@@ -366,7 +394,7 @@ const ARTICLE_AI: DocsArticle = {
     {
       heading: 'Guided Help uses built-in rules, not AI',
       paragraphs: [
-        'Guided Help is free and deterministic: it searches built-in help topics using fixed rules, with no model calls, and its question box does not read your account numbers. Optional AI is a capped paid extra for eligible Driver Pro, paid Recruiter, and paid Agency workspaces, off by default, and only runs when your plan and the server allow it. Money Health is also plain math on your own records: no rank, tiers, medals, or points.',
+        'Guided Help is free and deterministic: it searches built-in help topics using fixed rules, with no model calls, and its question box does not read your account numbers. Optional AI is off and not available yet, even on paid plans. Money Health, receipt scanning, and rate-con scanning are Driver Pro or active Pro trial tools. Money Health is plain math on your own records: no rank, tiers, medals, or points.',
       ],
     },
     {
@@ -376,9 +404,9 @@ const ARTICLE_AI: DocsArticle = {
       ],
     },
     {
-      heading: 'Contract analysis is not legal advice',
+      heading: 'Contract Protection is not legal advice',
       paragraphs: [
-        'The Contract Analyzer is informational assistance only. It is not legal advice, not attorney review, and not a guarantee that a clause is valid, enforceable, safe, or complete.',
+        'Contract Protection and contract checks are informational assistance only. Recruiter contract upload and management require Growth or Fleet; a driver cannot be marked hired until the offer is accepted and the current contract is approved, and signature is optional. It is not legal advice, not attorney review, and not a guarantee that a clause is valid, enforceable, safe, or complete.',
       ],
       callouts: [
         {
@@ -472,7 +500,7 @@ const ARTICLE_OPPORTUNITY: DocsArticle = {
     {
       heading: 'For drivers — how to report a concern',
       paragraphs: [
-        'Report misleading, discriminatory, fraudulent, abusive, expired, or unauthorized listings to HaulTrackerPro through Settings → Send Feedback with the opportunity link and a short description.',
+        'Report misleading, discriminatory, fraudulent, abusive, expired, or unauthorized listings with the opportunity link and a short description. Driver Settings and Recruiter Settings include Send Feedback; other roles should use /contact or support@haultrackerpro.com.',
       ],
     },
     {
@@ -488,7 +516,7 @@ const ARTICLE_OPPORTUNITY: DocsArticle = {
     {
       heading: 'For recruiters — complete posts only (Quick Post)',
       paragraphs: [
-        'Quick Post lets a recruiter paste or forward an existing post from the Post Opportunity button. Missing essentials (pay, home time, equipment, hiring area, route, title) are named, post strength shows readiness, and publishing stays blocked until the essentials are complete. A screenshot with job text in its caption works in the bot; a bare screenshot starts a draft and points you to Scan screenshot in the Mini App, where scanning runs on your device for your review. Missing essentials are asked one at a time in the bot; Skip advances to the next essential and cancel stops the draft with nothing created or published. One published post appears in Find Work, in the Jobs Mini App, and on its public page. Completeness checks do not verify that the terms are true; the recruiter remains responsible for accuracy.',
+        'Web or Mini App Quick Post: tap Post Opportunity, paste text or tap Scan screenshot, review the scanned text, tap Extract Fields, fix missing essentials, review the form, then Submit. Nothing saves or publishes before Submit. Bot Quick Post: paste or forward in a private chat; a screenshot needs job text in its caption, while a bare screenshot starts a draft and points you to Mini App scanning. Bot Quick Post needs exactly one eligible recruiter workspace and a complete active profile. Missing essentials are asked one at a time. Pay must be exact, not a range. Skip moves to the next question but does not waive an essential. Confirm before publish; cancel before publish stops the draft, and pause after publish hides the live post. Screenshot scanning needs readable text and you must review extracted text. Extraction can fall back or hit caps, so check every field. Completeness does not verify truth; the recruiter remains responsible for accuracy. One published post appears on the dashboard, Find Work, Jobs Mini App, public page, and optional channel.',
       ],
     },
     {
@@ -529,7 +557,7 @@ const ARTICLE_SETTLEMENTS: DocsArticle = {
       bullets: [
         'A carrier or recruiter issuing settlements needs an active standalone paid recruiter/carrier entitlement plus an active carrier↔driver relationship. An agency-included recruiter entitlement is a recruiting entitlement only and does not grant carrier-issued settlement authority.',
         'An agency preparing settlements for an approved driver client needs an active paid agency plan plus delegated settlement-management permission; finalizing additionally requires settlement-finalize permission. The recipient driver being Free or Pro does not gate paid agency preparation.',
-        'An assistant or agency member can only act on a driver-approved delegation: settlement view permission to view, settlement-management permission to prepare or modify, and settlement-finalize permission to finalize. Advanced reconciliation and imported statements follow the recipient driver\'s Pro entitlement, never the assistant\'s own plan.',
+        'Assistant settlement view permission only allows looking. Confirming or clearing a load match requires settlement-management permission. Direct assistant finalize requires settlement-finalize permission plus the recipient driver on Driver Pro or an active Pro trial. Paid agency prepare and finalize are not gated by recipient Free or Pro. Advanced reconciliation and imported statements follow the recipient driver\'s Pro entitlement, never the assistant\'s own plan.',
 
         'Drafts can be edited, finalized, voided, or superseded by a correction; the driver sees finalized statements.',
       ],
@@ -549,7 +577,7 @@ const ARTICLE_SETTLEMENTS: DocsArticle = {
       bullets: [
         'A finalized statement is not edited in place. The issuer voids it, or creates a correction draft that supersedes the earlier version, so the version history of a settlement stays visible.',
         'Finalize, void, correction and supersede events are recorded, so you can follow which version is current and what replaced what.',
-        'You can export settlement data to CSV, and you can produce a paper or PDF copy using your browser print function.',
+        'Open one statement to export or print it with Download CSV or Print. There is no bulk settlement export, and printing is per opened statement, not browser print from the list page.',
         'Always verify a statement independently against the original source statement you received from the company. HaulTrackerPro records what was entered or imported; it does not confirm it.',
       ],
     },

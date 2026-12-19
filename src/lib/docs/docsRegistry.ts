@@ -182,14 +182,14 @@ const DOCS_ENTRIES: readonly DocsEntry[] = Object.freeze(
       // Agencies
       {
         id: 'agency-transfer-closure',
-        title: 'Transferring or closing an agency',
+        title: 'Leave, transfer, or archive an agency',
         description:
-          'Guide to transferring agency ownership or closing an agency account. In preparation — the current product does not yet offer self-service agency transfer or closure.',
+          'Non-owner members can leave, the owner can transfer ownership to an active member, and the owner can archive. Archive does not cancel billing, change owner, or unblock personal deletion.',
         category: 'agencies',
         audiences: ['agency'],
-        route: null,
-        status: 'planned',
-        keywords: ['agency', 'transfer', 'ownership', 'close', 'exit'],
+        route: '/agency',
+        status: 'live',
+        keywords: ['agency', 'leave', 'transfer', 'ownership', 'archive', 'billing', 'deletion'],
       },
 
       {
@@ -218,12 +218,68 @@ const DOCS_ENTRIES: readonly DocsEntry[] = Object.freeze(
         id: 'quick-post-screenshot-status',
         title: 'Quick Post, screenshots & Telegram /status',
         description:
-          'Paste, forward, caption screenshot, or bare screenshot intake; missing essentials one at a time with Skip and cancel; and the visible pinned-card Checked-time behavior of /status versus arrived status transitions.',
+          'Paste, forward, caption screenshot, or bare screenshot intake; missing essentials one at a time with Skip and cancel; and the visible /status reply and pinned-card Checked-time behavior versus arrived status transitions.',
         category: 'recruiters',
         audiences: ['recruiter', 'driver', 'agency'],
         route: '/recruiter/guide#quick-post',
         status: 'live',
         keywords: ['quick post', 'skip cancel draft', 'screenshot ocr caption bare screenshot', 'telegram status checked time pinned card', 'arrived pickup arrived delivery', 'ask bot message call'],
+      },
+
+      {
+        id: 'telegram-lifecycle-facility-memory',
+        title: 'Telegram lifecycle & Facility Memory',
+        description:
+          'Bound group load lifecycle, pinned Active Load card, reminders, visible /status reply and Checked time, privacy-mode caveat, and company-private Facility Memory warnings.',
+        category: 'recruiters',
+        audiences: ['driver', 'recruiter', 'agency'],
+        route: '/recruiter/guide#dispatch',
+        status: 'live',
+        keywords: ['telegram lifecycle', 'pinned active load', 'status checked', 'reminders accept pickup overdue pod', 'privacy mode', 'facility memory do not send again warning'],
+      },
+      {
+        id: 'find-work-applications',
+        title: 'Find Work & applications',
+        description:
+          'How drivers find opportunities, apply, consent to referral credit, and control separate phone and email contact release.',
+        category: 'drivers',
+        audiences: ['driver', 'recruiter'],
+        route: '/find-work',
+        status: 'live',
+        keywords: ['find work', 'applications', 'apply', 'contact release phone email', 'referral consent'],
+      },
+      {
+        id: 'assistant-agency-permissions',
+        title: 'Assistant & agency permission setup',
+        description:
+          'Granted permission scopes, Driver Control Center, revoke, service packages, private request link, work queue, and audit log.',
+        category: 'driver_assistants',
+        audiences: ['driver', 'driver_assistant', 'agency'],
+        route: '/assistants-agencies',
+        status: 'live',
+        keywords: ['assistant permissions scopes revoke', 'driver control center', 'agency packages request link work queue audit log'],
+      },
+      {
+        id: 'data-export-scope',
+        title: 'Data export scope',
+        description:
+          'Driver CSV and full JSON export, Settings Data Export All My Data, document metadata limits, and saving original rate confirmations and contracts separately.',
+        category: 'accounts_roles_data',
+        audiences: ['driver', 'all'],
+        route: '/faq',
+        status: 'live',
+        keywords: ['data export', 'export all my data', 'csv json columns', 'document metadata', 'rate confirmation contract files'],
+      },
+      {
+        id: 'dispatcher-safety-data-views',
+        title: 'Dispatcher, safety & view-only data views',
+        description:
+          'What dispatcher, safety, and view-only staff can see and change, including safety delivery confirmation, load cancellation, fleet records, alerts, and no-pay limits.',
+        category: 'recruiters',
+        audiences: ['recruiter', 'agency'],
+        route: '/dispatch',
+        status: 'live',
+        keywords: ['dispatcher data view', 'safety confirm delivery cancel load fleet records alerts', 'view only cannot change', 'no pay settlements reports team'],
       },
 
       // Billing & Subscriptions
@@ -288,7 +344,7 @@ const DOCS_ENTRIES: readonly DocsEntry[] = Object.freeze(
         id: 'roles-access-relationships',
         title: 'Account roles, delegated access & ending relationships',
         description:
-          'How driver, dispatcher, safety, view-only, recruiter, creator, agency, assistant, and admin roles are scoped today, plus Company Connections and which self-service exit controls are not yet available.',
+          'How driver, dispatcher, safety, view-only, recruiter, creator, agency, assistant, and admin roles are scoped today, plus Company Connections, agency leave, transfer, and archive.',
         category: 'accounts_roles_data',
         audiences: ['all'],
         route: '/docs/roles-access-relationships',
