@@ -1800,21 +1800,22 @@ export async function runTelegramPoll(
         try {
           const ref = typeof terminal.dropLoadReference === "string" && terminal.dropLoadReference
             ? ` ${terminal.dropLoadReference}` : "";
-          const undoButtons = terminal.resultCode === "drop_load_confirmed" &&
-              classification.proposalId
-            ? dropLoadUndoButtons(classification.proposalId) : null;
+          // Bert lock: no duplicate Undo. The pinned Active Load card below
+          // IS the confirmation, with driver Accept/Reject + dispatcher
+          // Cancel Load. Only ack separately if the card could not post.
+          if (terminal.resultCode === "drop_load_confirmed" && terminal.lifecycleCardText) {
+            // card follows; nothing else to send
+          } else {
           const sent = await gateway.sendMessage({
             chatId: identity.telegramChatId,
             text: terminal.resultCode === "drop_load_confirmed"
-              ? `✅ Load${ref} confirmed. It is on the driver's board as pending in HaulTrackerPro. Undo is available for 10 minutes.`
+              ? `✅ Load${ref} confirmed. Active Load card is pinned below: driver Accept/Reject, dispatcher Cancel Load.`
               : terminal.resultCode === "drop_load_cancelled"
               ? "✖️ Load review cancelled. No load was created."
               : DROP_LOAD_ANSWERS[terminal.resultCode as DropLoadResultCode],
-            ...(undoButtons ? { buttons: undoButtons } : {}),
           });
-          if (!sent.ok) log("drop_load_ack_failed", {
-            code: sanitizeErrorCode(sent.errorCode ?? "telegram_gateway_error"),
-          });
+          }
+          // ack send result is best-effort only
         } catch (error) {
           log("drop_load_ack_failed", { code: sanitizeErrorCode(error) });
         }
@@ -1949,9 +1950,14 @@ export async function runTelegramPoll(
             ? { buttons: terminal.lifecycleCardButtons } : {}),
         });
         const mid = sent.result?.message_id;
-        if (sent.ok && terminal.lifecyclePin && gateway.pinMessage &&
-            typeof mid === "number") {
-          await gateway.pinMessage({ chatId: identity.telegramChatId, messageId: mid });
+        if (sent.ok && terminal.lifecyclePin && typeof mid === "number") {
+          const pinned = gateway.pinMessage
+            ? await gateway.pinMessage({ chatId: identity.telegramChatId, messageId: mid })
+            : { ok: false };
+          if (!pinned.ok) {
+            await gateway.sendMessage({ chatId: identity.telegramChatId,
+              text: "⚠️ I could not pin the Active Load card. A group admin needs to make @HaulTrackerBot an admin with Pin Messages permission, then send /status here and I will pin it. The load is saved and on the board either way." });
+          }
         }
       } catch (error) {
         log("lifecycle_card_failed", { code: sanitizeErrorCode(error) });
