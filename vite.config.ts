@@ -32,11 +32,20 @@ const resolvedSupabaseUrl =
   process.env.VITE_SUPABASE_URL && process.env.VITE_SUPABASE_URL.length > 0
     ? process.env.VITE_SUPABASE_URL
     : FALLBACK_SUPABASE_URL;
-const resolvedSupabaseKey =
-  process.env.VITE_SUPABASE_PUBLISHABLE_KEY &&
-  process.env.VITE_SUPABASE_PUBLISHABLE_KEY.length > 0
-    ? process.env.VITE_SUPABASE_PUBLISHABLE_KEY
-    : FALLBACK_SUPABASE_PUBLISHABLE_KEY;
+// A non-empty placeholder/synthetic key must never override the fallback:
+// Dec 18 preview shipped sb_publishable_placeholder and login failed with
+// "Invalid API key" for every user on that host.
+const isRealSupabaseKey = (value: string | undefined): value is string =>
+  !!value &&
+  !/placeholder|synthetic|test-key|staging-only/i.test(value) &&
+  (value.startsWith("sb_publishable_") && value.length > 30
+    ? true
+    : value.split(".").length === 3 && value.length > 100);
+const resolvedSupabaseKey = isRealSupabaseKey(
+  process.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+)
+  ? process.env.VITE_SUPABASE_PUBLISHABLE_KEY
+  : FALLBACK_SUPABASE_PUBLISHABLE_KEY;
 const resolvedSupabaseProjectId =
   process.env.VITE_SUPABASE_PROJECT_ID &&
   process.env.VITE_SUPABASE_PROJECT_ID.length > 0
