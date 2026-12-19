@@ -15,9 +15,10 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowLeft, Loader2, MessageSquare, Search } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Inbox, Loader2, MessageSquare, MessageSquareText, Search, ShieldCheck } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { ConversationSafetyControls } from './ConversationSafetyControls';
+import { conversationStartedLabel, conversationStatusLabel, conversationTimestampLabel } from './conversationPresentation';
 import { ClosedArchiveSection, ShowMoreList } from '@/components/opportunities/ClosedArchiveSection';
 import { newestFirst } from '@/lib/opportunities/closedList';
 import { unreadBadgeLabel } from '@/lib/lockedBatchD';
@@ -50,17 +51,6 @@ function conversationLabel(threadId: string) {
   return `Driver • ${compact.slice(-4)}`;
 }
 
-function startedLabel(createdAt?: string | null) {
-  if (!createdAt) return null;
-  const d = new Date(createdAt);
-  if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString('en-US', {
-    month: 'numeric',
-    day: 'numeric',
-    year: 'numeric',
-  });
-}
-
 function MessageRow({ message }: { message: ConversationMessage }) {
   const fromRecruiter = message.sender_actor_type === 'recruiter';
   return (
@@ -78,6 +68,11 @@ function MessageRow({ message }: { message: ConversationMessage }) {
           {fromRecruiter ? 'You' : 'Driver'}
         </p>
         <p className="text-sm whitespace-pre-line break-words">{message.body}</p>
+        {conversationTimestampLabel(message.created_at) && (
+          <p className="mt-1 text-[10px] opacity-70" data-testid="conversation-message-time">
+            <time dateTime={message.created_at}>{conversationTimestampLabel(message.created_at)}</time>
+          </p>
+        )}
       </div>
     </div>
   );
@@ -165,18 +160,32 @@ export function RecruiterConversationInbox({
   });
   const activeThreads = filteredThreads.filter((t) => !['closed', 'declined'].includes(t.status));
   const closedThreads = newestFirst(filteredThreads.filter((t) => ['closed', 'declined'].includes(t.status)));
+  const openCount = threads.filter((t) => !['closed', 'declined'].includes(t.status)).length;
+  const requestedCount = threads.filter((t) => t.status === 'requested').length;
+  const hasFilters = search.trim() !== '' || unreadOnly;
   const renderThread = (t: (typeof threads)[number]) => {
     const title = t.opportunity_id ? (opportunityTitles[t.opportunity_id] ?? 'Opportunity') : 'General enquiry';
     return (
       <li key={t.id}>
-        <Button variant="outline" type="button" onClick={() => { setSelection({ key: listKey, id: t.id }); onSelectedThreadChange?.(t.id); }} data-testid="conversation-thread-item" aria-current={selectedId === t.id} className={`block h-auto w-full min-h-[44px] whitespace-normal rounded-xl border p-3 text-left hover:bg-muted/50 hover:text-foreground ${selectedId === t.id ? 'border-primary/50 bg-primary/5' : 'border-border/60'}`}>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-bold text-foreground" data-testid="conversation-peer-label">{conversationLabel(t.id)}</span>
-            {unreadBadgeLabel(unreadByThread[t.id] ?? 0) && <Badge data-testid="conversation-unread-badge" className="text-[10px]" aria-label={`${unreadByThread[t.id]} unread`}>{unreadBadgeLabel(unreadByThread[t.id] ?? 0)} unread</Badge>}
-            <Badge variant={t.status === 'requested' ? 'default' : 'outline'} className="text-[10px]">{t.status === 'requested' ? 'Requested' : t.status === 'active' ? 'Active' : t.status === 'closed' ? 'Closed' : 'Declined'}</Badge>
+        <Button variant="outline" type="button" onClick={() => { setSelection({ key: listKey, id: t.id }); onSelectedThreadChange?.(t.id); }} data-testid="conversation-thread-item" aria-current={selectedId === t.id} className={`block h-auto w-full min-h-[44px] whitespace-normal rounded-2xl border p-3 text-left hover:bg-muted/50 hover:text-foreground sm:p-4 ${selectedId === t.id ? 'border-primary/50 bg-primary/5' : 'border-border/60'}`}>
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20">
+              <MessageSquareText className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-bold text-foreground" data-testid="conversation-peer-label">{conversationLabel(t.id)}</span>
+                {unreadBadgeLabel(unreadByThread[t.id] ?? 0) && <Badge data-testid="conversation-unread-badge" className="text-[10px]" aria-label={`${unreadByThread[t.id]} unread`}>{unreadBadgeLabel(unreadByThread[t.id] ?? 0)} unread</Badge>}
+                <Badge variant={t.status === 'requested' ? 'default' : 'outline'} className="text-[10px]">{conversationStatusLabel(t.status)}</Badge>
+              </span>
+              <span className="mt-0.5 block text-xs text-muted-foreground break-words">{title}</span>
+              <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                {t.status === 'requested' ? 'Waiting for you to accept or decline' : t.status === 'active' ? 'Open conversation' : 'Archived conversation'}
+                {conversationStartedLabel(t.created_at) ? ` · Started ${conversationStartedLabel(t.created_at)}` : ''}
+              </span>
+            </span>
+            <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           </div>
-          <p className="mt-0.5 text-xs text-muted-foreground break-words">{title}</p>
-          {startedLabel(t.created_at) && <p className="mt-0.5 text-[11px] text-muted-foreground">Started {startedLabel(t.created_at)}</p>}
         </Button>
       </li>
     );
@@ -209,6 +218,22 @@ export function RecruiterConversationInbox({
         )}
       </div>
 
+      {threads.length > 0 && (
+        <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="recruiter-inbox-summary">
+          {[
+            { label: 'Unread', value: totalUnread },
+            { label: 'Open', value: openCount },
+            { label: 'Requested', value: requestedCount },
+            { label: 'Total', value: threads.length },
+          ].map((item) => (
+            <div key={item.label} className="rounded-2xl border border-border/60 bg-muted/20 px-4 py-3 text-center" aria-label={`${item.value} ${item.label.toLowerCase()}`}>
+              <p className="text-xl font-black tracking-tight">{item.value}</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{item.label}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
       {(error || actionError || messagesError) && (
         <p role="alert" className="mb-3 text-sm text-destructive break-words">
           {error ?? messagesError ?? actionError}
@@ -216,27 +241,54 @@ export function RecruiterConversationInbox({
       )}
 
       {isLoading && threads.length === 0 ? (
-        <div className="flex items-center justify-center py-8 text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin" aria-label="Loading" />
+        <div role="status" aria-label="Loading conversations" className="space-y-2">
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading conversations…
+          </p>
+          {[0, 1, 2].map((i) => <div key={i} aria-hidden="true" className="h-[72px] animate-pulse rounded-2xl bg-muted/40" />)}
         </div>
       ) : threads.length === 0 ? (
-        <p className="text-sm text-muted-foreground" data-testid="conversation-empty">
-          {includeHistory ? 'No driver conversations yet.' : 'No open driver conversations yet.'}
-        </p>
+        <div className="flex flex-col items-center rounded-2xl border border-border/60 bg-muted/20 px-5 py-8 text-center sm:px-8 sm:py-10" data-testid="conversation-empty">
+          <div className="mb-4 rounded-2xl bg-primary/10 p-3 text-primary ring-1 ring-primary/20">
+            <MessageSquareText className="h-7 w-7" aria-hidden="true" />
+          </div>
+          <h4 className="text-base font-bold">{includeHistory ? 'No driver conversations yet.' : 'No open driver conversations yet.'}</h4>
+          <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+            When a driver starts a conversation about one of your opportunities, it will appear here for you to accept or decline.
+          </p>
+          <p className="mt-2 flex max-w-md items-start justify-center gap-1.5 text-xs leading-relaxed text-muted-foreground">
+            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            Drivers are shown with a neutral label. Phone and email stay private until the driver approves a separate contact request.
+          </p>
+        </div>
       ) : (
         <>
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input type="search" aria-label="Search conversations" className="min-h-11 pl-9" placeholder="Search job or driver…" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <Input type="search" aria-label="Search conversations" className="min-h-12 pl-9" placeholder="Search job or driver…" value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
-          <Button variant={unreadOnly ? 'default' : 'outline'} className="min-h-11" aria-pressed={unreadOnly} onClick={() => setUnreadOnly(!unreadOnly)}>
+          <Button variant={unreadOnly ? 'default' : 'outline'} className="min-h-12" aria-pressed={unreadOnly} onClick={() => setUnreadOnly(!unreadOnly)}>
             Unread only{totalUnread > 0 ? ` (${totalUnread})` : ''}
           </Button>
         </div>
         <div className="grid gap-4 lg:grid-cols-[minmax(0,18rem)_1fr]">
-          <div className="min-w-0 space-y-4">
+          <div className={`min-w-0 space-y-4 ${selected ? 'hidden lg:block' : ''}`} data-testid="conversation-list-pane">
             <p className="text-xs text-muted-foreground">{filteredThreads.length} matching · {activeThreads.length} open first · {closedThreads.length} in closed archive</p>
+            {filteredThreads.length === 0 && (
+              <div className="flex flex-col items-center rounded-2xl border border-border/60 bg-muted/20 px-5 py-8 text-center" data-testid="conversation-no-match">
+                <div className="mb-3 rounded-2xl bg-primary/10 p-3 text-primary ring-1 ring-primary/20">
+                  <Inbox className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <p className="text-sm font-bold">No conversations match your filters.</p>
+                <p className="mt-1 max-w-sm text-sm text-muted-foreground">Try a different search, or clear the filters to see every conversation again.</p>
+                {hasFilters && (
+                  <Button type="button" variant="outline" className="mt-4 min-h-11" onClick={() => { setSearch(''); setUnreadOnly(false); }}>
+                    Clear filters
+                  </Button>
+                )}
+              </div>
+            )}
             <ul className="space-y-2" data-testid="conversation-thread-list">
               <ShowMoreList items={activeThreads} resetKey={`${search}|${unreadOnly}`} label="open conversations" renderItem={renderThread} />
             </ul>
@@ -245,17 +297,25 @@ export function RecruiterConversationInbox({
 
           <div className="min-w-0">
             {!selected ? (
-              <p className="text-sm text-muted-foreground">
-                {selectedId ? 'Conversation unavailable.' : 'Select a conversation to read it.'}
-              </p>
+              <div className={`${selectedId ? 'flex' : 'hidden lg:flex'} flex-col items-center rounded-2xl border border-dashed border-border/60 bg-muted/10 px-5 py-10 text-center`} role="status">
+                <div className="mb-3 rounded-2xl bg-primary/10 p-3 text-primary ring-1 ring-primary/20">
+                  <MessageSquareText className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <p className="text-sm font-bold">{selectedId ? 'Conversation unavailable.' : 'Select a conversation to read it.'}</p>
+                {!selectedId && <p className="mt-1 max-w-sm text-sm text-muted-foreground">Requested conversations need your accept or decline. Opening a thread clears its unread badge.</p>}
+              </div>
             ) : (
               <div className="space-y-3" data-testid="conversation-thread-detail">
                 <div className="rounded-xl border border-border/60 bg-muted/20 p-3">
                   <Button variant="ghost" size="sm" className="mb-1 min-h-11 lg:hidden" onClick={() => { setSelection({ key: listKey, id: null }); onSelectedThreadChange?.(''); }}>
                     <ArrowLeft className="h-4 w-4" /> Back to inbox
                   </Button>
-                  <p className="text-sm font-bold">{selected.opportunity_id ? (opportunityTitles[selected.opportunity_id] ?? 'Opportunity') : 'General enquiry'}</p>
-                  <p className="text-xs text-muted-foreground">{conversationLabel(selected.id)} · {selected.status}{startedLabel(selected.created_at) ? ` · Started ${startedLabel(selected.created_at)}` : ''} · Private conversation, not public chat</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-sm font-bold">{selected.opportunity_id ? (opportunityTitles[selected.opportunity_id] ?? 'Opportunity') : 'General enquiry'}</p>
+                    <Badge variant={selected.status === 'requested' ? 'default' : 'outline'} className="text-[10px]">{conversationStatusLabel(selected.status)}</Badge>
+                    {!canReply && <Badge variant="outline" className="text-[10px]">View only</Badge>}
+                  </div>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{conversationLabel(selected.id)}{conversationStartedLabel(selected.created_at) ? ` · Started ${conversationStartedLabel(selected.created_at)}` : ''} · Private conversation, not public chat</p>
                 </div>
                 {messagesLoading && messages.length === 0 ? (
                   <div className="flex items-center justify-center py-6 text-muted-foreground">
@@ -296,7 +356,7 @@ export function RecruiterConversationInbox({
                 )}
 
                 {canReply && selected.status === 'active' && (
-                  <div className="space-y-2" data-testid="conversation-composer">
+                  <div className="sticky bottom-0 space-y-2 rounded-2xl border border-border/60 bg-card/95 p-3 shadow-lg backdrop-blur" data-testid="conversation-composer">
                     <div className="flex flex-wrap gap-2" aria-label="Quick replies">
                       {['Thanks for reaching out. When can we talk?', 'Please send your CDL experience and home time needs.', 'I will review your application and follow up here.'].map((q) => (
                         <Button key={q} variant="outline" size="sm" className="min-h-11 whitespace-normal text-left" onClick={() => setReply(q)}>{q}</Button>
