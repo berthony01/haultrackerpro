@@ -44,7 +44,8 @@ const FuelLogForm = lazyWithRetry(() => import('@/components/FuelLogForm').then(
 const FuelLogsListView = lazyWithRetry(() => import('@/components/FuelLogsListView').then(m => ({ default: m.FuelLogsListView })), 'FuelLogsListView');
 const ExpensesListView = lazyWithRetry(() => import('@/components/ExpensesListView').then(m => ({ default: m.ExpensesListView })), 'ExpensesListView');
 const LoadsListView = lazyWithRetry(() => import('@/components/LoadsListView').then(m => ({ default: m.LoadsListView })), 'LoadsListView');
-const ReportsView = lazyWithRetry(() => import('@/components/ReportsView').then(m => ({ default: m.ReportsView })), 'ReportsView');
+const loadReportsView = () => import('@/components/ReportsView').then(m => ({ default: m.ReportsView }));
+const ReportsView = lazyWithRetry(loadReportsView, 'ReportsView');
 const SettingsView = lazyWithRetry(() => import('@/components/SettingsView').then(m => ({ default: m.SettingsView })), 'SettingsView');
 const WeeklyCloseout = lazyWithRetry(() => import('@/components/WeeklyCloseout').then(m => ({ default: m.WeeklyCloseout })), 'WeeklyCloseout');
 const MonthlySummary = lazyWithRetry(() => import('@/components/MonthlySummary').then(m => ({ default: m.MonthlySummary })), 'MonthlySummary');
@@ -59,7 +60,8 @@ const DriverScorecard = lazyWithRetry(() => import('@/components/DriverScorecard
 const WhatsNewModal = lazyWithRetry(() => import('@/components/WhatsNewModal').then(m => ({ default: m.WhatsNewModal })), 'WhatsNewModal');
 const DriverContractsView = lazyWithRetry(() => import('@/components/contracts/DriverContractsView').then(m => ({ default: m.DriverContractsView })), 'DriverContractsView');
 const RecruiterContractsView = lazyWithRetry(() => import('@/components/contracts/RecruiterContractsView').then(m => ({ default: m.RecruiterContractsView })), 'RecruiterContractsView');
-const DriverSettlementsView = lazyWithRetry(() => import('@/components/settlements/DriverSettlementsView').then(m => ({ default: m.DriverSettlementsView })), 'DriverSettlementsView');
+const loadDriverSettlementsView = () => import('@/components/settlements/DriverSettlementsView').then(m => ({ default: m.DriverSettlementsView }));
+const DriverSettlementsView = lazyWithRetry(loadDriverSettlementsView, 'DriverSettlementsView');
 const DriverCompanyConnectionNotice = lazyWithRetry(() => import('@/components/dispatch/CompanyDriverConnectionsPanel').then(m => ({ default: m.DriverCompanyConnectionNotice })), 'DriverCompanyConnectionNotice');
 import { ContractActionsCard } from '@/components/contracts/ContractActionsCard';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
@@ -200,6 +202,13 @@ const Index = () => {
     watchDispatch: !isActingAsAssistant,
   });
   const { addLoad, updateLoad, deleteLoad } = allLoadsQuery;
+  useEffect(() => {
+    if (workspaceLoading || effectiveRole !== 'driver') return;
+    const preload = () => { void loadReportsView(); void loadDriverSettlementsView(); };
+    const idle = window.requestIdleCallback?.(preload, { timeout: 2500 });
+    const timer = idle === undefined ? window.setTimeout(preload, 1200) : undefined;
+    return () => { if (idle !== undefined) window.cancelIdleCallback?.(idle); if (timer !== undefined) window.clearTimeout(timer); };
+  }, [workspaceLoading, effectiveRole]);
 
   // Client-side effective-date filter for the Loads list view.
   // Match the driver report date, including confirmed Dispatch delivery.
@@ -1444,6 +1453,7 @@ const Index = () => {
                 isPro={isPro}
                 settingsOverride={isActingAsAssistant ? driverReportSettings ?? null : null}
                 canExport={canExportReports}
+                isLoading={allLoadsQuery.isLoading || allExpensesQuery.isLoading}
               />
             )}
 

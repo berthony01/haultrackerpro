@@ -843,7 +843,7 @@ describe('J. navigation surfaces expose settlements to drivers only', () => {
 describe('K. Index integration', () => {
   it('lazy-imports the view, adds a subtitle and renders it for the driver page only', () => {
     expect(INDEX_SOURCE).toContain(
-      "lazy(() => import('@/components/settlements/DriverSettlementsView')",
+      "loadDriverSettlementsView",
     );
     expect(INDEX_SOURCE).toContain("settlements: 'Reconcile carrier settlement statements'");
     expect(INDEX_SOURCE).toContain("{page === 'settlements' && !isRecruiterView && (");
@@ -893,7 +893,7 @@ describe('L. the new UI performs no backend, authorization, or billing logic', (
     expect(imports).toContain('@/hooks/settlements/useSettlementData');
     expect(imports).toContain('@/hooks/useAuth');
     const settlementLibImports = imports.filter((i) => i.startsWith('@/lib/settlements'));
-    expect(settlementLibImports).toEqual(['@/lib/settlements/settlementExport']);
+    expect(settlementLibImports).toEqual(['@/lib/settlements/settlementShortFlag','@/lib/settlements/settlementVerdict','@/lib/settlements/settlementExport']);
 
   });
 });

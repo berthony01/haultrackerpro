@@ -235,6 +235,8 @@ describe('Phase 1T-F2 — source contracts', () => {
       driverSrc.matchAll(/from '(@\/lib\/settlements\/[^']+)'/g),
     ).map((m) => m[1]);
     expect(Array.from(new Set(libImports))).toEqual([
+      '@/lib/settlements/settlementShortFlag',
+      '@/lib/settlements/settlementVerdict',
       '@/lib/settlements/settlementExport',
     ]);
   });

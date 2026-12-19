@@ -10,7 +10,7 @@
  * Scoping performed here is PRESENTATION ONLY.
  */
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -19,6 +19,7 @@ import {
   Download,
   Inbox,
   Loader2,
+  Mail,
   Printer,
   ReceiptText,
   RefreshCw,
@@ -60,6 +61,7 @@ import {
   resolveShortFlagAccess,
   type ShortFlagAccess,
 } from '@/lib/settlements/settlementShortFlag';
+import { computeSettlementVerdict } from '@/lib/settlements/settlementVerdict';
 
 import {
   downloadSettlementCsv,
@@ -275,14 +277,21 @@ function SettlementDetail({
   const items = useMemo(() => itemsQuery.data ?? [], [itemsQuery.data]);
   const itemIds = useMemo(() => items.map((i) => i.id), [items]);
   const matchesQuery = useVisibleSettlementMatches(itemIds);
-  const eventsQuery = useVisibleSettlementEvents(settlementId);
+  const [activityReady, setActivityReady] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setActivityReady(true), 350);
+    return () => window.clearTimeout(timer);
+  }, [settlementId]);
+  const eventsQuery = useVisibleSettlementEvents(settlementId, { enabled: activityReady });
+  const verdict = useMemo(() => computeSettlementVerdict(items.map((i) => ({ itemType: i.item_type, category: i.category, amount: i.amount, expectedAmountSnapshot: i.expected_amount_snapshot })), settlement.reported_net_amount), [items, settlement.reported_net_amount]);
 
   // Only the selected statement period is requested — unrelated history is not
   // loaded into this reconciliation surface.
+  const needsLoadMatch = basicReconcileVisible && items.some((i) => (i.item_type ?? '').trim() === MATCHABLE_ITEM_TYPE);
   const { loads: allLoads } = useLoads({
     from: settlement.period_start ?? undefined,
     to: settlement.period_end ?? undefined,
-  });
+  }, undefined, { enabled: needsLoadMatch });
 
   // Only completed loads are reconciliation candidates.
   const loads = useMemo(
@@ -416,7 +425,7 @@ function SettlementDetail({
 
   const handleExportCsv = () => {
     try {
-      downloadSettlementCsv(exportStatement, exportItems);
+      downloadSettlementCsv(exportStatement, exportItems, { showShortAmount: shortFlagAccess !== 'locked_pro' });
     } catch {
       reportFailure('We couldn’t export this statement. Please try again.');
     }
@@ -424,7 +433,7 @@ function SettlementDetail({
 
   const handlePrint = () => {
     try {
-      printSettlement(exportStatement, exportItems);
+      printSettlement(exportStatement, exportItems, { showShortAmount: shortFlagAccess !== 'locked_pro' });
     } catch {
       reportFailure('We couldn’t open the print view. Please try again.');
     }
@@ -437,6 +446,24 @@ function SettlementDetail({
         <ArrowLeft className="h-4 w-4" />
         Back to settlements
       </Button>
+
+      <Card data-testid="settlement-verdict" className={verdict.isShort ? 'border-destructive/40 bg-destructive/5' : 'border-primary/30 bg-primary/5'}>
+        <CardContent className="space-y-3 pt-4">
+          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Settlement verdict</p>
+          {itemsQuery.isLoading ? <div className="skeleton-shimmer h-20 rounded-xl" role="status" aria-label="Checking settlement" /> : verdict.status !== 'ready' ? <p className="text-sm text-muted-foreground">{verdict.nextAction}</p> : (<>
+            <p className="text-xl font-black text-foreground">{verdict.isShort ? (shortFlagAccess === 'locked_pro' ? 'This settlement may be short' : `Looks short by ${formatMoney(verdict.shortAmount)}`) : 'No short amount found'}</p>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {(shortFlagAccess === 'locked_pro'
+                ? [['Paid gross', verdict.paidGross], ['Accessorials', verdict.accessorials], ['Reimbursements', verdict.reimbursements], ['Deductions', verdict.deductions], ['Reported net', verdict.reportedNet]]
+                : [['Expected gross', verdict.expectedGross], ['Paid gross', verdict.paidGross], ['Accessorials', verdict.accessorials], ['Reimbursements', verdict.reimbursements], ['Deductions', verdict.deductions], ['Expected net', verdict.expectedNet], ['Reported net', verdict.reportedNet]]
+              ).map(([label, value]) => (
+                <div key={label as string}><p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p><p className="text-sm font-bold text-foreground">{formatMoney(value as number | null)}</p></div>
+              ))}
+            </div>
+            <p className="text-sm text-muted-foreground"><span className="font-semibold text-foreground">Next action:</span> {shortFlagAccess === 'locked_pro' ? 'Basic reconciliation below stays free. Driver Pro shows the short amount on every statement.' : verdict.nextAction}</p>
+          </>)}
+        </CardContent>
+      </Card>
 
       <Card data-testid="settlement-detail-summary">
         <CardHeader className="pb-3">
@@ -508,6 +535,11 @@ function SettlementDetail({
             >
               <Printer className="h-4 w-4" />
               Print
+            </Button>
+            <Button asChild variant="outline" size="sm" className="gap-2" data-testid="settlement-email-myself">
+              <a href={`mailto:?subject=${encodeURIComponent('My HaulTrackerPro settlement record')}&body=${encodeURIComponent('My settlement record is in HaulTrackerPro Settlements. Download the CSV or print copy there and attach it to this email for your records. No financial data is included in this email link.')}`}>
+                <Mail className="h-4 w-4" /> Email myself
+              </a>
             </Button>
           </div>
 
@@ -809,6 +841,7 @@ export function DriverSettlementsView({ onBack }: { onBack?: () => void }) {
   const { isActingAsAssistant, permissions: actingPermissions } = useActingContext();
   const currentUserId = targetUserId ?? user?.id ?? null;
   const [selectedSettlementId, setSelectedSettlementId] = useState<string | null>(null);
+  const [visibleSettlementCount, setVisibleSettlementCount] = useState(25);
 
   const settlementsQuery = useVisibleSettlements();
   const settlementIdsForFlags = useMemo(
@@ -1237,9 +1270,9 @@ export function DriverSettlementsView({ onBack }: { onBack?: () => void }) {
           </CardHeader>
           <CardContent className="space-y-3">
             {settlementsQuery.isLoading && (
-              <p className="text-sm text-muted-foreground" data-testid="settlements-loading">
-                Loading your settlements…
-              </p>
+              <div className="space-y-3" data-testid="settlements-loading" role="status" aria-label="Loading settlements">
+                <div className="skeleton-shimmer h-24 rounded-xl" /><div className="skeleton-shimmer h-24 rounded-xl" /><div className="skeleton-shimmer h-24 rounded-xl" />
+              </div>
             )}
 
             {settlementsQuery.isError && (
@@ -1281,7 +1314,7 @@ export function DriverSettlementsView({ onBack }: { onBack?: () => void }) {
                 </div>
               )}
 
-            {settlements.map((s) => (
+            {settlements.slice(0, visibleSettlementCount).map((s) => (
               <button
                 key={s.id}
                 type="button"
@@ -1329,6 +1362,11 @@ export function DriverSettlementsView({ onBack }: { onBack?: () => void }) {
                 </div>
               </button>
             ))}
+            {settlements.length > visibleSettlementCount && (
+              <Button variant="outline" className="w-full" onClick={() => setVisibleSettlementCount((n) => n + 25)}>
+                Show more settlements ({settlements.length - visibleSettlementCount} remaining)
+              </Button>
+            )}
           </CardContent>
         </Card>
       )}

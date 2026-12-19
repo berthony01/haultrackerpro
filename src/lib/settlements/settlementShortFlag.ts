@@ -12,7 +12,7 @@
  * Later short statements show a Pro prompt. Driver Pro always shows the
  * full flag on every statement.
  */
-import { computeSettlementReconciliation } from './settlementReconciliation';
+import { computeSettlementVerdict } from './settlementVerdict';
 
 export interface ShortFlagItem {
   itemType?: string | null;
@@ -27,32 +27,18 @@ export interface ShortFlagResult {
   basis: 'expected_lines' | 'line_net_vs_reported' | null;
 }
 
-const cents = (v: number | null | undefined): number | null =>
-  typeof v === 'number' && Number.isFinite(v) ? Math.round(v * 100) : null;
-
 export function computeSettlementShortFlag(
   items: readonly ShortFlagItem[],
   reportedNetAmount: number | null | undefined,
 ): ShortFlagResult {
-  let expectedShortCents = 0;
-  for (const item of items) {
-    const amount = cents(item.amount);
-    const expected = cents(item.expectedAmountSnapshot);
-    if (amount !== null && expected !== null && expected > amount) {
-      expectedShortCents += expected - amount;
-    }
-  }
-  if (expectedShortCents > 0) {
-    return { isShort: true, shortAmount: expectedShortCents / 100, basis: 'expected_lines' };
-  }
-  const recon = computeSettlementReconciliation(
-    items.map((i) => ({ itemType: i.itemType, amount: i.amount })),
-    reportedNetAmount,
-  );
-  if (recon.status === 'ready' && recon.difference !== null && recon.difference > 0) {
-    return { isShort: true, shortAmount: recon.difference, basis: 'line_net_vs_reported' };
-  }
-  return { isShort: false, shortAmount: 0, basis: null };
+  const verdict = computeSettlementVerdict(items, reportedNetAmount);
+  if (!verdict.isShort) return { isShort: false, shortAmount: 0, basis: null };
+  const hasExpected = items.some((i) => i.expectedAmountSnapshot !== null && i.expectedAmountSnapshot !== undefined);
+  return {
+    isShort: true,
+    shortAmount: verdict.shortAmount,
+    basis: hasExpected ? 'expected_lines' : 'line_net_vs_reported',
+  };
 }
 
 export type ShortFlagAccess = 'none' | 'free_preview' | 'pro' | 'locked_pro';

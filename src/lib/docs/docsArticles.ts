@@ -586,6 +586,8 @@ const ARTICLE_SETTLEMENTS: DocsArticle = {
       bullets: [
         'A finalized statement is not edited in place. The issuer voids it, or creates a correction draft that supersedes the earlier version, so the version history of a settlement stays visible.',
         'Finalize, void, correction and supersede events are recorded, so you can follow which version is current and what replaced what.',
+        'Open a statement and read the verdict first: expected gross, paid gross, accessorials, reimbursements, deductions, expected net, reported net, any short amount, and the next action. Then check the statement lines and load matches below it.',
+        'You can export settlement data to CSV, produce a paper or PDF copy using your browser print function, or use Email myself to start an email note for your records. The email link itself contains no financial data; attach the CSV or print copy if you want it in email.',
         'Open one statement to export or print it with Download CSV or Print. There is no bulk settlement export, and printing is per opened statement, not browser print from the list page.',
         'Always verify a statement independently against the original source statement you received from the company. HaulTrackerPro records what was entered or imported; it does not confirm it.',
       ],

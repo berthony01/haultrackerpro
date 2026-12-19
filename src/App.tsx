@@ -3,7 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { trackPageView } from '@/lib/analytics';
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
@@ -199,6 +199,18 @@ function GlobalAssistantLauncher() {
   return isMiniAppLocation(location.pathname, location.search) ? null : <HaulTrackerAssistantLauncher />;
 }
 
+function AuthCacheGuard() {
+  const { user, loading } = useAuth();
+  const previousUserId = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (loading) return;
+    const nextUserId = user?.id ?? null;
+    if (previousUserId.current !== undefined && previousUserId.current !== nextUserId) queryClient.clear();
+    previousUserId.current = nextUserId;
+  }, [loading, user?.id]);
+  return null;
+}
+
 function RoleIntentReconcilerMount() {
   // Lives inside AuthProvider + QueryClientProvider so it can read auth state
   // and invalidate the user-role queries after upserting intended_role.
@@ -218,6 +230,7 @@ const App = () => (
             <WorkConversationDraftProvider>
             <AiAssistantProvider>
             <PageViewTracker />
+            <AuthCacheGuard />
             <RoleIntentReconcilerMount />
             <OwnerQaModeBanner />
             <ActingAsBanner />
