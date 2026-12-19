@@ -41,8 +41,11 @@ export function ScanLoadModal({ open, onOpenChange, onParsed }: ScanLoadModalPro
   const galleryRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
 
+  const previewRef = useRef<string | null>(null);
+  previewRef.current = preview;
   useEffect(() => {
     if (!open) {
+      if (previewRef.current) URL.revokeObjectURL(previewRef.current);
       setScanning(false);
       setParsed(null);
       setPreview(null);
@@ -51,6 +54,9 @@ export function ScanLoadModal({ open, onOpenChange, onParsed }: ScanLoadModalPro
       setUsedAI(false);
     }
   }, [open]);
+  useEffect(() => () => {
+    if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+  }, []);
 
   /** Step 1: user picks file → just preview, no OCR yet */
   const handleSelectFile = (file: File) => {
@@ -73,8 +79,12 @@ export function ScanLoadModal({ open, onOpenChange, onParsed }: ScanLoadModalPro
     try {
       const { createWorker } = await import('tesseract.js');
       const worker = await createWorker('eng');
-      const { data } = await worker.recognize(pendingFile);
-      await worker.terminate();
+      let data;
+      try {
+        ({ data } = await worker.recognize(pendingFile));
+      } finally {
+        await worker.terminate().catch(() => undefined);
+      }
 
       const text = data.text;
 

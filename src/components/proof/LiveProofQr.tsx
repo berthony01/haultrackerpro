@@ -2,8 +2,9 @@
  *
  * The QR is generated entirely on this device with react-qr-code. The
  * live URL, which may carry a private share token, is never sent to an
- * outside QR service. The QR points at the live profile, so rotating or
- * revoking the share link naturally kills every printed QR and PDF.
+ * outside QR service. The QR points at the live profile; regenerating or
+ * revoking stops QRs that encode the old private link. A published
+ * public page stays live until the owner unpublishes it.
  */
 import { forwardRef } from 'react';
 import QRCode from 'react-qr-code';
@@ -15,7 +16,7 @@ export const LiveProofQr = forwardRef<HTMLDivElement, {
 }>(function LiveProofQr({ url, size = 168, caption }, ref) {
   return (
     <figure className="inline-flex flex-col items-center gap-2" data-testid="live-proof-qr">
-      <div ref={ref} className="rounded-xl bg-white p-3" aria-label={`QR code for ${url}`}>
+      <div ref={ref} className="rounded-xl bg-white p-4" aria-label={`QR code for ${url}`}>
         <QRCode value={url} size={size} />
       </div>
       <figcaption className="max-w-[220px] text-center text-xs text-muted-foreground">
@@ -51,7 +52,9 @@ export async function liveProofQrPngDataUrl(
       if (!ctx) return null;
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, px, px);
-      ctx.drawImage(img, 0, 0, px, px);
+      // White quiet zone around the code so printed QRs stay scannable.
+      const pad = Math.round(px * 0.08);
+      ctx.drawImage(img, pad, pad, px - pad * 2, px - pad * 2);
       return canvas.toDataURL('image/png');
     } finally {
       URL.revokeObjectURL(objectUrl);

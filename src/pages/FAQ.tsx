@@ -689,7 +689,7 @@ const faqs: Faq[] = [
   {
     id: 'proof-profile-pdf-qr',
     question: 'What is a proof profile, PDF, and live QR code?',
-    answer: 'Dispatcher and recruiter proof profiles are shareable pages built only from real records and verified driver reviews, with sample sizes and date ranges on every metric. They stay private until the owner shares them, and driver names, pay, and private money never show. The owner can export a premium PDF with a live QR code; scanning it opens the live profile, which is always current. Rotating or revoking the share link kills old PDF and QR links. QR codes are generated on your device, never by an outside QR service.',
+    answer: 'Dispatcher and recruiter proof profiles are shareable pages built only from real records and verified driver reviews, with sample sizes and date ranges on every metric. They stay private until the owner shares them, and driver names, pay, and private money never show. The owner can export a premium PDF with a live QR code; scanning it opens the live profile, which is always current. Regenerating or revoking stops the old private share link, and any QR code that encodes that private link, from opening the live profile. It does not unpublish a public page; turn off Publish public page and save to close that. A PDF already downloaded stays readable; only its live QR/link stops working. QR codes are generated on your device, never by an outside QR service.',
     keywords: 'dispatcher proof recruiter proof pdf qr live profile share',
   },
   {

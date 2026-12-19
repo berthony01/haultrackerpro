@@ -26,6 +26,7 @@ import {
   normalizeCreatorHandle,
 } from '@/lib/opportunities/creatorReferral';
 import { referralStatusLabel } from '@/lib/opportunities/referralStatus';
+import { downloadQrSvgWithQuietZone } from '@/lib/qrDownload';
 
 const rpc = supabase.rpc.bind(supabase) as unknown as (
   name: string, args?: Record<string, unknown>,
@@ -77,16 +78,9 @@ function downloadLinkCard(filename: string, text: string) {
 }
 
 function downloadQrSvg(containerId: string, filename: string) {
-  const svg = document.getElementById(containerId)?.querySelector('svg');
-  if (!svg) { toast.error('QR code is not ready yet.'); return; }
-  const blob = new Blob([new XMLSerializer().serializeToString(svg)],
-    { type: 'image/svg+xml;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
+  if (!downloadQrSvgWithQuietZone(containerId, filename)) {
+    toast.error('QR code is not ready yet.');
+  }
 }
 
 /**
@@ -367,7 +361,7 @@ export function CreatorReferralKit({ isPro = true }: { isPro?: boolean }) {
                 <p className="break-all rounded-md bg-muted/30 p-2 text-xs">{link}</p>
                 <div className="flex items-start gap-3">
                   <div id={`creator-qr-${opp.opportunity_id}`}
-                    className="rounded-lg bg-white p-2" role="img"
+                    className="rounded-lg bg-white p-4" role="img"
                     aria-label={`QR code for your tracked creator link for ${opp.title}`}>
                     <QRCode value={link} size={96} />
                   </div>

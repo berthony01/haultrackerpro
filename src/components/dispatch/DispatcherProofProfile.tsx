@@ -231,8 +231,8 @@ export function DispatcherProofProfile({ recruiterId }: { recruiterId: string })
     setBusy(false);
     const payload = result.data as { share_token?: string; share_slug?: string | null } | null;
     if (result.error || !payload?.share_token) { setStatus('Share link could not be created.'); return; }
-    setShareUrl(proofShareUrl(origin, payload.share_slug ?? (slug.trim().toLowerCase() || null), payload.share_token));
-    setStatus('New share link created. Any previous link no longer works. Copy it now; for safety it cannot be shown again.');
+    setShareUrl(proofShareUrl(origin, payload.share_slug ?? data.settings.share_slug ?? null, payload.share_token));
+    setStatus('New private share link created. The old private link, and any QR encoding it, no longer opens your proof. Copy it now; for safety it cannot be shown again.' + (data.settings.is_public ? ' Your public page is still published and its page-name link and QR still work until you turn off Publish public page and save.' : ''));
     void load();
   };
 
@@ -242,7 +242,7 @@ export function DispatcherProofProfile({ recruiterId }: { recruiterId: string })
     setBusy(false);
     if (result.error) { setStatus('Share link could not be revoked.'); return; }
     setShareUrl('');
-    setStatus('Share link revoked. It no longer opens your proof profile.');
+    setStatus('Private share link revoked. QR codes encoding that private link no longer open your proof.' + (data.settings.is_public ? ' Your public page is still published and its page-name link and QR still work until you turn off Publish public page and save.' : '') + ' A PDF already downloaded stays readable as a dated snapshot.');
     void load();
   };
 
@@ -348,7 +348,7 @@ export function DispatcherProofProfile({ recruiterId }: { recruiterId: string })
           </div>
           {data.settings.has_share_link && !shareUrl && (
             <p className="text-sm text-muted-foreground">
-              A share link is active. For safety the link itself cannot be shown again. Regenerate it to get a fresh link; the old one stops working.
+              A share link is active. For safety the link itself cannot be shown again. Regenerate it to get a fresh private link; the old private link stops working. A published public page stays live until you unpublish it.
             </p>
           )}
           {shareUrl && (
@@ -367,15 +367,14 @@ export function DispatcherProofProfile({ recruiterId }: { recruiterId: string })
               <p className="max-w-md text-xs text-muted-foreground">
                 The PDF shows only the sections you saved as shared, with sample sizes,
                 date ranges and insufficient-sample labels. It carries a live QR code to
-                this profile. Rotating or revoking the share link kills old QR codes and
-                PDFs, because they point at the live profile.
+                this profile, from your saved settings. Regenerating or revoking stops the old private share link, and any QR code that encodes that private link, from opening the live profile. It does not unpublish a public page; turn off Publish public page and save to close that. A PDF already downloaded stays readable; only its live QR/link stops working.
               </p>
             </div>
             {liveUrl && <LiveProofQr ref={qrRef} url={liveUrl} />}
           </div>
-          {isPublic && slug.trim() && !problem && (
+          {data.settings.is_public && data.settings.share_slug && (
             <p className="text-sm text-muted-foreground">
-              Public page: <span className="break-all font-medium text-foreground">{proofShareUrl(origin, slug.trim().toLowerCase())}</span>
+              Public page: <span className="break-all font-medium text-foreground">{proofShareUrl(origin, data.settings.share_slug)}</span>
             </p>
           )}
         </div>
