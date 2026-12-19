@@ -52,7 +52,7 @@ describe('Phase 1N-F2-C3 — account-deletion truthfulness at decision surfaces'
 
     it('still signs out and redirects to /auth on success', () => {
       expect(modalSrc).toMatch(/supabase\.auth\.signOut\(\)/);
-      expect(modalSrc).toMatch(/window\.location\.href\s*=\s*['"]\/auth['"]/);
+      expect(modalSrc).toMatch(/window\.location\.href\s*=\s*['"]\/auth(\?mode=login)?['"]/);
     });
 
     it('does not introduce direct Stripe / RPC / table / auth-admin calls from the browser', () => {
@@ -152,7 +152,7 @@ describe('Phase 1N-F2-C3 — account-deletion truthfulness at decision surfaces'
       expect(faqSrc).toContain("id: 'weekly-closeout'");
       expect(faqSrc).toContain("id: 'multi-stop'");
       expect(faqSrc).toContain("id: 'rate-con-scanner'");
-      expect(faqSrc).toContain("id: 'driver-scorecard'");
+      expect(faqSrc).toContain("id: 'money-health'");
       expect(faqSrc).toContain("id: 'free-plan'");
       expect(faqSrc).toContain("id: 'upgrade-pro'");
     });

@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { Check, Copy, Mail, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import QRCode from 'react-qr-code';
 
 /**
  * Share a job everywhere. Link carries utm_source per channel plus an
  * optional sharer ref so applications can be attributed. No private data
- * in the link: job id + source only.
+ * in the link: job id + source only. The QR code is generated on this
+ * device only; the tracked link is never sent to an outside QR service.
  */
 export function jobShareUrl(jobId: string, source: string, sharerRef?: string | null) {
   const params = new URLSearchParams({ job: jobId, utm_source: source, utm_medium: 'share' });
@@ -61,13 +63,9 @@ export function JobSharePanel({
             Send it to a driver who fits. The link shows where it was shared from, nothing private.
           </p>
         </div>
-        <img
-          alt="QR code for this job link"
-          width={84}
-          height={84}
-          className="rounded-lg bg-white p-1"
-          src={`https://api.qrserver.com/v1/create-qr-code/?size=168x168&data=${encodeURIComponent(link('qr'))}`}
-        />
+        <div className="rounded-lg bg-white p-1" role="img" aria-label="QR code for this job link">
+          <QRCode value={link('qr')} size={84} />
+        </div>
       </div>
       <div className="flex flex-wrap gap-2">
         <Button className="min-h-11" onClick={() => void nativeShare()}>

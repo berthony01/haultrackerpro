@@ -20,7 +20,7 @@ export const RESOURCE_GUIDES = [
   { to: '/resources/1099-truck-driver-expenses', title: '1099 Truck Driver Expenses', desc: 'Organize expenses and receipts for cleaner records.', icon: Receipt },
   { to: '/resources/trucking-contract-clarity', title: 'Trucking Contract Clarity', desc: 'Spot risks in carrier and lease contracts before signing.', icon: FileSignature },
   { to: '/resources/driver-referral-tracking', title: 'Driver Referral Tracking', desc: 'Track recruiter referrals and recruiter-stated terms.', icon: Users },
-  { to: '/resources/trucking-recruiter-tools', title: 'Trucking Recruiter Tools', desc: 'Verified recruiter access, applicants, and premium visibility.', icon: Briefcase },
+  { to: '/resources/trucking-recruiter-tools', title: 'Trucking Recruiter Tools', desc: 'Quick Post, applicants, Telegram dispatch, and premium visibility.', icon: Briefcase },
   { to: '/calculator', title: 'Load Profit Calculator', desc: 'Run the numbers before you accept the load.', icon: Calculator },
 ];
 

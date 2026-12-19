@@ -257,7 +257,7 @@ describe("RB-1B B — the three bare private commands are distinguished", () => 
   });
 
   it("never exposes a menu in a group chat", () => {
-    for (const text of ["/start", "/menu", "/status"]) {
+    for (const text of ["/start", "/menu"]) {
       for (const chatType of ["group", "supergroup", "channel"]) {
         expect(classifyUpdate(identity({ chatType, text }))).toEqual({
           kind: "ignored",
@@ -265,6 +265,16 @@ describe("RB-1B B — the three bare private commands are distinguished", () => 
         });
       }
     }
+    // Group /status is the lifecycle Active Load card, not a private menu.
+    for (const chatType of ["group", "supergroup"]) {
+      expect(classifyUpdate(identity({ chatType, text: "/status" }))).toEqual({
+        kind: "lifecycle_action", action: "status", loadId: null,
+        documentId: null, kind2: null, chatType,
+      });
+    }
+    expect(classifyUpdate(identity({ chatType: "channel", text: "/status" }))).toEqual({
+      kind: "ignored", resultCode: "non_private_message",
+    });
   });
 
   it("ignores unknown text and addressed variants rather than answering them", () => {

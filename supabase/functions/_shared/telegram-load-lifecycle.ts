@@ -319,3 +319,30 @@ export function opportunityStrength(record: Record<string, unknown>): string {
   if (missing.length <= 1) return "Almost ready";
   return "Needs essentials";
 }
+
+// ── Sequential missing-essential Q&A ────────────────────────────────────────
+export type EssentialField =
+  | "exact_pay" | "home_time" | "trailer_type" | "hiring_area" | "route_type" | "title";
+
+const ESSENTIAL_FIELD_BY_LABEL: Record<string, EssentialField> = {
+  "exact pay": "exact_pay",
+  "home time": "home_time",
+  "equipment/trailer": "trailer_type",
+  "hiring area": "hiring_area",
+  "route type": "route_type",
+  "title": "title",
+};
+
+export function nextEssentialField(record: Record<string, unknown>): EssentialField | null {
+  const missing = opportunityMissingEssentials(record);
+  return missing.length ? ESSENTIAL_FIELD_BY_LABEL[missing[0]] ?? null : null;
+}
+
+export const ESSENTIAL_PROMPTS: Record<EssentialField, string> = {
+  exact_pay: "One thing at a time. What is the exact pay? Example: 0.65/mile, 30%, or $1,800/week. Exact pay, not a range.",
+  home_time: "What is the home time? Example: home weekly, home weekends, or out 2 weeks.",
+  trailer_type: "What equipment or trailer? Example: Dry Van, Reefer, Flatbed.",
+  hiring_area: "What is the hiring area? Example: Dallas, TX.",
+  route_type: "What route type? Example: Regional, OTR, Local, Dedicated.",
+  title: "What title should drivers see? Example: CDL-A Regional Dry Van.",
+};

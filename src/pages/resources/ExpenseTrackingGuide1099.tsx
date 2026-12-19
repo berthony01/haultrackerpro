@@ -26,7 +26,7 @@ export default function ExpenseTrackingGuide1099() {
         },
         {
           heading: 'Reports for your records or accountant',
-          body: 'Pulling clean reports by category and date range makes year-end review much easier. HaulTrackerPro lets you export expense and load reports as CSV or PDF for your own records or to share with a qualified tax professional.',
+          body: 'Pulling clean reports by category and date range makes year-end review much easier. HaulTrackerPro lets you export expense and load reports as CSV on every plan (PDF reports are Driver Pro) for your own records or to share with a qualified tax professional.',
         },
         {
           heading: 'How HaulTrackerPro helps',

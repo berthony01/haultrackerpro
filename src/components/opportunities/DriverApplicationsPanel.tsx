@@ -3,7 +3,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useActingContext } from '@/hooks/useActingContext';
 import { useDriverConversationThreads } from '@/hooks/conversations/useConversations';
 import { conversationUrl, matchingConversation } from '@/lib/conversations/conversationNavigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -47,6 +47,12 @@ import { ClosedArchiveSection } from './ClosedArchiveSection';
 import { newestFirst } from '@/lib/opportunities/closedList';
 import { supabase } from '@/integrations/supabase/client';
 import { canReviewRecruiter } from '@/lib/recruiterTrust';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import {
+  REVIEW_MILESTONES,
+  type ReviewMilestone,
+} from '@/lib/opportunities/verifiedHireReviews';
 import {
   Dialog,
   DialogContent,
@@ -402,38 +408,161 @@ export function DriverApplicationsPanel({ onBack, onViewOpportunity }: Props) {
 
 function PostHireReviewForm({ applicationId }: { applicationId: string }) {
   const [rating, setRating] = useState(5);
+  const [recruiterRating, setRecruiterRating] = useState(5);
+  const [companyRating, setCompanyRating] = useState(5);
   const [body, setBody] = useState('');
+  const [milestone, setMilestone] = useState<ReviewMilestone>('30_day');
+  const [anonymous, setAnonymous] = useState(true);
+  const [leftCompany, setLeftCompany] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const submit = async () => {
-    if (!body.trim()) { setFeedback('Write a short review first.'); return; }
-    setBusy(true);
+  const [milestoneState, setMilestoneState] = useState<Record<string, {
+    eligible: boolean; unlock_at: string | null; submitted: boolean;
+  }> | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
     const rpc = supabase.rpc.bind(supabase) as unknown as (
       name: string, args: Record<string, unknown>) =>
       PromiseLike<{ data: unknown; error: unknown }>;
-    const result = await rpc('submit_recruiter_review', {
-      _application_id: applicationId, _rating: rating, _body: body.trim(),
+    void rpc('my_verified_hire_review_status', { _application_id: applicationId })
+      .then((result) => {
+        if (cancelled || result.error || !result.data) return;
+        const rows = (result.data as { milestones?: Array<Record<string, any>> }).milestones ?? [];
+        const map: Record<string, { eligible: boolean; unlock_at: string | null; submitted: boolean }> = {};
+        rows.forEach((row) => {
+          map[row.milestone] = {
+            eligible: row.eligible === true,
+            unlock_at: row.unlock_at ?? null,
+            submitted: row.submitted === true,
+          };
+        });
+        setMilestoneState(map);
+        const firstEligible = REVIEW_MILESTONES.find((m) => map[m.value]?.eligible && !map[m.value]?.submitted)
+          ?? REVIEW_MILESTONES.find((m) => map[m.value]?.eligible);
+        if (firstEligible) setMilestone(firstEligible.value);
+      });
+    return () => { cancelled = true; };
+  }, [applicationId]);
+
+  const selectedState = milestoneState?.[milestone];
+  const submit = async () => {
+    if (!body.trim()) { setFeedback('Write a short review first.'); return; }
+    if (milestone === 'exit' && !leftCompany) {
+      setFeedback('Confirm you left the company for an exit review.');
+      return;
+    }
+    setBusy(true);
+    const rpc = supabase.rpc.bind(supabase) as unknown as (
+      name: string, args: Record<string, unknown>) =>
+      PromiseLike<{ data: unknown; error: { message?: string } | null }>;
+    const result = await rpc('submit_verified_hire_review', {
+      _application_id: applicationId,
+      _milestone: milestone,
+      _rating: rating,
+      _body: body.trim(),
+      _anonymous: anonymous,
+      _left_company: milestone === 'exit' ? leftCompany : false,
+      _recruiter_rating: recruiterRating,
+      _company_rating: companyRating,
     });
     setBusy(false);
-    setFeedback(result.error
-      ? 'Review was not confirmed. Reviews are accepted only after a completed hire.'
-      : 'Review saved. It shows as a verified hire review, with no edits by the recruiter.');
+    if (result.error) {
+      const message = String(result.error.message ?? '');
+      setFeedback(message.includes('review_milestone_not_reached')
+        ? 'That milestone has not been reached yet based on your recorded hire date.'
+        : message.includes('review_exit_attestation_required')
+          ? 'Confirm you left the company for an exit review.'
+          : 'Review was not confirmed. Reviews are accepted only after a completed hire and at the milestone you picked.');
+      return;
+    }
+    setFeedback(anonymous
+      ? 'Review saved anonymously as a verified hire review. The company can respond but cannot edit or delete it.'
+      : 'Review saved with your name as a verified hire review. The company can respond but cannot edit or delete it.');
+    setMilestoneState((prev) => prev ? {
+      ...prev,
+      [milestone]: { eligible: true, unlock_at: prev[milestone]?.unlock_at ?? null, submitted: true },
+    } : prev);
   };
+
   return <div className="mb-3 rounded-lg border border-border/60 bg-muted/20 p-3">
-    <p className="text-sm font-semibold">Review this recruiter</p>
+    <p className="text-sm font-semibold">Verified hire review</p>
     <p className="mt-1 text-xs text-muted-foreground">
-      You were hired through this application, so your review counts as a verified hire review.
+      You were hired through this application. Reviews and scores are free for every verified driver, no Pro needed. Review at 30, 60 and 90 days and after leaving.
+      One review per milestone. Anonymous is the default, and the company can respond but
+      never edit or delete your review.
     </p>
-    <div className="mt-2 flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Rating">
-      {[1, 2, 3, 4, 5].map(n => <Button key={n} size="sm" variant={rating === n ? 'default' : 'outline'}
-        aria-checked={rating === n} role="radio" onClick={() => setRating(n)}>{n}</Button>)}
+    <div className="mt-2">
+      <Label htmlFor={`review-milestone-${applicationId}`}>Milestone</Label>
+      <select
+        id={`review-milestone-${applicationId}`}
+        value={milestone}
+        onChange={(e) => setMilestone(e.target.value as ReviewMilestone)}
+        className="mt-1 flex min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+      >
+        {REVIEW_MILESTONES.map((m) => {
+          const state = milestoneState?.[m.value];
+          const locked = state ? !state.eligible : false;
+          return (
+            <option key={m.value} value={m.value} disabled={locked}>
+              {m.label}
+              {state?.submitted ? ' (saved, you can update it)' : ''}
+              {locked && state?.unlock_at
+                ? ` (unlocks ${new Date(state.unlock_at).toLocaleDateString()})` : ''}
+            </option>
+          );
+        })}
+      </select>
+      <p className="mt-1 text-xs text-muted-foreground">
+        {REVIEW_MILESTONES.find((m) => m.value === milestone)?.hint}
+        {selectedState && !selectedState.eligible && selectedState.unlock_at
+          ? ` Unlocks ${new Date(selectedState.unlock_at).toLocaleDateString()}.` : ''}
+      </p>
+    </div>
+    <div className="mt-3 space-y-3">
+      <div>
+        <p className="text-sm font-semibold">Recruiter rating</p>
+        <p className="text-xs text-muted-foreground">The individual recruiter: honesty of the pitch, communication, pay and home-time promise accuracy.</p>
+        <div className="mt-1 flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Recruiter rating">
+          {[1, 2, 3, 4, 5].map(n => <Button key={n} size="sm" variant={recruiterRating === n ? 'default' : 'outline'}
+            aria-checked={recruiterRating === n} role="radio"
+            onClick={() => { setRecruiterRating(n); setRating(Math.round((n + companyRating) / 2)); }}>{n}</Button>)}
+        </div>
+      </div>
+      <div>
+        <p className="text-sm font-semibold">Company rating</p>
+        <p className="text-xs text-muted-foreground">The company after hire: pay, home time, equipment, dispatch and respect.</p>
+        <div className="mt-1 flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Company rating">
+          {[1, 2, 3, 4, 5].map(n => <Button key={n} size="sm" variant={companyRating === n ? 'default' : 'outline'}
+            aria-checked={companyRating === n} role="radio"
+            onClick={() => { setCompanyRating(n); setRating(Math.round((recruiterRating + n) / 2)); }}>{n}</Button>)}
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground">Recruiter Score and Company Score stay separate and are never blended. Each shows only after 3 verified milestone reviews.</p>
     </div>
     <Textarea className="mt-2" value={body} maxLength={2000}
       onChange={e => setBody(e.target.value)}
       placeholder="How was pay accuracy, home time and communication after hire?" />
+    <div className="mt-2 flex items-start gap-2">
+      <Checkbox id={`review-anonymous-${applicationId}`} checked={anonymous}
+        onCheckedChange={(v) => setAnonymous(v === true)} className="mt-0.5" />
+      <Label htmlFor={`review-anonymous-${applicationId}`} className="text-sm font-normal leading-snug cursor-pointer">
+        Post anonymously as “Anonymous verified hire” (recommended). Uncheck only if you want
+        your name shown.
+      </Label>
+    </div>
+    {milestone === 'exit' && (
+      <div className="mt-2 flex items-start gap-2">
+        <Checkbox id={`review-exit-${applicationId}`} checked={leftCompany}
+          onCheckedChange={(v) => setLeftCompany(v === true)} className="mt-0.5" />
+        <Label htmlFor={`review-exit-${applicationId}`} className="text-sm font-normal leading-snug cursor-pointer">
+          I confirm I left this company.
+        </Label>
+      </div>
+    )}
     {feedback && <p role="status" className="mt-2 text-sm">{feedback}</p>}
-    <Button size="sm" className="mt-2" disabled={busy} onClick={() => void submit()}>
-      {busy ? 'Saving…' : 'Save review'}
+    <Button size="sm" className="mt-2 min-h-11" disabled={busy} onClick={() => void submit()}>
+      {busy ? 'Saving…' : selectedState?.submitted ? 'Update milestone review' : 'Save milestone review'}
     </Button>
   </div>;
 }

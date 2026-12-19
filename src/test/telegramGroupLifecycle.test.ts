@@ -125,10 +125,10 @@ describe('mini app signup + quick post intake', () => {
     expect(miniAppView('view=jobs')).toBe('jobs');
     expect(websitePathForMiniApp('jobs')).toBe('/find-work');
   });
-  it('screenshot with caption feeds Quick Post, bare screenshot does not guess', () => {
+  it('screenshot with caption feeds Quick Post, bare screenshot gets scan guidance', () => {
     const base = { updateId: 2, telegramUserId: 7, telegramChatId: 7, chatType: 'private', text: null, fileId: 'f' } as never;
     expect(classifyUpdate({ ...(base as object), caption: 'CDL driver needed Dallas' } as never).kind).toBe('quick_post_source');
-    expect(classifyUpdate({ ...(base as object), caption: null } as never).kind).toBe('ignored');
+    expect(classifyUpdate({ ...(base as object), caption: null } as never).kind).toBe('quick_post_photo');
   });
 });
 

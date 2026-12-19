@@ -58,6 +58,9 @@ import {
   isLifecycleCallbackData, lifecycleTextIntent, parseLifecycleData,
   type LifecycleAction,
 } from "./telegram-load-lifecycle.ts";
+import {
+  parseRecruiterAsk, type RecruiterAskQuery,
+} from "./telegram-recruiter-ask.ts";
 
 export type LifecycleResultCode =
   | "lifecycle_card" | "lifecycle_updated" | "lifecycle_denied"
@@ -252,6 +255,41 @@ export const TELEGRAM_QUICK_POST_ANSWERS: Record<
 export const QUICK_POST_PROCESSING_TEXT =
   "Got it. I'm extracting the pay, route, equipment, home time, and requirements now. This can take a few seconds. I'll send the review when it's ready.";
 
+export type TelegramRecruiterAskResultCode =
+  | "recruiter_query_card" | "recruiter_query_none" | "recruiter_query_ambiguous"
+  | "recruiter_query_denied" | "recruiter_message_pending" | "recruiter_message_sent"
+  | "recruiter_message_cancelled" | "recruiter_message_unavailable"
+  | "recruiter_call_card" | "recruiter_call_blocked" | "recruiter_action_invalid"
+  | "quick_post_essential_answered" | "quick_post_essential_skipped"
+  | "quick_post_photo_guidance" | "quick_post_photo_denied"
+  | "chat_migrated" | "chat_migration_ignored";
+
+export const TELEGRAM_RECRUITER_ASK_ANSWERS: Record<TelegramRecruiterAskResultCode, string> = {
+  recruiter_query_card: "Driver card below.",
+  recruiter_query_none: "No driver with that name in your workspace. Check the spelling, or open Applicants in HaulTrackerPro.",
+  recruiter_query_ambiguous: "More than one driver matches. Which one?",
+  recruiter_query_denied: "Ask-the-bot is for a linked recruiter account in this private chat. Send /menu to check your doors.",
+  recruiter_message_pending: "Review the message below, then tap Send.",
+  recruiter_message_sent: "Sent to the driver in HaulTrackerPro.",
+  recruiter_message_cancelled: "Message cancelled. Nothing was sent.",
+  recruiter_message_unavailable: "That message could not be sent. The conversation may not be open yet; the driver must accept first, or call if they released their number.",
+  recruiter_call_card: "Contact card below. Tap it to call.",
+  recruiter_call_blocked: "Calling is not available for this driver. They have not released their number, or they opted out of calls.",
+  recruiter_action_invalid: "That button is no longer valid.",
+  quick_post_essential_answered: "Got it.",
+  quick_post_essential_skipped: "Skipped. Review the draft below.",
+  quick_post_photo_guidance: "Got the screenshot.",
+  quick_post_photo_denied: "Quick Post isn't available for this chat.",
+  chat_migrated: "Group updated. HaulTrackerPro stays connected here.",
+  chat_migration_ignored: "Group update noted.",
+};
+
+export function isRecruiterAskResultCode(
+  code: TelegramResultCode,
+): code is TelegramRecruiterAskResultCode {
+  return code in TELEGRAM_RECRUITER_ASK_ANSWERS;
+}
+
 export type TelegramResultCode =
   | TelegramIgnoredResultCode
   | TelegramStartResultCode
@@ -263,7 +301,8 @@ export type TelegramResultCode =
   | DispatchIntakeResultCode
   | DispatchReviewActionResultCode
   | DropLoadResultCode
-  | LifecycleResultCode;
+  | LifecycleResultCode
+  | TelegramRecruiterAskResultCode;
 
 function isDispatchReviewActionResultCode(
   code: TelegramResultCode,
@@ -311,6 +350,17 @@ export interface TelegramTerminalResult {
   lifecycleCardButtons?: TelegramInlineButton[][] | null;
   lifecyclePin?: boolean;
   lifecycleLoadId?: string | null;
+  /** Existing Active Load card for dedupe: edit/reuse instead of reposting. */
+  lifecycleExistingCard?: {
+    loadId: string | null;
+    pinnedMessageId: number | null;
+    lastCardMessageId: number | null;
+    cardTextHash: string | null;
+    pinWarningAt: string | null;
+    lastCardAt: string | null;
+  } | null;
+  /** Recruiter Call: contact card to send after consent checks in the DB. */
+  contactCard?: { phone: string; firstName: string } | null;
 }
 
 /** Database side. Implemented by the Edge Function over the TG-2D RPCs, and
@@ -508,6 +558,30 @@ export interface TelegramPollLedger {
     action: DropLoadAction | null;
     proposalId: string | null;
   }): Promise<TelegramTerminalResult>;
+  processRecruiterQueryUpdate?(input: {
+    leaseToken: string; updateId: number; payloadHash: string;
+    telegramUserId: number; telegramChatId: number; chatType: string;
+    query: RecruiterAskQuery;
+  }): Promise<TelegramTerminalResult>;
+  processRecruiterActionUpdate?(input: {
+    leaseToken: string; updateId: number; payloadHash: string;
+    telegramUserId: number; telegramChatId: number; chatType: string;
+    action: string | null; targetId: string | null;
+  }): Promise<TelegramTerminalResult>;
+  processQuickPostPhotoUpdate?(input: {
+    leaseToken: string; updateId: number; payloadHash: string;
+    telegramUserId: number; telegramChatId: number; chatType: string;
+    fileId: string | null;
+  }): Promise<TelegramTerminalResult>;
+  processChatMigration?(input: {
+    leaseToken: string; updateId: number; payloadHash: string;
+    telegramUserId: number | null; oldChatId: number; newChatId: number;
+  }): Promise<TelegramTerminalResult>;
+  recordGroupCard?(input: {
+    telegramChatId: number; loadId: string;
+    pinnedMessageId: number | null; lastCardMessageId: number | null;
+    cardTextHash: string | null; pinWarned: boolean;
+  }): Promise<void>;
   processLifecycleUpdate?(input: {
     leaseToken: string; updateId: number; payloadHash: string;
     telegramUserId: number; telegramChatId: number; chatType: string;
@@ -595,6 +669,16 @@ export interface TelegramGateway {
   }): Promise<TelegramGatewayResponse<unknown>>;
   pinMessage?(input: { chatId: number; messageId: number }):
     Promise<TelegramGatewayResponse<unknown>>;
+  editMessageText?(input: {
+    chatId: number; messageId: number; text: string;
+    buttons?: TelegramInlineButton[][] | null;
+  }): Promise<TelegramGatewayResponse<unknown>>;
+  unpinMessage?(input: { chatId: number; messageId: number }):
+    Promise<TelegramGatewayResponse<unknown>>;
+  deleteMessage?(input: { chatId: number; messageId: number }):
+    Promise<TelegramGatewayResponse<unknown>>;
+  sendContact?(input: { chatId: number; phone: string; firstName: string }):
+    Promise<TelegramGatewayResponse<TelegramSentMessage>>;
   setChatMenuButton?(input: { chatId: number; text: string; url: string }):
     Promise<TelegramGatewayResponse<unknown>>;
 }
@@ -829,6 +913,32 @@ export function parseQuickPostActionData(
 /** Deterministic JSON serialisation: object keys sorted at every depth so the
  *  same logical update always hashes to the same digest regardless of the key
  *  order Telegram happened to emit. */
+// Recruiter ask-the-bot callbacks: r1:<m|c|x|p|s|e>:<uuid>
+export type TelegramRecruiterAction =
+  | "message_confirm" | "message_cancel" | "call" | "pick"
+  | "essential_skip" | "essential_cancel";
+const RECRUITER_ACTION_PATTERN =
+  /^r1:(m|c|x|p|s|e):([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+export function composeRecruiterActionData(
+  action: TelegramRecruiterAction, targetId: string): string {
+  const letter = { message_confirm: "m", message_cancel: "x", call: "c",
+    pick: "p", essential_skip: "s", essential_cancel: "e" }[action];
+  return `r1:${letter}:${targetId}`;
+}
+export function isRecruiterCallbackData(data: unknown): boolean {
+  return typeof data === "string" && data.startsWith("r1:");
+}
+export function parseRecruiterActionData(
+  data: unknown,
+): { action: TelegramRecruiterAction; targetId: string } | null {
+  if (typeof data !== "string") return null;
+  const match = RECRUITER_ACTION_PATTERN.exec(data);
+  if (!match) return null;
+  const action = ({ m: "message_confirm", x: "message_cancel", c: "call",
+    p: "pick", s: "essential_skip", e: "essential_cancel" } as const)[match[1] as "m"];
+  return { action, targetId: match[2] };
+}
+
 export function stableStringify(value: unknown): string {
   if (value === null || typeof value !== "object") {
     return JSON.stringify(value ?? null) ?? "null";
@@ -864,6 +974,8 @@ interface ParsedIdentity {
   anonymousSender?: boolean;
   fileId?: string | null;
   fileUniqueId?: string | null;
+  migrateToChatId?: number | null;
+  migrateFromChatId?: number | null;
   caption?: string | null;
 }
 
@@ -940,6 +1052,8 @@ function parseIdentity(update: unknown, updateId: number): ParsedIdentity {
     callbackData: null,
     replyToMessageId: replyToId !== null && replyToId > 0 ? replyToId : null,
     messageId: asFiniteInteger(message?.message_id),
+    migrateToChatId: asFiniteInteger(message?.migrate_to_chat_id),
+    migrateFromChatId: asFiniteInteger(message?.migrate_from_chat_id),
   };
 }
 
@@ -967,6 +1081,11 @@ export type TelegramClassification =
       chatType: string;
     }
   | { kind: "quick_post_source"; text: string }
+  | { kind: "recruiter_query"; query: RecruiterAskQuery }
+  | { kind: "recruiter_action"; action: TelegramRecruiterAction | null;
+      targetId: string | null; chatType: string }
+  | { kind: "quick_post_photo"; fileId: string | null }
+  | { kind: "chat_migration"; oldChatId: number; newChatId: number }
   // TG-G1C. Produced ONLY when the dispatch-review gate is explicitly on.
   | { kind: "dispatch_group_message"; text: string; chatType: string; qaOnly?: true; genQaOnly?: true }
   | {
@@ -1002,6 +1121,19 @@ export function classifyUpdate(
     singleLoadQaEnabled = false;
     genQaEnabled = false;
   }
+  // Group -> supergroup migration service messages. Telegram sends
+  // migrate_to_chat_id in the old chat and migrate_from_chat_id in the new
+  // supergroup; either one rebinds every live reference to the new id.
+  if (identity.telegramChatId !== null && identity.telegramChatId < 0) {
+    if (identity.migrateToChatId != null && identity.migrateToChatId < 0) {
+      return { kind: "chat_migration", oldChatId: identity.telegramChatId,
+        newChatId: identity.migrateToChatId };
+    }
+    if (identity.migrateFromChatId != null && identity.migrateFromChatId < 0) {
+      return { kind: "chat_migration", oldChatId: identity.migrateFromChatId,
+        newChatId: identity.telegramChatId };
+    }
+  }
   if (identity.telegramUserId === null || identity.telegramChatId === null) {
     return { kind: "ignored", resultCode: "invalid_update_shape" };
   }
@@ -1036,6 +1168,15 @@ export function classifyUpdate(
     }
     // Drop-load `l1:` is disjoint from `c1:`/`q1:`/`g1:`. A malformed l1
     // payload stays in the drop-load processor, which records fail-closed.
+    if (isRecruiterCallbackData(identity.callbackData)) {
+      const r = parseRecruiterActionData(identity.callbackData);
+      return {
+        kind: "recruiter_action",
+        action: r?.action ?? null,
+        targetId: r?.targetId ?? null,
+        chatType: identity.chatType ?? "",
+      };
+    }
     if (isDropLoadCallbackData(identity.callbackData)) {
       const drop = parseDropLoadData(identity.callbackData);
       return {
@@ -1154,6 +1295,11 @@ export function classifyUpdate(
   if (identity.text === null && identity.fileId && identity.caption?.trim()) {
     return { kind: "quick_post_source", text: identity.caption.trim() };
   }
+  // Bare screenshot: never silently ignored. The bot starts/resumes the
+  // draft and hands off to on-device Mini App scanning or pasted text.
+  if (identity.text === null && identity.fileId) {
+    return { kind: "quick_post_photo", fileId: identity.fileId };
+  }
   if (identity.text === null) {
     return { kind: "ignored", resultCode: "non_start_message" };
   }
@@ -1203,6 +1349,8 @@ export function classifyUpdate(
   // awaiting-input draft, and records the unchanged `non_start_message`
   // outcome when it does not.
   if (!identity.text.startsWith("/")) {
+    const ask = parseRecruiterAsk(identity.text);
+    if (ask) return { kind: "recruiter_query", query: ask };
     return { kind: "quick_post_source", text: identity.text };
   }
   return { kind: "ignored", resultCode: "non_start_message" };
@@ -1521,6 +1669,59 @@ export async function runTelegramPoll(
                 proposalId: classification.proposalId,
               })
             : Promise.reject(new Error("telegram_drop_load_processor_unavailable")))
+        : classification.kind === "chat_migration"
+        ? await (ledger.processChatMigration
+            ? ledger.processChatMigration({
+                leaseToken: lease.leaseToken, updateId, payloadHash,
+                telegramUserId: identity.telegramUserId,
+                oldChatId: classification.oldChatId,
+                newChatId: classification.newChatId,
+              })
+            : ledger.recordIgnoredUpdate({
+                leaseToken: lease.leaseToken, updateId, payloadHash,
+                telegramUserId: identity.telegramUserId,
+                telegramChatId: identity.telegramChatId,
+                resultCode: "non_private_message",
+              }))
+        : classification.kind === "recruiter_query"
+        ? await (ledger.processRecruiterQueryUpdate
+            ? ledger.processRecruiterQueryUpdate({
+                leaseToken: lease.leaseToken, updateId, payloadHash,
+                telegramUserId: identity.telegramUserId as number,
+                telegramChatId: identity.telegramChatId as number,
+                chatType: "private", query: classification.query,
+              })
+            : ledger.recordIgnoredUpdate({
+                leaseToken: lease.leaseToken, updateId, payloadHash,
+                telegramUserId: identity.telegramUserId,
+                telegramChatId: identity.telegramChatId,
+                resultCode: "non_start_message",
+              }))
+        : classification.kind === "recruiter_action"
+        ? await (ledger.processRecruiterActionUpdate
+            ? ledger.processRecruiterActionUpdate({
+                leaseToken: lease.leaseToken, updateId, payloadHash,
+                telegramUserId: identity.telegramUserId as number,
+                telegramChatId: identity.telegramChatId as number,
+                chatType: classification.chatType,
+                action: classification.action,
+                targetId: classification.targetId,
+              })
+            : Promise.reject(new Error("telegram_recruiter_action_processor_unavailable")))
+        : classification.kind === "quick_post_photo"
+        ? await (ledger.processQuickPostPhotoUpdate
+            ? ledger.processQuickPostPhotoUpdate({
+                leaseToken: lease.leaseToken, updateId, payloadHash,
+                telegramUserId: identity.telegramUserId as number,
+                telegramChatId: identity.telegramChatId as number,
+                chatType: "private", fileId: classification.fileId,
+              })
+            : ledger.recordIgnoredUpdate({
+                leaseToken: lease.leaseToken, updateId, payloadHash,
+                telegramUserId: identity.telegramUserId,
+                telegramChatId: identity.telegramChatId,
+                resultCode: "non_start_message",
+              }))
         : classification.kind === "lifecycle_action"
         ? await (ledger.processLifecycleUpdate
             ? ledger.processLifecycleUpdate({
@@ -1676,7 +1877,9 @@ export async function runTelegramPoll(
             callbackQueryId,
             // RB-3A. Quick Post taps get their OWN bounded answer vocabulary;
             // every RB-2B answer is unchanged.
-            text: isQuickPostResultCode(terminal.resultCode)
+            text: isRecruiterAskResultCode(terminal.resultCode)
+              ? TELEGRAM_RECRUITER_ASK_ANSWERS[terminal.resultCode]
+              : isQuickPostResultCode(terminal.resultCode)
               ? TELEGRAM_QUICK_POST_ANSWERS[terminal.resultCode]
               // TG-G1C. Only reachable when the gated g1 branch produced the
               // terminal; every RB-2B answer is unchanged.
@@ -1863,6 +2066,10 @@ export async function runTelegramPoll(
         // RB-3A. One fixed, bounded reply per Quick Post message outcome. The
         // adapter may supply richer bounded copy; it never supplies extracted
         // content here.
+        : isRecruiterAskResultCode(terminal.resultCode)
+        ? (typeof terminal.followUpText === "string" && terminal.followUpText.length > 0
+            ? terminal.followUpText
+            : TELEGRAM_RECRUITER_ASK_ANSWERS[terminal.resultCode])
         : isQuickPostResultCode(terminal.resultCode)
         ? (typeof terminal.followUpText === "string" && terminal.followUpText.length > 0
             ? terminal.followUpText
@@ -1884,7 +2091,8 @@ export async function runTelegramPoll(
           : isMenuResultCode(terminal.resultCode) &&
               Array.isArray(terminal.menuButtons) && terminal.menuButtons.length > 0
           ? terminal.menuButtons
-          : isQuickPostResultCode(terminal.resultCode) &&
+          : (isQuickPostResultCode(terminal.resultCode) ||
+              isRecruiterAskResultCode(terminal.resultCode)) &&
               Array.isArray(terminal.followUpButtons) &&
               terminal.followUpButtons.length > 0
           ? terminal.followUpButtons
@@ -1938,26 +2146,106 @@ export async function runTelegramPoll(
     // and strictly AFTER the committed transaction — a send failure can never
     // create, re-create or undo an opportunity. Every string here is composed
     // by the adapter from the approved field list only.
-    // Lifecycle card: repost at the bottom so nobody scrolls, then pin it
-    // as the group's Active Load card. Best-effort after commit.
+    // Recruiter Call: contact card only after DB consent checks passed.
+    if (terminal.isNew && terminal.contactCard && identity.telegramChatId !== null
+        && gateway.sendContact) {
+      try {
+        await gateway.sendContact({
+          chatId: identity.telegramChatId,
+          phone: terminal.contactCard.phone,
+          firstName: terminal.contactCard.firstName,
+        });
+      } catch (error) {
+        log("contact_card_failed", { code: sanitizeErrorCode(error) });
+      }
+    }
+    // Lifecycle card dedupe: edit/reuse the pinned Active Load card.
+    // Repeated /status edits in place (or no-ops inside the cooldown when
+    // nothing changed); a fresh card posts only when the old one is gone,
+    // and then the old pin/card are removed. Pin warning at most once/day.
     if (terminal.isNew && terminal.lifecycleCardText &&
         identity.telegramChatId !== null && identity.telegramChatId < 0) {
+      const chatId = identity.telegramChatId;
       try {
-        const sent = await gateway.sendMessage({
-          chatId: identity.telegramChatId,
-          text: terminal.lifecycleCardText,
-          ...(terminal.lifecycleCardButtons?.length
-            ? { buttons: terminal.lifecycleCardButtons } : {}),
-        });
-        const mid = sent.result?.message_id;
-        if (sent.ok && terminal.lifecyclePin && typeof mid === "number") {
-          const pinned = gateway.pinMessage
-            ? await gateway.pinMessage({ chatId: identity.telegramChatId, messageId: mid })
-            : { ok: false };
-          if (!pinned.ok) {
-            await gateway.sendMessage({ chatId: identity.telegramChatId,
-              text: "⚠️ I could not pin the Active Load card. A group admin needs to make @HaulTrackerBot an admin with Pin Messages permission, then send /status here and I will pin it. The load is saved and on the board either way." });
+        const text = terminal.lifecycleCardText;
+        const buttons = terminal.lifecycleCardButtons?.length
+          ? terminal.lifecycleCardButtons : null;
+        const hash = await sha256(text + JSON.stringify(buttons ?? []));
+        const existing = terminal.lifecycleExistingCard ?? null;
+        const sameLoad = existing !== null && terminal.lifecycleLoadId != null
+          && terminal.resultCode !== "document_needs_kind"
+          && existing.loadId === terminal.lifecycleLoadId;
+        const existingMid = sameLoad
+          ? (existing.lastCardMessageId ?? existing.pinnedMessageId) : null;
+        const unchanged = sameLoad && existing.cardTextHash === hash;
+        const lastAt = existing?.lastCardAt ? Date.parse(existing.lastCardAt) : NaN;
+        const inCooldown = Number.isFinite(lastAt) && Date.now() - lastAt < 60_000;
+        let cardMid: number | null = existingMid;
+        let pinnedMid: number | null = sameLoad ? existing.pinnedMessageId : null;
+        let handled = false;
+
+        if (existingMid !== null && unchanged && inCooldown) {
+          handled = true; // identical card just shown: no spam
+        } else if (existingMid !== null && gateway.editMessageText) {
+          const edited = await gateway.editMessageText({
+            chatId, messageId: existingMid, text, buttons,
+          }).catch(() => ({ ok: false }));
+          // "message is not modified" also means the card is already right.
+          if (edited.ok || unchanged) handled = true;
+        }
+        if (!handled) {
+          const sent = await gateway.sendMessage({
+            chatId, text, ...(buttons ? { buttons } : {}),
+          });
+          const mid = sent.result?.message_id;
+          if (sent.ok && typeof mid === "number") {
+            cardMid = mid;
+            // Replace old card: unpin + delete so only one Active Load lives.
+            if (existingMid !== null && existingMid !== mid) {
+              if (gateway.unpinMessage) {
+                await gateway.unpinMessage({ chatId, messageId: existingMid }).catch(() => null);
+              }
+              if (gateway.deleteMessage) {
+                await gateway.deleteMessage({ chatId, messageId: existingMid }).catch(() => null);
+              }
+              if (pinnedMid !== null && pinnedMid !== existingMid && pinnedMid !== mid) {
+                if (gateway.unpinMessage) {
+                  await gateway.unpinMessage({ chatId, messageId: pinnedMid }).catch(() => null);
+                }
+                if (gateway.deleteMessage) {
+                  await gateway.deleteMessage({ chatId, messageId: pinnedMid }).catch(() => null);
+                }
+              }
+              pinnedMid = null;
+            }
           }
+        }
+        let pinWarned = false;
+        if (terminal.lifecyclePin && cardMid !== null && pinnedMid !== cardMid) {
+          const pinned = gateway.pinMessage
+            ? await gateway.pinMessage({ chatId, messageId: cardMid }).catch(() => ({ ok: false }))
+            : { ok: false };
+          if (pinned.ok) {
+            pinnedMid = cardMid;
+          } else {
+            const warnedAt = existing?.pinWarningAt
+              ? Date.parse(existing.pinWarningAt) : NaN;
+            const warnDue = !Number.isFinite(warnedAt)
+              || Date.now() - warnedAt > 24 * 3600_000;
+            if (warnDue) {
+              pinWarned = true;
+              await gateway.sendMessage({ chatId,
+                text: "⚠️ I could not pin the Active Load card. A group admin needs to make @HaulTrackerBot an admin with Pin Messages permission, then send /status here and I will pin it. The load is saved and on the board either way." });
+            }
+          }
+        }
+        if (ledger.recordGroupCard && terminal.lifecycleLoadId && cardMid !== null
+            && terminal.resultCode !== "document_needs_kind") {
+          await ledger.recordGroupCard({
+            telegramChatId: chatId, loadId: terminal.lifecycleLoadId,
+            pinnedMessageId: pinnedMid, lastCardMessageId: cardMid,
+            cardTextHash: hash, pinWarned,
+          }).catch(() => null);
         }
       } catch (error) {
         log("lifecycle_card_failed", { code: sanitizeErrorCode(error) });
@@ -1982,7 +2270,8 @@ export async function runTelegramPoll(
     if (
       identity.callbackQueryId != null &&
       terminal.isNew &&
-      isQuickPostResultCode(terminal.resultCode) &&
+      (isQuickPostResultCode(terminal.resultCode) ||
+        isRecruiterAskResultCode(terminal.resultCode)) &&
       typeof terminal.followUpText === "string" &&
       terminal.followUpText.length > 0
     ) {

@@ -73,6 +73,13 @@ const ARTICLE_BILLING: DocsArticle = {
       ],
     },
     {
+      heading: 'Previews and 7-day trials',
+      paragraphs: [
+        'Paid doors offer a preview so you can look before you commit, plus a 7-day trial with no card required. There is one trial per plan family, and the 7 days start when you activate the trial, not when you first open the preview.',
+        'A direct Driver Assistant pays no HaulTrackerPro fee and can help up to 3 Pro or trial drivers free. A 4th driver client needs a paid Agency Workspace: Starter ($29/month) up to 10 clients, Team ($79/month) up to 25, Growth ($149/month) up to 100, and Scale ($249/month) up to 250; more than 250 needs a custom plan.',
+      ],
+    },
+    {
       heading: 'Managing a subscription in the Stripe portal',
       paragraphs: [
         'Billing management opens the Stripe-hosted customer portal. The portal is the source of truth for payment method, invoices, current status, and the effective / paid-through date of any change you make there.',
@@ -264,6 +271,11 @@ const ARTICLE_ROLES: DocsArticle = {
         'Agency owner — controls the agency workspace billing and any ownership-level decisions.',
         'Agency admin / member — acts only within the workspace permissions granted by the owner. Does not own agency billing.',
         'Recruiter — controls their recruiter profile and listings, and is responsible for authority to post and for truthful opportunity information.',
+        'Dispatcher — invite-only company role. Dispatches loads to connected drivers, including through a bound Telegram group. A dispatcher needs a HaulTrackerPro account and the dispatcher role before group loads will work.',
+        'Safety — invite-only company role. Sees load status, but not driver pay. Private driver money never posts to a Telegram group.',
+      ],
+      paragraphs: [
+        'People only see the doors granted to their role. Inside the Telegram Mini App, a new person can create an account, sign in to an existing one, or accept an invite. Dispatcher and safety access comes from a company invite, not from joining a Telegram group.',
       ],
       callouts: [
         {
@@ -345,6 +357,12 @@ const ARTICLE_AI: DocsArticle = {
           body:
             'Before relying on any imported value, compare it to the original receipt, rate confirmation, contract, or source record.',
         },
+      ],
+    },
+    {
+      heading: 'Guided Help uses built-in rules, not AI',
+      paragraphs: [
+        'Guided Help is free and deterministic: it answers from your own numbers and the built-in help topics using fixed rules, with no model calls. Optional AI is a capped paid extra, off by default, and only runs when your plan and the server allow it. Money Health is also plain math on your own records: no rank, tiers, medals, or points.',
       ],
     },
     {
@@ -461,6 +479,12 @@ const ARTICLE_OPPORTUNITY: DocsArticle = {
         'You must comply with applicable employment, privacy, advertising, transportation, and communication laws.',
         'You must not impersonate another company, scrape, spam, collect information deceptively, charge unauthorized fees, or misuse driver data.',
         'You must remove or close inaccurate or expired listings promptly and safeguard information you receive from drivers.',
+      ],
+    },
+    {
+      heading: 'For recruiters — complete posts only (Quick Post)',
+      paragraphs: [
+        'Quick Post lets a recruiter paste or forward an existing post from the Post Opportunity button. Missing essentials (pay, home time, equipment, hiring area, route, title) are named, post strength shows readiness, and publishing stays blocked until the essentials are complete. A screenshot with job text in its caption works in the bot; a bare screenshot starts a draft and points you to Scan screenshot in the Mini App, where scanning runs on your device for your review. Missing essentials are asked one at a time in the bot. One published post appears in Find Work, in the Jobs Mini App, and on its public page. Completeness checks do not verify that the terms are true; the recruiter remains responsible for accuracy.',
       ],
     },
     {

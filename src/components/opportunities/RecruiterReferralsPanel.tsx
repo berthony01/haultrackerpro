@@ -39,6 +39,8 @@ import {
 import { useReferralEvents } from '@/hooks/opportunities/useDriverReferrals';
 import { RecruiterReferralSettingsCard } from './RecruiterReferralSettingsCard';
 import { RecruiterReferralAnalyticsCard } from './RecruiterReferralAnalyticsCard';
+import { CreatorMarketplaceDirectory } from './CreatorReferralKit';
+import { RecruiterProofPanel } from './RecruiterProofPanel';
 import {
   RECRUITER_SELECTABLE_STATUSES,
   REFERRAL_STATUS_LABELS,
@@ -124,6 +126,10 @@ export function RecruiterReferralsPanel({ recruiterId, onBack }: Props) {
       <RecruiterReferralAnalyticsCard recruiterId={recruiterId} />
 
       <RecruiterReferralSettingsCard recruiterId={recruiterId} />
+
+      <CreatorMarketplaceDirectory />
+
+      <RecruiterProofPanel recruiterId={recruiterId} />
 
 
 

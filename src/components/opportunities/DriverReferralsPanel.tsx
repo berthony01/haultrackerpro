@@ -27,6 +27,7 @@ import {
 import { useRecruiterReferralSettings } from '@/hooks/opportunities/useRecruiterReferralSettings';
 import { ReferralTermsDisplay } from './ReferralTermsDisplay';
 import { ReferralStagesNote } from '@/components/LockedBatchCPanels';
+import { CreatorReferralKit } from './CreatorReferralKit';
 
 interface Props {
   onBack: () => void;
@@ -64,6 +65,7 @@ export function DriverReferralsPanel({ onBack, isPro = true, onUpgrade }: Props)
         <span>{EXTERNAL_PAYMENT_DISCLAIMER}</span>
       </div>
       <ReferralStagesNote />
+      <CreatorReferralKit isPro={isPro} />
 
       {!isPro && (
         <Card className="p-4 border-primary/40 bg-primary/5">

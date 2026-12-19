@@ -53,6 +53,7 @@ import { calculateOpportunityMatch } from '@/lib/opportunities/opportunityMatch'
 import { OpportunityMatchBadge } from './OpportunityMatchBadge';
 import { ReferDriverDialog } from './ReferDriverDialog';
 import { JobSharePanel } from './JobSharePanel';
+import { RecruiterReviewsPanel } from './RecruiterReviewsPanel';
 import { ApplyNowDialog } from './ApplyNowDialog';
 // Phase CF-1B — additive conversation entry point. Apply flow unchanged.
 import { DriverConversationDialog } from '@/components/conversations/DriverConversationDialog';
@@ -570,6 +571,8 @@ export function OpportunityDetail({
       />
 
       <JobSharePanel jobId={o.id} title={displayTitle} companyName={companyName} sharerRef={driverProfile?.user_id ?? null} />
+
+      {o.recruiter_id && <RecruiterReviewsPanel recruiterId={o.recruiter_id} />}
 
 
 
