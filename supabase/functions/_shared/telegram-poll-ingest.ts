@@ -2259,24 +2259,27 @@ export async function runTelegramPoll(
           const mid = sent.result?.message_id;
           if (sent.ok && typeof mid === "number") {
             cardMid = mid;
-            // Replace old card: unpin + delete so only one Active Load lives.
-            if (existingMid !== null && existingMid !== mid) {
+            // Replace old card: unpin + delete so only one Active Load
+            // lives. This must also run on a DIFFERENT-load transition:
+            // existingMid/pinnedMid are same-load only (null when the
+            // load changed), so clean up every distinct previous card
+            // id recorded for this chat, after the new card is posted
+            // (a failed post keeps the old card). Failures never block
+            // pinning/recording the replacement.
+            const previousMids = terminal.resultCode === "document_needs_kind"
+              ? [] : [...new Set(
+              [existing?.lastCardMessageId, existing?.pinnedMessageId]
+                .filter((id): id is number =>
+                  typeof id === "number" && id !== mid))];
+            for (const previousMid of previousMids) {
               if (gateway.unpinMessage) {
-                await gateway.unpinMessage({ chatId, messageId: existingMid }).catch(() => null);
+                await gateway.unpinMessage({ chatId, messageId: previousMid }).catch(() => null);
               }
               if (gateway.deleteMessage) {
-                await gateway.deleteMessage({ chatId, messageId: existingMid }).catch(() => null);
+                await gateway.deleteMessage({ chatId, messageId: previousMid }).catch(() => null);
               }
-              if (pinnedMid !== null && pinnedMid !== existingMid && pinnedMid !== mid) {
-                if (gateway.unpinMessage) {
-                  await gateway.unpinMessage({ chatId, messageId: pinnedMid }).catch(() => null);
-                }
-                if (gateway.deleteMessage) {
-                  await gateway.deleteMessage({ chatId, messageId: pinnedMid }).catch(() => null);
-                }
-              }
-              pinnedMid = null;
             }
+            if (previousMids.length > 0) pinnedMid = null;
           }
         }
         let pinWarned = false;

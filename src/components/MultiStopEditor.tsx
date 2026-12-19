@@ -71,7 +71,7 @@ export function MultiStopEditor({ stops, onChange, errors = {} }: MultiStopEdito
               <div className="flex gap-2">
                 <div className="w-24 shrink-0">
                   <Select value={stop.stop_type} onValueChange={v => updateStop(i, 'stop_type', v)}>
-                    <SelectTrigger className="h-9 text-xs rounded-lg">
+                    <SelectTrigger className="min-h-[44px] text-xs rounded-lg">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
