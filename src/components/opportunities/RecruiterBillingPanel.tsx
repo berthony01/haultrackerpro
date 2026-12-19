@@ -39,6 +39,7 @@ const PLANS: {
       'Basic applicant pipeline analytics',
       'Basic referral tracking view',
       'Recruiter trust badge',
+      'Team seats: 2 total including owner',
     ],
   },
   {
@@ -53,6 +54,7 @@ const PLANS: {
       'Contract workflow tools',
       'Pipeline analytics and recruiter reports',
       'Referral progress tracking',
+      'Team seats: 5 total including owner',
     ],
   },
   {
@@ -65,7 +67,7 @@ const PLANS: {
       'Top placement eligibility',
       'Advanced analytics',
       'Priority support',
-      { label: 'Team seats', tag: 'coming-soon' },
+      'Team seats: 15 total including owner',
       { label: 'Bulk opportunity tools', tag: 'coming-soon' },
       { label: 'Custom recruiter profile', tag: 'coming-soon' },
       { label: 'Company-level hiring dashboard', tag: 'coming-soon' },
