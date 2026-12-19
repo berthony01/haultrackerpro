@@ -39,6 +39,7 @@ export const recruiterFeatureList: RecruiterFeatureCategory[] = [
     category: 'Applicant Pipeline',
     features: [
       { icon: Users, title: 'Driver Requests Dashboard', description: 'Every driver application appears in your pipeline with the driver’s submitted profile details and message. Phone and email are revealed only after the driver approves a separate contact request.' },
+      { icon: Users, title: 'Conversations With Drivers', description: 'Recruiter inbox separate from the Driver inbox, each with its own unread count and unread, open, requested, and total summaries. Neutral Driver label, contact details only after driver-approved contact release, Report and Block in every thread, and view-only staff who can read but cannot reply. Contract Ask box questions arrive tagged to the exact contract version or clause in the same thread.' },
       { icon: ClipboardList, title: 'Status Workflow', description: 'Move applicants through the recruiter-controlled stages available in the dashboard. Hired status remains protected by the contract-approval workflow and cannot be set directly before the required driver decision.' },
       { icon: Mail, title: 'Driver Contact Snapshot', description: 'Review the driver’s available profile details in the application pipeline. Private phone and email details appear only after the driver approves your contact request.' },
       { icon: BarChart3, title: 'Response & Conversion Stats', description: 'View Total Applicants, Open Applicants, Hired Drivers, and Hire Rate on the Recruiter Dashboard.' },

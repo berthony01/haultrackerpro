@@ -249,6 +249,28 @@ const DOCS_ENTRIES: readonly DocsEntry[] = Object.freeze(
         keywords: ['find work', 'applications', 'apply', 'contact release phone email', 'referral consent'],
       },
       {
+        id: 'opportunities-conversations-guide',
+        title: 'Opportunities, saved jobs & Conversations',
+        description:
+          'Filter openings with Saved only and Reset filters, save privately or request info, then use the Driver and Recruiter inboxes with unread counts, requested/active/closed threads, neutral Driver label, and report/block.',
+        category: 'drivers',
+        audiences: ['driver', 'recruiter'],
+        route: '/how-to-use-haultrackerpro#opportunities-conversations',
+        status: 'live',
+        keywords: ['opportunities saved only showing reset filters', 'conversations inbox unread requested active closed', 'neutral driver label report block view-only'],
+      },
+      {
+        id: 'assistant-control-guided-help-guide',
+        title: 'Assistant control, My drivers & Guided Help (free)',
+        description:
+          'Checking verdict, exact-email invites, cancel versus revoke, My drivers home with Not now, free-3 then Agency Starter, and Guided Help built-in rules versus Optional AI off.',
+        category: 'driver_assistants',
+        audiences: ['driver', 'assistant', 'agency'],
+        route: '/how-to-use-haultrackerpro#assistant-guided-help',
+        status: 'live',
+        keywords: ['assistant control checking verdict', 'my drivers not now work queue', 'guided help free optional ai built-in rules'],
+      },
+      {
         id: 'assistant-agency-permissions',
         title: 'Assistant & agency permission setup',
         description:

@@ -634,7 +634,7 @@ const faqs: Faq[] = [
   {
     id: 'settlement-reconciliation',
     question: 'How does settlement reconciliation work?',
-    answer: 'Driver Free covers delivered statements, basic reconciliation — confirming or clearing the load match on a settlement line — and one settlement-short flag preview on your first short statement. Driver Pro adds ongoing settlement-short protection on every statement, advanced reconciliation (refreshing and rejecting suggested load matches) and driver-imported records for a settlement you received outside HaulTrackerPro. HaulTrackerPro also shows the net implied by the visible line items next to the reported net so a difference is visible.',
+    answer: 'Open a statement and read the verdict first: expected gross, paid gross, accessorials, reimbursements, deductions, expected net, reported net, any short amount or No short amount found, and the next action. Then check the statement lines below it. A short verdict is informational, not proof of underpayment. Driver Free covers delivered statements, basic reconciliation — confirming or clearing the load match on a settlement line — and one settlement-short flag preview on your first short statement. Driver Pro adds ongoing settlement-short protection on every statement, advanced reconciliation (refreshing and rejecting suggested load matches) and driver-imported records for a settlement you received outside HaulTrackerPro. HaulTrackerPro also shows the net implied by the visible line items next to the reported net so a difference is visible.',
     keywords: 'settlement reconciliation load match pro import',
   },
   {
@@ -680,6 +680,30 @@ const faqs: Faq[] = [
     keywords: 'settlement payment guarantee recordkeeping payroll ach',
   },
 
+  {
+    id: 'conversations-inbox',
+    question: 'How do Conversations with recruiters work?',
+    answer: 'Open Conversations and pick the Driver inbox, or the Recruiter inbox if you also recruit; each side shows its own unread count, plus unread, open, requested, and total counts. Requested means waiting for the other side to accept, Active means you can read and reply, and closed or declined threads stay in the closed archive. Search and the status filter find a thread, and Clear filters resets them. Recruiters see a neutral Driver label, your phone and email stay private until you approve a separate contact request, and Report and Block are inside every thread. View-only staff can read granted threads but cannot reply.',
+    keywords: 'conversations inbox messages unread requested active closed archive report block neutral label',
+  },
+  {
+    id: 'opportunities-saved-filters',
+    question: 'How do I find and save Opportunities?',
+    answer: 'Open Opportunities and read the top line first: openings, complete listings, and saved jobs, with Find Work, Opportunity Preferences, My Requests, and My Referrals tiles under it. Filter by employment, team setup, route, trailer, minimum weekly gross, paid deadhead, or Saved only; the header says Showing X of Y and Reset filters clears the filters. Saving only bookmarks a job for you and tells no recruiter; requesting info is what contacts the recruiter.',
+    keywords: 'opportunities saved only showing reset filters find work request info preferences',
+  },
+  {
+    id: 'contract-ask-box',
+    question: 'How do I ask a question about a contract?',
+    answer: 'Use the Ask about this contract box under the contract summary, or Ask about this clause under a flagged clause. Your question is tagged to that exact contract version or clause and lands in the same private conversation with the recruiter, with quick approve, decline, request-change, and sign actions in the box. HaulTrackerPro does not answer contract questions, and the box is not legal advice.',
+    keywords: 'contract ask box question clause tagged conversation approve decline request change sign',
+  },
+  {
+    id: 'assistant-control-my-drivers',
+    question: 'How do Assistant control and My drivers work?',
+    answer: 'Drivers open Assistant control to see pending invites, active assistants, and past assistants; the verdict says Checking while it loads and never claims nobody has access before the check finishes. Invite by exact email with a preset or exact permissions and an expiry; cancel stops a pending invite and revoke ends active access right away. Assistants land on My drivers home with pending invitations first and a work queue; Not now on an invite accepts nothing and leaves it waiting until it expires or the driver cancels it. Guided Help (free) on those pages is built-in rules help, not paid AI; Optional AI is off and not available yet.',
+    keywords: 'assistant control my drivers not now checking invite revoke guided help free optional ai',
+  },
   {
     id: 'driver-refer-driver',
     question: 'Can drivers refer other drivers to a recruiter opportunity?',

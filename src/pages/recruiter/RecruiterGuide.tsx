@@ -199,6 +199,15 @@ export default function RecruiterGuide() {
         </div>
       </section>
 
+      <section id="conversations" className="scroll-mt-20 border-t border-border" aria-labelledby="conversations-heading">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+          <h2 id="conversations-heading" className="text-2xl sm:text-3xl font-black font-heading mb-3">Conversations with drivers</h2>
+          <p className="text-sm text-muted-foreground leading-relaxed mb-4">Open Conversations and use the Recruiter inbox; the Driver inbox is separate if you also drive, and each side shows its own unread count. The summary strip shows unread, open, requested, and total threads. Requested means waiting for acceptance, Active means you can read and reply, and closed or declined threads stay in the closed archive. Search and the status filter find a thread, and Clear filters resets them if nothing matches.</p>
+          <p className="text-sm text-muted-foreground leading-relaxed mb-4">Drivers appear under a neutral Driver label until they choose to share more. A conversation never reveals a driver phone number or email by itself; contact details are released only after the driver approves a separate contact request. Report and Block are inside every thread, and the other side is never told who reported them. View-only staff can read granted threads but cannot reply, accept, decline, or close them.</p>
+          <p className="text-sm text-muted-foreground leading-relaxed">Contract questions work the same way: when a driver uses the Ask about this contract box under the summary, or Ask about this clause under a flagged clause, the question is tagged to that exact contract version or clause and lands in this same inbox. Quick approve, decline, request-change, and sign actions post to the same conversation. HaulTrackerPro does not answer contract questions, and this is not legal advice. Guided Help is separate built-in help, not a conversation with a real driver.</p>
+        </div>
+      </section>
+
       <section id="proof-scores" className="scroll-mt-20 border-t border-border" aria-labelledby="proof-scores-heading">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
           <h2 id="proof-scores-heading" className="text-2xl sm:text-3xl font-black font-heading mb-3">Proof profiles, driver scores, and creator referrals</h2>
