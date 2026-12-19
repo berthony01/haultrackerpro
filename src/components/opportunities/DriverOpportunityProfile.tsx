@@ -28,6 +28,7 @@ import {
   type DriverOpportunityProfileUpsert,
 } from '@/hooks/opportunities/useDriverOpportunityProfile';
 import { useAuth } from '@/hooks/useAuth';
+import { DriverContactPreferencesCard } from './DriverContactPreferencesCard';
 import {
   readIntakeSnapshot,
   clearIntakeSnapshot,
@@ -584,6 +585,8 @@ export function DriverOpportunityProfile({ onBack, onSaveSuccess }: Props) {
             onCheckedChange={(v) => set('allow_verified_recruiter_contact', v)}
           />
         </div>
+        {/* Own save flow: call opt-out + preferred times never block the form above. */}
+        <DriverContactPreferencesCard />
       </Section>
 
       {/* Spacer so fixed mobile action bar doesn't cover content */}

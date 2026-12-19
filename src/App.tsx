@@ -105,6 +105,8 @@ const AgencyRequestPublic = lazy(() => import("./pages/AgencyRequestPublic"));
 const DriverDelegationApprovals = lazy(() => import("./pages/DriverDelegationApprovals"));
 const DriverAssistantControl = lazy(() => import("./pages/DriverAssistantControl"));
 const DispatchDashboard = lazy(() => import("./pages/DispatchDashboard"));
+const DispatcherProofPublic = lazy(() => import("./pages/DispatcherProofPublic"));
+const RecruiterProofPublic = lazy(() => import("./pages/RecruiterProofPublic"));
 const SafetyDashboard = lazy(() => import("./pages/SafetyDashboard"));
 const PublicJob = lazy(() => import("./pages/PublicJob"));
 const DriverCompanyConnections = lazy(() => import("./pages/DriverCompanyConnections"));
@@ -361,6 +363,10 @@ const App = () => (
               <Route path="/driver/agency-approvals" element={<ProtectedRoute><DriverDelegationApprovals /></ProtectedRoute>} />
               <Route path="/driver/assistant-control" element={<ProtectedRoute><DriverAssistantControl /></ProtectedRoute>} />
               <Route path="/dispatch" element={<ProtectedRoute><DispatchDashboard /></ProtectedRoute>} />
+              <Route path="/proof/dispatcher/:slug" element={<DispatcherProofPublic />} />
+              <Route path="/proof/dispatcher" element={<DispatcherProofPublic />} />
+              <Route path="/proof/recruiter/:slug" element={<RecruiterProofPublic />} />
+              <Route path="/proof/recruiter" element={<RecruiterProofPublic />} />
               <Route path="/safety" element={<ProtectedRoute><SafetyDashboard /></ProtectedRoute>} />
               <Route path="/driver/company-connections" element={<ProtectedRoute><DriverCompanyConnections /></ProtectedRoute>} />
               <Route path="/driver/work-items" element={<ProtectedRoute><DriverWorkItems /></ProtectedRoute>} />

@@ -19,6 +19,7 @@ import {
   boundedRpcErrorCode,
   composeQuickPostActionData,
   composeQuickPostNewData,
+  composeRecruiterActionData,
   runTelegramAlertDrain,
   runTelegramMessageDeliveryDrain,
   runDispatchReviewDeliveryDrain,
@@ -62,10 +63,12 @@ import {
 import {
   DOOR_LABEL, DOOR_PATH, OPPORTUNITY_GUIDANCE_TEXT, REMINDER_TEXT, UNLINKED_TEXT, guessDocumentKind,
   opportunityBaitRange, opportunityMissingEssentials, opportunityStrength,
+  nextEssentialField, ESSENTIAL_PROMPTS,
   lifecycleButtons, lifecycleCardText, roleDiscoveryText, roleDoors,
   type LifecycleCardLoad, type LifecycleStage, type ReminderKind,
 } from "../_shared/telegram-load-lifecycle.ts";
 import { classifyChatMember, membershipWarningText } from "../_shared/telegram-membership.ts";
+import { composeDriverCardText, type RecruiterDriverCard } from "../_shared/telegram-recruiter-ask.ts";
 import {
   runTelegramDriverConversationDrain,
   type TelegramDriverConversationClaim,
@@ -193,6 +196,19 @@ function buildGateway(lovableApiKey: string, connectionKey: string): TelegramGat
     pinMessage: ({ chatId, messageId }) =>
       call<unknown>("pinChatMessage", {
         chat_id: chatId, message_id: messageId, disable_notification: true,
+      }),
+    editMessageText: ({ chatId, messageId, text, buttons }) =>
+      call<unknown>("editMessageText", {
+        chat_id: chatId, message_id: messageId, text,
+        reply_markup: { inline_keyboard: buttons?.length ? toInlineKeyboard(buttons, chatId) : [] },
+      }),
+    unpinMessage: ({ chatId, messageId }) =>
+      call<unknown>("unpinChatMessage", { chat_id: chatId, message_id: messageId }),
+    deleteMessage: ({ chatId, messageId }) =>
+      call<unknown>("deleteMessage", { chat_id: chatId, message_id: messageId }),
+    sendContact: ({ chatId, phone, firstName }) =>
+      call<TelegramSentMessage>("sendContact", {
+        chat_id: chatId, phone_number: phone, first_name: firstName.slice(0, 64) || "Driver",
       }),
     setChatMenuButton: ({ chatId, text, url }) =>
       call<unknown>("setChatMenuButton", {
@@ -386,6 +402,98 @@ function buildLedger(supabase: RpcClient, gateway: TelegramGateway, pilotOnly = 
       isNew: record.is_new === true,
       resultCode: record.result_code as TelegramResultCode,
     };
+  };
+
+  const existingGroupCard = async (chatId: number) => {
+    try {
+      const { data, error } = await supabase.rpc("telegram_group_card_get", {
+        _telegram_chat_id: chatId,
+      });
+      if (error || !data || typeof data !== "object") return null;
+      const r = data as Record<string, unknown>;
+      const num = (v: unknown) => typeof v === "number" ? v : v != null && Number.isFinite(Number(v)) ? Number(v) : null;
+      return {
+        loadId: typeof r.load_id === "string" ? r.load_id : null,
+        pinnedMessageId: num(r.pinned_message_id),
+        lastCardMessageId: num(r.last_card_message_id),
+        cardTextHash: typeof r.card_text_hash === "string" ? r.card_text_hash : null,
+        pinWarningAt: typeof r.pin_warning_at === "string" ? r.pin_warning_at : null,
+        lastCardAt: typeof r.last_card_at === "string" ? r.last_card_at : null,
+      };
+    } catch { return null; }
+  };
+  const essentialFollowUp = async (
+    draftId: string, payload: unknown, prefix = "",
+  ): Promise<{ followUpText: string; followUpButtons: TelegramInlineButton[][] }> => {
+    const record = (payload && typeof payload === "object" && !Array.isArray(payload)
+      ? payload : {}) as Record<string, unknown>;
+    const field = nextEssentialField(record);
+    if (field) {
+      const { data, error } = await supabase.rpc("telegram_quick_post_begin_essentials", {
+        _draft_id: draftId, _field: field,
+      });
+      if (!error && data?.state === "awaiting_essential") {
+        return {
+          followUpText: `${prefix}${ESSENTIAL_PROMPTS[field]}`,
+          followUpButtons: [[
+            { text: "Skip for now", callbackData: composeRecruiterActionData("essential_skip", draftId) },
+            { text: "Cancel draft", callbackData: composeRecruiterActionData("essential_cancel", draftId) },
+          ]],
+        };
+      }
+    }
+    return {
+      followUpText: prefix + composeQuickPostReview(record),
+      followUpButtons: composeQuickPostReviewButtons(draftId),
+    };
+  };
+  const driverCardButtons = (card: any): TelegramInlineButton[][] => {
+    const rows: TelegramInlineButton[][] = [];
+    if (card?.application_id) {
+      const row: TelegramInlineButton[] = [];
+      if (card.thread_status === "active") {
+        row.push({ text: "💬 Message", url: `${APP_BASE_URL}/conversations?workspace=recruiter` });
+      }
+      if (card.phone_released === true && card.allow_calls !== false) {
+        row.push({ text: "📞 Call", callbackData: composeRecruiterActionData("call", card.application_id) });
+      }
+      if (row.length) rows.push(row);
+    }
+    rows.push([{ text: "Open record", url: `${APP_BASE_URL}/dashboard?page=recruiter-access:applications` }]);
+    return rows;
+  };
+  const recruiterTerminal = (data: any, intent: string = "status"): TelegramTerminalResult => {
+    const resultCode = (data?.result_code ?? "recruiter_action_invalid") as TelegramResultCode;
+    const terminal: TelegramTerminalResult = { isNew: data?.is_new === true, resultCode };
+    if (!terminal.isNew) return terminal;
+    const card = data?.card as RecruiterDriverCard | undefined;
+    if (resultCode === "recruiter_query_ambiguous" && Array.isArray(data?.candidates)) {
+      terminal.followUpText = "More than one driver matches. Which one?";
+      terminal.followUpButtons = data.candidates.slice(0, 5).map((c: any) => [{
+        text: `${String(c.driver_name ?? "Driver").slice(0, 32)} · ${String(c.opportunity_title ?? c.application_status ?? "").slice(0, 32)}`,
+        callbackData: composeRecruiterActionData("pick", c.application_id),
+      }]);
+    } else if (resultCode === "recruiter_message_pending" && card && data?.pending_id) {
+      terminal.followUpText = `Send this to ${card.driver_name}?
+
+“${String(data.message_body ?? "").slice(0, 1000)}”`;
+      terminal.followUpButtons = [[
+        { text: "✅ Send", callbackData: composeRecruiterActionData("message_confirm", data.pending_id) },
+        { text: "✖️ Cancel", callbackData: composeRecruiterActionData("message_cancel", data.pending_id) },
+      ]];
+    } else if (card && ["recruiter_query_card","recruiter_call_card","recruiter_call_blocked","recruiter_message_sent","recruiter_message_unavailable"].includes(resultCode)) {
+      terminal.followUpText = composeDriverCardText(card, (data?.intent ?? intent) as any);
+      terminal.followUpButtons = driverCardButtons(card);
+      if (resultCode === "recruiter_call_card" && card.phone) {
+        terminal.contactCard = {
+          phone: card.phone,
+          firstName: String(card.driver_name ?? "Driver").split(" ")[0] || "Driver",
+        };
+        terminal.followUpText += "\n\nTap the contact card below to call. This attempt is logged.";
+      }
+      if (resultCode === "recruiter_message_sent") terminal.followUpText = `Sent.\n\n${terminal.followUpText}`;
+    }
+    return terminal;
   };
 
   return {
@@ -723,16 +831,23 @@ function buildLedger(supabase: RpcClient, gateway: TelegramGateway, pilotOnly = 
           result_code?: string;
           draft_id?: unknown;
           actor_user_id?: unknown;
+          payload?: unknown;
+          pending_field?: unknown;
         }
         | null;
-      return {
+      const draftId = typeof row?.draft_id === "string" ? row.draft_id : null;
+      const terminal: TelegramTerminalResult = {
         isNew: row?.is_new === true,
         resultCode: (row?.result_code ?? "") as TelegramResultCode,
-        draftId: typeof row?.draft_id === "string" ? row.draft_id : null,
-        // Internal only: the delegated actor for the ONE extraction call. Never
-        // rendered to a chat and never logged.
+        draftId,
         actorUserId: typeof row?.actor_user_id === "string" ? row.actor_user_id : null,
       };
+      if (terminal.isNew && terminal.resultCode === "quick_post_essential_answered" && draftId) {
+        const follow = await essentialFollowUp(draftId, row?.payload, "Got it. ");
+        terminal.followUpText = follow.followUpText;
+        terminal.followUpButtons = follow.followUpButtons;
+      }
+      return terminal;
     },
     // RB-3A. Persist the canonical extractor outcome for a reserved draft. The
     // database filters the payload down to the approved field whitelist, so the
@@ -758,12 +873,13 @@ function buildLedger(supabase: RpcClient, gateway: TelegramGateway, pilotOnly = 
       const draftId = typeof row?.draft_id === "string" ? row.draft_id : null;
 
       if (state === "review" && draftId !== null) {
+        const follow = await essentialFollowUp(draftId, row?.payload);
         return {
           isNew: true,
           resultCode: "quick_post_source_reserved",
           draftId,
-          followUpText: composeQuickPostReview(row?.payload),
-          followUpButtons: composeQuickPostReviewButtons(draftId),
+          followUpText: follow.followUpText,
+          followUpButtons: follow.followUpButtons,
         };
       }
       if (state === "failed") {
@@ -988,6 +1104,7 @@ _lease_token: input.leaseToken,
             terminal.lifecycleCardButtons = card.buttons;
             terminal.lifecyclePin = true;
             terminal.lifecycleLoadId = card.loadId;
+            terminal.lifecycleExistingCard = await existingGroupCard(input.telegramChatId);
           }
         } catch { /* card is best-effort; load already committed */ }
       }
@@ -1045,7 +1162,79 @@ _lease_token: input.leaseToken,
           : card?.buttons ?? null,
         lifecyclePin: !needsKind && !!card,
         lifecycleLoadId: card?.loadId ?? data?.load_id ?? null,
+        lifecycleExistingCard: needsKind ? null : await existingGroupCard(input.telegramChatId),
       };
+    },
+    async processRecruiterQueryUpdate(input: any): Promise<TelegramTerminalResult> {
+      const { data, error } = await supabase.rpc("telegram_process_recruiter_query_update", {
+        _lease_token: input.leaseToken, _update_id: input.updateId,
+        _payload_hash: input.payloadHash, _telegram_user_id: input.telegramUserId,
+        _telegram_chat_id: input.telegramChatId, _chat_type: input.chatType,
+        _intent: input.query.intent, _name_query: input.query.nameQuery,
+        _message_body: input.query.messageBody,
+      });
+      if (error) throw new Error(boundedRpcErrorCode(error));
+      return recruiterTerminal(data, input.query.intent);
+    },
+    async processRecruiterActionUpdate(input: any): Promise<TelegramTerminalResult> {
+      const { data, error } = await supabase.rpc("telegram_process_recruiter_action_update", {
+        _lease_token: input.leaseToken, _update_id: input.updateId,
+        _payload_hash: input.payloadHash, _telegram_user_id: input.telegramUserId,
+        _telegram_chat_id: input.telegramChatId, _chat_type: input.chatType,
+        _action: input.action, _target_id: input.targetId,
+      });
+      if (error) throw new Error(boundedRpcErrorCode(error));
+      const terminal = recruiterTerminal(data);
+      if (terminal.isNew && terminal.resultCode === "quick_post_essential_skipped"
+          && typeof data?.draft_id === "string") {
+        const follow = await essentialFollowUp(data.draft_id, data.payload, "Skipped. ");
+        terminal.followUpText = follow.followUpText;
+        terminal.followUpButtons = follow.followUpButtons;
+        terminal.draftId = data.draft_id;
+      }
+      return terminal;
+    },
+    async processQuickPostPhotoUpdate(input: any): Promise<TelegramTerminalResult> {
+      const { data, error } = await supabase.rpc("telegram_process_quick_post_photo_update", {
+        _lease_token: input.leaseToken, _update_id: input.updateId,
+        _payload_hash: input.payloadHash, _telegram_user_id: input.telegramUserId,
+        _telegram_chat_id: input.telegramChatId, _chat_type: input.chatType,
+        _file_id: input.fileId,
+      });
+      if (error) throw new Error(boundedRpcErrorCode(error));
+      const terminal: TelegramTerminalResult = {
+        isNew: data?.is_new === true,
+        resultCode: (data?.result_code ?? "quick_post_photo_denied") as TelegramResultCode,
+        draftId: typeof data?.draft_id === "string" ? data.draft_id : null,
+      };
+      if (terminal.isNew && terminal.resultCode === "quick_post_photo_guidance") {
+        terminal.followUpText = "Got the screenshot. I cannot read a picture alone in this chat yet. Open Post Opportunity in the Mini App and tap Scan screenshot, or paste/forward the job text here. Your draft is started either way.";
+        terminal.followUpButtons = [[
+          { text: "📷 Scan screenshot in Mini App", url: `${APP_BASE_URL}/telegram?view=post` },
+        ]];
+      }
+      return terminal;
+    },
+    async processChatMigration(input: any): Promise<TelegramTerminalResult> {
+      const { data, error } = await supabase.rpc("telegram_process_chat_migration_update", {
+        _lease_token: input.leaseToken, _update_id: input.updateId,
+        _payload_hash: input.payloadHash, _telegram_user_id: input.telegramUserId,
+        _old_chat_id: input.oldChatId, _new_chat_id: input.newChatId,
+      });
+      if (error) throw new Error(boundedRpcErrorCode(error));
+      return {
+        isNew: data?.is_new === true,
+        resultCode: (data?.result_code ?? "chat_migration_ignored") as TelegramResultCode,
+      };
+    },
+    async recordGroupCard(input: any): Promise<void> {
+      const { error } = await supabase.rpc("telegram_group_card_record", {
+        _telegram_chat_id: input.telegramChatId, _load_id: input.loadId,
+        _pinned_message_id: input.pinnedMessageId,
+        _last_card_message_id: input.lastCardMessageId,
+        _card_text_hash: input.cardTextHash, _pin_warned: input.pinWarned,
+      });
+      if (error) throw new Error(boundedRpcErrorCode(error));
     },
     async processQuickPostActionUpdate(input: {
       leaseToken: string;
@@ -1521,7 +1710,7 @@ const MENU_DRIVER_TEXT =
 const HELP_DRIVER_TEXT =
   "Help\n\n/menu shows your driver buttons. Today is your next load. Tap Start load when you roll and Mark delivered when you drop. Add expenses in Today; they stay private.\n\nIn your driver group, dispatch drops loads with /load and confirms the card. Nothing is saved before Confirm, and the Active Load card pins in the group. Send /help here any time.\n\nDispatcher: /menu, Open Dispatch assigns loads. In a driver group, /load plus pickup, delivery, date, load ref and agreed pay, then Confirm. \nSafety: view loads and update status only. No dispatch, no pay edit, no private money. \nAssistant: no bot access by default. Only driver-granted scopes in the Mini App. Revoke is instant. \nCancel: dispatcher taps Cancel Load on the pinned card. Quick Post can be cancelled before you publish; after publish, pause it in the app. Nothing changes before Confirm. \nGroup privacy: this bot only sees commands and messages addressed to it unless a group admin turns off privacy mode. Check the driver and safety staff are actually in the group before you rely on alerts. Private money never posts to a group.";
 const HELP_RECRUITER_TEXT =
-  "Help\n\n/menu shows your tools. Open Dispatch assigns loads to connected drivers. In a driver group, drop a load with /load plus pickup, delivery, date, load ref and agreed pay, then tap Confirm on the review card. Nothing changes before Confirm, and the Active Load card pins in the group.\n\nStatus: /delivered@HaulTrackerBot LOAD-REF or /cancelled@HaulTrackerBot LOAD-REF, then confirm. Safety staff can view loads and update status; they cannot dispatch or edit pay. Private money never posts to a group.\n\nDispatcher: /menu, Open Dispatch assigns loads. In a driver group, /load plus pickup, delivery, date, load ref and agreed pay, then Confirm. \nSafety: view loads and update status only. No dispatch, no pay edit, no private money. \nAssistant: no bot access by default. Only driver-granted scopes in the Mini App. Revoke is instant. \nCancel: dispatcher taps Cancel Load on the pinned card. Quick Post can be cancelled before you publish; after publish, pause it in the app. Nothing changes before Confirm. \nGroup privacy: this bot only sees commands and messages addressed to it unless a group admin turns off privacy mode. Check the driver and safety staff are actually in the group before you rely on alerts. Private money never posts to a group.";
+  "Help\n\n/menu shows your tools. Open Dispatch assigns loads to connected drivers. In a driver group, drop a load with /load plus pickup, delivery, date, load ref and agreed pay, then tap Confirm on the review card. Nothing changes before Confirm, and the Active Load card pins in the group.\n\nStatus: /delivered@HaulTrackerBot LOAD-REF or /cancelled@HaulTrackerBot LOAD-REF, then confirm. Safety staff can view loads and update status; they cannot dispatch or edit pay. Private money never posts to a group.\n\nDispatcher: /menu, Open Dispatch assigns loads. In a driver group, /load plus pickup, delivery, date, load ref and agreed pay, then Confirm. \nSafety: view loads and update status only. No dispatch, no pay edit, no private money. \nAssistant: no bot access by default. Only driver-granted scopes in the Mini App. Revoke is instant. \nCancel: dispatcher taps Cancel Load on the pinned card. Quick Post can be cancelled before you publish; after publish, pause it in the app. Nothing changes before Confirm. \nGroup privacy: this bot only sees commands and messages addressed to it unless a group admin turns off privacy mode. Check the driver and safety staff are actually in the group before you rely on alerts. Private money never posts to a group.\n\nAsk the bot privately: “where is Tony in process”, “did Tony sign”, “message Tony: call me”, “call Tony”. Message asks you to confirm before sending. Call shows a contact card only when the driver released their number and allows calls, and the attempt is logged. Quick Post asks missing essentials one at a time. A bare screenshot starts a draft and points to Scan screenshot in the Mini App.";
 const HELP_UNLINKED_TEXT =
   "Help\n\nConnect this Telegram account first: open HaulTrackerPro, sign in, then tap Connect this Telegram account. After that, /menu shows the tools for your role: driver, dispatcher, safety, assistant or recruiter. Assistant access is never on by default; a driver must grant scopes first.";
 
@@ -1613,7 +1802,7 @@ function composeMenuText(
 
   const heading = command === "start" ? "Welcome to HaulTrackerPro" : "HaulTrackerPro";
   const posting = canQuickPost(workspaces)
-    ? "\nTap Post Opportunity, then paste or forward the full job text here. No command needed. You review the draft before anything publishes. A screenshot works only with the job text in its caption; otherwise paste the text. /post is an optional shortcut."
+    ? "\nTap Post Opportunity, then paste or forward the full job text here. No command needed. You review the draft before anything publishes. A screenshot with job text in its caption works here; a bare screenshot starts a draft and points you to Scan screenshot in the Mini App, or paste the text. Missing essentials are asked one at a time. Ask me privately: “where is Tony in process”, “did Tony sign”, “message Tony: call me”, or “call Tony”. Call appears only if the driver released their number and allows calls. /post is an optional shortcut."
     : "";
   return `${heading}\n\nPrivate recruiter tools\nMy Opportunities and Conversations open your HaulTracker Mini App inside Telegram. Results opens the full website.${posting}\n\nSign in with your existing HaulTracker account, or create one in the Mini App. Use /menu for your tools, /status for your workspace access or /help for guidance.`;
 }
@@ -1750,22 +1939,45 @@ Deno.serve(async (req: Request) => {
         };
         const heading = (r.pass === 2 ? "Dispatch follow-up needed. " : "") +
           REMINDER_TEXT[r.kind as ReminderKind];
-        const sent = await gateway.sendMessage({
-          chatId: Number(r.telegram_chat_id),
-          text: lifecycleCardText(card, heading),
-          buttons: lifecycleButtons(card, true),
-        });
+        const chatId = Number(r.telegram_chat_id);
+        const text = lifecycleCardText(card, heading);
+        const buttons = lifecycleButtons(card, true);
+        const { data: existing } = await supabase.rpc("telegram_group_card_get", {
+          _telegram_chat_id: chatId,
+        }).catch(() => ({ data: null }));
+        const sent = await gateway.sendMessage({ chatId, text, buttons });
         if (sent.ok) {
           const mid = sent.result?.message_id;
+          let pinnedMid: number | null = null;
+          let pinWarned = false;
           if (gateway.pinMessage && typeof mid === "number") {
-            await gateway.pinMessage({ chatId: Number(r.telegram_chat_id), messageId: mid })
-              .catch(() => null);
+            const pinned = await gateway.pinMessage({ chatId, messageId: mid }).catch(() => null);
+            if (pinned?.ok) pinnedMid = mid;
+            else {
+              const warnedAt = existing?.pin_warning_at ? Date.parse(existing.pin_warning_at) : NaN;
+              if (!Number.isFinite(warnedAt) || Date.now() - warnedAt > 24 * 3600_000) {
+                pinWarned = true;
+                await gateway.sendMessage({ chatId,
+                  text: "⚠️ I could not pin the Active Load card. A group admin needs to make @HaulTrackerBot an admin with Pin Messages permission, then send /status here and I will pin it. The load is saved and on the board either way." }).catch(() => null);
+              }
+            }
+          }
+          if (typeof mid === "number") {
+            for (const oldId of [existing?.last_card_message_id, existing?.pinned_message_id]) {
+              const oldMid = Number(oldId);
+              if (Number.isFinite(oldMid) && oldMid > 0 && oldMid !== mid) {
+                if (gateway.unpinMessage) await gateway.unpinMessage({ chatId, messageId: oldMid }).catch(() => null);
+                if (gateway.deleteMessage) await gateway.deleteMessage({ chatId, messageId: oldMid }).catch(() => null);
+              }
+            }
           }
           await supabase.rpc("telegram_lifecycle_reminder_sent", { _reminder_id: r.reminder_id });
           await supabase.rpc("telegram_group_card_record", {
-            _telegram_chat_id: Number(r.telegram_chat_id), _load_id: r.load_id,
-            _pinned_message_id: typeof mid === "number" ? mid : null,
+            _telegram_chat_id: chatId, _load_id: r.load_id,
+            _pinned_message_id: pinnedMid,
             _last_card_message_id: typeof mid === "number" ? mid : null,
+            _card_text_hash: await sha256Hex(text + JSON.stringify(buttons ?? [])),
+            _pin_warned: pinWarned,
           });
         }
       }

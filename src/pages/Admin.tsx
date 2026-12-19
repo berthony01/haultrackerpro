@@ -28,6 +28,7 @@ import type { AdminApplicationsNavIntent } from '@/components/admin/applications
 import { AdminAuditLogPanel } from '@/components/admin/audit/AdminAuditLogPanel';
 import { AdminApplicationsPanel } from '@/components/admin/applications/AdminApplicationsPanel';
 import { AdminConversationReportsPanel } from '@/components/admin/conversations/AdminConversationReportsPanel';
+import { AdminReviewModerationPanel } from '@/components/admin/AdminReviewModerationPanel';
 import { AdminRecruiterLeaderboardPanel } from '@/components/admin/recruiters/AdminRecruiterLeaderboardPanel';
 import { INTERNAL_TEST_ACCOUNTS } from '@/lib/internalTestAccounts';
 import { OwnerQaModePanel } from '@/components/admin/OwnerQaModePanel';
@@ -939,6 +940,7 @@ export default function Admin() {
           </TabsContent>
           <TabsContent value="moderation" className="space-y-3">
             <AdminConversationReportsPanel />
+            <AdminReviewModerationPanel />
           </TabsContent>
 
           {/* OVERVIEW */}

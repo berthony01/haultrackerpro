@@ -12,7 +12,15 @@ const faqs = [
   },
   {
     q: 'Can I paste an existing job post instead of typing the form?',
-    a: 'Yes. Paste an existing job post, recruiter pitch, or rate sheet into the opportunity paste tool and built-in tools extract the structured fields into the form. You review and edit every extracted field before submitting. The extractor itself does not save anything — nothing is saved as an opportunity until you submit the form.',
+    a: 'Yes. Tap Post Opportunity and use Quick Post: paste or forward an existing job post, recruiter pitch, or rate sheet and the built-in extractor fills the structured fields. You review and edit every extracted field before publishing. If you send a screenshot with job text in its caption, the bot reads the caption. A bare screenshot starts a draft and points you to Scan screenshot in the Mini App, where scanning runs on your device and you review the text before extraction. Missing essentials are asked one at a time in the bot. You can also ask the bot privately, “where is Tony in process”, “did Tony sign”, “message Tony: call me”, or “call Tony”. Message asks you to confirm before sending. Call appears only when the driver released their number and allows calls, and the attempt is logged.',
+  },
+  {
+    q: 'How does Quick Post work?',
+    a: 'Quick Post shows an example post and a checklist. Paste or forward your post, then fix anything it flags as a missing essential: pay, home time, equipment, hiring area, route, and title. The post strength shows how ready the post is, and publishing stays blocked until the essentials are complete. Once published, that one post appears in Find Work, in the Jobs Mini App, and on its public page.',
+  },
+  {
+    q: 'Is there a preview or trial for paid plans?',
+    a: 'Yes. Paid doors offer a preview plus a 7-day trial with no card required. There is one trial per plan family, and the 7 days start when you activate the trial, not when you first look at the preview.',
   },
   {
     q: 'How does Verified Recruiter badge review work?',
@@ -45,7 +53,19 @@ const faqs = [
   },
   {
     q: 'How do the Telegram bot, group and Mini App work with Dispatch?',
-    a: 'First link your personal Telegram account to HaulTrackerPro. The private @HaulTrackerBot command /start dispatch opens the signed Mini App, where the linked, authorized owner or staff member can use the same Dispatch records as the website. Connecting a Telegram group is a separate step: add the bot, generate a one-time group connection command in your recruiter workspace, and send it from the linked Telegram identity before the 15-minute expiry. Group load-status updates use an authorized review process. Adding the bot alone does not give group members Dispatch permissions. Drivers do not need the bot to receive assigned loads in their Driver account.',
+    a: 'First, the driver and dispatcher each need a HaulTrackerPro account and role; dispatcher and safety roles are invite-only, and each person only sees the doors granted to them. Link your personal Telegram account to HaulTrackerPro. The private @HaulTrackerBot command /start dispatch opens the signed Mini App, where new people can create an account, sign in to an existing one, or accept an invite, and authorized staff use the same Dispatch records as the website. Connecting a Telegram group is a separate step: add the bot, make it a group admin with the Pin Messages permission, bind the group to the driver, generate a one-time group connection command in your recruiter workspace, and send it from the linked Telegram identity before the 15-minute expiry. Adding the bot alone does not give group members Dispatch permissions. Drivers do not need the bot to receive assigned loads in their Driver account.',
+  },
+  {
+    q: 'How does a load run in the Telegram group?',
+    a: 'The dispatcher drops the load details in the bound group; no command is needed and /load is optional. The bot shows a review card, and nothing reaches the driver until an authorized dispatcher taps Confirm. The bot then posts and pins the Active Load card. The driver taps Accept or Reject, then uses the status buttons: En Route, Arrived Pickup, Loaded, Arrived Delivery, Delivered, and Upload POD. BOL and POD photos can be posted in the group. Send /status or type "arrived" to bring back the same pinned card; it updates in place instead of spamming new cards. Appointment reminders go out before pickup and delivery, and the dispatcher gets an ETA follow-up if the load goes quiet. To call a load off, the dispatcher uses Cancel Load; there is no Undo button. The driver\'s private money never posts to the group, and safety staff see status, not pay.',
+  },
+  {
+    q: 'Can I ask the bot about a driver, or call them?',
+    a: 'In a private chat with the bot, a recruiter can ask things like "where is Tony" or "did Tony sign", or say "message Tony: ..." to send the driver a message. A Call button appears only when the driver has released their phone number and consented to calls.',
+  },
+  {
+    q: 'What dispatch numbers can I see?',
+    a: 'Dispatchers can see their own company data: lane history, deadhead, appointment risk, and a 7-day scorecard. These views come from your own loads only.',
   },
   {
     q: 'Can I issue settlement statements to drivers?',

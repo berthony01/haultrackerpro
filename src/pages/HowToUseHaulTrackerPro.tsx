@@ -61,6 +61,8 @@ const features = [
   { title: 'Reports & Exports', icon: FileText, description: 'CSV exports and a full JSON export of your own data are free on every plan. Driver Pro adds PDF summaries and full profit reports for your accountant or records.' },
   { title: 'Tax Set-Aside Planner', icon: Calculator, description: 'Configure federal, state, and self-employment tax rates. Uses the IRS method for SE tax (92.35% adjustment) and deducts half of SE tax before income tax — more accurate than a flat percentage estimate.' },
   { title: 'Private Parking Spots', icon: ParkingCircle, description: 'Save parking spots you trust and only you see them. No live public availability promise.' },
+  { title: 'Telegram Group Loads', icon: Bell, description: 'If your company dispatches through a Telegram group, your load card is pinned in the group. Tap Accept or Reject, then En Route, Arrived Pickup, Loaded, Arrived Delivery, Delivered, and Upload POD. Your private money never posts to the group.' },
+  { title: 'Facility Memory', icon: ClipboardList, description: 'After a load is Delivered, you can optionally rate the facility, add tags and a note, or mark do not send me again. There is no time cutoff, and it stays private to your company.' },
   { title: 'Settlement Statements', icon: FileText, description: 'View finalized settlement statements issued to you by a carrier or agency you have an accepted relationship with, and reconcile the lines against your own loads. Basic reconciliation is on every driver plan; Driver Pro adds advanced reconciliation and manual records for settlements you received outside HaulTrackerPro. Recordkeeping only — HaulTrackerPro does not process payroll, send ACH or direct deposit, issue employer tax forms, or pay, hold, verify, or guarantee any settlement amount.' },
 ];
 
@@ -107,7 +109,12 @@ const checklist = [
 ];
 
 const faqs = [
-  { q: 'Is HaulTrackerPro free to start?', a: 'Yes. You can create an account and start logging loads, expenses, and fuel at no cost. Free includes editing your loads and expenses, basic reports, CSV exports, and a full JSON export of your own data. Upgrade to Pro any time to unlock advanced analytics, smart tools, PDF reports, and inviting a Driver Assistant.' },
+  { q: 'Is HaulTrackerPro free to start?', a: 'Yes. You can create an account and start logging loads, expenses, and fuel at no cost. Free includes editing your loads and expenses, basic reports, CSV exports, and a full JSON export of your own data. Paid doors also offer a preview plus a 7-day trial with no card required; there is one trial per plan family and the 7 days start when you activate it.' },
+  { q: 'How do Telegram group loads work for drivers?', a: 'Your company binds a Telegram group to you, and you and your dispatcher each need a HaulTrackerPro account and role first. The dispatcher drops the load in the group and confirms it after review. The bot pins the Active Load card; you tap Accept or Reject, then En Route, Arrived Pickup, Loaded, Arrived Delivery, Delivered, and Upload POD. BOL and POD photos can go right in the group. Send /status or type "arrived" to bring back the same pinned card; it updates in place instead of spamming new cards. If the load is called off, the dispatcher uses Cancel Load; there is no Undo button. Your pay and private money never post to the group.' },
+  { q: 'Can I sign up inside Telegram?', a: 'Yes. Inside the Telegram Mini App you can create a new account, sign in to an existing one, or accept an invite. You only see the doors granted to your role. Dispatcher and safety roles are invite-only.' },
+  { q: 'What is Facility Memory?', a: 'After a load is Delivered, you can optionally rate the facility, add tags and a note, or mark do not send me again. There is no time cutoff, and your notes stay private to your company.' },
+  { q: 'Are driver reviews and scores free?', a: 'Yes. Reviews and scores are free for every verified driver, with no paid plan needed to write, update, or read them. If you were hired through HaulTrackerPro you can review at 30, 60, and 90 days and after leaving; if you completed a dispatched load you can review the dispatcher. Reviews are anonymous by default. Recruiter Score and Company Score are separate, a score shows only after at least 3 verified reviews with the count and date range, and nobody can erase your review: the company can respond and appeal, and only you can update your review or mark it resolved.' },
+  { q: 'What is a proof profile with a PDF and live QR code?', a: 'Dispatcher and recruiter proof profiles show verified metrics and driver scores with sample sizes and date ranges. They stay private until the owner shares them. The PDF export carries a live QR code that opens the current live profile; rotating or revoking the link kills old PDFs and QR codes. Your name, pay, and private money never show on a proof profile.' },
   { q: 'Can I track fuel and expenses?', a: 'Absolutely. HaulTrackerPro has dedicated fuel logging and categorized expense tracking built in. Both are available on the free plan.' },
   { q: 'Can I use it if I\'m a lease driver?', a: 'Yes. Lease operators can track truck payments, insurance, and all other expenses alongside load revenue to understand true profitability.' },
   { q: 'How is profit calculated?', a: 'Net Profit = Gross Revenue − Total Expenses. Gross revenue uses actual pay received when available, and falls back to estimated pay (rate per mile × loaded miles + fees) for unpaid loads. Expenses include everything you\'ve logged: fuel, tolls, maintenance, insurance, repairs, permits, and other costs. Net $/Mile divides your net profit by total miles (loaded + deadhead) to show your true earning rate.' },
@@ -232,6 +239,42 @@ export default function HowToUseHaulTrackerPro() {
           <Button asChild variant="outline" size="sm" className="rounded-xl font-bold">
             <Link to="/trucker-fuel-cost-calculator">Fuel Cost Per Mile Tool</Link>
           </Button>
+        </div>
+      </section>
+
+      {/* TELEGRAM GROUP LOADS */}
+      <section className="border-y border-border">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+          <h2 className="text-2xl sm:text-3xl font-black font-heading text-center mb-3">Loads in Your Telegram Group</h2>
+          <p className="text-sm text-muted-foreground text-center mb-10 max-w-2xl mx-auto">
+            If your company dispatches in Telegram, the whole load runs from one pinned card. You and your dispatcher each need a HaulTrackerPro account and role first, and the group must be bound to you.
+          </p>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {[
+              { num: '01', title: 'Dispatcher drops the load', desc: 'The dispatcher posts the load in the group. No command is needed; /load is optional. They review the card and tap Confirm before it reaches you.' },
+              { num: '02', title: 'Active Load card is pinned', desc: 'The bot pins the Active Load card at the top of the group. Send /status or type "arrived" any time to bring back the same pinned card; it updates in place instead of spamming new cards.' },
+              { num: '03', title: 'Accept or Reject', desc: 'Tap Accept to take the load or Reject to pass. If the plan changes, the dispatcher uses Cancel Load. There is no Undo button.' },
+              { num: '04', title: 'Tap your status as you roll', desc: 'En Route, Arrived Pickup, Loaded, Arrived Delivery, then Delivered. Post BOL and POD photos in the group, or use Upload POD on the card.' },
+              { num: '05', title: 'Reminders, not nagging', desc: 'Appointment reminders come before pickup and delivery times. Your dispatcher gets an ETA follow-up if the load goes quiet.' },
+              { num: '06', title: 'Your money stays private', desc: 'Your pay and personal money never post to the group. Safety staff can see load status, but not your pay.' },
+            ].map((s) => (
+              <div key={s.num} className="p-5 rounded-2xl border border-border bg-card shadow-card">
+                <span className="text-xs font-bold text-primary tracking-wider">STEP {s.num}</span>
+                <h3 className="text-base font-bold font-heading mt-1 mb-1.5">{s.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2">
+            <div className="rounded-2xl border border-border bg-muted/30 p-5 sm:p-6">
+              <h3 className="text-base font-bold font-heading mb-2">Sign up inside Telegram</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">Inside the Telegram Mini App you can create a new account, sign in to an existing one, or accept an invite. You only see the doors granted to your role, and dispatcher and safety roles are invite-only.</p>
+            </div>
+            <div className="rounded-2xl border border-border bg-muted/30 p-5 sm:p-6">
+              <h3 className="text-base font-bold font-heading mb-2">Facility Memory</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">After Delivered, you can optionally rate the facility, add tags and a note, or mark do not send me again. There is no time cutoff, and it stays private to your company.</p>
+            </div>
+          </div>
         </div>
       </section>
 

@@ -61,6 +61,7 @@ import {
   type RecruiterTransition,
 } from '@/lib/opportunities/applicationStatus';
 import { ApplicationTimeline } from './ApplicationTimeline';
+import { DriverRelationshipTimeline } from './DriverRelationshipTimeline';
 import { ApplicantStatusHistory } from './ApplicantStatusHistory';
 import {
   pipelineCounts,
@@ -440,7 +441,18 @@ export function RecruiterApplicationsDashboard({ onBack }: Props) {
           {isOpen ? 'Hide activity' : 'Show activity'}
         </button>
         {isOpen && (
-          <div className="mt-3 rounded-lg border border-border/60 bg-muted/20 p-3">
+          <div className="mt-3 min-w-0 space-y-4 rounded-lg border border-border/60 bg-muted/20 p-3">
+            {profile?.id && a.driver_user_id && (
+              <DriverRelationshipTimeline
+                recruiterId={profile.id}
+                driverUserId={a.driver_user_id}
+                applicationId={a.id}
+                driverName={dp?.full_name}
+                conversationHref={
+                  conversation ? conversationUrl('recruiter', conversation.id) : null
+                }
+              />
+            )}
             <ApplicationTimeline applicationId={a.id} />
             {canUseApplicantStatusHistory ? (
               <ApplicantStatusHistory applicationId={a.id} />

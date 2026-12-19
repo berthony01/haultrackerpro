@@ -290,9 +290,9 @@ describe("RB-1A classification — menu only where authorised", () => {
       { kind: "ignored", resultCode: "non_private_message" },
     ],
     [
-      "group /status stays non_private_message",
+      "group /status is lifecycle status, never a private menu",
       { chatType: "group", text: "/status" },
-      { kind: "ignored", resultCode: "non_private_message" },
+      { kind: "lifecycle_action", action: "status", loadId: null, documentId: null, kind2: null, chatType: "group" },
     ],
     // RB-3A re-pin. Unknown private text is NOT a menu and never was; it is
     // now offered to the Quick Post SOURCE processor, which records the

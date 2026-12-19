@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Loader2, Sparkles, ClipboardPaste, X } from 'lucide-react';
+import { Loader2, Sparkles, ClipboardPaste, X, ScanLine } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -80,6 +80,31 @@ interface Props {
 export function PasteOpportunityDialog({ open, onOpenChange, onExtracted }: Props) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [scanning, setScanning] = useState(false);
+
+  const handleScanScreenshot = async (file: File) => {
+    setScanning(true);
+    try {
+      const { createWorker } = await import('tesseract.js');
+      const worker = await createWorker('eng');
+      try {
+        const { data } = await worker.recognize(file);
+        const scanned = (data.text ?? '').trim();
+        if (scanned.length < 30) {
+          toast.error('No readable job text in that screenshot. Paste the text instead.');
+          return;
+        }
+        setText(scanned.slice(0, 8000));
+        toast.success('Screenshot scanned on this device. Review the text, then extract fields.');
+      } finally {
+        await worker.terminate().catch(() => undefined);
+      }
+    } catch {
+      toast.error('Screenshot scan failed. Paste the job text instead.');
+    } finally {
+      setScanning(false);
+    }
+  };
 
   const handlePasteFromClipboard = async () => {
     try {
@@ -115,7 +140,7 @@ export function PasteOpportunityDialog({ open, onOpenChange, onExtracted }: Prop
             Paste Opportunity to Auto-Fill
           </DialogTitle>
           <DialogDescription>
-            Paste a job posting, recruiter pitch, or rate sheet. We'll extract the fields
+            Paste a job posting, recruiter pitch, or rate sheet, or scan a screenshot on this device. We'll extract the fields
             (pay, CPM, miles, home time, etc.) so you don't have to retype them. Review
             before submitting.
           </DialogDescription>
@@ -131,6 +156,24 @@ export function PasteOpportunityDialog({ open, onOpenChange, onExtracted }: Prop
               disabled={busy}
             >
               <ClipboardPaste className="h-4 w-4" /> Paste from clipboard
+            </Button>
+            <Button type="button" variant="outline" size="sm" disabled={busy || scanning} asChild>
+              <label className="cursor-pointer">
+                {scanning ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanLine className="h-4 w-4" />}
+                {scanning ? 'Scanning…' : 'Scan screenshot'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  aria-label="Scan job screenshot"
+                  disabled={busy || scanning}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) void handleScanScreenshot(file);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
             </Button>
             {text && (
               <Button
@@ -155,7 +198,7 @@ export function PasteOpportunityDialog({ open, onOpenChange, onExtracted }: Prop
           />
 
           <p className="text-[11px] text-muted-foreground">
-            Fields are extracted from the text you paste for your review. Nothing is saved until you click Submit on the form.
+            Screenshot scanning runs on this device and fills the text box for your review. Fields are extracted only from the reviewed text. Nothing is saved until you click Submit on the form.
           </p>
         </div>
 
