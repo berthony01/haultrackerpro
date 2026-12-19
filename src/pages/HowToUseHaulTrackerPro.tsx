@@ -219,6 +219,31 @@ export default function HowToUseHaulTrackerPro() {
         </div>
       </section>
 
+      {/* TWO-MINUTE JOURNEYS */}
+      <section id="two-minute-journeys" className="max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+        <h2 className="text-2xl sm:text-3xl font-black font-heading text-center mb-3">Core jobs in under two minutes</h2>
+        <p className="text-sm text-muted-foreground text-center mb-10 max-w-2xl mx-auto">
+          Each core job is built to finish in under two minutes when the details are in front of you.
+          Paste or scan first, review what filled in, then confirm. Nothing posts or saves before your confirm tap.
+        </p>
+        <div className="grid gap-5 md:grid-cols-3">
+          {[
+            { title: 'Driver: add a load, check your money', steps: ['Tap Add load on your home screen.', 'Paste the load text or scan the rate con, or type pickup, drop-off, miles and rate.', 'Check the estimated pay, then tap Log Load. If the load happened today, Save as Today saves in that same tap.', 'Back home, your week net, pending pay and paid-short cards update. Tap Check settlement to reconcile a statement.'] },
+            { title: 'Recruiter: post, review, ask', steps: ['Tap Post Opportunity and paste the job. Extract details fills the form.', 'In Essentials, confirm title, company, arrangement, route, trailer, home time, exact pay, detention, layover and description. Everything required to publish is on that one step.', 'Optional Details is truly optional. Continue to Review & Publish, confirm accuracy, publish.', 'Applicants land in Applicants with next-step actions at the top of each card. Contract questions go in the Ask box on the contract and land in the same private conversation.'] },
+            { title: 'Dispatcher: assign, status, documents', steps: ['Tap Add Load and paste the dispatch text or scan the screenshot or rate con.', 'Pick the connected driver, check reference, route, miles and agreed pay, then Review load and Confirm.', 'On the load card, Mark Delivered, tap Delivered today or pick the real delivery date, then Confirm Delivered.', 'For paperwork, open Documents: attach rate confirmation, extract, review the fields, then confirm the attach.'] },
+          ].map((j) => (
+            <Card key={j.title} className="shadow-card border-border">
+              <CardContent className="p-5 space-y-3">
+                <h3 className="text-sm font-bold font-heading">{j.title}</h3>
+                <ol className="space-y-2 text-xs text-muted-foreground leading-relaxed list-decimal list-inside">
+                  {j.steps.map((step) => <li key={step}>{step}</li>)}
+                </ol>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </section>
+
       {/* CORE FEATURES */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
         <h2 className="text-2xl sm:text-3xl font-black font-heading text-center mb-10">Core Features Guide</h2>

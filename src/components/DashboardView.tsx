@@ -29,7 +29,8 @@ import { SmartLoadAdvisor } from '@/components/SmartLoadAdvisor';
 import { ContributionMarginCard } from '@/components/ContributionMarginCard';
 import { PersonalIntelligenceBlocks } from '@/components/PersonalIntelligenceBlocks';
 import { WeeklyPulseCard } from '@/components/WeeklyPulseCard';
-import { DollarSign, Route, Truck, TrendingUp, TrendingDown, AlertTriangle, MapPin, Plus, ClipboardCheck, FileText, Receipt, Fuel, Gauge } from 'lucide-react';
+import { DollarSign, Route, Truck, TrendingUp, TrendingDown, AlertTriangle, MapPin, Plus, ClipboardCheck,
+  ReceiptText, FileText, Receipt, Fuel, Gauge } from 'lucide-react';
 import { HomeTimeDashboardCard } from '@/components/HomeTimeDashboardCard';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -460,6 +461,9 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
                   <Fuel className="h-4 w-4" /> Add fuel
                 </Button>
               </div>
+              <Button variant="outline" data-testid="check-settlement-home" className="w-full h-12 gap-2 rounded-xl border-primary/30 text-primary font-bold active:scale-[0.99] transition-all" onClick={() => onNavigate('settlements')}>
+                <ReceiptText className="h-4 w-4" /> Check settlement
+              </Button>
               {loads.length === 0 && (
                 <p className="text-xs text-muted-foreground text-center">No loads yet. Tap Add load and enter the pay and miles. Your week net, pending pay, and short-pay flags will show here.</p>
               )}
