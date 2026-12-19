@@ -7037,6 +7037,7 @@ export type Database = {
           created_at: string
           id: string
           last_error_code: string | null
+          next_attempt_at: string | null
           recipient_user_id: string
           sent_at: string | null
           status: string
@@ -7053,6 +7054,7 @@ export type Database = {
           created_at?: string
           id?: string
           last_error_code?: string | null
+          next_attempt_at?: string | null
           recipient_user_id: string
           sent_at?: string | null
           status?: string
@@ -7068,6 +7070,7 @@ export type Database = {
           created_at?: string
           id?: string
           last_error_code?: string | null
+          next_attempt_at?: string | null
           recipient_user_id?: string
           sent_at?: string | null
           status?: string
@@ -7270,6 +7273,7 @@ export type Database = {
           attempts: number
           carrier_driver_relationship_id: string | null
           chat_kind: string
+          claimed_at: string | null
           created_at: string
           dropoff_location: string
           event_type: string
@@ -7278,6 +7282,7 @@ export type Database = {
           load_id: string
           load_reference: string | null
           load_status: string
+          next_attempt_at: string | null
           pickup_date: string
           pickup_location: string
           sent_at: string | null
@@ -7290,6 +7295,7 @@ export type Database = {
           attempts?: number
           carrier_driver_relationship_id?: string | null
           chat_kind: string
+          claimed_at?: string | null
           created_at?: string
           dropoff_location?: string
           event_type: string
@@ -7298,6 +7304,7 @@ export type Database = {
           load_id: string
           load_reference?: string | null
           load_status?: string
+          next_attempt_at?: string | null
           pickup_date?: string
           pickup_location?: string
           sent_at?: string | null
@@ -7309,6 +7316,7 @@ export type Database = {
           attempts?: number
           carrier_driver_relationship_id?: string | null
           chat_kind?: string
+          claimed_at?: string | null
           created_at?: string
           dropoff_location?: string
           event_type?: string
@@ -7317,6 +7325,7 @@ export type Database = {
           load_id?: string
           load_reference?: string | null
           load_status?: string
+          next_attempt_at?: string | null
           pickup_date?: string
           pickup_location?: string
           sent_at?: string | null
@@ -7393,37 +7402,52 @@ export type Database = {
       }
       telegram_load_reminders: {
         Row: {
+          attempts: number
+          claimed_at: string | null
           created_at: string
           due_at: string
           escalated_at: string | null
           id: string
           kind: string
+          last_error_code: string | null
           load_id: string
+          next_attempt_at: string | null
           pass: number
           sent_at: string | null
+          status: string
           telegram_chat_id: number
         }
         ComputedFields: never
         Insert: {
+          attempts?: number
+          claimed_at?: string | null
           created_at?: string
           due_at?: string
           escalated_at?: string | null
           id?: string
           kind: string
+          last_error_code?: string | null
           load_id: string
+          next_attempt_at?: string | null
           pass?: number
           sent_at?: string | null
+          status?: string
           telegram_chat_id: number
         }
         Update: {
+          attempts?: number
+          claimed_at?: string | null
           created_at?: string
           due_at?: string
           escalated_at?: string | null
           id?: string
           kind?: string
+          last_error_code?: string | null
           load_id?: string
+          next_attempt_at?: string | null
           pass?: number
           sent_at?: string | null
+          status?: string
           telegram_chat_id?: number
         }
         Relationships: [
@@ -12042,6 +12066,10 @@ export type Database = {
         }
         Returns: Json
       }
+      telegram_lifecycle_reminder_failed: {
+        Args: { _error_code?: string; _reminder_id: string }
+        Returns: undefined
+      }
       telegram_lifecycle_reminder_sent: {
         Args: { _reminder_id: string }
         Returns: undefined
@@ -12429,6 +12457,10 @@ export type Database = {
           _telegram_user_id: number
         }
         Returns: Json
+      }
+      telegram_reclaim_stale_notification_claims: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       telegram_record_ignored_update: {
         Args: {
