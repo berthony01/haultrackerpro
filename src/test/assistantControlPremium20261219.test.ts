@@ -49,6 +49,25 @@ describe('Assistant Control premium strict audit', () => {
     expect(accept).toContain('Invitation not accepted');
   });
 
+  it('final audit: no false zero, plain status, real Guided Help door, Not now', () => {
+    const page = read('src/pages/DriverAssistantControl.tsx');
+    const home = read('src/pages/AssistantDashboard.tsx');
+    const accept = read('src/pages/AssistantInviteAccept.tsx');
+    expect(page).toContain('Checking who has access to your account.');
+    expect(page).toContain('Assistant access could not be verified.');
+    expect(page).toContain('waiting to be accepted');
+    expect(page).toContain('Access ended');
+    expect(page).not.toContain('>{a.status}</Badge>');
+    expect(page).toContain('openHaulTrackerAssistant');
+    expect(home).toContain('openHaulTrackerAssistant');
+    expect(home).not.toContain("navigate('/ai-assistant')");
+    expect(home).toContain('Guided Help (free)');
+    expect(home).toContain('Read the assistant guide');
+    expect(accept).toContain('Not now accepts nothing');
+    expect(accept).toContain('Go to My drivers home');
+    expect(accept).not.toContain('Go to assistant dashboard');
+  });
+
   it('guide and Guided Help match the shipped flow', () => {
     const guide = read('src/lib/docs/docsArticles.ts');
     const help = read('src/components/assistant/guidedTopics.ts');
