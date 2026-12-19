@@ -7250,6 +7250,7 @@ export type Database = {
         Args: { _thread_id: string }
         Returns: boolean
       }
+      assistant_driver_capacity: { Args: { _uid: string }; Returns: number }
       assistant_finalize_turn: {
         Args: {
           _content: string
