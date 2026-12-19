@@ -8,8 +8,8 @@ const read = (p: string) => readFileSync(p, 'utf8');
 const mig = read('supabase/migrations/20261218130000_gaps_fix.sql');
 
 describe('gaps fix Dec 18 2026', () => {
-  it('direct assistant is one driver, agency bypass, grandfathered', () => {
-    expect(ASSISTANT_AGENCY_PLANS.assistant_free.limits.activeClientLimit).toBe(1);
+  it('direct assistant is up to 3 drivers free, agency bypass, grandfathered', () => {
+    expect(ASSISTANT_AGENCY_PLANS.assistant_free.limits.activeClientLimit).toBe(3);
     expect(mig).toContain('trg_c_assistant_one_driver');
     expect(mig).toContain('has_paid_agency_access');
     expect(mig).toContain('Multiple driver clients need a paid Agency Workspace');

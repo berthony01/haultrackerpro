@@ -112,7 +112,7 @@ describe('TG-2E3-O4 — Owner QA agency billing safety', () => {
     expect(screen.queryByText(/Agency QA testing/i)).toBeNull();
   });
 
-  it('2. Owner QA active as Recruiter Fleet hides real billing CTAs, warns about context, and offers exactly 3 Agency QA choices', () => {
+  it('2. Owner QA active as Recruiter Fleet hides real billing CTAs, warns about context, and offers exactly 4 Agency QA choices', () => {
     setQa('recruiter', 'fleet', 'Recruiter Fleet');
     renderCard();
 
@@ -126,7 +126,7 @@ describe('TG-2E3-O4 — Owner QA agency billing safety', () => {
     const qaChoices = screen.getAllByRole('button', {
       name: /Switch QA —|Testing QA —/i,
     });
-    expect(qaChoices).toHaveLength(3);
+    expect(qaChoices).toHaveLength(4);
   });
 
   it('3. Selecting Agency Team from Recruiter Fleet QA calls setPersona only and never invokes Stripe functions', async () => {
@@ -163,7 +163,7 @@ describe('TG-2E3-O4 — Owner QA agency billing safety', () => {
     ).toBeNull();
     expect(
       screen.getAllByRole('button', { name: /Switch QA —/i }),
-    ).toHaveLength(2);
+    ).toHaveLength(3);
   });
 
   it('5. Non-owner member behaviour is unchanged (read-only, no QA section)', () => {

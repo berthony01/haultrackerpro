@@ -28,7 +28,8 @@ export type AssistantAgencyPlanKey =
   | 'assistant_free'
   | 'agency_starter'
   | 'agency_team'
-  | 'agency_growth';
+  | 'agency_growth'
+  | 'agency_scale';
 
 export interface AgencyPlanLimits {
   /** Max agency members (including owner). null = unlimited. */
@@ -69,7 +70,7 @@ export const ASSISTANT_AGENCY_PLANS: Record<AssistantAgencyPlanKey, AssistantAge
     annualPrice: 0,
     limits: {
       memberLimit: 1,
-      activeClientLimit: 1, // direct assistant: one driver free; more = paid Agency
+      activeClientLimit: 3, // direct assistant: up to 3 Pro drivers free; 4th = paid Agency
       servicePackageLimit: 0, // packages are an agency feature
       workQueue: false,
       privateRequestLink: false,
@@ -77,9 +78,9 @@ export const ASSISTANT_AGENCY_PLANS: Record<AssistantAgencyPlanKey, AssistantAge
       notifications: true,
     },
     publicBullets: [
-      'Free — no HaulTrackerPro fee to assist one driver directly',
-      'Multiple driver clients as a business = paid Agency Workspace',
-      'For direct assistance, the inviting driver needs an active Driver Pro plan',
+      'Free — no HaulTrackerPro fee to assist up to 3 drivers directly',
+      'A 4th driver client needs Agency Starter ($29/month, up to 10 clients)',
+      'For direct assistance, each inviting driver needs Driver Pro or an active Pro trial',
       'Access begins only after a driver-approved delegation',
       'Help with loads, expenses, fuel logs, and reports (per-driver permissions)',
       'Settlements: view only if the driver granted settlement view permission',
@@ -89,7 +90,7 @@ export const ASSISTANT_AGENCY_PLANS: Record<AssistantAgencyPlanKey, AssistantAge
     ],
 
     limitationsCopy:
-      'Driver Assistants cannot publish service packages or a private agency request link. To run a multi-driver back-office business, create an Agency Workspace.',
+      'Driver Assistants cannot publish service packages or a private agency request link. A 4th driver client, or a multi-driver back-office business, needs an Agency Workspace. Paid agency clients can stay on Driver Free.',
   },
   agency_starter: {
     key: 'agency_starter',
@@ -99,7 +100,7 @@ export const ASSISTANT_AGENCY_PLANS: Record<AssistantAgencyPlanKey, AssistantAge
     annualPrice: null,
     limits: {
       memberLimit: 2,
-      activeClientLimit: 5,
+      activeClientLimit: 10,
       servicePackageLimit: 3,
       workQueue: true,
       privateRequestLink: true,
@@ -108,7 +109,7 @@ export const ASSISTANT_AGENCY_PLANS: Record<AssistantAgencyPlanKey, AssistantAge
     },
     publicBullets: [
       '2 agency members total, including the owner',
-      'Up to 5 active driver clients',
+      'Up to 10 active driver clients',
       'Up to 3 active service packages',
       'Includes Recruiter Starter — 5 active opportunities for the agency owner (recruiting entitlement only — it does not grant carrier-issued settlement authority)',
       'Prepare settlement statements for delegated driver clients when the driver granted settlement-management permission (recordkeeping only)',
@@ -184,12 +185,44 @@ export const ASSISTANT_AGENCY_PLANS: Record<AssistantAgencyPlanKey, AssistantAge
     limitationsCopy:
       'Software access only. HaulTrackerPro does not process service payments between you and your driver clients.',
   },
+  agency_scale: {
+    key: 'agency_scale',
+    label: 'Agency Scale',
+    tagline: 'High-volume back-office operations',
+    monthlyPrice: 249,
+    annualPrice: null,
+    limits: {
+      memberLimit: 25,
+      activeClientLimit: 250,
+      servicePackageLimit: 250,
+      workQueue: true,
+      privateRequestLink: true,
+      auditLog: true,
+      notifications: true,
+    },
+    publicBullets: [
+      'Up to 25 agency members',
+      'Up to 250 active driver clients',
+      'Up to 250 active service packages',
+      'Includes Recruiter Fleet — 25 active opportunities for the agency owner (recruiting entitlement only — it does not grant carrier-issued settlement authority)',
+      'Prepare settlement statements for delegated driver clients when the driver granted settlement-management permission (recordkeeping only)',
+      'Finalizing a prepared settlement additionally requires settlement-finalize permission',
+      'Shared work queue and notifications',
+      'Private agency request link',
+      'Full agency audit log',
+      'More than 250 driver clients: contact us for a custom plan',
+    ],
+    limitationsCopy:
+      'Software access only. HaulTrackerPro does not process service payments between you and your driver clients.',
+  },
+
 };
 
 export const ALL_AGENCY_PLAN_KEYS: AssistantAgencyPlanKey[] = [
   'agency_starter',
   'agency_team',
   'agency_growth',
+  'agency_scale',
 ];
 
 export type AgencyEntitlementStatus =

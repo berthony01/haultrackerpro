@@ -70,7 +70,13 @@ const AGENCY_PLAN_ENV: Record<string, string> = {
   agency_starter: "STRIPE_AGENCY_STARTER_PRICE_ID",
   agency_team: "STRIPE_AGENCY_TEAM_PRICE_ID",
   agency_growth: "STRIPE_AGENCY_GROWTH_PRICE_ID",
+  agency_scale: "STRIPE_AGENCY_SCALE_PRICE_ID",
 };
+
+// Agency Scale $249/mo live price (product prod_Vptvbzas7STgMR). The env var
+// above overrides it when set; this fallback keeps Scale webhook events
+// recognized before the secret is configured.
+const AGENCY_SCALE_PRICE_FALLBACK = "price_1UoE7eI2TXbeuHi4MacbsYde";
 
 const RECRUITER_PLAN_ENV: Record<string, string> = {
   starter: "STRIPE_RECRUITER_STARTER_PRICE_ID",
@@ -86,10 +92,25 @@ function buildPriceResolver(): PriceResolver {
     const id = Deno.env.get(envName);
     if (id) recruiter[id] = plan as "starter" | "growth" | "fleet";
   }
-  const agency: Record<string, "agency_starter" | "agency_team" | "agency_growth"> = {};
+  const agency: Record<
+    string,
+    "agency_starter" | "agency_team" | "agency_growth" | "agency_scale"
+  > = {};
   for (const [plan, envName] of Object.entries(AGENCY_PLAN_ENV)) {
-    const id = Deno.env.get(envName);
-    if (id) agency[id] = plan as "agency_starter" | "agency_team" | "agency_growth";
+    const envId = Deno.env.get(envName);
+    const id =
+      envId && envId.trim() !== ""
+        ? envId
+        : plan === "agency_scale"
+          ? AGENCY_SCALE_PRICE_FALLBACK
+          : envId;
+    if (id) {
+      agency[id] = plan as
+        | "agency_starter"
+        | "agency_team"
+        | "agency_growth"
+        | "agency_scale";
+    }
   }
   return (priceId: string): ResolvedPrice | null => {
     if (!priceId) return null;

@@ -102,6 +102,7 @@ const RECOGNIZED_AGENCY_PLAN_KEYS: ReadonlySet<string> = new Set([
   "agency_starter",
   "agency_team",
   "agency_growth",
+  "agency_scale",
 ]);
 
 const RECOGNIZED_AGENCY_SOURCES: ReadonlySet<string> = new Set([

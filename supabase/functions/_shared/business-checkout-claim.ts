@@ -21,7 +21,8 @@ export type BusinessCheckoutPlanKey =
   | "fleet"
   | "agency_starter"
   | "agency_team"
-  | "agency_growth";
+  | "agency_growth"
+  | "agency_scale";
 
 export const BUSINESS_CHECKOUT_CONTEXTS: readonly BusinessCheckoutContext[] = [
   "recruiter",
@@ -35,6 +36,7 @@ export const BUSINESS_CHECKOUT_PLAN_KEYS: readonly BusinessCheckoutPlanKey[] = [
   "agency_starter",
   "agency_team",
   "agency_growth",
+  "agency_scale",
 ];
 
 /** Stable internal error thrown when an RPC transport/DB error occurs. */

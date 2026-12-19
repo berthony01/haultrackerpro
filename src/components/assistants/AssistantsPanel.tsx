@@ -179,8 +179,8 @@ export function AssistantsPanel() {
           </h2>
           <p className="text-xs text-muted-foreground mt-1">
             {isPro
-              ? `Pro plan: up to ${allowedDirectSlots} direct assistant. Agency-delegated helpers don't count. Your assistant pays nothing.`
-              : 'Inviting your own assistant requires Driver Pro ($19.99/month, 7-day free trial, no card upfront). Your assistant pays nothing. If an agency manages your account, you can stay on Free.'}
+              ? `Pro plan: up to ${allowedDirectSlots} direct assistant. Agency-delegated helpers don't count. Your assistant pays nothing and can help up to 3 Pro or trial drivers free; a 4th driver needs their Agency Workspace.`
+              : 'Inviting your own assistant requires Driver Pro or an active Pro trial ($19.99/month, 7-day free trial, no card upfront). Your assistant pays nothing. If a paid agency manages your account, you can stay on Driver Free.'}
           </p>
         </div>
         <div className="flex items-center gap-2">

@@ -74,19 +74,21 @@ function agencyOwner(
 }
 
 describe('Phase 1R-B — mapAgencyPlanToIncludedRecruiterTier', () => {
-  it('1. maps the exact three paid agency plans', () => {
+  it('1. maps the exact four paid agency plans', () => {
     expect(mapAgencyPlanToIncludedRecruiterTier('agency_starter')).toBe('starter');
     expect(mapAgencyPlanToIncludedRecruiterTier('agency_team')).toBe('growth');
     expect(mapAgencyPlanToIncludedRecruiterTier('agency_growth')).toBe('fleet');
+    expect(mapAgencyPlanToIncludedRecruiterTier('agency_scale')).toBe('fleet');
   });
 
-  it('1b. AGENCY_INCLUDED_RECRUITER_TIER contains exactly those three mappings', () => {
+  it('1b. AGENCY_INCLUDED_RECRUITER_TIER contains exactly those four mappings', () => {
     expect(AGENCY_INCLUDED_RECRUITER_TIER).toEqual({
       agency_starter: 'starter',
       agency_team: 'growth',
       agency_growth: 'fleet',
+      agency_scale: 'fleet',
     });
-    expect(Object.keys(AGENCY_INCLUDED_RECRUITER_TIER)).toHaveLength(3);
+    expect(Object.keys(AGENCY_INCLUDED_RECRUITER_TIER)).toHaveLength(4);
   });
 
   it.each([
@@ -166,6 +168,7 @@ describe('Phase 1R-B — agency-included recruiter entitlement', () => {
     ['agency_starter', 'starter'],
     ['agency_team', 'growth'],
     ['agency_growth', 'fleet'],
+    ['agency_scale', 'fleet'],
   ] as const)('7. active owner on %s includes %s', (planKey, tier) => {
     const result = resolveEffectiveBusinessEntitlement(
       makeInput(agencyOwner(planKey, 'active')),
@@ -181,6 +184,7 @@ describe('Phase 1R-B — agency-included recruiter entitlement', () => {
     ['agency_starter', 'starter'],
     ['agency_team', 'growth'],
     ['agency_growth', 'fleet'],
+    ['agency_scale', 'fleet'],
   ] as const)('8. trialing owner on %s includes %s', (planKey, tier) => {  // trial-allowlist: Stripe subscription status literal, not user-facing copy
     const result = resolveEffectiveBusinessEntitlement(
       makeInput(agencyOwner(planKey, 'trialing')),  // trial-allowlist: Stripe subscription status literal, not user-facing copy

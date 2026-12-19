@@ -16,7 +16,7 @@ export default function AssistantInviteAccept() {
   const qc = useQueryClient();
   const [status, setStatus] = useState<'idle' | 'accepting' | 'success' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
-  const [secondDriver, setSecondDriver] = useState(false);
+  const [needsAgency, setNeedsAgency] = useState(false);
 
   if (!loading && !user) {
     const next = encodeURIComponent(`/assistant/invite/${token ?? ''}`);
@@ -35,14 +35,14 @@ export default function AssistantInviteAccept() {
       toast({ title: 'Invitation accepted', description: 'You can now manage this driver.' });
     } catch (e: any) {
       const message = String(e?.message ?? '');
-      // One-driver free limit: point at the Agency path instead of a dead end.
-      if (/one driver free|Multiple driver clients|paid Agency/i.test(message)) {
-        setSecondDriver(true);
+      // Free direct limit (3 drivers): a 4th driver needs the Agency path.
+      if (/one driver free|three|3 free|4th|fourth|Multiple driver clients|paid Agency|Agency Starter|direct assistant.*limit|free.*limit/i.test(message)) {
+        setNeedsAgency(true);
         setError(
-          'You already help one driver for free, and direct assistants cover one driver. ' +
-            'To help more drivers, create an agency and start its 7-day free trial ' +
-            '(Agency Starter is $29/month after the trial, no card upfront), then come back ' +
-            'to this invitation and accept again.',
+          'You already help 3 drivers for free, which is the direct assistant limit. ' +
+            'A 4th driver needs an Agency Workspace: create an agency and start its 7-day free trial ' +
+            '(Agency Starter is $29/month after the trial, up to 10 driver clients, no card upfront), then come back ' +
+            'to this invitation and accept again. Paid agency clients can stay on Driver Free.',
         );
       } else if (/no longer has Pro/i.test(message)) {
         setError('This driver no longer has Driver Pro, so direct assistant access cannot start. Ask the driver to restart Pro or its 7-day trial, then accept again.');
@@ -86,13 +86,14 @@ export default function AssistantInviteAccept() {
                 <AlertCircle className="h-5 w-5 text-destructive mt-0.5" />
                 <p>{error}</p>
               </div>
-              {secondDriver ? (
+              {needsAgency ? (
                 <>
                   <Button className="w-full min-h-11" onClick={() => navigate('/agency')}>
                     Create agency and start 7-day trial
                   </Button>
                   <p className="text-xs text-muted-foreground">
-                    Agency Starter is $29/month after the 7-day trial. Keep this invitation link:
+                    Agency Starter is $29/month after the 7-day trial and covers up to 10 driver
+                    clients. Keep this invitation link:
                     after your agency trial starts, open it again and accept.
                   </p>
                   <Button variant="outline" className="w-full" onClick={accept}>Accept again</Button>

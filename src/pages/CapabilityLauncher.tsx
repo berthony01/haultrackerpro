@@ -83,8 +83,8 @@ const TILE_PRICE: Record<Tile['id'], string> = {
   recruiter: 'Free standard posting · Starter $19/month after 7-day trial',
   dispatch: 'Invite-only company seat',
   safety: 'Invite-only company seat',
-  assistant: 'Free for one driver by invite',
-  agency: '$29/month after 7-day trial',
+  assistant: 'Free for up to 3 drivers by invite',
+  agency: 'From $29/month after 7-day trial · up to 10 clients',
 };
 function recordWorkspaceIntent(id: Tile['id']) {
   try {
@@ -185,7 +185,9 @@ export default function CapabilityLauncher() {
     }
     if (t.id === 'agency') return agencyChip();
     if (t.id === 'assistant' && assistantGranted) {
-      return `Included · helping ${managedDrivers.length} driver${managedDrivers.length === 1 ? '' : 's'}`;
+      return managedDrivers.length <= 3
+        ? `Included · helping ${managedDrivers.length} of 3 free drivers`
+        : `Included · helping ${managedDrivers.length} drivers`;
     }
     if (t.id === 'driver' && driverStatus === 'active') return 'Included in your account';
     return TILE_PRICE[t.id];

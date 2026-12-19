@@ -10,7 +10,7 @@
  *  - Tab interaction mounts/unmounts the correct panel and updates the URL.
  *  - Driver disclosures + contained comparison scroll.
  *  - Recruiter foundation + exact paid grid (Starter, Growth, Fleet).
- *  - Agency separation + exact paid grid (Agency Starter, Team, Growth).
+ *  - Agency separation + exact paid grid (Agency Starter, Team, Growth, Scale).
  *  - Exactly one major audience panel mounted per view.
  */
 import { describe, it, expect } from 'vitest';
@@ -228,7 +228,7 @@ describe('Phase 1M-A — recruiter foundation + exact paid grid', () => {
 });
 
 describe('Phase 1M-A — back-office separation + exact paid grid', () => {
-  it('Driver Assistant callout sits outside the agency paid grid; grid = Starter/Team/Growth', () => {
+  it('Driver Assistant callout sits outside the agency paid grid; grid = Starter/Team/Growth/Scale', () => {
     renderAt('/pricing?audience=agency');
 
     const driverAssistant = screen.getByRole('heading', {
@@ -241,7 +241,9 @@ describe('Phase 1M-A — back-office separation + exact paid grid', () => {
     const paidHeadings = within(paid)
       .getAllByRole('heading', { level: 3 })
       .map((h) => h.textContent?.trim());
-    expect(paidHeadings).toEqual(['Agency Starter', 'Agency Team', 'Agency Growth']);
+    expect(paidHeadings).toEqual(['Agency Starter', 'Agency Team', 'Agency Growth', 'Agency Scale']);
+    expect(screen.getByTestId('agency-custom-plan-note')).toBeTruthy();
+    expect(screen.getAllByText(/More than 250 driver clients/).length).toBeGreaterThan(0);
 
     expect(paid.contains(driverAssistant)).toBe(false);
 

@@ -29,10 +29,18 @@ describe('Phase 7 — plan definitions', () => {
     expect(p.monthlyPrice).toBe(0);
   });
 
-  it('agency plan prices are 29 / 79 / 149', () => {
+  it('agency plan prices are 29 / 79 / 149 / 249', () => {
     expect(ASSISTANT_AGENCY_PLANS.agency_starter.monthlyPrice).toBe(29);
     expect(ASSISTANT_AGENCY_PLANS.agency_team.monthlyPrice).toBe(79);
     expect(ASSISTANT_AGENCY_PLANS.agency_growth.monthlyPrice).toBe(149);
+    expect(ASSISTANT_AGENCY_PLANS.agency_scale.monthlyPrice).toBe(249);
+    expect(ASSISTANT_AGENCY_PLANS.assistant_free.limits.activeClientLimit).toBe(3);
+    expect(ASSISTANT_AGENCY_PLANS.agency_starter.limits.activeClientLimit).toBe(10);
+    expect(ASSISTANT_AGENCY_PLANS.agency_team.limits.activeClientLimit).toBe(25);
+    expect(ASSISTANT_AGENCY_PLANS.agency_growth.limits.activeClientLimit).toBe(100);
+    expect(ASSISTANT_AGENCY_PLANS.agency_scale.limits.activeClientLimit).toBe(250);
+    expect(ASSISTANT_AGENCY_PLANS.agency_scale.limits.memberLimit).toBe(25);
+    expect(ASSISTANT_AGENCY_PLANS.agency_scale.limits.servicePackageLimit).toBe(250);
   });
 
   it('agency plans declare member / client / package limits', () => {
@@ -82,8 +90,8 @@ describe('Phase 7 / 1S-A2 — limit helper (grandfathered manual_beta row)', () 
     expect(r.allowed).toBe(false);
   });
 
-  it('blocks activating a 6th client on Agency Starter', () => {
-    const usage = { members: 1, activeClients: 5, activePackages: 0 };
+  it('blocks activating an 11th client on Agency Starter', () => {
+    const usage = { members: 1, activeClients: 10, activePackages: 0 };
     expect(checkAgencyLimit(ent, 'activate_client', usage).allowed).toBe(false);
   });
 
@@ -91,7 +99,7 @@ describe('Phase 7 / 1S-A2 — limit helper (grandfathered manual_beta row)', () 
     expect(ent.status).toBe('manual_beta');
     expect(ent.planKey).toBe('agency_starter');
     const limits = effectiveLimits(ent);
-    expect(limits.activeClientLimit).toBe(5);
+    expect(limits.activeClientLimit).toBe(10);
     expect(limits.memberLimit).toBe(2);
     expect(limits.servicePackageLimit).toBe(3);
     const usage = { members: 1, activeClients: 1, activePackages: 1 };

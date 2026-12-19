@@ -1154,9 +1154,11 @@ function AgencyView({ navigate }: { navigate: (path: string) => void }) {
             className="mt-3 text-sm sm:text-base max-w-2xl mx-auto"
             style={{ color: 'hsl(220, 10%, 60%)' }}
           >
-            Driver Assistants pay no assistant subscription fee. Direct assistant access requires
-            the inviting driver's Pro plan and approval. Paid Agency Workspace plans support
-            authorized driver clients, team members, service packages, requests, and shared work.
+            Driver Assistants pay no assistant subscription fee for up to 3 drivers. Direct
+            assistant access requires each inviting driver's Pro plan or active Pro trial and
+            approval; a 4th driver client needs Agency Starter. Paid Agency Workspace plans
+            support authorized driver clients, team members, service packages, requests, and
+            shared work, and paid agency clients can stay on Driver Free.
           </p>
         </div>
 
@@ -1222,9 +1224,11 @@ function AgencyView({ navigate }: { navigate: (path: string) => void }) {
             Agency Workspace
           </h3>
           <p className="text-sm mt-2" style={{ color: 'hsl(220, 10%, 60%)' }}>
-            Multi-client back-office plans. Agency subscriptions are live and billed through Stripe —
+            Multi-client back-office plans, from Agency Starter (up to 10 driver clients) to
+            Agency Scale (up to 250). Agency subscriptions are live and billed through Stripe —
             that subscription pays HaulTrackerPro for software access only. HaulTrackerPro does not
-            process service payments between an agency and its driver clients.
+            process service payments between an agency and its driver clients. Drivers managed
+            by a paid agency can stay on Driver Free.
           </p>
           <p className="text-sm mt-2" style={{ color: 'hsl(220, 10%, 60%)' }}>
             Agency subscriptions do not automatically grant access to a carrier's Dispatch
@@ -1234,7 +1238,7 @@ function AgencyView({ navigate }: { navigate: (path: string) => void }) {
         </div>
 
         {/* Agency plan cards */}
-        <div data-testid="agency-paid-grid" className="grid sm:grid-cols-3 gap-5">
+        <div data-testid="agency-paid-grid" className="grid items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {agencyPlans.map((p, i) => {
             const highlight = i === 1; // Team is the recommended middle tier
             return (
@@ -1277,7 +1281,7 @@ function AgencyView({ navigate }: { navigate: (path: string) => void }) {
                     /month
                   </span>
                 </div>
-                <ul className="space-y-2.5 mb-4">
+                <ul className="mb-4 flex-1 space-y-2.5">
                   {p.publicBullets.map((b) => (
                     <li
                       key={b}
@@ -1322,6 +1326,34 @@ function AgencyView({ navigate }: { navigate: (path: string) => void }) {
               </div>
             );
           })}
+        </div>
+
+        <div
+          data-testid="agency-custom-plan-note"
+          className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-5"
+          style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(220, 16%, 16%)' }}
+        >
+          <div className="min-w-0">
+            <h3 className="text-base font-black" style={{ color: 'hsl(0, 0%, 100%)' }}>
+              More than 250 driver clients?
+            </h3>
+            <p className="mt-1 text-sm" style={{ color: 'hsl(220, 10%, 65%)' }}>
+              Agency Scale covers up to 250 active driver clients. Beyond that, contact us for a
+              custom plan sized to your operation.
+            </p>
+          </div>
+          <Button
+            onClick={() => navigate('/contact')}
+            variant="outline"
+            className="min-h-11 shrink-0 rounded-xl font-bold gap-2"
+            style={{
+              borderColor: 'hsl(25, 95%, 53%)',
+              color: 'hsl(25, 95%, 60%)',
+              background: 'transparent',
+            }}
+          >
+            Contact us <ArrowRight className="h-4 w-4" />
+          </Button>
         </div>
 
         <div
@@ -1374,8 +1406,8 @@ function AgencyView({ navigate }: { navigate: (path: string) => void }) {
             className="text-sm mb-6 max-w-lg mx-auto"
             style={{ color: 'hsl(220, 10%, 60%)' }}
           >
-            Help one driver at a time through approved invitations, or spin up a full agency
-            workspace to manage multiple clients, packages, and teammates.
+            Help up to 3 drivers free through approved invitations, or spin up a full agency
+            workspace to manage more clients, packages, and teammates.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button

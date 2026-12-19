@@ -23,12 +23,14 @@
 export type AgencyGuardPlanKey =
   | "agency_starter"
   | "agency_team"
-  | "agency_growth";
+  | "agency_growth"
+  | "agency_scale";
 
 export const RECOGNIZED_AGENCY_PLAN_KEYS: readonly AgencyGuardPlanKey[] = [
   "agency_starter",
   "agency_team",
   "agency_growth",
+  "agency_scale",
 ] as const;
 
 export type AgencyGuardSource = "stripe" | "manual" | "admin_seed";

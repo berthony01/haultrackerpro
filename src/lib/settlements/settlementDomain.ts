@@ -247,6 +247,7 @@ const PAID_AGENCY_PLAN_KEYS: readonly string[] = Object.freeze([
   'agency_starter',
   'agency_team',
   'agency_growth',
+  'agency_scale',
 ]);
 
 function hasPermission(

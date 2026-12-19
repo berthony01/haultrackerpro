@@ -21,11 +21,11 @@ const GREEN = 'hsl(152, 60%, 45%)';
 const faqs = [
   {
     q: 'Can I use HaulTrackerPro to help other drivers manage paperwork?',
-    a: 'Yes. A direct Driver Assistant helps one driver with load entry, expenses, fuel logs, reports, and basic account organization, after that driver explicitly approves access and chooses the permissions. The assistant pays no HaulTrackerPro fee for direct help; the inviting driver needs Driver Pro. Helping multiple driver clients as a business is the paid Agency Workspace, where the agency pays the agency plan and each driver approves separately. A driver managed by an agency can stay on Driver Free and still see and edit their own dashboard, loads, and expenses.',
+    a: 'Yes. A direct Driver Assistant can help up to 3 drivers free with load entry, expenses, fuel logs, reports, and basic account organization, after each driver explicitly approves access and chooses the permissions. The assistant pays no HaulTrackerPro fee for direct help; each inviting driver needs Driver Pro or an active Pro trial. A 4th driver client needs the paid Agency Workspace (Agency Starter is $29/month for up to 10 clients), where the agency pays the agency plan and each driver approves separately. A driver managed by a paid agency can stay on Driver Free and still see and edit their own dashboard, loads, and expenses.',
   },
   {
     q: 'Who pays for direct Driver Assistant access?',
-    a: 'The invited assistant pays no HaulTrackerPro assistant fee. Direct assistant access requires the inviting driver to have an active Driver Pro plan and approve the specific permissions. Paid agency delegation follows separate agency billing and driver-approved permissions.',
+    a: 'The invited assistant pays no HaulTrackerPro assistant fee for up to 3 drivers. Direct assistant access requires each inviting driver to have Driver Pro or an active Pro trial and approve the specific permissions. A 4th driver client needs a paid Agency Workspace, and paid agency delegation follows separate agency billing and driver-approved permissions.',
   },
   {
     q: 'Can an agency subscription dispatch loads for another carrier automatically?',
@@ -33,7 +33,7 @@ const faqs = [
   },
   {
     q: 'Can I start a back-office agency with HaulTrackerPro?',
-    a: 'Yes. Create an Agency Workspace, publish service packages, share your private agency request link with drivers, and manage approved driver clients from a shared work queue. This is an opportunity to build a back-office side hustle — it is not a guarantee of clients or income.',
+    a: 'Yes. Create an Agency Workspace, publish service packages, share your private agency request link with drivers, and manage approved driver clients from a shared work queue. Agency Starter ($29/month) covers up to 10 driver clients, Team ($79/month) up to 25, Growth ($149/month) up to 100, and Scale ($249/month) up to 250; more than 250 needs a custom plan. Paid agency clients can stay on Driver Free. This is an opportunity to build a back-office side hustle — it is not a guarantee of clients or income.',
   },
   {
     q: 'Do assistants get access automatically?',
@@ -119,7 +119,7 @@ export default function AssistantsAgencies() {
               Turn trucking paperwork into a <span style={{ color: AMBER }}>service business</span>.
             </h1>
             <p className="mt-6 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto" style={{ color: TEXT_MUTED }}>
-              Many drivers don't want to enter loads, expenses, fuel logs, and paperwork themselves. Use HaulTrackerPro to offer bookkeeping-style support to truckers — as a Driver Assistant helping one driver, or as an Agency managing multiple approved driver clients. Drivers stay in full control of who can access their account.
+              Many drivers don't want to enter loads, expenses, fuel logs, and paperwork themselves. Use HaulTrackerPro to offer bookkeeping-style support to truckers — as a Driver Assistant helping up to 3 drivers free, or as an Agency managing more approved driver clients. Drivers stay in full control of who can access their account.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
               <Button onClick={handleAgencyCTA} size="lg" className="text-base font-bold rounded-xl min-h-12 w-full px-7 sm:w-auto gap-2" style={{ background: AMBER, color: 'hsl(220, 20%, 10%)' }}>
@@ -138,8 +138,8 @@ export default function AssistantsAgencies() {
         <section className="mx-auto max-w-6xl px-4 pb-4 sm:px-6" aria-label="Who pays">
           <div className="grid items-stretch gap-3 md:grid-cols-3">
             {[
-              ['Direct assistant','Assistant pays $0','The inviting driver needs Driver Pro. One driver only.'],
-              ['Agency workspace','Agency pays from $29/mo','For multiple clients. Managed drivers can stay on Driver Free.'],
+              ['Direct assistant','Assistant pays $0','Up to 3 drivers free. Each inviting driver needs Driver Pro or an active Pro trial.'],
+              ['Agency workspace','Agency pays from $29/mo','For a 4th driver and beyond: Starter up to 10 clients, Team 25, Growth 100, Scale 250. Managed drivers can stay on Driver Free.'],
               ['Your service fee','Paid outside HaulTrackerPro','You set your price and collect it directly from your client.'],
             ].map(([t,price,d])=>(
               <div key={t} className="flex h-full flex-col rounded-2xl border p-5" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
@@ -158,9 +158,10 @@ export default function AssistantsAgencies() {
                 {
                   icon: Users,
                   tag: 'Driver Assistant',
-                  title: 'Help one driver directly',
+                  title: 'Help up to 3 drivers free',
                   bullets: [
-                    'Help drivers with load entry, expenses, fuel logs, and reports',
+                    'Help up to 3 drivers free with load entry, expenses, fuel logs, and reports',
+                    'Each driver needs Driver Pro or an active Pro trial; a 4th driver needs Agency Starter',
                     'Each driver approves you and chooses your permissions',
                     'Every action is audit-logged on the driver\'s account',
                     'Settlements only with the matching permission: settlement view to view, settlement-management to manage, settlement-finalize to finalize',
@@ -173,6 +174,7 @@ export default function AssistantsAgencies() {
                   tag: 'Back-Office Agency',
                   title: 'Manage multiple approved drivers',
                   bullets: [
+                    'Starter up to 10 clients, Team 25, Growth 100, Scale 250; custom beyond 250',
                     'Publish service packages and share a private request link',
                     'Driver-approved delegation, never silent access',
                     'Shared work queue with waiting-on-driver responses',

@@ -99,10 +99,11 @@ describe('Phase 1S-A3 — canonical truth preserved', () => {
     expect(recruiterSrc).toContain('Fleet remains preview-only for new standalone subscriptions.');
   });
 
-  it('preserves agency prices 29/79/149 and included recruiter tiers', () => {
+  it('preserves agency prices 29/79/149/249 and included recruiter tiers', () => {
     expect(agencySrc).toContain('monthlyPrice: 29');
     expect(agencySrc).toContain('monthlyPrice: 79');
     expect(agencySrc).toContain('monthlyPrice: 149');
+    expect(agencySrc).toContain('monthlyPrice: 249');
     expect(agencySrc).toContain('Includes Recruiter Starter — 5 active opportunities for the agency owner');
     expect(agencySrc).toContain('Includes Recruiter Growth — 15 active opportunities for the agency owner');
     expect(agencySrc).toContain('Includes Recruiter Fleet — 25 active opportunities for the agency owner');

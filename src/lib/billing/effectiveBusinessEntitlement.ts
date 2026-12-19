@@ -105,12 +105,14 @@ export const AGENCY_INCLUDED_RECRUITER_TIER: Readonly<
   agency_starter: 'starter',
   agency_team: 'growth',
   agency_growth: 'fleet',
+  agency_scale: 'fleet',
 } as const);
 
 const PAID_AGENCY_PLAN_KEYS: readonly PaidAgencyPlanKey[] = [
   'agency_starter',
   'agency_team',
   'agency_growth',
+  'agency_scale',
 ];
 
 const PAID_RECRUITER_PLANS: readonly Exclude<

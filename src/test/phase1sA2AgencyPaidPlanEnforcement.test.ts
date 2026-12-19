@@ -312,10 +312,11 @@ describe('Phase 1S-A2 — client source contract', () => {
 describe('Phase 1S-A2 — untouched commercial surface', () => {
   const plans = read('src/lib/agencyPlans.ts');
 
-  it('keeps agency prices at 29 / 79 / 149', () => {
+  it('keeps agency prices at 29 / 79 / 149 / 249', () => {
     expect(plans).toMatch(/monthlyPrice: 29/);
     expect(plans).toMatch(/monthlyPrice: 79/);
     expect(plans).toMatch(/monthlyPrice: 149/);
+    expect(plans).toMatch(/monthlyPrice: 249/);
   });
 
   it('keeps plan limits and included recruiter tiers', () => {

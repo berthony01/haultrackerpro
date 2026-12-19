@@ -186,7 +186,7 @@ export default function Landing() {
         'Keep every client relationship clearly separated.',
       ],
       workflow: ['Driver approves access', 'Support their records', 'Work within granted permissions'],
-      entry: 'Assistant free by driver invite. Agency from $29/month.',
+      entry: 'Assistant free for up to 3 drivers by invite. Agency from $29/month.',
       actions: [
         { testid: 'hero-path-assistants-agencies', label: 'Assistant & Agency Tools', onClick: () => navigate('/assistants-agencies'), primary: true },
         { testid: 'hero-path-agency-pricing', label: 'See Agency Plans', onClick: () => navigate('/pricing?audience=agency'), primary: false },
@@ -451,7 +451,7 @@ export default function Landing() {
                 { key:'recruiter', icon:Users, title:'Recruiters & Carriers', body:'Post structured opportunities and manage driver inquiries in one queue.', entry:'First active opportunity free. Plans from $19/month.', cta:'See recruiting tools', action:()=>navigate('/recruiters') },
                 { key:'dispatch', icon:Radio, title:'Dispatchers', body:'Assign and manage loads for connected drivers on web or Telegram.', entry:'Included with an authorized company workspace. Invite only.', cta:'Dispatcher sign in', action:()=>navigate('/auth?mode=login&next=%2Fdispatch') },
                 { key:'safety', icon:ShieldCheck, title:'Safety Teams', body:'Watch active loads, follow up alerts, and keep fleet records current.', entry:'Included with an authorized company workspace. Invite only.', cta:'Safety sign in', action:()=>navigate('/auth?mode=login&next=%2Fsafety') },
-                { key:'support', icon:Building2, title:'Assistants & Agencies', body:'Keep driver records, paperwork, and settlements organized with approval.', entry:'Assistants free by invite. Agency from $29/month.', cta:'See back-office tools', action:()=>navigate('/assistants-agencies') },
+                { key:'support', icon:Building2, title:'Assistants & Agencies', body:'Keep driver records, paperwork, and settlements organized with approval.', entry:'Assistants free for up to 3 drivers by invite. Agency from $29/month.', cta:'See back-office tools', action:()=>navigate('/assistants-agencies') },
               ].map((door) => (
                 <article key={door.key} data-testid={`role-door-${door.key}`} className="flex h-full flex-col rounded-3xl border p-5" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
                   <door.icon className="h-6 w-6" style={{ color: AMBER_BRIGHT }} aria-hidden="true" />

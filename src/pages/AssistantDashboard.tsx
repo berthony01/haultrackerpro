@@ -37,6 +37,7 @@ import {
   formatAuditAction,
 } from '@/hooks/useAssistantAudit';
 import { useMyAgency } from '@/hooks/useAgency';
+import { ASSISTANT_AGENCY_PLANS } from '@/lib/agencyPlans';
 import { MyProfessionalProfileCard } from '@/components/profiles/ProfessionalProfileCard';
 import { LiveAssistantWorkQueue } from '@/components/LockedBatchCPanels';
 import { OnboardingChecklistCard } from '@/components/OnboardingChecklistCard';
@@ -63,9 +64,14 @@ export default function AssistantDashboard() {
       await qc.invalidateQueries({ queryKey: ['user-capabilities'] });
       toast({ title: 'Invitation accepted', description: 'Driver tools are on. You can start managing right away.' });
     } catch (e: any) {
+      const message = String(e?.message ?? '');
+      const needsAgency =
+        /one driver free|three|3 free|4th|fourth|Multiple driver clients|paid Agency|Agency Starter|direct assistant.*limit|free.*limit/i.test(message);
       toast({
         title: 'Could not accept here',
-        description: e?.message ?? 'Open the invite link from your email instead.',
+        description: needsAgency
+          ? 'You already help 3 drivers for free. A 4th driver needs Agency Starter ($29/month, up to 10 clients) — create an agency below, then accept again.'
+          : (e?.message ?? 'Open the invite link from your email instead.'),
         variant: 'destructive',
       });
     } finally {
@@ -104,6 +110,9 @@ export default function AssistantDashboard() {
 
   const pendingCount = invites?.length ?? 0;
   const activeCount = managedDrivers.length;
+  const freeDriverLimit = ASSISTANT_AGENCY_PLANS.assistant_free.limits.activeClientLimit ?? 3;
+  const starterPlan = ASSISTANT_AGENCY_PLANS.agency_starter;
+  const atFreeLimit = !agency && activeCount >= freeDriverLimit;
 
   return (
     <AppShell>
@@ -115,6 +124,39 @@ export default function AssistantDashboard() {
         <p className="text-sm font-semibold text-primary">Assistant Access Center</p>
         <h1 className="text-2xl font-black tracking-tight">Who needs your help today?</h1>
       </div>
+
+      {/* Free direct-assistant limit: X of 3, upgrade path at the limit */}
+      <section
+        data-testid="assistant-free-limit"
+        className="premium-card flex flex-wrap items-center justify-between gap-3 p-4"
+      >
+        <div className="min-w-0 space-y-1">
+          <p className="text-sm font-black">
+            {agency
+              ? 'Agency workspace active'
+              : `${Math.min(activeCount, freeDriverLimit)} of ${freeDriverLimit} free drivers`}
+          </p>
+          <p className="text-xs text-muted-foreground max-w-xl">
+            {agency
+              ? 'Your driver clients follow your agency plan limits. Paid agency clients can stay on Driver Free.'
+              : atFreeLimit
+                ? `You are at the free direct limit. A 4th driver needs ${starterPlan.label} ($${starterPlan.monthlyPrice}/month, up to ${starterPlan.limits.activeClientLimit} driver clients, 7-day trial). Paid agency clients can stay on Driver Free.`
+                : `Direct help is free for up to ${freeDriverLimit} drivers, as long as each driver has Driver Pro or an active Pro trial. A 4th driver needs ${starterPlan.label} ($${starterPlan.monthlyPrice}/month, up to ${starterPlan.limits.activeClientLimit} clients).`}
+          </p>
+        </div>
+        {!agency && (
+          <Button
+            size="sm"
+            variant={atFreeLimit ? 'default' : 'outline'}
+            className="min-h-11 shrink-0"
+            data-testid="assistant-free-limit-upgrade"
+            onClick={() => navigate('/agency')}
+          >
+            {atFreeLimit ? 'Upgrade for a 4th driver' : 'See Agency plans'}
+            <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+          </Button>
+        )}
+      </section>
 
       {/* Pending invites */}
       {pendingCount > 0 && (
@@ -366,11 +408,14 @@ export default function AssistantDashboard() {
           <div className="min-w-0">
             <p className="font-medium text-sm flex items-center gap-2">
               <Building2 className="h-4 w-4 text-primary" />
-              Want to manage multiple drivers as a business?
+              {atFreeLimit ? 'Ready for a 4th driver?' : 'Want to manage multiple drivers as a business?'}
             </p>
             <p className="text-xs text-muted-foreground mt-1 max-w-xl">
-              Create an Agency Workspace to organize clients, packages, and a team in one
-              place. Drivers still individually approve who can act on their account.
+              Direct help covers up to {freeDriverLimit} Pro or trial drivers free. Create an
+              Agency Workspace to organize more clients, packages, and a team in one place —
+              {starterPlan.label} is ${starterPlan.monthlyPrice}/month for up to{' '}
+              {starterPlan.limits.activeClientLimit} clients, and paid agency clients can stay
+              on Driver Free. Drivers still individually approve who can act on their account.
             </p>
           </div>
           <Button size="sm" variant="outline" onClick={() => navigate('/agency')}>

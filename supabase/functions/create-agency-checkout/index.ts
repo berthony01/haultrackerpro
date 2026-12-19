@@ -88,7 +88,13 @@ const AGENCY_PLAN_TO_ENV: Record<AgencyPlanKey, string> = {
   agency_starter: "STRIPE_AGENCY_STARTER_PRICE_ID",
   agency_team: "STRIPE_AGENCY_TEAM_PRICE_ID",
   agency_growth: "STRIPE_AGENCY_GROWTH_PRICE_ID",
+  agency_scale: "STRIPE_AGENCY_SCALE_PRICE_ID",
 };
+
+// Agency Scale $249/mo live price (product prod_Vptvbzas7STgMR). The env var
+// above overrides it when set; this fallback keeps Scale checkout working
+// before the secret is configured. Existing plan prices are untouched.
+const AGENCY_SCALE_PRICE_FALLBACK = "price_1UoE7eI2TXbeuHi4MacbsYde";
 
 function jsonResponse(result: AgencyCheckoutResult): Response {
   const body: Record<string, unknown> = {
@@ -186,7 +192,13 @@ serve(async (req) => {
       });
     }
 
-    const priceId = Deno.env.get(AGENCY_PLAN_TO_ENV[planKey]);
+    const envPriceId = Deno.env.get(AGENCY_PLAN_TO_ENV[planKey]);
+    const priceId =
+      envPriceId && envPriceId.trim() !== ""
+        ? envPriceId
+        : planKey === "agency_scale"
+          ? AGENCY_SCALE_PRICE_FALLBACK
+          : envPriceId;
     if (!priceId || priceId.trim() === "") {
       log("price_env_missing", { code: "invalid_price" });
       return jsonResponse({
