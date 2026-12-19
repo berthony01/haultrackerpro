@@ -1,4 +1,5 @@
-import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { Link, useLocation } from 'react-router-dom';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { MessageCircle, X, Send, Loader2, Sparkles, ExternalLink, ChevronLeft, RotateCcw, ChevronRight, Maximize2, Minimize2, Info } from 'lucide-react';
@@ -12,7 +13,7 @@ import { useMyAgency } from '@/hooks/useAgency';
 import { GUIDE_TOPICS, findTopicPath, type GuideTopic } from '@/components/assistant/guidedTopics';
 import { guidedAnswer } from '@/lib/guidedAssistant';
 
-const DriverWorkConversation = lazy(() => import('@/components/home/DriverWorkConversation'));
+const DriverWorkConversation = lazyWithRetry(() => import('@/components/home/DriverWorkConversation'), 'DriverWorkConversation');
 
 export const ASSISTANT_NAME = 'Guided Help';
 export const GUIDED_LABEL = 'Guided Help · Free';

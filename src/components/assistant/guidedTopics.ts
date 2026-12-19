@@ -25,6 +25,7 @@ const ASSISTANT_ACCESS: GuideTopic = {
 export const GUIDE_TOPICS: Record<GuideAudience, GuideTopic[]> = {
   self_driver: [
     { id: 'find-work', label: 'Find work', body: 'Describe the work you want, then review your answers before saving. Nothing is saved automatically.', findWork: true },
+    { id: 'opportunities', label: 'Opportunities and saved jobs', body: 'Open Opportunities to compare openings by disclosed pay, operating terms, and listing transparency. The top line tells you how many openings, complete listings, and saved jobs you have. Four compact tiles sit under it: Find Work, your Opportunity Preferences, My Requests, and My Referrals. Use search and filters (employment, team setup, route, trailer, minimum weekly gross, paid deadhead, Saved only) and sort by recommended, newest, transparency, or weekly gross; Clear filters resets them. Saving a job only bookmarks it for you. Nothing is sent to a recruiter until you request info, and your preferences only affect match quality and what approved recruiters see when you request info.', links: [{ label: 'Opportunities', to: '/dashboard?page=opportunities', hint: 'Compare openings and saved jobs.' }, { label: 'Find Work', to: '/find-work', hint: 'Describe the work you want.' }] },
     {
       id: 'loads', label: 'Loads and expenses', body: 'What do you want to record?',
       children: [

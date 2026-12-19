@@ -3,7 +3,8 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { lazy, Suspense, useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { trackPageView } from '@/lib/analytics';
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
@@ -24,31 +25,6 @@ import { BrandedLoading } from "./components/layout/BrandedLoading";
 import Landing from "./pages/Landing";
 import Auth from "./pages/Auth";
 
-// Lazy import with one-shot retry on chunk-load failure. A failed dynamic
-// import (stale build / transient network) used to flash Landing's
-// "Start Free…" hero — now we reload once and resume cleanly.
-function lazyWithRetry<T extends React.ComponentType<any>>(
-  factory: () => Promise<{ default: T }>,
-  key: string,
-) {
-  return lazy(() =>
-    factory().catch((err) => {
-      const flag = `lwr:${key}`;
-      try {
-        if (!sessionStorage.getItem(flag)) {
-          sessionStorage.setItem(flag, '1');
-          window.location.reload();
-          // Return a never-resolving promise so Suspense keeps the fallback
-          // up while the page reloads.
-          return new Promise<{ default: T }>(() => {});
-        }
-      } catch {}
-      throw err;
-    }),
-  );
-}
-
-
 // Rescue for tabs already bounced to /app by the old Cloudflare Pages
 // _redirects rewrite (Dec 18 2026): /app?page=recruiter-access carries
 // the dashboard page param, so send it back to the real dashboard URL
@@ -63,100 +39,100 @@ const Conversations = lazyWithRetry(() => import("./pages/Conversations"), "Conv
 const TelegramMiniApp = lazyWithRetry(() => import('./pages/TelegramMiniApp'), 'TelegramMiniApp');
 const AiAssistant = lazyWithRetry(() => import("./pages/AiAssistant"), "AiAssistant");
 const Index = lazyWithRetry(() => import("./pages/Index"), "Index");
-const Terms = lazy(() => import("./pages/Terms"));
-const Privacy = lazy(() => import("./pages/Privacy"));
-const FAQ = lazy(() => import("./pages/FAQ"));
-const Features = lazy(() => import("./pages/Features"));
-const Pricing = lazy(() => import("./pages/Pricing"));
-const Recruiters = lazy(() => import("./pages/Recruiters"));
-const Admin = lazy(() => import("./pages/Admin"));
-const ResetPassword = lazy(() => import("./pages/ResetPassword"));
-const Install = lazy(() => import("./pages/Install"));
-const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
-const NotFound = lazy(() => import("./pages/NotFound"));
-const HowToUseHaulTrackerPro = lazy(() => import("./pages/HowToUseHaulTrackerPro"));
-const Parking = lazy(() => import("./pages/Parking"));
-const FindWork = lazy(() => import("./pages/FindWork"));
-const StarterKit = lazy(() => import("./pages/StarterKit"));
-const StarterKitThanks = lazy(() => import("./pages/StarterKitThanks"));
-const Updates = lazy(() => import("./pages/Updates"));
-const RecruiterFAQ = lazy(() => import("./pages/recruiter/RecruiterFAQ"));
-const RecruiterFeatures = lazy(() => import("./pages/recruiter/RecruiterFeatures"));
-const RecruiterGuide = lazy(() => import("./pages/recruiter/RecruiterGuide"));
-const RecruiterUpdates = lazy(() => import("./pages/recruiter/RecruiterUpdates"));
-const RecruiterEntryRoute = lazy(() => import("./components/opportunities/recruiter/RecruiterEntryRoute"));
-const RecruiterInviteAccept = lazy(() => import("./pages/RecruiterInviteAccept"));
-const About = lazy(() => import("./pages/About"));
-const Contact = lazy(() => import("./pages/Contact"));
-const Status = lazy(() => import("./pages/Status"));
-const CompareVsSpreadsheets = lazy(() => import("./pages/comparisons/HaulTrackerProVsSpreadsheets"));
-const CompareVsQuickBooks = lazy(() => import("./pages/comparisons/HaulTrackerProVsQuickBooks"));
-const BestProfitTracker = lazy(() => import("./pages/comparisons/BestTruckDriverProfitTracker"));
-const ResourceArticlesAdmin = lazy(() => import("./pages/admin/ResourceArticlesAdmin"));
-const ContentCalendarAdmin = lazy(() => import("./pages/admin/ContentCalendarAdmin"));
-const OwnerQaCenter = lazy(() => import("./pages/OwnerQaCenter"));
-const ResourceArticleDynamic = lazy(() => import("./pages/resources/ResourceArticleDynamic"));
-const AssistantDashboard = lazy(() => import("./pages/AssistantDashboard"));
-const AssistantInviteAccept = lazy(() => import("./pages/AssistantInviteAccept"));
-const AssistantLimitedSettings = lazy(() => import("./pages/AssistantLimitedSettings"));
-const AgencyDashboard = lazy(() => import("./pages/AgencyDashboard"));
-const AgencyInviteAccept = lazy(() => import("./pages/AgencyInviteAccept"));
-const AgencyRequestPublic = lazy(() => import("./pages/AgencyRequestPublic"));
-const DriverDelegationApprovals = lazy(() => import("./pages/DriverDelegationApprovals"));
-const DriverAssistantControl = lazy(() => import("./pages/DriverAssistantControl"));
-const DispatchDashboard = lazy(() => import("./pages/DispatchDashboard"));
-const DispatcherProofPublic = lazy(() => import("./pages/DispatcherProofPublic"));
-const RecruiterProofPublic = lazy(() => import("./pages/RecruiterProofPublic"));
-const DriverReportCardPublic = lazy(() => import("./pages/DriverReportCardPublic"));
-const SafetyDashboard = lazy(() => import("./pages/SafetyDashboard"));
-const PublicJob = lazy(() => import("./pages/PublicJob"));
-const DriverCompanyConnections = lazy(() => import("./pages/DriverCompanyConnections"));
-const DriverWorkItems = lazy(() => import("./pages/DriverWorkItems"));
-const AgencySlugRedirect = lazy(() => import("./pages/AgencySlugRedirect"));
-const AssistantsAgencies = lazy(() => import("./pages/AssistantsAgencies"));
-const CapabilityLauncher = lazy(() => import("./pages/CapabilityLauncher"));
-const ProfessionalProfile = lazy(() => import("./pages/ProfessionalProfile"));
-const Docs = lazy(() => import("./pages/Docs"));
-const DocsArticle = lazy(() => import("./pages/DocsArticle"));
-const LegalCenter = lazy(() => import("./pages/LegalCenter"));
+const Terms = lazyWithRetry(() => import("./pages/Terms"), 'Terms');
+const Privacy = lazyWithRetry(() => import("./pages/Privacy"), 'Privacy');
+const FAQ = lazyWithRetry(() => import("./pages/FAQ"), 'FAQ');
+const Features = lazyWithRetry(() => import("./pages/Features"), 'Features');
+const Pricing = lazyWithRetry(() => import("./pages/Pricing"), 'Pricing');
+const Recruiters = lazyWithRetry(() => import("./pages/Recruiters"), 'Recruiters');
+const Admin = lazyWithRetry(() => import("./pages/Admin"), 'Admin');
+const ResetPassword = lazyWithRetry(() => import("./pages/ResetPassword"), 'ResetPassword');
+const Install = lazyWithRetry(() => import("./pages/Install"), 'Install');
+const OAuthConsent = lazyWithRetry(() => import("./pages/OAuthConsent"), 'OAuthConsent');
+const NotFound = lazyWithRetry(() => import("./pages/NotFound"), 'NotFound');
+const HowToUseHaulTrackerPro = lazyWithRetry(() => import("./pages/HowToUseHaulTrackerPro"), 'HowToUseHaulTrackerPro');
+const Parking = lazyWithRetry(() => import("./pages/Parking"), 'Parking');
+const FindWork = lazyWithRetry(() => import("./pages/FindWork"), 'FindWork');
+const StarterKit = lazyWithRetry(() => import("./pages/StarterKit"), 'StarterKit');
+const StarterKitThanks = lazyWithRetry(() => import("./pages/StarterKitThanks"), 'StarterKitThanks');
+const Updates = lazyWithRetry(() => import("./pages/Updates"), 'Updates');
+const RecruiterFAQ = lazyWithRetry(() => import("./pages/recruiter/RecruiterFAQ"), 'RecruiterFAQ');
+const RecruiterFeatures = lazyWithRetry(() => import("./pages/recruiter/RecruiterFeatures"), 'RecruiterFeatures');
+const RecruiterGuide = lazyWithRetry(() => import("./pages/recruiter/RecruiterGuide"), 'RecruiterGuide');
+const RecruiterUpdates = lazyWithRetry(() => import("./pages/recruiter/RecruiterUpdates"), 'RecruiterUpdates');
+const RecruiterEntryRoute = lazyWithRetry(() => import("./components/opportunities/recruiter/RecruiterEntryRoute"), 'RecruiterEntryRoute');
+const RecruiterInviteAccept = lazyWithRetry(() => import("./pages/RecruiterInviteAccept"), 'RecruiterInviteAccept');
+const About = lazyWithRetry(() => import("./pages/About"), 'About');
+const Contact = lazyWithRetry(() => import("./pages/Contact"), 'Contact');
+const Status = lazyWithRetry(() => import("./pages/Status"), 'Status');
+const CompareVsSpreadsheets = lazyWithRetry(() => import("./pages/comparisons/HaulTrackerProVsSpreadsheets"), 'CompareVsSpreadsheets');
+const CompareVsQuickBooks = lazyWithRetry(() => import("./pages/comparisons/HaulTrackerProVsQuickBooks"), 'CompareVsQuickBooks');
+const BestProfitTracker = lazyWithRetry(() => import("./pages/comparisons/BestTruckDriverProfitTracker"), 'BestProfitTracker');
+const ResourceArticlesAdmin = lazyWithRetry(() => import("./pages/admin/ResourceArticlesAdmin"), 'ResourceArticlesAdmin');
+const ContentCalendarAdmin = lazyWithRetry(() => import("./pages/admin/ContentCalendarAdmin"), 'ContentCalendarAdmin');
+const OwnerQaCenter = lazyWithRetry(() => import("./pages/OwnerQaCenter"), 'OwnerQaCenter');
+const ResourceArticleDynamic = lazyWithRetry(() => import("./pages/resources/ResourceArticleDynamic"), 'ResourceArticleDynamic');
+const AssistantDashboard = lazyWithRetry(() => import("./pages/AssistantDashboard"), 'AssistantDashboard');
+const AssistantInviteAccept = lazyWithRetry(() => import("./pages/AssistantInviteAccept"), 'AssistantInviteAccept');
+const AssistantLimitedSettings = lazyWithRetry(() => import("./pages/AssistantLimitedSettings"), 'AssistantLimitedSettings');
+const AgencyDashboard = lazyWithRetry(() => import("./pages/AgencyDashboard"), 'AgencyDashboard');
+const AgencyInviteAccept = lazyWithRetry(() => import("./pages/AgencyInviteAccept"), 'AgencyInviteAccept');
+const AgencyRequestPublic = lazyWithRetry(() => import("./pages/AgencyRequestPublic"), 'AgencyRequestPublic');
+const DriverDelegationApprovals = lazyWithRetry(() => import("./pages/DriverDelegationApprovals"), 'DriverDelegationApprovals');
+const DriverAssistantControl = lazyWithRetry(() => import("./pages/DriverAssistantControl"), 'DriverAssistantControl');
+const DispatchDashboard = lazyWithRetry(() => import("./pages/DispatchDashboard"), 'DispatchDashboard');
+const DispatcherProofPublic = lazyWithRetry(() => import("./pages/DispatcherProofPublic"), 'DispatcherProofPublic');
+const RecruiterProofPublic = lazyWithRetry(() => import("./pages/RecruiterProofPublic"), 'RecruiterProofPublic');
+const DriverReportCardPublic = lazyWithRetry(() => import("./pages/DriverReportCardPublic"), 'DriverReportCardPublic');
+const SafetyDashboard = lazyWithRetry(() => import("./pages/SafetyDashboard"), 'SafetyDashboard');
+const PublicJob = lazyWithRetry(() => import("./pages/PublicJob"), 'PublicJob');
+const DriverCompanyConnections = lazyWithRetry(() => import("./pages/DriverCompanyConnections"), 'DriverCompanyConnections');
+const DriverWorkItems = lazyWithRetry(() => import("./pages/DriverWorkItems"), 'DriverWorkItems');
+const AgencySlugRedirect = lazyWithRetry(() => import("./pages/AgencySlugRedirect"), 'AgencySlugRedirect');
+const AssistantsAgencies = lazyWithRetry(() => import("./pages/AssistantsAgencies"), 'AssistantsAgencies');
+const CapabilityLauncher = lazyWithRetry(() => import("./pages/CapabilityLauncher"), 'CapabilityLauncher');
+const ProfessionalProfile = lazyWithRetry(() => import("./pages/ProfessionalProfile"), 'ProfessionalProfile');
+const Docs = lazyWithRetry(() => import("./pages/Docs"), 'Docs');
+const DocsArticle = lazyWithRetry(() => import("./pages/DocsArticle"), 'DocsArticle');
+const LegalCenter = lazyWithRetry(() => import("./pages/LegalCenter"), 'LegalCenter');
 
 // SEO content pages
-const TruckDriverTaxDeductions = lazy(() => import("./pages/TruckDriverTaxDeductions"));
-const OwnerOperatorExpenseTracker = lazy(() => import("./pages/OwnerOperatorExpenseTracker"));
-const TruckerBookkeepingGuide = lazy(() => import("./pages/TruckerBookkeepingGuide"));
-const TruckDriverExpenses = lazy(() => import("./pages/TruckDriverExpenses"));
-const TruckDriverPerDiem = lazy(() => import("./pages/TruckDriverPerDiem"));
-const OwnerOperatorSalary = lazy(() => import("./pages/OwnerOperatorSalary"));
-const TruckingCostPerMile = lazy(() => import("./pages/TruckingCostPerMile"));
-const TruckingExpensesList = lazy(() => import("./pages/TruckingExpensesList"));
-const TruckingFinanceGuides = lazy(() => import("./pages/TruckingFinanceGuides"));
-const FuelCostPerMileTrucking = lazy(() => import("./pages/FuelCostPerMileTrucking"));
-const TruckingMaintenanceCostPerMile = lazy(() => import("./pages/TruckingMaintenanceCostPerMile"));
-const TruckDriverFuelExpenses = lazy(() => import("./pages/TruckDriverFuelExpenses"));
-const TruckingExpenseCategories = lazy(() => import("./pages/TruckingExpenseCategories"));
-const OwnerOperatorTaxWriteOffs = lazy(() => import("./pages/OwnerOperatorTaxWriteOffs"));
-const TruckerFuelCostCalculator = lazy(() => import("./pages/TruckerFuelCostCalculator"));
-const OwnerOperatorOperatingCosts = lazy(() => import("./pages/OwnerOperatorOperatingCosts"));
-const TruckingCostPerMileCalculator = lazy(() => import("./pages/TruckingCostPerMileCalculator"));
-const TruckingLoadProfitCalculator = lazy(() => import("./pages/TruckingLoadProfitCalculator"));
+const TruckDriverTaxDeductions = lazyWithRetry(() => import("./pages/TruckDriverTaxDeductions"), 'TruckDriverTaxDeductions');
+const OwnerOperatorExpenseTracker = lazyWithRetry(() => import("./pages/OwnerOperatorExpenseTracker"), 'OwnerOperatorExpenseTracker');
+const TruckerBookkeepingGuide = lazyWithRetry(() => import("./pages/TruckerBookkeepingGuide"), 'TruckerBookkeepingGuide');
+const TruckDriverExpenses = lazyWithRetry(() => import("./pages/TruckDriverExpenses"), 'TruckDriverExpenses');
+const TruckDriverPerDiem = lazyWithRetry(() => import("./pages/TruckDriverPerDiem"), 'TruckDriverPerDiem');
+const OwnerOperatorSalary = lazyWithRetry(() => import("./pages/OwnerOperatorSalary"), 'OwnerOperatorSalary');
+const TruckingCostPerMile = lazyWithRetry(() => import("./pages/TruckingCostPerMile"), 'TruckingCostPerMile');
+const TruckingExpensesList = lazyWithRetry(() => import("./pages/TruckingExpensesList"), 'TruckingExpensesList');
+const TruckingFinanceGuides = lazyWithRetry(() => import("./pages/TruckingFinanceGuides"), 'TruckingFinanceGuides');
+const FuelCostPerMileTrucking = lazyWithRetry(() => import("./pages/FuelCostPerMileTrucking"), 'FuelCostPerMileTrucking');
+const TruckingMaintenanceCostPerMile = lazyWithRetry(() => import("./pages/TruckingMaintenanceCostPerMile"), 'TruckingMaintenanceCostPerMile');
+const TruckDriverFuelExpenses = lazyWithRetry(() => import("./pages/TruckDriverFuelExpenses"), 'TruckDriverFuelExpenses');
+const TruckingExpenseCategories = lazyWithRetry(() => import("./pages/TruckingExpenseCategories"), 'TruckingExpenseCategories');
+const OwnerOperatorTaxWriteOffs = lazyWithRetry(() => import("./pages/OwnerOperatorTaxWriteOffs"), 'OwnerOperatorTaxWriteOffs');
+const TruckerFuelCostCalculator = lazyWithRetry(() => import("./pages/TruckerFuelCostCalculator"), 'TruckerFuelCostCalculator');
+const OwnerOperatorOperatingCosts = lazyWithRetry(() => import("./pages/OwnerOperatorOperatingCosts"), 'OwnerOperatorOperatingCosts');
+const TruckingCostPerMileCalculator = lazyWithRetry(() => import("./pages/TruckingCostPerMileCalculator"), 'TruckingCostPerMileCalculator');
+const TruckingLoadProfitCalculator = lazyWithRetry(() => import("./pages/TruckingLoadProfitCalculator"), 'TruckingLoadProfitCalculator');
 
 // Contract Protection SEO pillar pages
-const TruckingContractReview = lazy(() => import("./pages/TruckingContractReview"));
-const OwnerOperatorContractReview = lazy(() => import("./pages/OwnerOperatorContractReview"));
-const LeasePurchaseContractRedFlags = lazy(() => import("./pages/LeasePurchaseContractRedFlags"));
-const TruckingEscrowAgreementReview = lazy(() => import("./pages/TruckingEscrowAgreementReview"));
-const TenNinetyNineTruckDriverContractProtection = lazy(() => import("./pages/TenNinetyNineTruckDriverContractProtection"));
+const TruckingContractReview = lazyWithRetry(() => import("./pages/TruckingContractReview"), 'TruckingContractReview');
+const OwnerOperatorContractReview = lazyWithRetry(() => import("./pages/OwnerOperatorContractReview"), 'OwnerOperatorContractReview');
+const LeasePurchaseContractRedFlags = lazyWithRetry(() => import("./pages/LeasePurchaseContractRedFlags"), 'LeasePurchaseContractRedFlags');
+const TruckingEscrowAgreementReview = lazyWithRetry(() => import("./pages/TruckingEscrowAgreementReview"), 'TruckingEscrowAgreementReview');
+const TenNinetyNineTruckDriverContractProtection = lazyWithRetry(() => import("./pages/TenNinetyNineTruckDriverContractProtection"), 'TenNinetyNineTruckDriverContractProtection');
 
 // Resource hub + guides
-const ResourcesHub = lazy(() => import("./pages/resources/ResourcesHub"));
-const ResProfitTracking = lazy(() => import("./pages/resources/ProfitTrackingGuide"));
-const ResLoadProfit = lazy(() => import("./pages/resources/LoadProfitCalculatorGuide"));
-const ResRealRpm = lazy(() => import("./pages/resources/RealRpmGuide"));
-const Res1099Expenses = lazy(() => import("./pages/resources/ExpenseTrackingGuide1099"));
-const ResContractClarity = lazy(() => import("./pages/resources/ContractClarityGuide"));
-const ResParking = lazy(() => import("./pages/resources/ParkingTrackerGuide"));
-const ResDriverReferral = lazy(() => import("./pages/resources/DriverReferralGuide"));
-const ResRecruiterTools = lazy(() => import("./pages/resources/RecruiterToolsGuide"));
+const ResourcesHub = lazyWithRetry(() => import("./pages/resources/ResourcesHub"), 'ResourcesHub');
+const ResProfitTracking = lazyWithRetry(() => import("./pages/resources/ProfitTrackingGuide"), 'ResProfitTracking');
+const ResLoadProfit = lazyWithRetry(() => import("./pages/resources/LoadProfitCalculatorGuide"), 'ResLoadProfit');
+const ResRealRpm = lazyWithRetry(() => import("./pages/resources/RealRpmGuide"), 'ResRealRpm');
+const Res1099Expenses = lazyWithRetry(() => import("./pages/resources/ExpenseTrackingGuide1099"), 'Res1099Expenses');
+const ResContractClarity = lazyWithRetry(() => import("./pages/resources/ContractClarityGuide"), 'ResContractClarity');
+const ResParking = lazyWithRetry(() => import("./pages/resources/ParkingTrackerGuide"), 'ResParking');
+const ResDriverReferral = lazyWithRetry(() => import("./pages/resources/DriverReferralGuide"), 'ResDriverReferral');
+const ResRecruiterTools = lazyWithRetry(() => import("./pages/resources/RecruiterToolsGuide"), 'ResRecruiterTools');
 
 // Gate D item 20: one documented default policy. Money screens should not
 // refetch on every focus or flash stale then fresh numbers on mobile data.

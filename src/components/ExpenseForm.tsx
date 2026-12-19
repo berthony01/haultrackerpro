@@ -1,4 +1,5 @@
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, Suspense } from 'react';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { classifyCategory } from '@/lib/expenseClassifier';
 import { Badge } from '@/components/ui/badge';
 import { ExpenseInsert, Expense, EXPENSE_CATEGORIES } from '@/hooks/useExpenses';
@@ -14,7 +15,7 @@ import { Receipt, X, AlertCircle, Mic, Camera, RefreshCcw, Lock } from 'lucide-r
 import { format, parseISO } from 'date-fns';
 import { toast } from 'sonner';
 import { VoiceExpenseModal } from '@/components/VoiceExpenseModal';
-const ReceiptScanModal = lazy(() => import('@/components/ReceiptScanModal').then((m) => ({ default: m.ReceiptScanModal })));
+const ReceiptScanModal = lazyWithRetry(() => import('@/components/ReceiptScanModal').then((m) => ({ default: m.ReceiptScanModal })), 'ReceiptScanModal');
 import { ProUpgradeModal } from '@/components/ProUpgradeModal';
 import type { ParsedExpense } from '@/lib/parseExpenseText';
 import { categorizeExpense } from '@/lib/categorizeExpense';

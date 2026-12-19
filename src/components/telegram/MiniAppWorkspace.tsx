@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, type MouseEvent } from 'react';
+import { Suspense, useEffect, useRef, type MouseEvent } from 'react';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { BriefcaseBusiness, ClipboardList, Home, MessageSquare, Plus, Settings, Truck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -14,7 +15,7 @@ import { RecruiterConversationInbox } from '@/components/conversations/Recruiter
 import { validThreadId } from '@/lib/conversations/conversationNavigation';
 import type { RecruiterStaffWorkspace } from '@/lib/recruiterStaffWorkspaceResolution';
 import { isDriverMiniAppView, type MiniAppView } from '@/lib/telegramMiniApp';
-const DriverMiniAppWorkspace = lazy(() => import('./DriverMiniAppWorkspace').then(m => ({ default: m.DriverMiniAppWorkspace })));
+const DriverMiniAppWorkspace = lazyWithRetry(() => import('./DriverMiniAppWorkspace').then(m => ({ default: m.DriverMiniAppWorkspace })), 'DriverMiniAppWorkspace');
 import { MiniAppNotice } from './MiniAppNotice';
 import { DispatchWorkspace } from './DispatchWorkspace';
 import { AssistantMiniAppWorkspace } from './AssistantMiniAppWorkspace';

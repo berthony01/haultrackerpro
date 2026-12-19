@@ -1,7 +1,8 @@
 /** Locked Batch A (Dec 18): driver Mini App. Tabs Today / Loads / Money /
  * More. Own data only: every query is scoped to the signed-in driver by the
  * existing hooks and RLS. Group cards never carry private money. */
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { BriefcaseBusiness, CalendarDays, DollarSign, Home, ListChecks, MessageSquare, MoreHorizontal, Plus, ShieldCheck, Truck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,7 +24,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { detentionAmount } from '@/lib/dispatchOps';
 import { LIFECYCLE_LABEL, LIFECYCLE_NEXT, stageOf } from '@/lib/loadLifecycle';
 
-const OpportunitiesPage = lazy(() => import('@/components/opportunities/OpportunitiesPage').then(m => ({ default: m.OpportunitiesPage })));
+const OpportunitiesPage = lazyWithRetry(() => import('@/components/opportunities/OpportunitiesPage').then(m => ({ default: m.OpportunitiesPage })), 'OpportunitiesPage');
 const rpc = supabase.rpc.bind(supabase) as unknown as (
   name: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }>;
 

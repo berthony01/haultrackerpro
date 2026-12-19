@@ -1,4 +1,5 @@
-import { useState, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
+import { useState, useMemo, useEffect, useRef, Suspense } from 'react';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { format as formatDate, subDays } from 'date-fns';
 
 /**
@@ -51,7 +52,7 @@ import { toast } from 'sonner';
 import { SmartChips } from '@/components/SmartChips';
 import { MultiStopEditor } from '@/components/MultiStopEditor';
 import { PasteLoadParser } from '@/components/PasteLoadParser';
-const ScanLoadModal = lazy(() => import('@/components/ScanLoadModal').then((m) => ({ default: m.ScanLoadModal })));
+const ScanLoadModal = lazyWithRetry(() => import('@/components/ScanLoadModal').then((m) => ({ default: m.ScanLoadModal })), 'ScanLoadModal');
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { ParsedLoadData } from '@/lib/parseLoadText';
 import { resolveImportedLoadDate, resolveImportedDropoffDate } from '@/lib/sourceDate';

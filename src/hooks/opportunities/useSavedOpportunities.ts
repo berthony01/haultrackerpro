@@ -6,7 +6,7 @@ import type { Tables } from '@/integrations/supabase/types';
 export type SavedOpportunity = Tables<'saved_opportunities'>;
 
 export function useSavedOpportunities() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const qc = useQueryClient();
 
   const query = useQuery({
@@ -50,7 +50,7 @@ export function useSavedOpportunities() {
 
   return {
     saved: query.data ?? [],
-    isLoading: query.isLoading,
+    isLoading: authLoading || query.isLoading,
     save,
     unsave,
   };
