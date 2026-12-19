@@ -258,7 +258,7 @@ const ARTICLE_ROLES: DocsArticle = {
   slug: 'roles-access-relationships',
   title: 'Account roles, delegated access, and ending relationships',
   summary:
-    'How driver, recruiter, agency, and assistant roles are scoped today, and what self-service exit controls are and are not available yet.',
+    'How driver, dispatcher, safety, view-only, recruiter, creator, agency, assistant, and admin roles are scoped today, plus Company Connections and exit controls.',
   category: 'accounts_roles_data',
   audiences: ['all'],
   reviewedForProductAccuracy: REVIEWED,
@@ -272,7 +272,10 @@ const ARTICLE_ROLES: DocsArticle = {
         'Agency admin / member — acts only within the workspace permissions granted by the owner. Does not own agency billing.',
         'Recruiter — controls their recruiter profile and listings, and is responsible for authority to post and for truthful opportunity information.',
         'Dispatcher — invite-only company role. Dispatches loads to connected drivers, including through a bound Telegram group. A dispatcher needs a HaulTrackerPro account and the dispatcher role before group loads will work.',
-        'Safety — invite-only company role. Sees load status, but not driver pay. Private driver money never posts to a Telegram group.',
+        'Safety — invite-only company role. Sees load status and alerts, but not driver pay; cannot dispatch or edit settlements. Private driver money never posts to a Telegram group.',
+        'View-only staff — invite-only company role. Can view loads and status, but cannot create, assign, cancel, or change loads, pay, settlements, connections, or permissions.',
+        'Creator — shares bonus-enabled jobs with a tracked link or QR, required disclosure, and no promise of income, hire, or bonus. Credit requires application through the link plus driver consent.',
+        'Admin — platform moderation and dispute review. Admin access is not a customer plan and does not grant company Dispatch access.',
       ],
       paragraphs: [
         'People only see the doors granted to their role. Inside the Telegram Mini App, a new person can create an account, sign in to an existing one, or accept an invite. Dispatcher and safety access comes from a company invite, not from joining a Telegram group.',
@@ -290,6 +293,7 @@ const ARTICLE_ROLES: DocsArticle = {
       heading: 'Ending a relationship — what works today',
       bullets: [
         'Drivers can revoke assistant relationships they have granted, from the driver-side controls.',
+        'Drivers can accept or decline Company Connection requests and disconnect a connected company; disconnecting stops new access and keeps existing records.',
       ],
     },
     {
@@ -484,7 +488,7 @@ const ARTICLE_OPPORTUNITY: DocsArticle = {
     {
       heading: 'For recruiters — complete posts only (Quick Post)',
       paragraphs: [
-        'Quick Post lets a recruiter paste or forward an existing post from the Post Opportunity button. Missing essentials (pay, home time, equipment, hiring area, route, title) are named, post strength shows readiness, and publishing stays blocked until the essentials are complete. A screenshot with job text in its caption works in the bot; a bare screenshot starts a draft and points you to Scan screenshot in the Mini App, where scanning runs on your device for your review. Missing essentials are asked one at a time in the bot. One published post appears in Find Work, in the Jobs Mini App, and on its public page. Completeness checks do not verify that the terms are true; the recruiter remains responsible for accuracy.',
+        'Quick Post lets a recruiter paste or forward an existing post from the Post Opportunity button. Missing essentials (pay, home time, equipment, hiring area, route, title) are named, post strength shows readiness, and publishing stays blocked until the essentials are complete. A screenshot with job text in its caption works in the bot; a bare screenshot starts a draft and points you to Scan screenshot in the Mini App, where scanning runs on your device for your review. Missing essentials are asked one at a time in the bot; Skip advances to the next essential and cancel stops the draft with nothing created or published. One published post appears in Find Work, in the Jobs Mini App, and on its public page. Completeness checks do not verify that the terms are true; the recruiter remains responsible for accuracy.',
       ],
     },
     {
