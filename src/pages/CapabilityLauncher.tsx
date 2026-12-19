@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { MARKETING } from '@/lib/marketingTokens';
-import { Truck, Briefcase, Users, Building2, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Truck, Briefcase, Users, Building2, ArrowRight, ArrowLeft, Radio, ShieldCheck } from 'lucide-react';
 import SEOHead from '@/components/SEOHead';
 import { useActingContext } from '@/hooks/useActingContext';
 import { useUserCapabilities } from '@/hooks/useUserCapabilities';
@@ -14,7 +14,7 @@ const TEXT_MUTED = MARKETING.textMuted;
 const TEXT_DIM = MARKETING.textDim;
 
 type Tile = {
-  id: 'driver' | 'recruiter' | 'assistant' | 'agency' | 'safety';
+  id: 'driver' | 'recruiter' | 'assistant' | 'agency' | 'safety' | 'dispatch';
   label: string;
   blurb: string;
   Icon: typeof Truck;
@@ -37,10 +37,17 @@ const TILES: Tile[] = [
     to: '/recruiter',
   },
   {
+    id: 'dispatch',
+    label: 'Dispatch Board',
+    blurb: 'Assign loads to connected drivers and manage status. Invite-only company seat.',
+    Icon: Radio,
+    to: '/dispatch',
+  },
+  {
     id: 'safety',
     label: 'Safety Workspace',
     blurb: 'Watch active loads, follow up alerts, and update status. No dispatch, no pay editing.',
-    Icon: Truck,
+    Icon: ShieldCheck,
     to: '/safety',
   },
   {

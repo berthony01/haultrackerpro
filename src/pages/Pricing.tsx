@@ -346,7 +346,7 @@ export default function Pricing() {
             className="text-xs sm:text-sm font-bold uppercase tracking-wider mb-3"
             style={{ color: 'hsl(25, 95%, 60%)' }}
           >
-            One platform. Three ways to use it.
+            One platform. Every seat in trucking.
           </p>
           <h1
             className="text-3xl sm:text-5xl font-black tracking-tight"

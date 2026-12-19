@@ -88,7 +88,9 @@ describe('Homepage — audience-first front door with guided driver conversation
       'hero-path-find-work',
       'hero-path-my-trucking',
       'hero-path-hire-drivers',
+      'hero-path-recruiter-tools',
       'hero-path-assistants-agencies',
+      'hero-path-agency-pricing',
     ]);
     const articles = within(paths).getAllByRole('article');
     expect(articles).toHaveLength(3);
@@ -117,7 +119,7 @@ describe('Homepage — audience-first front door with guided driver conversation
   it('header primary action is Start Free into signup, matching marketing pages', () => {
     renderLanding();
     fireEvent.click(screen.getByTestId('landing-header-start-free'));
-    expect(navigateSpy).toHaveBeenLastCalledWith('/auth?mode=signup&intent=driver');
+    expect(navigateSpy).toHaveBeenLastCalledWith('/auth?mode=signup');
   });
 
   it('keeps supporting tools secondary and linked to existing routes', () => {

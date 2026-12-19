@@ -38,7 +38,7 @@ export function MarketingHeader({ primaryCta }: MarketingHeaderProps) {
   const [open, setOpen] = useState(false);
 
   const cta = primaryCta ?? {
-    label: 'Start Tracking Free',
+    label: 'Start Free',
     mobileLabel: 'Start Free',
     onClick: () => navigate('/auth?mode=signup'),
   };

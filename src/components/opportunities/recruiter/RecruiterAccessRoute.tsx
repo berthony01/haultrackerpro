@@ -51,6 +51,9 @@ const RecruiterReportsPanel = lazy(() =>
 interface Props {
   onBack: () => void;
   initialView?: RecruiterSubview;
+  value?: RecruiterSubview;
+  onViewChange?: (view: RecruiterSubview) => void;
+  canSwitchWorkspace?: boolean;
   /** Capability + workspace props from Index. When absent the route
    *  fails closed (renders neutral state, never mounts children). */
   recruiterCapabilityStatus?: UserCapabilityStatus | null;
@@ -75,9 +78,11 @@ interface Props {
 function StaffWorkspaceRoute({
   workspace,
   onChangeStaffWorkspace,
+  requestedView = 'hub',
 }: {
   workspace: RecruiterStaffWorkspace;
   onChangeStaffWorkspace?: () => void;
+  requestedView?: RecruiterSubview;
 }) {
   const navigate = useNavigate();
   const perms = useRecruiterStaffPermissions(workspace.recruiterId);
@@ -92,6 +97,12 @@ function StaffWorkspaceRoute({
     | 'team'
     | 'conversations'
   >('home');
+  useEffect(() => {
+    if (requestedView === 'hub') setStaffView('home');
+    else if (requestedView === 'manager') setStaffView('opportunities');
+    else if (requestedView === 'applications') setStaffView('applications');
+    else if (requestedView === 'reports') setStaffView('reports');
+  }, [requestedView]);
 
 
 
@@ -267,6 +278,10 @@ function StaffWorkspaceRoute({
           Recruiter tools are permission-controlled. Only the areas your workspace owner
           granted are available to you.
         </p>
+        {perms.isLoading && <p role="status" className="mt-3 text-sm font-semibold">Loading your permissions...</p>}
+        {perms.error && <div role="alert" className="mt-3 text-sm"><p className="font-semibold">Permissions could not load.</p><button type="button" onClick={() => perms.refetch?.()} className="mt-2 min-h-[44px] rounded-md border px-4 font-semibold">Retry</button></div>}
+        {!perms.isLoading && !perms.error && !canOpenOpportunities && !canOpenApplications && !canOpenReferrals && !canOpenContracts && !canOpenReports && !canOpenSettlements && !canOpenTeam && !canOpenConversations && !perms.canViewLoads && <p role="status" className="mt-3 text-sm font-semibold">No tools have been granted yet. Ask the workspace owner to grant access.</p>}
+        {requestedView !== 'hub' && !perms.isLoading && !perms.error && ((requestedView === 'manager' && !canOpenOpportunities) || (requestedView === 'applications' && !canOpenApplications) || (requestedView === 'reports' && !canOpenReports)) && <p role="status" className="mt-3 text-sm font-semibold">That tool is not granted to your staff seat, so you are on staff home.</p>}
         {!perms.isLoading && !perms.error && perms.canViewLoads && (
           <button
             type="button"
@@ -391,6 +406,9 @@ function NeutralPanel({ label }: { label: string }) {
 export function RecruiterAccessRoute({
   onBack,
   initialView = 'hub',
+  value,
+  onViewChange,
+  canSwitchWorkspace = true,
   recruiterCapabilityStatus = null,
   recruiterHubAllowed = false,
   recruiterOperationsAllowed = false,
@@ -425,23 +443,17 @@ export function RecruiterAccessRoute({
     [recruiterCapabilityStatus, recruiterHubAllowed, recruiterOperationsAllowed],
   );
 
-  const [view, setView] = useState<RecruiterSubview>(() =>
+  const [internalView, setInternalView] = useState<RecruiterSubview>(() =>
     resolveInternal(initialView),
   );
-
-  // Reconcile whenever inputs change — the ONLY authorized mounting path.
-  useEffect(() => {
-    setView(prev => {
-      const safe = resolveInternal(initialView);
-      return safe !== prev ? safe : prev;
-    });
-  }, [initialView, resolveInternal]);
-
+  const view = resolveInternal(value ?? internalView);
   const setViewSafe = useCallback(
     (requested: RecruiterSubview) => {
-      setView(resolveInternal(requested));
+      const safe = resolveInternal(requested);
+      setInternalView(safe);
+      onViewChange?.(safe);
     },
-    [resolveInternal],
+    [resolveInternal, onViewChange],
   );
 
   // Fail-closed render gates.
@@ -465,6 +477,7 @@ export function RecruiterAccessRoute({
       <StaffWorkspaceRoute
         workspace={selectedStaffWorkspace}
         onChangeStaffWorkspace={onChangeStaffWorkspace}
+        requestedView={value ?? initialView}
       />
     );
   }
@@ -496,7 +509,7 @@ export function RecruiterAccessRoute({
       }>
         <RecruiterReportsPanel
           onBack={() => setViewSafe('hub')}
-          onUpgrade={() => navigate('/pricing')}
+          onUpgrade={() => navigate('/pricing?audience=recruiter')}
         />
       </Suspense>
     );
@@ -504,7 +517,7 @@ export function RecruiterAccessRoute({
 
   return (
     <RecruiterAccessPage
-      onBack={onBack}
+      onBack={canSwitchWorkspace ? onBack : undefined}
       onOpenOnboarding={() => setViewSafe('onboarding')}
       onManage={() => setViewSafe('manager')}
       onApplications={() => setViewSafe('applications')}

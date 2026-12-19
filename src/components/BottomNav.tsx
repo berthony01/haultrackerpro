@@ -40,6 +40,7 @@ import {
 } from '@/lib/assistantPermissions';
 import type { UserCapabilityStatus } from '@/lib/userCapabilities';
 import { resolveRecruiterNavTier } from '@/lib/dashboardWorkspacePolicy';
+import { bottomNavActiveId } from '@/lib/dashboardControls';
 
 interface BottomNavProps {
   active: string;
@@ -240,7 +241,7 @@ export function BottomNav(props: BottomNavProps) {
     <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-xl border-t border-border/60 safe-area-bottom">
       <div className="flex items-center justify-around h-[72px] max-w-lg mx-auto px-2">
         {navItems.map(item => {
-          const isActive = active === item.id;
+          const isActive = bottomNavActiveId(active, navItems.map((i) => i.id)) === item.id;
           const isAdd = item.id === 'add';
           const isMore = item.id === 'more';
 
@@ -250,6 +251,7 @@ export function BottomNav(props: BottomNavProps) {
                 key={item.id}
                 onClick={() => onNavigate(item.id)}
                 aria-label="Add new load or expense"
+                aria-current={isActive ? 'page' : undefined}
                 className="flex flex-col items-center justify-center -mt-7"
               >
                 <div className="rounded-2xl bg-primary text-primary-foreground w-[56px] h-[56px] flex items-center justify-center shadow-primary animate-pulse-glow active:scale-90 transition-transform duration-150">
@@ -266,14 +268,18 @@ export function BottomNav(props: BottomNavProps) {
                 <SheetTrigger asChild>
                   <button
                     aria-label="More"
+                    aria-current={isActive ? 'page' : undefined}
                     className={`flex flex-col items-center gap-1 min-w-[48px] sm:min-w-[64px] min-h-[48px] justify-center rounded-xl px-1 py-2 sm:px-3 transition-all duration-200 active:scale-90 ${
-                      moreOpen ? 'nav-active-label' : 'text-muted-foreground hover:text-foreground'
+                      moreOpen || isActive ? 'nav-active-label' : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
-                    <item.icon className={`h-5 w-5 transition-transform duration-200 ${moreOpen ? 'scale-110' : ''}`} />
-                    <span className={`text-[11px] font-semibold ${moreOpen ? 'nav-active-label' : ''}`}>
+                    <item.icon className={`h-5 w-5 transition-transform duration-200 ${moreOpen || isActive ? 'scale-110' : ''}`} />
+                    <span className={`text-[11px] font-semibold ${moreOpen || isActive ? 'nav-active-label' : ''}`}>
                       {item.label}
                     </span>
+                    {isActive && (
+                      <div className="h-0.5 w-5 rounded-full bg-[hsl(var(--primary-glow))] -mt-0.5 animate-scale-in" />
+                    )}
                   </button>
                 </SheetTrigger>
                 <SheetContent side="bottom" data-testid="more-sheet" className="rounded-t-2xl flex flex-col max-h-[calc(100dvh-1rem)] pb-[calc(1rem+env(safe-area-inset-bottom))]">
@@ -307,6 +313,7 @@ export function BottomNav(props: BottomNavProps) {
               key={item.id}
               onClick={() => item.id === 'nav:dispatch' ? goHref('/dispatch') : onNavigate(item.id)}
               aria-label={item.label}
+              aria-current={isActive ? 'page' : undefined}
               className={`flex flex-col items-center gap-1 min-w-[48px] sm:min-w-[64px] min-h-[48px] justify-center rounded-xl px-1 py-2 sm:px-3 transition-all duration-200 active:scale-90 ${
                 isActive
                   ? 'nav-active-label'

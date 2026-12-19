@@ -3,18 +3,25 @@ import { AI_HONEST_LABEL, APPLY_CONSENT_TEXT, HELP_TOPICS, PLAN_ONE_SENTENCE, PL
 /** Super-easy theme: one clear action, big tap targets, plain words. */
 export const easeButtonClass = 'min-h-[48px] px-5 text-base font-bold rounded-xl';
 
-export function AssistantWorkQueue({ input }: { input: WorkQueueInput }) {
+export function AssistantWorkQueue({ input, onAction }: { input: WorkQueueInput; onAction?: (key: string) => void }) {
   const q = buildWorkQueue(input);
+  // Counts are totals across granted clients, with no single driver
+  // attached. The honest action is to pick the client first, so the
+  // button scrolls to the managed drivers list instead of doing nothing.
+  const handleAction = (key: string) => {
+    if (onAction) { onAction(key); return; }
+    document.getElementById('assistant-managed-drivers')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   return (
     <section aria-label="Work queue" className="rounded-2xl border p-4 space-y-3">
       <h2 className="text-lg font-black">Work queue</h2>
       {q.items.length === 0 ? <p className="text-sm text-muted-foreground">{q.emptyText}</p> : q.items.map((i) => (
         <div key={i.key} className="flex items-center justify-between gap-3">
           <p className="text-sm"><strong>{i.count}</strong> {i.label}</p>
-          <button type="button" className={`${easeButtonClass} border`}>{i.action}</button>
+          <button type="button" className={`${easeButtonClass} border`} onClick={() => handleAction(i.key)}>{i.action}: pick a client</button>
         </div>
       ))}
-      <p className="text-xs text-muted-foreground">You only see clients who granted you access. Billing and delete stay with the driver.</p>
+      <p className="text-xs text-muted-foreground">Counts cover every client who granted you access. Pick that client above, then open the granted area. Billing and delete stay with the driver.</p>
     </section>
   );
 }

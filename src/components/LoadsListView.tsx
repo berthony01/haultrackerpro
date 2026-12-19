@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { isSampleLoad } from '@/lib/sampleLoad';
+import { clampPageIndex } from '@/lib/dashboardControls';
 
 interface LoadsListViewProps {
   loads: Load[];
@@ -71,9 +72,15 @@ export function LoadsListView({ loads, expenses = [], onEdit, onDelete, onUpdate
   }), [loads, statusFilter, payFilter, searchQuery]);
 
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  // Clamp when the list shrinks under the current page (delete, refetch,
+  // date change) so a valid list never renders as an empty page.
+  const safePage = clampPageIndex(currentPage, totalPages);
+  useEffect(() => {
+    if (safePage !== currentPage) setCurrentPage(safePage);
+  }, [safePage, currentPage]);
   const paginatedLoads = useMemo(
-    () => filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE),
-    [filtered, currentPage]
+    () => filtered.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE),
+    [filtered, safePage]
   );
 
   // Reset pagination on filter / search / applied date-range change only.
@@ -145,6 +152,7 @@ export function LoadsListView({ loads, expenses = [], onEdit, onDelete, onUpdate
             <SelectContent>
               <SelectItem value="all">All Statuses</SelectItem>
               <SelectItem value="completed">Completed</SelectItem>
+              <SelectItem value="en_route">En route</SelectItem>
               <SelectItem value="pending">Pending</SelectItem>
               <SelectItem value="cancelled">Cancelled</SelectItem>
             </SelectContent>
@@ -218,15 +226,15 @@ export function LoadsListView({ loads, expenses = [], onEdit, onDelete, onUpdate
             <PaginationItem>
               <PaginationPrevious
                 onClick={() => setCurrentPage(p => Math.max(0, p - 1))}
-                className={currentPage === 0 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                className={safePage === 0 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
               />
             </PaginationItem>
             {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
-              const pageNum = totalPages <= 5 ? i : Math.min(Math.max(currentPage - 2, 0), totalPages - 5) + i;
+              const pageNum = totalPages <= 5 ? i : Math.min(Math.max(safePage - 2, 0), totalPages - 5) + i;
               return (
                 <PaginationItem key={pageNum}>
                   <PaginationLink
-                    isActive={pageNum === currentPage}
+                    isActive={pageNum === safePage}
                     onClick={() => setCurrentPage(pageNum)}
                     className="cursor-pointer"
                   >
@@ -238,7 +246,7 @@ export function LoadsListView({ loads, expenses = [], onEdit, onDelete, onUpdate
             <PaginationItem>
               <PaginationNext
                 onClick={() => setCurrentPage(p => Math.min(totalPages - 1, p + 1))}
-                className={currentPage >= totalPages - 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                className={safePage >= totalPages - 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
               />
             </PaginationItem>
           </PaginationContent>

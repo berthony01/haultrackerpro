@@ -146,8 +146,8 @@ function downloadRecruitersCsv(rows: AdminRecruiter[], filter: string) {
 }
 
 
-export function AdminRecruitersPanel() {
-  const [filter, setFilter] = useState<RecruiterFilter>('pending');
+export function AdminRecruitersPanel({ initialFilter = 'pending' }: { initialFilter?: RecruiterFilter }) {
+  const [filter, setFilter] = useState<RecruiterFilter>(initialFilter);
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<SortKey>('newest');
   const [detail, setDetail] = useState<AdminRecruiter | null>(null);

@@ -137,7 +137,7 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
             <Button className="min-h-11" data-testid="safety-primary-action" onClick={() => {
               document.getElementById(`safety-load-${alerts[0].load.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }}>
-              Review {alerts.length} alert{alerts.length === 1 ? '' : 's'}
+              Review {alerts.length} alert{alerts.length === 1 ? '' : 's'} on this page
             </Button>
           ) : loads.length === 0 ? (
             <Button className="min-h-11" data-testid="safety-primary-action" onClick={() => void workspace.refresh()} disabled={workspace.loading}>
@@ -156,13 +156,17 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
 
       <section id="safety-alerts" aria-label="Safety alerts" className="premium-card space-y-3 p-5">
         <h2 className="flex items-center gap-2 text-lg font-bold">
-          <AlertTriangle className="h-5 w-5 text-primary" /> Alerts needing follow-up ({alerts.length})
+          <AlertTriangle className="h-5 w-5 text-primary" /> Alerts on this page ({alerts.length})
         </h2>
+        <p className="text-xs text-muted-foreground">
+          Page scope only: these alerts come from the loads shown below, after search and
+          filters. They are not a full company queue.
+        </p>
         {alerts.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No alerts right now. Loads waiting on driver acceptance, or past pickup and still
-            pending, will show here first. Private Telegram safety alerts follow your
-            notification preferences.
+            No alerts on this page. This list only covers the loads shown below, after
+            your search and filters. Check the next page for more loads. Private Telegram
+            safety alerts follow your notification preferences.
           </p>
         ) : (
           alerts.map(({ load, reason }) => (
@@ -225,7 +229,8 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
         </div>
       </section>
 
-      <SafetyFleetAssets recruiterId={recruiterId} canWrite={workspace.permissions.create} />
+      {/* Fleet records are safety records. Write follows the safety status grant, not dispatch create. */}
+      <SafetyFleetAssets recruiterId={recruiterId} canWrite={workspace.permissions.status} />
 
       <section aria-label="Active loads" className="space-y-3">
         <h2 className="text-lg font-bold">Active loads ({workspace.page?.total ?? loads.length})</h2>

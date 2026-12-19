@@ -1,10 +1,11 @@
 import { useContext, useEffect, type ReactNode } from 'react';
 import { QueryClientContext } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Truck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
+import { appShellHomeForPath } from '@/lib/dashboardControls';
 
 /**
  * Shared dark-navy app shell wrapper for standalone authenticated pages
@@ -24,6 +25,8 @@ export function AppShell({
   showHeader?: boolean;
 }) {
   const { user } = useAuth();
+  const location = useLocation();
+  const home = appShellHomeForPath(location.pathname);
   const queryClient = useContext(QueryClientContext);
   useEffect(() => {
     document.body.classList.add('app-shell-active');
@@ -39,9 +42,9 @@ export function AppShell({
         >
           <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
             <Link
-              to="/dashboard"
+              to={home.to}
               className="flex min-h-[44px] items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              aria-label="HaulTrackerPro dashboard"
+              aria-label={`HaulTrackerPro ${home.label}`}
             >
               <Truck className="h-5 w-5 nav-active-label" aria-hidden="true" />
               <span className="text-base font-black tracking-tight">HaulTrackerPro</span>

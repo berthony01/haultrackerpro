@@ -2,7 +2,7 @@ import { Navigate } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { PageNav } from '@/components/layout/PageNav';
 import { useActingContext } from '@/hooks/useActingContext';
-import { hasPerm } from '@/lib/assistantPermissions';
+import { firstAllowedAssistantPage, hasPerm } from '@/lib/assistantPermissions';
 import { CostProfileSettings } from '@/components/CostProfileSettings';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ShieldCheck, Lock } from 'lucide-react';
@@ -18,19 +18,30 @@ import { ShieldCheck, Lock } from 'lucide-react';
  * is granted.
  */
 export default function AssistantLimitedSettings() {
-  const { actingDriver, isActingAsAssistant, permissions } = useActingContext();
+  const { actingDriver, isActingAsAssistant, permissions, isLoadingManagedDrivers } = useActingContext();
 
+  // Wait for the managed driver list before deciding. Bouncing on the
+  // first render sent assistants with a valid grant back home.
+  if (isLoadingManagedDrivers) {
+    return (
+      <AppShell>
+        <div className="container mx-auto max-w-3xl px-4 py-6">
+          <p role="status" className="text-sm text-muted-foreground">Loading your granted access...</p>
+        </div>
+      </AppShell>
+    );
+  }
   if (!isActingAsAssistant || !actingDriver) {
     return <Navigate to="/assistant" replace />;
   }
   if (!hasPerm(permissions, 'manage_settings_limited')) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={`/dashboard?page=${firstAllowedAssistantPage(permissions)}`} replace />;
   }
 
   return (
     <AppShell>
     <div className="container mx-auto max-w-3xl px-4 py-6 space-y-6">
-      <PageNav trail={[{ label: 'Limited settings' }]} />
+      <PageNav home={{ label: 'Allowed area', to: `/dashboard?page=${firstAllowedAssistantPage(permissions)}` }} trail={[{ label: 'Limited settings' }]} />
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold flex items-center gap-2">
           <ShieldCheck className="h-6 w-6 text-primary" />
