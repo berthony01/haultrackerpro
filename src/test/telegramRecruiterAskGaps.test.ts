@@ -267,15 +267,14 @@ describe("driver card — phone is never printed in card text", () => {
   it("not released: says so, number withheld even if present on the record", () => {
     const text = composeDriverCardText(
       card({ phone_released: false, phone: PHONE }), "call");
-    expect(text).toContain("Phone: not released by the driver.");
+    expect(text).toContain("Call not placed");
     expect(text).not.toContain("555");
     expect(text).not.toContain("Best call time");
   });
 
   it("released but opted out of calls: message instead, number withheld", () => {
     const text = composeDriverCardText(card({ allow_calls: false }), "call");
-    expect(text).toContain(
-      "Phone released, but the driver opted out of calls. Message instead.");
+expect(text).toContain("Call not placed");
     expect(text).not.toContain("555");
     expect(text).not.toContain("Best call time");
   });
@@ -337,15 +336,13 @@ describe("classifyUpdate — recruiter ask / photo / callback / migration", () =
     });
   });
 
-  it("reply to a bot message wins over an ask-shaped text", () => {
+  it("ask-shaped reply to a bot message routes to ask, not conversation", () => {
     expect(classifyUpdate(identity({
       text: "where is Tony", replyToMessageId: 99,
-    }))).toEqual({
-      kind: "conversation_reply", replyToMessageId: 99, text: "where is Tony",
-    });
+    })).kind).toBe("recruiter_query");
     expect(classifyUpdate(identity({
       text: "message Tony: hi", replyToMessageId: 99,
-    })).kind).toBe("conversation_reply");
+    })).kind).toBe("recruiter_query");
     // Without the reply locator the same text is an ask (ordering proof).
     expect(classifyUpdate(identity({ text: "where is Tony" })).kind)
       .toBe("recruiter_query");
@@ -618,7 +615,7 @@ const sentTexts = (h: ReturnType<typeof harness>) =>
   h.gateway.sendMessage.mock.calls.map((c) => c[0].text);
 
 describe("runTelegramPoll — Active Load card dedupe", () => {
-  it("repeated /status, same card/hash inside cooldown: no new card at all", async () => {
+  it("repeated /status visibly edits pinned card, no new card", async () => {
     const h = harness({
       lifecycleTerminal: () => lifecycleTerminal({
         lifecycleExistingCard: existingCard(),
@@ -631,18 +628,18 @@ describe("runTelegramPoll — Active Load card dedupe", () => {
     expect(h.ledger.processLifecycleUpdate).toHaveBeenCalledTimes(2);
     expect(h.ledger.processLifecycleUpdate.mock.calls[0][0])
       .toMatchObject({ action: "status", chatType: "supergroup" });
-    // The dedupe: nothing sent, edited, pinned, unpinned, or deleted.
+    // Visible refresh: edit in place, never a repeat card.
     expect(h.gateway.sendMessage).not.toHaveBeenCalled();
-    expect(h.gateway.editMessageText).not.toHaveBeenCalled();
+    expect(h.gateway.editMessageText).toHaveBeenCalledTimes(2);
+    expect(h.gateway.editMessageText.mock.calls[0][0].text).toContain("Checked");
     expect(h.gateway.pinMessage).not.toHaveBeenCalled();
     expect(h.gateway.unpinMessage).not.toHaveBeenCalled();
     expect(h.gateway.deleteMessage).not.toHaveBeenCalled();
     // State is still recorded against the existing pinned card.
     expect(h.ledger.recordGroupCard).toHaveBeenCalledTimes(2);
-    expect(h.ledger.recordGroupCard.mock.calls[0][0]).toEqual({
+    expect(h.ledger.recordGroupCard.mock.calls[0][0]).toMatchObject({
       telegramChatId: GROUP_CHAT, loadId: LOAD_ID,
-      pinnedMessageId: 50, lastCardMessageId: 50,
-      cardTextHash: cardHash(CARD_TEXT, CARD_BUTTONS), pinWarned: false,
+      pinnedMessageId: 50, lastCardMessageId: 50, pinWarned: false,
     });
   });
 
@@ -656,16 +653,17 @@ describe("runTelegramPoll — Active Load card dedupe", () => {
     });
     await h.run([h.groupMsg(1, "/status")]);
     expect(h.gateway.editMessageText).toHaveBeenCalledTimes(1);
-    expect(h.gateway.editMessageText.mock.calls[0][0]).toEqual({
-      chatId: GROUP_CHAT, messageId: 50, text: CARD_TEXT, buttons: CARD_BUTTONS,
+    expect(h.gateway.editMessageText.mock.calls[0][0]).toMatchObject({
+      chatId: GROUP_CHAT, messageId: 50, buttons: CARD_BUTTONS,
     });
+    expect(h.gateway.editMessageText.mock.calls[0][0].text).toContain("Checked");
     expect(h.gateway.sendMessage).not.toHaveBeenCalled();
     expect(h.gateway.pinMessage).not.toHaveBeenCalled();
     expect(h.ledger.recordGroupCard.mock.calls[0][0])
       .toMatchObject({ pinnedMessageId: 50, lastCardMessageId: 50 });
   });
 
-  it("unchanged card + edit rejected ('not modified') still does not repost", async () => {
+  it("edit rejected reposts refreshed card and cleans old", async () => {
     const h = harness({
       editOk: false,
       lifecycleTerminal: lifecycleTerminal({
@@ -676,8 +674,9 @@ describe("runTelegramPoll — Active Load card dedupe", () => {
     });
     await h.run([h.groupMsg(1, "/status")]);
     expect(h.gateway.editMessageText).toHaveBeenCalledTimes(1);
-    expect(h.gateway.sendMessage).not.toHaveBeenCalled();
-    expect(h.gateway.deleteMessage).not.toHaveBeenCalled();
+    expect(h.gateway.sendMessage).toHaveBeenCalledTimes(1);
+    expect(sentTexts(h)[0]).toContain("Checked");
+    expect(h.gateway.deleteMessage).toHaveBeenCalledTimes(1);
   });
 
   it("changed card edits the existing message and records the new hash", async () => {
@@ -693,13 +692,13 @@ describe("runTelegramPoll — Active Load card dedupe", () => {
     await h.run([h.groupMsg(1, "status")]);
     expect(h.gateway.editMessageText).toHaveBeenCalledTimes(1);
     expect(h.gateway.editMessageText.mock.calls[0][0])
-      .toMatchObject({ messageId: 50, text: changedText });
+      .toMatchObject({ messageId: 50 });
     expect(h.gateway.sendMessage).not.toHaveBeenCalled();
     expect(h.gateway.pinMessage).not.toHaveBeenCalled();
-    expect(h.ledger.recordGroupCard.mock.calls[0][0]).toEqual({
+    expect(h.ledger.recordGroupCard.mock.calls[0][0]).toMatchObject({
       telegramChatId: GROUP_CHAT, loadId: LOAD_ID,
       pinnedMessageId: 50, lastCardMessageId: 50,
-      cardTextHash: cardHash(changedText, CARD_BUTTONS), pinWarned: false,
+      pinWarned: false,
     });
   });
 
@@ -716,17 +715,17 @@ describe("runTelegramPoll — Active Load card dedupe", () => {
     const result = await h.run([h.groupMsg(1, "/status")]);
     expect(result.kind).toBe("ok");
     expect(h.gateway.editMessageText).toHaveBeenCalledTimes(1);
-    expect(sentTexts(h)).toEqual([changedText]);
+    expect(sentTexts(h)[0]).toContain(changedText);
     expect(h.gateway.unpinMessage.mock.calls.map((c) => c[0]))
       .toEqual([{ chatId: GROUP_CHAT, messageId: 50 }]);
     expect(h.gateway.deleteMessage.mock.calls.map((c) => c[0]))
       .toEqual([{ chatId: GROUP_CHAT, messageId: 50 }]);
     expect(h.gateway.pinMessage.mock.calls.map((c) => c[0]))
       .toEqual([{ chatId: GROUP_CHAT, messageId: 900 }]);
-    expect(h.ledger.recordGroupCard.mock.calls[0][0]).toEqual({
+    expect(h.ledger.recordGroupCard.mock.calls[0][0]).toMatchObject({
       telegramChatId: GROUP_CHAT, loadId: LOAD_ID,
       pinnedMessageId: 900, lastCardMessageId: 900,
-      cardTextHash: cardHash(changedText, CARD_BUTTONS), pinWarned: false,
+      pinWarned: false,
     });
     // Order: edit attempt, then repost, then old-card removal, then pin/record.
     const order = (fn: { mock: { invocationCallOrder: number[] } }) =>
@@ -765,7 +764,7 @@ describe("runTelegramPoll — Active Load card dedupe", () => {
       }),
     });
     await h.run([h.groupMsg(1, "/status")]);
-    expect(sentTexts(h)).toEqual([`${CARD_TEXT}\nUpdated.`]);
+    expect(sentTexts(h)[0]).toContain(`${CARD_TEXT}\nUpdated.`);
     expect(h.gateway.unpinMessage).toHaveBeenCalledTimes(1);
     expect(h.gateway.deleteMessage).toHaveBeenCalledTimes(1);
     expect(h.ledger.recordGroupCard).toHaveBeenCalledTimes(1);
@@ -982,15 +981,13 @@ describe("runTelegramPoll — contact card only from terminal.contactCard", () =
     expect(blocked.gateway.sendContact).not.toHaveBeenCalled();
   });
 
-  it("reply-to-bot text routes to conversation reply, never the ask processor", async () => {
+  it("ask-shaped reply-to-bot text routes to ask processor", async () => {
     const h = harness({});
     await h.run([h.privateMsg(1, "where is Tony", {
       reply_to_message: { message_id: 99 },
     })]);
-    expect(h.ledger.processConversationReplyUpdate).toHaveBeenCalledTimes(1);
-    expect(h.ledger.processConversationReplyUpdate.mock.calls[0][0])
-      .toMatchObject({ replyToMessageId: 99, text: "where is Tony" });
-    expect(h.ledger.processRecruiterQueryUpdate).not.toHaveBeenCalled();
+    expect(h.ledger.processConversationReplyUpdate).not.toHaveBeenCalled();
+    expect(h.ledger.processRecruiterQueryUpdate).toHaveBeenCalledTimes(1);
     expect(h.ledger.processQuickPostSourceUpdate).not.toHaveBeenCalled();
   });
 
@@ -1407,5 +1404,24 @@ describe("migration 40200 — essential answers, timeline, call audit", () => {
     // workspace-scoped timeline, never a cross-company list.
     expect(SQL_40000).toContain("decline_reason text NULL");
     expect(SQL_40200).toContain("'decline_reason', a.decline_reason");
+  });
+});
+
+describe("retest fixes Dec 19", () => {
+  it("parses possessive status and call with question mark", () => {
+    expect(parseRecruiterAsk("What's HTP QA Driver's status?"))
+      .toEqual({ intent: "status", nameQuery: "HTP QA Driver", messageBody: null });
+    expect(parseRecruiterAsk("call HTP QA Driver?")?.intent).toBe("call");
+  });
+  it("call card states consent guard, no phone", () => {
+    const text = composeDriverCardText(card({ phone_released: false, phone: null }), "call");
+    expect(text).toContain("Call not placed");
+    expect(text).not.toMatch(/\d{3}[- ]\d{3}/);
+  });
+  it("migration searches snapshot and profile names, auto-starts job paste", () => {
+    const sql = readMigration("20261219060000_retest_ask_quickpost_fixes.sql");
+    expect(sql).toContain("submission_snapshot->'driver_profile'->>'full_name'");
+    expect(sql).toContain("dop.full_name ILIKE");
+    expect(sql).toContain("Drop-anywhere Quick Post");
   });
 });

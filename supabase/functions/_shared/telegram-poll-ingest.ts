@@ -1333,6 +1333,16 @@ export function classifyUpdate(
   //
   // RB-3A depends on this ordering: a recruiter reply to a delivered
   // conversation alert ALWAYS wins over Quick Post source ingestion.
+  // A recruiter ask or a pasted job post sent as a reply to a bot message
+  // must not be swallowed as a conversation reply.
+  if (!identity.text.startsWith("/")) {
+    const replyAsk = parseRecruiterAsk(identity.text);
+    if (replyAsk) return { kind: "recruiter_query", query: replyAsk };
+    if (identity.text.trim().length >= 80 &&
+        /\b(cdl|driver|hiring|dry van|reefer|flatbed|home time|cpm|per mile|weekly pay)\b/i.test(identity.text)) {
+      return { kind: "quick_post_source", text: identity.text };
+    }
+  }
   if (
     identity.replyToMessageId != null &&
     identity.replyToMessageId > 0 &&
@@ -2167,7 +2177,17 @@ export async function runTelegramPoll(
         identity.telegramChatId !== null && identity.telegramChatId < 0) {
       const chatId = identity.telegramChatId;
       try {
-        const text = terminal.lifecycleCardText;
+        // Visible refresh on every /status: the checked time changes, so
+        // editing the pinned card in place is seen, with no repeat card.
+        const checked = new Intl.DateTimeFormat("en-US", {
+          hour: "numeric", minute: "2-digit", second: "2-digit",
+          timeZone: "America/Chicago",
+        }).format(new Date());
+        const text = terminal.lifecycleExistingCard?.loadId === terminal.lifecycleLoadId
+          && (terminal.lifecycleExistingCard?.lastCardMessageId != null
+            || terminal.lifecycleExistingCard?.pinnedMessageId != null)
+          ? `${terminal.lifecycleCardText}\nChecked ${checked} CT`
+          : terminal.lifecycleCardText;
         const buttons = terminal.lifecycleCardButtons?.length
           ? terminal.lifecycleCardButtons : null;
         const hash = await sha256(text + JSON.stringify(buttons ?? []));
@@ -2178,15 +2198,11 @@ export async function runTelegramPoll(
         const existingMid = sameLoad
           ? (existing.lastCardMessageId ?? existing.pinnedMessageId) : null;
         const unchanged = sameLoad && existing.cardTextHash === hash;
-        const lastAt = existing?.lastCardAt ? Date.parse(existing.lastCardAt) : NaN;
-        const inCooldown = Number.isFinite(lastAt) && Date.now() - lastAt < 60_000;
         let cardMid: number | null = existingMid;
         let pinnedMid: number | null = sameLoad ? existing.pinnedMessageId : null;
         let handled = false;
 
-        if (existingMid !== null && unchanged && inCooldown) {
-          handled = true; // identical card just shown: no spam
-        } else if (existingMid !== null && gateway.editMessageText) {
+        if (existingMid !== null && gateway.editMessageText) {
           const edited = await gateway.editMessageText({
             chatId, messageId: existingMid, text, buttons,
           }).catch(() => ({ ok: false }));

@@ -33,12 +33,13 @@ export function parseRecruiterAsk(text: unknown): RecruiterAskQuery | null {
     const nameQuery = cleanName(m[1]);
     return nameQuery.length >= 2 ? { intent: "signed", nameQuery, messageBody: null } : null;
   }
-  m = /^call\s+([A-Za-z][A-Za-z .'-]{1,59})$/i.exec(t);
+  m = /^call\s+([A-Za-z][A-Za-z .'-]{1,59}?)\s*\??$/i.exec(t);
   if (m) {
     const nameQuery = cleanName(m[1]);
     return nameQuery.length >= 2 ? { intent: "call", nameQuery, messageBody: null } : null;
   }
-  m = /^(?:where\s+is|status\s+of|what(?:'s| is)\s+going\s+on\s+with|update\s+on)\s+([A-Za-z][A-Za-z .'-]{1,59}?)(?:\s+in\s+(?:the\s+)?process)?$/i.exec(t);
+  m = /^what(?:'s| is)\s+([A-Za-z][A-Za-z .'-]{1,59}?)'s\s+status\s*\??$/i.exec(t)
+    ?? /^(?:where\s+is|status\s+of|what(?:'s| is)\s+going\s+on\s+with|update\s+on)\s+([A-Za-z][A-Za-z .'-]{1,59}?)(?:\s+in\s+(?:the\s+)?process)?\s*\??$/i.exec(t);
   if (m) {
     const nameQuery = cleanName(m[1]);
     return nameQuery.length >= 2 ? { intent: "status", nameQuery, messageBody: null } : null;
@@ -123,7 +124,9 @@ export function composeDriverCardText(
     lines.push(`Note: ${card.applications_in_workspace} applications from this driver in your workspace.`);
   }
   lines.push(`Next: ${driverNextAction(card)}`);
-  if (!card.phone_released) {
+  if (intent === "call" && (!card.phone_released || !card.allow_calls)) {
+    lines.push("Call not placed: the driver has not released their number for calls, or opted out. No number is shown. Message the driver in HaulTrackerPro instead.");
+  } else if (!card.phone_released) {
     lines.push("Phone: not released by the driver.");
   } else if (!card.allow_calls) {
     lines.push("Phone released, but the driver opted out of calls. Message instead.");

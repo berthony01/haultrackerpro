@@ -1677,7 +1677,7 @@ const ONBOARDING_BUTTONS: TelegramInlineUrlButton[][] = [
   [{ text: "Create account / Sign in", url: APP_BASE_URL }],
 ];
 const RECRUITER_BUTTONS: TelegramInlineUrlButton[][] = [
-  [{ text: "Open Dispatch", url: `${APP_BASE_URL}/telegram?view=dispatch` }],
+  [{ text: "Open Dispatch", url: `${APP_BASE_URL}/dispatch` }],
   [{ text: "📋 My Opportunities", url: URL_OPPORTUNITIES }],
   [{ text: "💬 Conversations", url: URL_CONVERSATIONS }],
   [{ text: "📊 Results", url: URL_RESULTS }],
@@ -1796,7 +1796,7 @@ function composeMenuText(
   const posting = canQuickPost(workspaces)
     ? "\nTap Post Opportunity, then paste or forward the full job text here. No command needed. You review the draft before anything publishes. A screenshot with job text in its caption works here; a bare screenshot starts a draft and points you to Scan screenshot in the Mini App, or paste the text. Missing essentials are asked one at a time. Ask me privately: “where is Tony in process”, “did Tony sign”, “message Tony: call me”, or “call Tony”. Call appears only if the driver released their number and allows calls. /post is an optional shortcut."
     : "";
-  return `${heading}\n\nPrivate recruiter tools\nMy Opportunities and Conversations open your HaulTracker Mini App inside Telegram. Results opens the full website.${posting}\n\nSign in with your existing HaulTracker account, or create one in the Mini App. Use /menu for your tools, /status for your workspace access or /help for guidance.`;
+  return `${heading}\n\nPrivate recruiter tools\nPost Opportunity works right here in chat. My Opportunities, Conversations and Results open the full website, where your Google sign-in works.${posting}\n\nSign in with your existing HaulTracker account, or create one in the Mini App. Use /menu for your tools, /status for your workspace access or /help for guidance.`;
 }
 
 Deno.serve(async (req: Request) => {
@@ -1887,7 +1887,7 @@ Deno.serve(async (req: Request) => {
         return !error && typeof data === "boolean" ? data : null;
       },
       dispatchGuidanceButtons: {
-        private: [[{ text: "Open Dispatch", url: `${APP_BASE_URL}/telegram?view=dispatch` }], [{ text: "Open HaulTrackerPro", url: URL_DISPATCH_WORKSPACE }]],
+        private: [[{ text: "Open Dispatch", url: `${APP_BASE_URL}/dispatch` }], [{ text: "Open HaulTrackerPro", url: URL_DISPATCH_WORKSPACE }]],
         group: [
           [{ text: "Open Dispatch", url: "https://t.me/HaulTrackerBot?start=dispatch" }],
           [{ text: "Open HaulTrackerPro", url: URL_OPEN_APP }],
