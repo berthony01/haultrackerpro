@@ -7,7 +7,7 @@
 export interface TelegramLoadAlertClaim {
   alertId: string;
   telegramChatId: number;
-  chatKind: "group" | "driver_private";
+  chatKind: "group" | "driver_private" | "safety_private";
   eventType: "assigned" | "status";
   loadReference: string | null;
   pickupLocation: string;
@@ -44,17 +44,24 @@ export function composeLoadAlertText(claim: TelegramLoadAlertClaim): string {
   const lane = `${claim.pickupLocation} to ${claim.dropoffLocation}`;
   const status = STATUS_LABEL[claim.status] ?? claim.status.replace("_", " ");
   if (claim.eventType === "assigned") {
-    return claim.chatKind === "driver_private"
-      ? `🚛 Load${ref} assigned to you: ${lane}, pickup ${claim.pickupDate}. Open Today in the Mini App for details.`
-      : `🚛 Load${ref} assigned: ${lane}, pickup ${claim.pickupDate}. Status: ${status}.`;
+    if (claim.chatKind === "driver_private") {
+      return `🚛 Load${ref} assigned to you: ${lane}, pickup ${claim.pickupDate}. Open Today in the Mini App for details.`;
+    }
+    if (claim.chatKind === "safety_private") {
+      return `🚛 Safety alert: Load${ref} assigned: ${lane}, pickup ${claim.pickupDate}. Status: ${status}.`;
+    }
+    return `🚛 Load${ref} assigned: ${lane}, pickup ${claim.pickupDate}. Status: ${status}.`;
   }
-  return `Load${ref} status: ${status} (${lane}).`;
+  return claim.chatKind === "safety_private"
+    ? `Safety alert: Load${ref} status: ${status} (${lane}).`
+    : `Load${ref} status: ${status} (${lane}).`;
 }
 
 export async function runTelegramLoadAlertDrain(deps: {
   outbox: TelegramLoadAlertOutbox;
   gateway: LoadAlertGateway;
   driverTodayUrl: string;
+  safetyUrl?: string;
   log?: (event: string, fields?: Record<string, unknown>) => void;
 }): Promise<{ claimed: number; sent: number; failed: number }> {
   const log = deps.log ?? (() => {});
@@ -76,7 +83,9 @@ export async function runTelegramLoadAlertDrain(deps: {
         text: composeLoadAlertText(claim),
         ...(claim.chatKind === "driver_private"
           ? { buttons: [[{ text: "🚛 Open Today", url: deps.driverTodayUrl }]] }
-          : {}),
+          : claim.chatKind === "safety_private" && deps.safetyUrl
+            ? { buttons: [[{ text: "🛡️ Open Safety", url: deps.safetyUrl }]] }
+            : {}),
       });
       if (!sent.ok) errorCode = sent.errorCode ?? "telegram_gateway_error";
       else {

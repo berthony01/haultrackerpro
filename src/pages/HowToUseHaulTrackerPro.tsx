@@ -398,7 +398,7 @@ export default function HowToUseHaulTrackerPro() {
               { title: 'Reports & taxes', desc: 'Optional tax set-aside estimate and quarterly reminders. Estimates only, not tax advice.' },
               { title: 'Help, privacy & legal', desc: 'One help door for support, feedback, bug reports and guides, plus Terms, Privacy and the Legal Center. Your money stays private unless you grant access.' },
               { title: 'Telegram & assistants', desc: 'Only people and tools you approve. Revoke access anytime.' },
-              { title: 'Notifications', desc: 'Choose what reaches you, including lifecycle reminder emails. Account-critical mail like password resets and receipts is always sent.' },
+              { title: 'Notifications', desc: 'Choose what reaches you: bell alerts in the app, private Telegram alerts for messages and load updates, and lifecycle helper emails in your first days. Group load alerts and reminders post in the bound driver group. Bell alerts are not copied to email. Account-critical mail like password resets and receipts is always sent.' },
               { title: 'Plan & billing', desc: 'Free or Pro, invoices and referral. Pro and admin drivers see no upgrade card. Free drivers get one upgrade button here.' },
               { title: 'Your data', desc: 'Import, export or delete. Export All My Data is free on every plan: Settings, Your data, Export All My Data. Delete is Settings, Your data, Delete Account.' },
             ].map((s) => (

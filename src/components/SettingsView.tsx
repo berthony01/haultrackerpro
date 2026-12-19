@@ -572,7 +572,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
                 <p className="text-sm font-semibold">Lifecycle reminder emails</p>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed mt-1">
-                Occasional helper emails (Day 2 / Day 7) if you haven't logged a load yet. Account-critical emails like password resets and receipts are always sent.
+                Occasional helper emails in your first days if you haven't logged a load yet. Account-critical emails like password resets and receipts are always sent.
               </p>
             </div>
             <Switch

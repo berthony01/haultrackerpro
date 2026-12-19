@@ -1602,7 +1602,8 @@ function buildLoadAlertOutbox(supabase: RpcClient): TelegramLoadAlertOutbox {
         .map((row) => ({
           alertId: row.alert_id as string,
           telegramChatId: row.telegram_chat_id as number,
-          chatKind: row.chat_kind === "driver_private" ? "driver_private" as const : "group" as const,
+          chatKind: row.chat_kind === "driver_private" ? "driver_private" as const
+            : row.chat_kind === "safety_private" ? "safety_private" as const : "group" as const,
           eventType: row.event_type === "assigned" ? "assigned" as const : "status" as const,
           loadReference: typeof row.load_reference === "string" ? row.load_reference : null,
           pickupLocation: typeof row.pickup_location === "string" ? row.pickup_location : "",
@@ -1912,6 +1913,11 @@ Deno.serve(async (req: Request) => {
         : undefined,
     });
 
+    try {
+      await supabase.rpc("telegram_reclaim_stale_notification_claims");
+    } catch (error) {
+      log("notification_reclaim_failed", { code: sanitizeErrorCode(error) });
+    }
     await drainAlerts();
     await drainMessageDeliveries();
     try {
@@ -1919,6 +1925,7 @@ Deno.serve(async (req: Request) => {
         outbox: buildLoadAlertOutbox(supabase),
         gateway,
         driverTodayUrl: `${APP_BASE_URL}/telegram?view=today`,
+        safetyUrl: `${APP_BASE_URL}/safety`,
         log,
       });
     } catch (error) {
@@ -1976,6 +1983,13 @@ Deno.serve(async (req: Request) => {
             _card_text_hash: await sha256Hex(text + JSON.stringify(buttons ?? [])),
             _pin_warned: pinWarned,
           });
+        } else {
+          // Task 2: record the failure so the reminder backs off and
+          // stops after the attempt cap instead of retrying every poll.
+          await supabase.rpc("telegram_lifecycle_reminder_failed", {
+            _reminder_id: r.reminder_id,
+            _error_code: sent.errorCode ?? "telegram_gateway_error",
+          }).catch(() => null);
         }
       }
     } catch (error) {
