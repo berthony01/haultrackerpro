@@ -872,7 +872,7 @@ function RecruiterOpportunityFormCore({
           </Field>
           <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
             <p className="text-[11px] text-muted-foreground">
-              We send only what you paste to the extractor. Nothing is saved until you publish.
+              We send only what you paste to the extractor. Nothing is published until you publish; Save Draft on Review saves a private draft.
             </p>
             <div className="flex flex-wrap gap-2">
               <Button
@@ -980,11 +980,28 @@ function RecruiterOpportunityFormCore({
             </Field>
 
             {state.pay_model === 'cpm' && (
-              <div className="mt-4">
-                <NumField label="CPM Rate ($/mi)" value={state.cpm} onChange={(v) => set('cpm', v)} />
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Enter dollars per mile as a decimal: 75 cents = 0.75.
-                </p>
+              <div className="mt-4 space-y-4" data-testid="cpm-required-fields">
+                <div>
+                  <NumField label="CPM Rate ($/mi)" value={state.cpm} onChange={(v) => set('cpm', v)} />
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Enter dollars per mile as a decimal: 75 cents = 0.75.
+                  </p>
+                </div>
+                {/* Audit fix: weekly miles and deadhead-paid are publish
+                    blockers for CPM (validateOpportunityReadiness), so they
+                    live here in Essentials when CPM is selected, not in the
+                    collapsed Optional mileage accordion. */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <Field label="Total Weekly Miles" required>
+                    <Input type="number" inputMode="decimal" min={0} step="0.01"
+                      aria-label="Total Weekly Miles" value={state.estimated_weekly_miles}
+                      onChange={(e) => set('estimated_weekly_miles', e.target.value)} />
+                  </Field>
+                  <Field label="Deadhead Paid?" required>
+                    <YesNoSelect ariaLabel="Deadhead Paid?" value={state.deadhead_paid}
+                      onChange={(v) => set('deadhead_paid', v)} />
+                  </Field>
+                </div>
               </div>
             )}
             {state.pay_model === 'percentage' && (
@@ -1066,7 +1083,7 @@ function RecruiterOpportunityFormCore({
           <StageHeader
             step={3}
             title="Optional Details"
-            subtitle="Truly optional. Everything required to publish is in Essentials, so you can continue straight to Review."
+            subtitle="You can skip this step: required publish fields are in Essentials, plus the accuracy confirmation on Review. If you add costs or escrow here, complete or clear that entry."
           />
           <Accordion type="multiple" className="w-full">
             {/* Mileage & Runs */}
@@ -1075,17 +1092,21 @@ function RecruiterOpportunityFormCore({
               <AccordionContent>
                 <div className="space-y-4 pt-2">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <NumField label="Total Weekly Miles" value={state.estimated_weekly_miles}
-                      onChange={(v) => set('estimated_weekly_miles', v)} />
+                    {state.pay_model !== 'cpm' && (
+                      <NumField label="Total Weekly Miles" value={state.estimated_weekly_miles}
+                        onChange={(v) => set('estimated_weekly_miles', v)} />
+                    )}
                     <NumField label="Loaded Miles" value={state.estimated_loaded_miles}
                       onChange={(v) => set('estimated_loaded_miles', v)} />
                     <NumField label="Deadhead Miles" value={state.estimated_deadhead_miles}
                       onChange={(v) => set('estimated_deadhead_miles', v)} />
                   </div>
-                  <Field label="Deadhead Paid?">
-                    <YesNoSelect ariaLabel="Deadhead Paid?" value={state.deadhead_paid}
-                      onChange={(v) => set('deadhead_paid', v)} />
-                  </Field>
+                  {state.pay_model !== 'cpm' && (
+                    <Field label="Deadhead Paid?">
+                      <YesNoSelect ariaLabel="Deadhead Paid?" value={state.deadhead_paid}
+                        onChange={(v) => set('deadhead_paid', v)} />
+                    </Field>
+                  )}
                   <NumField label="Recruiter-provided Weekly Gross ($)" value={state.recruiter_provided_weekly_gross}
                     onChange={(v) => set('recruiter_provided_weekly_gross', v)} />
                 </div>

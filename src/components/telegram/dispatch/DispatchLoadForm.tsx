@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { createOcrScan, isOcrCancelled, OcrUserError } from '@/lib/ocrScan';
-import { DispatchIntent, dispatchAgreedCents, dispatchPay, dispatchPayload, emptyDispatchForm, parseDispatchForm, validateDispatchForm, type DispatchDriver, type DispatchForm } from '@/lib/dispatchWorkspace';
+import { DispatchIntent, dispatchAgreedCents, dispatchPay, dispatchPayload, emptyDispatchForm, parseDispatchForm, validateDispatchForm, dispatchFormErrorFieldId, type DispatchDriver, type DispatchForm } from '@/lib/dispatchWorkspace';
 
 function FormSection({ step, title, description, children }: { step: number; title: string; description?: string; children: ReactNode }) {
   return <fieldset className="dispatch-form-section"><legend><span className="dispatch-step">{step}</span>{title}</legend>{description && <p className="dispatch-caption mb-4">{description}</p>}<div className="space-y-4">{children}</div></fieldset>;
@@ -60,10 +60,26 @@ export function DispatchLoadForm({ drivers, enabled, save, close, initialRelatio
   try { agreedPay = (dispatchAgreedCents(form) / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' }); }
   catch { agreedPay = 'Check pay details'; }
   useEffect(() => { if (review) { reviewRef.current?.focus({ preventScroll: true }); reviewRef.current?.scrollIntoView?.({ block: 'nearest' }); } }, [review]);
+  // Scroll to and focus the exact field behind a validation error. Fee
+  // fields sit inside a collapsed details panel, and a stale pay field for
+  // another pay model is not rendered at all; open the panel, or fall back
+  // to the pay-model selector, so focus never lands nowhere.
+  const focusErrorField = () => {
+    const id = dispatchFormErrorFieldId(form);
+    if (!id) return;
+    requestAnimationFrame(() => {
+      let el = document.getElementById(id) as HTMLElement | null;
+      if (!el) el = document.getElementById('dispatch-pay-model');
+      const panel = el?.closest('details');
+      if (panel) panel.open = true;
+      el?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      el?.focus?.({ preventScroll: true });
+    });
+  };
   async function submit() {
     if (!enabled || submitting.current) return;
-    const issue = validateDispatchForm(form); if (issue) { setError(issue); return; }
-    if (!drivers.some(driver => driver.relationship_id === form.relationship_id)) { setError('Select a currently connected driver before saving.'); return; }
+    const issue = validateDispatchForm(form); if (issue) { setError(issue); focusErrorField(); return; }
+    if (!drivers.some(driver => driver.relationship_id === form.relationship_id)) { setError('Select a currently connected driver before saving.'); requestAnimationFrame(() => { const el = document.getElementById('dispatch-driver'); el?.scrollIntoView?.({ behavior: 'smooth', block: 'center' }); el?.focus?.({ preventScroll: true }); }); return; }
     submitting.current = true; setBusy(true); setError(null);
     try { const payload = dispatchPayload(form); await save(intent.current.begin(payload), payload); intent.current.clear(); close(); }
     catch (e) { setError(e instanceof Error ? e.message : 'Save could not be confirmed. Retry the same details.'); }
@@ -98,7 +114,7 @@ export function DispatchLoadForm({ drivers, enabled, save, close, initialRelatio
     <div className="space-y-2"><Label className="dispatch-label" htmlFor="dispatch-notes">Notes / requirements / stops</Label><Textarea className="dispatch-field min-h-24" id="dispatch-notes" rows={4} value={form.notes} onChange={e => set('notes', e.target.value)} disabled={busy} /><p className="dispatch-caption">Keep appointments, requirements and extra stops here. The original dispatch text is preserved for review.</p></div>
     {error && <p role="alert" className="dispatch-error flex items-start gap-2"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</p>}
     {review && <div aria-label="Load review" ref={reviewRef} tabIndex={-1} className="dispatch-load-review space-y-4"><div className="flex items-center gap-2"><FileCheck2 className="h-5 w-5 text-[hsl(var(--primary-glow))]" /><h3 className="text-lg font-bold">Review before saving</h3></div><div><p className="font-bold">{form.load_reference}</p><p className="mt-1 text-sm text-foreground">{drivers.find(d => d.relationship_id === form.relationship_id)?.display_name}</p></div><div className="space-y-2 text-sm"><p className="break-words"><span className="dispatch-caption">Pickup: </span>{form.pickup_location} · {form.load_date}</p><p className="break-words"><span className="dispatch-caption">Delivery: </span>{form.dropoff_location} · {form.dropoff_date || 'Not supplied'}</p></div><p className="text-lg font-bold text-[hsl(var(--primary-glow))]">{agreedPay}<span className="ml-2 text-sm font-normal text-foreground">· {pay.totalOperatingMiles.toLocaleString()} mi</span></p><p className="text-sm text-muted-foreground">This load will be saved as Pending. Delivery is confirmed separately.</p>{form.notes && <details className="text-sm"><summary className="cursor-pointer text-foreground">Notes and original dispatch text</summary><p className="mt-3 whitespace-pre-wrap break-words text-muted-foreground">{form.notes}</p></details>}<Button className="dispatch-primary w-full" disabled={!enabled || busy} onClick={() => void submit()}><CheckCircle2 className="h-4 w-4" />{busy ? 'Saving…' : 'Confirm & save pending load'}</Button></div>}
-    <div className="dispatch-form-footer"><Button className="dispatch-secondary" variant="outline" disabled={busy} onClick={() => { cancelScan(); close(); }}><X className="h-4 w-4" />Close form</Button><Button className="dispatch-primary" disabled={!enabled || busy} onClick={() => { const issue = validateDispatchForm(form); setError(issue); setReview(!issue); if (issue) { const firstMissing = !form.relationship_id ? 'dispatch-driver' : !form.load_reference.trim() ? 'dispatch-load_reference' : !form.pickup_location.trim() ? 'dispatch-pickup_location' : !form.dropoff_location.trim() ? 'dispatch-dropoff_location' : !form.load_date ? 'dispatch-load_date' : null; if (firstMissing) requestAnimationFrame(() => { const el = document.getElementById(firstMissing) as HTMLElement | null; el?.scrollIntoView?.({ behavior: 'smooth', block: 'center' }); el?.focus?.({ preventScroll: true }); }); } }}><FileCheck2 className="h-4 w-4" />Review load</Button></div>
+    <div className="dispatch-form-footer"><Button className="dispatch-secondary" variant="outline" disabled={busy} onClick={() => { cancelScan(); close(); }}><X className="h-4 w-4" />Close form</Button><Button className="dispatch-primary" disabled={!enabled || busy} onClick={() => { const issue = validateDispatchForm(form); setError(issue); setReview(!issue); if (issue) focusErrorField(); }}><FileCheck2 className="h-4 w-4" />Review load</Button></div>
     <p className="dispatch-caption" style={{ minHeight: 36 }} aria-live="polite">{busy ? 'Saving this load…' : !enabled ? 'Checking workspace access. Your entered details stay in this form.' : 'Review the details, then confirm to save this load as Pending.'}</p>
   </section>;
 }

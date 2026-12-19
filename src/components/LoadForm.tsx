@@ -407,13 +407,21 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
     setStopErrors(sErrs);
     if (Object.keys(errs).length > 0 || Object.keys(sErrs).length > 0) {
       const firstField = Object.keys(errs)[0];
-      toast.error(firstField ? errs[firstField] : 'Please fix the errors before submitting');
+      // Multi-stop-only errors used to fall through to a generic toast with
+      // no scroll, so the driver never saw which stop failed. Name the stop
+      // and bring its exact field into view, same as main-field errors.
+      const firstStop = Object.keys(sErrs).map(Number).sort((a, b) => a - b)[0];
+      const stopFieldId = firstStop === undefined ? null
+        : !stops[firstStop]?.location.trim() ? `stop-${firstStop}-location` : `stop-${firstStop}-detention`;
+      toast.error(firstField ? errs[firstField]
+        : firstStop !== undefined ? `Stop ${firstStop + 1}: ${sErrs[firstStop]}` : 'Please fix the errors before submitting');
       // Two-minute journey fix: on a long phone form the first error can be
       // far above the Save button. Bring it into view and focus it instead
       // of leaving the driver hunting for what failed.
-      if (firstField) {
+      const targetId = firstField ?? stopFieldId;
+      if (targetId) {
         requestAnimationFrame(() => {
-          const el = document.getElementById(firstField) as HTMLElement | null;
+          const el = document.getElementById(targetId) as HTMLElement | null;
           el?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
           el?.focus?.({ preventScroll: true });
         });
