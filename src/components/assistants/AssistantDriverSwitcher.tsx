@@ -8,6 +8,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
+import { useNavigate } from 'react-router-dom';
 import { ChevronDown, UserCog, X } from 'lucide-react';
 
 /**
@@ -18,11 +19,12 @@ import { ChevronDown, UserCog, X } from 'lucide-react';
  */
 export function AssistantDriverSwitcher({ compact = false }: { compact?: boolean }) {
   const { managedDrivers, actingDriver, beginActingAs, exitActingAs } = useActingContext();
+  const navigate = useNavigate();
   if (managedDrivers.length < 2) return null;
 
   const label = actingDriver
     ? actingDriver.driver_name || actingDriver.driver_email
-    : 'Pick driver';
+    : 'Switch driver';
 
   return (
     <DropdownMenu>
@@ -32,7 +34,7 @@ export function AssistantDriverSwitcher({ compact = false }: { compact?: boolean
           size="sm"
           className={
             compact
-              ? 'h-7 text-amber-950 hover:bg-amber-600/40'
+              ? 'min-h-11 text-amber-950 hover:bg-amber-600/40'
               : 'gap-1.5'
           }
         >
@@ -42,7 +44,7 @@ export function AssistantDriverSwitcher({ compact = false }: { compact?: boolean
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
-        <DropdownMenuLabel>Switch driver</DropdownMenuLabel>
+        <DropdownMenuLabel>Help a different driver</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {managedDrivers.map((d) => {
           const active = actingDriver?.driver_user_id === d.driver_user_id;
@@ -66,9 +68,9 @@ export function AssistantDriverSwitcher({ compact = false }: { compact?: boolean
         {actingDriver && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={exitActingAs}>
+            <DropdownMenuItem onSelect={() => { exitActingAs(); navigate('/assistant'); }}>
               <X className="mr-2 h-3.5 w-3.5" />
-              Exit assistant mode
+              Back to my drivers
             </DropdownMenuItem>
           </>
         )}

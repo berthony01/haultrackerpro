@@ -55,10 +55,10 @@ export function activityDigestText(rows: DigestRow[], days = 7): string {
 export interface WorkQueueInput { missingReceipts: number; unmatchedSettlements: number; expiringDocs: number; pendingPayEdits: number }
 export function buildWorkQueue(i: WorkQueueInput) {
   const items = [
-    { key: 'pay_edits', label: 'Pay edits waiting for driver OK', count: i.pendingPayEdits, action: 'Review' },
-    { key: 'receipts', label: 'Expenses missing a receipt', count: i.missingReceipts, action: 'Add receipts' },
-    { key: 'settlements', label: 'Settlements not matched yet', count: i.unmatchedSettlements, action: 'Match' },
-    { key: 'docs', label: 'Documents expiring soon', count: i.expiringDocs, action: 'Check dates' },
+    { key: 'pay_edits', label: 'Pay changes waiting for the driver to approve', count: i.pendingPayEdits, action: 'Review' },
+    { key: 'receipts', label: 'Expenses with no receipt note', count: i.missingReceipts, action: 'Add receipts' },
+    { key: 'settlements', label: 'Settlements not finished yet', count: i.unmatchedSettlements, action: 'Match' },
+    { key: 'docs', label: 'Driver access ending within 14 days', count: i.expiringDocs, action: 'Check access' },
   ].filter((x) => x.count > 0);
   return { items, total: items.reduce((s, x) => s + x.count, 0), emptyText: 'All caught up. Nothing needs you right now.' };
 }

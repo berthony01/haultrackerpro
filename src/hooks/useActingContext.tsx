@@ -39,6 +39,8 @@ interface ActingContextValue {
   /** All drivers this user can act as. */
   managedDrivers: ManagedDriver[];
   isLoadingManagedDrivers: boolean;
+  isErrorManagedDrivers: boolean;
+  refetchManagedDrivers: () => void;
   /** Permissions for the current acting context (null when self — full access). */
   permissions: AssistantPermissions | null;
   beginActingAs: (driverUserId: string) => void;
@@ -128,11 +130,13 @@ export function ActingContextProvider({ children }: { children: ReactNode }) {
       isActingAsAssistant: !!actingDriver,
       managedDrivers,
       isLoadingManagedDrivers: managedQuery.isLoading,
+      isErrorManagedDrivers: managedQuery.isError,
+      refetchManagedDrivers: () => { void managedQuery.refetch(); },
       permissions: actingDriver?.permissions ?? null,
       beginActingAs,
       exitActingAs,
     }),
-    [actingDriver, user?.id, managedDrivers, managedQuery.isLoading, beginActingAs, exitActingAs],
+    [actingDriver, user?.id, managedDrivers, managedQuery.isLoading, managedQuery.isError, managedQuery, beginActingAs, exitActingAs],
   );
 
   return <ActingContext.Provider value={value}>{children}</ActingContext.Provider>;
@@ -149,6 +153,8 @@ export function useActingContext(): ActingContextValue {
     isActingAsAssistant: false,
     managedDrivers: [],
     isLoadingManagedDrivers: false,
+    isErrorManagedDrivers: false,
+    refetchManagedDrivers: () => {},
     permissions: null,
     beginActingAs: () => {},
     exitActingAs: () => {},
