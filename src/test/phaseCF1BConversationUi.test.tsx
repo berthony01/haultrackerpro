@@ -592,7 +592,9 @@ describe('CF-1B / scope guards', () => {
         'application_events',
         'CREATE TABLE',
         'ALTER TABLE',
-        'contract',
+        // Queue item 5 (Bert locked Dec 19): read-only contract version/clause
+        // tags in the inbox are in scope; contract writes stay in the
+        // contract_ask_question RPC, never in these files.
         'settlement',
         'referral',
       ]) {

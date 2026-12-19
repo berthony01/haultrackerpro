@@ -400,13 +400,14 @@ export default function HowToUseHaulTrackerPro() {
           </p>
           <div className="grid gap-5 sm:grid-cols-2">
             {[
-              { num: '01', title: 'Recruiter uploads the contract', desc: 'The recruiter adds the contract document to the opportunity workflow so the driver can review it.' },
+              { num: '01', title: 'Recruiter uploads the contract', desc: 'The recruiter uploads a text-based PDF contract (25 MB max; image/scanned contracts cannot be risk-reviewed yet) so the driver can review it.' },
               { num: '02', title: 'Built-in checks read the document', desc: 'HaulTrackerPro extracts text and key details with rule-based checks to make the contract easier to review at a glance.' },
               { num: '03', title: 'Plain-English risk flags', desc: 'Drivers see possible red flags and key points in plain language. This is informational only — not legal advice.' },
               { num: '03b', title: 'Optional: Plain-English Clause Rewrite (Driver Pro)', desc: 'Driver Pro users can paste a confusing clause into the Plain-English Clause Rewrite tool to get a clearer explanation, concern points, and questions to ask the recruiter. Informational only — not legal advice.' },
-              { num: '04', title: 'Driver reviews and decides', desc: 'The driver can approve the contract, reject it, or request changes before moving forward.' },
-              { num: '05', title: 'Driver records approval / signature', desc: 'When the driver approves, HaulTrackerPro stores a platform record of consent tied to that contract version. It is not a DocuSign-equivalent or qualified electronic signature.' },
-              { num: '06', title: 'Hired status is protected', desc: 'Recruiters cannot mark a driver hired until the driver approves the current contract. If the driver also signs, HaulTrackerPro stores an in-app signature record.' },
+              { num: '04', title: 'Ask about the contract', desc: 'Under the summary or any flagged clause, the driver can ask the recruiter a question. It is tagged to that exact contract version or clause and lands in the same private conversation, with an inbox and bot alert if alerts are on. HaulTrackerPro does not answer contract questions, and this is not legal advice.' },
+              { num: '05', title: 'Driver reviews and decides', desc: 'The driver can approve the contract, reject it, or request changes before moving forward. Quick approve, decline, request-change, and sign actions sit in the Ask box and are posted to the same conversation.' },
+              { num: '06', title: 'Driver records approval / signature', desc: 'When the driver approves, HaulTrackerPro stores a platform record of consent tied to that contract version. It is not a DocuSign-equivalent or qualified electronic signature.' },
+              { num: '07', title: 'Hired status is protected', desc: 'Recruiters cannot mark a driver hired until the driver approves the current contract. If the driver also signs, HaulTrackerPro stores an in-app signature record.' },
             ].map((s) => (
               <div key={s.num} className="p-5 rounded-2xl border border-border bg-card shadow-card">
                 <span className="text-xs font-bold text-primary tracking-wider">STEP {s.num}</span>

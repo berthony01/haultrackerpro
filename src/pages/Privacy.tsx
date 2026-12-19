@@ -102,7 +102,7 @@ export default function Privacy() {
           <h3 className="text-base font-bold">8. Contract Protection — Data We Collect &amp; Process</h3>
           <p className="text-muted-foreground">When recruiters and drivers use the in-app Contract Protection workflow, HaulTrackerPro may collect and process the following additional categories of data:</p>
           <ul className="list-disc list-inside text-muted-foreground space-y-1">
-            <li>Contract files uploaded by recruiters (PDF or image)</li>
+            <li>Contract files uploaded by recruiters (text-based PDF)</li>
             <li>Text extracted from those contract files</li>
             <li>AI parsing output (structured fields and clauses identified by AI)</li>
             <li>AI risk-review output (summaries, risk scores, risk flags, plain-English explanations)</li>

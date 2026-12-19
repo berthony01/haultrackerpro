@@ -42,6 +42,7 @@ interface Props {
   companyName?: string | null;
   canViewContracts: boolean;
   canManageContracts: boolean;
+  canReplyConversations?: boolean;
   onBack?: () => void;
 }
 
@@ -99,6 +100,7 @@ export function RecruiterStaffContractsView({
   companyName,
   canViewContracts,
   canManageContracts,
+  canReplyConversations = false,
   onBack,
 }: Props) {
   const canView = canViewContracts === true;
@@ -302,6 +304,7 @@ export function RecruiterStaffContractsView({
                     applicationId={row.applicationId}
                     role="recruiter"
                     canManageRecruiterContract={canManage}
+                    canReplyConversations={canReplyConversations === true}
                     driverName={row.driverFullName}
                   />
                 </div>

@@ -415,7 +415,7 @@ const ARTICLE_AI: DocsArticle = {
     {
       heading: 'Contract Protection is not legal advice',
       paragraphs: [
-        'Contract Protection and contract checks are informational assistance only. Recruiter contract upload and management require Growth or Fleet; a driver cannot be marked hired until the offer is accepted and the current contract is approved, and signature is optional. It is not legal advice, not attorney review, and not a guarantee that a clause is valid, enforceable, safe, or complete.',
+        'Contract Protection and contract checks are informational assistance only. Recruiter contract upload and management require Growth or Fleet; a driver cannot be marked hired until the offer is accepted and the current contract is approved, and signature is optional. Drivers can ask the recruiter questions under the contract summary or a flagged clause; questions are tagged to that contract version in the private recruiter-driver conversation and recorded in the contract record. It is not legal advice, not attorney review, and not a guarantee that a clause is valid, enforceable, safe, or complete.',
       ],
       callouts: [
         {

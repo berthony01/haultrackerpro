@@ -22,6 +22,8 @@ import { conversationStartedLabel, conversationStatusLabel, conversationTimestam
 import { ClosedArchiveSection, ShowMoreList } from '@/components/opportunities/ClosedArchiveSection';
 import { newestFirst } from '@/lib/opportunities/closedList';
 import { unreadBadgeLabel } from '@/lib/lockedBatchD';
+import { contractTagLabel, stripContractTag, type ContractAskLink } from '@/lib/contracts/contractAsk';
+import { useContractThreadTags } from '@/hooks/contracts/useContractThreadTags';
 import {
   markConversationRead,
   useConversationMessages,
@@ -51,7 +53,7 @@ function conversationLabel(threadId: string) {
   return `Driver • ${compact.slice(-4)}`;
 }
 
-function MessageRow({ message }: { message: ConversationMessage }) {
+function MessageRow({ message, contractTag }: { message: ConversationMessage; contractTag?: ContractAskLink | null }) {
   const fromRecruiter = message.sender_actor_type === 'recruiter';
   return (
     <div
@@ -64,10 +66,15 @@ function MessageRow({ message }: { message: ConversationMessage }) {
           fromRecruiter ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'
         }`}
       >
-        <p className="text-[10px] font-bold uppercase tracking-wider opacity-80">
-          {fromRecruiter ? 'You' : 'Driver'}
+        <p className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider opacity-80">
+          <span>{fromRecruiter ? 'You' : 'Driver'}</span>
+          {contractTag && (
+            <span data-testid="conversation-contract-tag" className="rounded-full border border-current/30 px-1.5 py-0.5 normal-case tracking-normal">
+              {contractTagLabel(contractTag)}
+            </span>
+          )}
         </p>
-        <p className="text-sm whitespace-pre-line break-words">{message.body}</p>
+        <p className="text-sm whitespace-pre-line break-words">{contractTag ? stripContractTag(message.body) : message.body}</p>
         {conversationTimestampLabel(message.created_at) && (
           <p className="mt-1 text-[10px] opacity-70" data-testid="conversation-message-time">
             <time dateTime={message.created_at}>{conversationTimestampLabel(message.created_at)}</time>
@@ -104,6 +111,7 @@ export function RecruiterConversationInbox({
 
   const { threads, opportunityTitles, unreadByThread, totalUnread, isLoading, error, refetch } =
     useRecruiterConversationThreads(recruiterId, canView, includeHistory);
+  const contractTags = useContractThreadTags(threads.map((t) => t.id), canView);
   const selected = useMemo(
     () => threads.find((t) => t.id === selectedId) ?? null,
     [threads, selectedId],
@@ -156,7 +164,9 @@ export function RecruiterConversationInbox({
     const q = search.trim().toLowerCase();
     if (!q) return true;
     const title = t.opportunity_id ? (opportunityTitles[t.opportunity_id] ?? '') : 'General enquiry';
-    return title.toLowerCase().includes(q) || conversationLabel(t.id).toLowerCase().includes(q);
+    const tag = contractTags.byThread[t.id];
+    return title.toLowerCase().includes(q) || conversationLabel(t.id).toLowerCase().includes(q)
+      || (tag ? contractTagLabel(tag).toLowerCase().includes(q) || q === 'contract' : false);
   });
   const activeThreads = filteredThreads.filter((t) => !['closed', 'declined'].includes(t.status));
   const closedThreads = newestFirst(filteredThreads.filter((t) => ['closed', 'declined'].includes(t.status)));
@@ -177,6 +187,11 @@ export function RecruiterConversationInbox({
                 <span className="text-sm font-bold text-foreground" data-testid="conversation-peer-label">{conversationLabel(t.id)}</span>
                 {unreadBadgeLabel(unreadByThread[t.id] ?? 0) && <Badge data-testid="conversation-unread-badge" className="text-[10px]" aria-label={`${unreadByThread[t.id]} unread`}>{unreadBadgeLabel(unreadByThread[t.id] ?? 0)} unread</Badge>}
                 <Badge variant={t.status === 'requested' ? 'default' : 'outline'} className="text-[10px]">{conversationStatusLabel(t.status)}</Badge>
+                {contractTags.byThread[t.id] && (
+                  <Badge variant="outline" data-testid="conversation-contract-tag" className="text-[10px]">
+                    {contractTagLabel(contractTags.byThread[t.id])}
+                  </Badge>
+                )}
               </span>
               <span className="mt-0.5 block text-xs text-muted-foreground break-words">{title}</span>
               <span className="mt-0.5 block text-[11px] text-muted-foreground">
@@ -314,6 +329,11 @@ export function RecruiterConversationInbox({
                     <p className="text-sm font-bold">{selected.opportunity_id ? (opportunityTitles[selected.opportunity_id] ?? 'Opportunity') : 'General enquiry'}</p>
                     <Badge variant={selected.status === 'requested' ? 'default' : 'outline'} className="text-[10px]">{conversationStatusLabel(selected.status)}</Badge>
                     {!canReply && <Badge variant="outline" className="text-[10px]">View only</Badge>}
+                    {contractTags.byThread[selected.id] && (
+                      <Badge variant="outline" data-testid="conversation-contract-tag" className="text-[10px]">
+                        {contractTagLabel(contractTags.byThread[selected.id])}
+                      </Badge>
+                    )}
                   </div>
                   <p className="mt-0.5 text-xs text-muted-foreground">{conversationLabel(selected.id)}{conversationStartedLabel(selected.created_at) ? ` · Started ${conversationStartedLabel(selected.created_at)}` : ''} · Private conversation, not public chat</p>
                 </div>
@@ -327,7 +347,7 @@ export function RecruiterConversationInbox({
                     data-testid="conversation-message-list"
                   >
                     {messages.map((m) => (
-                      <MessageRow key={m.id} message={m} />
+                      <MessageRow key={m.id} message={m} contractTag={contractTags.byMessage[m.id] ?? null} />
                     ))}
                     <div ref={bottomRef} />
                   </div>
