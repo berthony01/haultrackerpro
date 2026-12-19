@@ -83,17 +83,21 @@ export function PasteOpportunityDialog({ open, onOpenChange, onExtracted }: Prop
   const [busy, setBusy] = useState(false);
   const [scanning, setScanning] = useState(false);
   const scanRef = useRef(createOcrScan());
+  const scanRunRef = useRef(0);
+  const cancelScan = () => { scanRunRef.current += 1; scanRef.current.cancel(); };
   // Close mid-scan cancels OCR: no text lands in a closed dialog, nothing saves.
   useEffect(() => {
-    if (!open) scanRef.current.cancel();
+    if (!open) { cancelScan(); setScanning(false); }
   }, [open]);
-  useEffect(() => () => scanRef.current.cancel(), []);
+  useEffect(() => () => cancelScan(), []);
 
   const handleScanScreenshot = async (file: File) => {
     if (scanning) return;
+    const runId = ++scanRunRef.current;
     setScanning(true);
     try {
       const scanned = (await scanRef.current.run(file)).trim();
+      if (runId !== scanRunRef.current) return; // closed/cancelled/superseded
       if (scanned.length < 30) {
         toast.error('No readable job text in that screenshot. Paste the text instead.');
         return;
@@ -101,10 +105,10 @@ export function PasteOpportunityDialog({ open, onOpenChange, onExtracted }: Prop
       setText(scanned.slice(0, 8000));
       toast.success('Screenshot scanned on this device. Review the text, then extract fields.');
     } catch (err) {
-      if (isOcrCancelled(err)) return;
+      if (runId !== scanRunRef.current || isOcrCancelled(err)) return;
       toast.error(err instanceof OcrUserError ? err.message : 'Screenshot scan failed. Paste the job text instead.');
     } finally {
-      setScanning(false);
+      if (runId === scanRunRef.current) setScanning(false);
     }
   };
 
@@ -134,7 +138,7 @@ export function PasteOpportunityDialog({ open, onOpenChange, onExtracted }: Prop
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { if (!v) scanRef.current.cancel(); if (!busy) onOpenChange(v); }}>
+    <Dialog open={open} onOpenChange={(v) => { if (!v) cancelScan(); if (!busy) onOpenChange(v); }}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -205,7 +209,7 @@ export function PasteOpportunityDialog({ open, onOpenChange, onExtracted }: Prop
         </div>
 
         <DialogFooter>
-          <Button variant="ghost" onClick={() => { scanRef.current.cancel(); onOpenChange(false); }} disabled={busy}>
+          <Button variant="ghost" onClick={() => { cancelScan(); onOpenChange(false); }} disabled={busy}>
             Cancel
           </Button>
           <Button onClick={handleExtract} disabled={busy || text.trim().length < 30}>

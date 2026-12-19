@@ -186,7 +186,7 @@ const comparisonRows: { feature: string; free: string; pro: string }[] = [
 const whyProPoints = [
   { icon: Shield, title: 'Protect Your Money Before It Slips', desc: 'Score a load before you take it. Get warned when a lane weakens, a broker pays slow, or your margin starts drifting — based on your own history.' },
   { icon: Target, title: 'Know Where You Make & Lose Money', desc: 'See your best lanes, weakest lanes, broker reliability, and margin leaks — surfaced automatically from the loads you already log.' },
-  { icon: Zap, title: 'Stop Doing The Data Entry', desc: 'Speak an expense, snap a receipt, or upload a rate con — smart tools fill in the rest for your review so you can stay focused on driving.' },
+  { icon: Zap, title: 'Stop Doing The Data Entry', desc: 'Speak an expense, snap a receipt, or scan a rate con on your device (never uploaded) — smart tools fill in the rest for your review so you can stay focused on driving.' },
   { icon: TrendingUp, title: 'Close Your Week Like A Business', desc: 'Weekly closeout, smart summary, dollar-impact alerts, and a start-of-week recap of last week — so this week starts with a plan.' },
 ];
 

@@ -13,7 +13,7 @@ import { dispatchRpc } from '@/hooks/useDispatchWorkspace';
 import type { DispatchDriver, DispatchLoad } from '@/lib/dispatchWorkspace';
 import { ACCESSORIAL_KINDS, BOARD_COLUMNS, detentionAmount, rateconExtractReview } from '@/lib/dispatchOps';
 import { isPdfFile, rateconAttachBlocker, validateAccessorialCapture } from '@/lib/dashboardControls';
-import { createOcrScan, isOcrCancelled, OcrUserError } from '@/lib/ocrScan';
+import { createOcrScan, isOcrCancelled, isOcrImageFile, OcrUserError } from '@/lib/ocrScan';
 
 interface BoardRow { relationship_id: string; display_name: string; board_status: string; active_loads: number }
 interface ExceptionRow { load_id: string; load_reference: string | null; display_name: string; kind: string; label: string }
@@ -49,7 +49,12 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
   const [review, setReview] = useState<ReturnType<typeof rateconExtractReview> | null>(null);
   const [facilityWarnings, setFacilityWarnings] = useState<{facility:string;rating:number|null;tags:string[];dont_send_again:boolean}[]>([]);
   const scanRef = useRef(createOcrScan());
-  useEffect(() => () => scanRef.current.cancel(), []);
+  const [scanning, setScanning] = useState(false);
+  // Run guard: a cancelled scan that settles after a restart must not
+  // clear busy/feedback/review belonging to the new scan.
+  const scanRunRef = useRef(0);
+  const cancelScan = () => { scanRunRef.current += 1; scanRef.current.cancel(); };
+  useEffect(() => () => cancelScan(), []);
 
   const load = useCallback(async () => {
     const result = await Promise.resolve(
@@ -93,10 +98,13 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
       setFeedback('Choose a rate confirmation file or paste its text first.');
       return;
     }
-    if (!text.trim() && rateconFile && rateconFile.type.startsWith('image/')) {
-      setBusy(true); setFeedback('Reading the image on this device. No paid AI is used and the image is not uploaded for scanning.');
+    if (!text.trim() && rateconFile && isOcrImageFile(rateconFile)) {
+      const runId = ++scanRunRef.current;
+      setBusy(true); setScanning(true);
+      setFeedback('Reading the image on this device. No paid AI is used and the image is not uploaded for scanning. You can cancel the scan; nothing is saved or attached until you confirm.');
       try {
         text = await scanRef.current.run(rateconFile);
+        if (runId !== scanRunRef.current) return; // cancelled/superseded
         if (!text.trim()) {
           setReview(null);
           setFeedback('No readable text in that image. Paste the rate confirmation text instead.');
@@ -104,17 +112,38 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
         }
         setRateconText(text);
       } catch (err) {
+        if (runId !== scanRunRef.current) return; // cancelled/superseded
         // Cancelled or failed scan must not fall through to an empty review
         // that looks like extracted fields were checked.
         setReview(null);
-        if (!isOcrCancelled(err)) {
-          setFeedback(err instanceof OcrUserError ? err.message : 'The image could not be read here. Paste the rate confirmation text instead.');
-        }
+        setFeedback(isOcrCancelled(err)
+          ? 'Scan cancelled. Nothing was extracted, saved, or attached.'
+          : err instanceof OcrUserError ? err.message : 'The image could not be read here. Paste the rate confirmation text instead.');
         return;
       }
-      finally { setBusy(false); }
-    } else if (!text.trim() && rateconFile && (rateconFile.type.startsWith('text/') || rateconFile.name.endsWith('.txt'))) {
-      text = await rateconFile.text(); setRateconText(text);
+      finally {
+        if (runId === scanRunRef.current) { setBusy(false); setScanning(false); }
+      }
+    } else if (!text.trim() && rateconFile && (rateconFile.type.startsWith('text/') || rateconFile.name.toLowerCase().endsWith('.txt'))) {
+      try {
+        text = await rateconFile.text();
+      } catch {
+        setReview(null);
+        setFeedback('That text file could not be read here. Paste the rate confirmation text instead.');
+        return;
+      }
+      if (!text.trim()) {
+        setReview(null);
+        setFeedback('No readable text in that file. Paste the rate confirmation text instead.');
+        return;
+      }
+      setRateconText(text);
+    } else if (!text.trim() && rateconFile) {
+      // Unsupported file type: never fall through to an empty review that
+      // looks like extracted fields were checked.
+      setReview(null);
+      setFeedback('That file type cannot be read here. Choose a JPG or PNG image, a PDF, or a text file, or paste the rate confirmation text instead.');
+      return;
     }
     setReview(rateconExtractReview(text));
   }
@@ -297,12 +326,18 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
       </div>
       <div className="space-y-2"><Label className="dispatch-label" htmlFor="ops-ratecon-file">Rate confirmation file</Label>
         <Input id="ops-ratecon-file" className="dispatch-field" type="file" accept="image/*,.pdf,.txt"
-          onChange={e => { setRateconFile(e.target.files?.[0] ?? null); setReview(null); }} /></div>
+          onChange={e => { if (scanning) { cancelScan(); setScanning(false); setBusy(false); }
+            setRateconFile(e.target.files?.[0] ?? null); setReview(null); }} /></div>
       <div className="space-y-2"><Label className="dispatch-label" htmlFor="ops-ratecon-text">Or paste rate confirmation text</Label>
         <textarea id="ops-ratecon-text" className="dispatch-field min-h-24 w-full rounded-md border px-3 py-2"
-          value={rateconText} onChange={e => { setRateconText(e.target.value); setReview(null); }} /></div>
-      <Button variant="outline" className="dispatch-secondary w-full" disabled={busy} onClick={() => void extractRatecon()}>
-        Extract fields for review</Button>
+          value={rateconText} onChange={e => { if (scanning) { cancelScan(); setScanning(false); setBusy(false); }
+            setRateconText(e.target.value); setReview(null); }} /></div>
+      <Button variant="outline" className="dispatch-secondary w-full min-h-11" disabled={busy} onClick={() => void extractRatecon()}>
+        {scanning ? 'Reading image on this device…' : 'Extract fields for review'}</Button>
+      {scanning && <Button variant="ghost" className="dispatch-secondary w-full min-h-11"
+        onClick={() => { cancelScan(); setScanning(false); setBusy(false); setReview(null);
+          setFeedback('Scan cancelled. Nothing was extracted, saved, or attached.'); }}>
+        Cancel scan</Button>}
       {review && <div className="space-y-2" aria-label="Rate confirmation extract review">
         {review.fields.length === 0 ? <p className="text-sm">No fields read. Nothing was guessed.</p>
           : review.fields.map(f => <p key={f.label} className="text-sm"><span className="dispatch-caption">{f.label}: </span>{f.value}</p>)}

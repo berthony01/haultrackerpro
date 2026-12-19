@@ -21,13 +21,15 @@ export function ReceiptScanModal({ open, onOpenChange, onAutofill }: ReceiptScan
   const [preview, setPreview] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const scanRef = useRef(createOcrScan());
+  const scanRunRef = useRef(0);
+  const cancelScan = () => { scanRunRef.current += 1; scanRef.current.cancel(); };
   const previewRef = useRef<string | null>(null);
   previewRef.current = preview;
 
   useEffect(() => {
     if (!open) {
       // Close mid-scan cancels OCR: nothing is filled, logged, or saved.
-      scanRef.current.cancel();
+      cancelScan();
       if (previewRef.current) URL.revokeObjectURL(previewRef.current);
       setScanning(false);
       setRawText('');
@@ -36,7 +38,7 @@ export function ReceiptScanModal({ open, onOpenChange, onAutofill }: ReceiptScan
     }
   }, [open]);
   useEffect(() => () => {
-    scanRef.current.cancel();
+    cancelScan();
     if (previewRef.current) URL.revokeObjectURL(previewRef.current);
   }, []);
 
@@ -55,6 +57,7 @@ export function ReceiptScanModal({ open, onOpenChange, onAutofill }: ReceiptScan
     }
     if (preview) URL.revokeObjectURL(preview);
     const url = URL.createObjectURL(file);
+    const runId = ++scanRunRef.current;
     setPreview(url);
     setScanning(true);
     setParsed(null);
@@ -62,6 +65,7 @@ export function ReceiptScanModal({ open, onOpenChange, onAutofill }: ReceiptScan
 
     try {
       const text = await scanRef.current.run(file);
+      if (runId !== scanRunRef.current) return; // cancelled/superseded
       if (!text || text.trim().length < 5) {
         toast.error('Could not read text from this receipt. Try a clearer photo.');
         setPreview(null);
@@ -78,17 +82,17 @@ export function ReceiptScanModal({ open, onOpenChange, onAutofill }: ReceiptScan
       setRawText(text);
       setParsed(result);
     } catch (err) {
-      if (isOcrCancelled(err)) return; // closed/cancelled: save nothing, stay silent
+      if (runId !== scanRunRef.current || isOcrCancelled(err)) return; // closed/cancelled: save nothing, stay silent
       toast.error(err instanceof OcrUserError ? err.message : 'Failed to scan receipt. Please try a clearer image.');
       setPreview(null);
       URL.revokeObjectURL(url);
     } finally {
-      setScanning(false);
+      if (runId === scanRunRef.current) setScanning(false);
     }
   };
 
   const handleCancelScan = () => {
-    scanRef.current.cancel();
+    cancelScan();
     setScanning(false);
     if (preview) URL.revokeObjectURL(preview);
     setPreview(null);

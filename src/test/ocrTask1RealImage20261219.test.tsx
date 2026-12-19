@@ -54,8 +54,24 @@ const workerState = vi.hoisted(() => ({
 }));
 vi.mock('tesseract.js', () => ({ createWorker: workerState.createWorker }));
 
+// DispatchOpsPanel rendered tests: synthetic RPC only, no live dispatch data.
+const dispatchState = vi.hoisted(() => ({ rpc: vi.fn() }));
+vi.mock('@/hooks/useDispatchWorkspace', () => ({
+  dispatchRpc: (...args: unknown[]) => dispatchState.rpc(...args),
+}));
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: {
+    storage: { from: () => ({ upload: vi.fn(async () => ({ data: null, error: null })) }) },
+    auth: { getUser: async () => ({ data: { user: { id: 'staff-1' } } }) },
+  },
+}));
+
 beforeEach(() => {
   vi.clearAllMocks();
+  dispatchState.rpc.mockResolvedValue({
+    data: { board: [], exceptions: [], pending_accessorials: [], ratecons: [], handoffs: [] },
+    error: null,
+  });
   workerState.terminate.mockResolvedValue(undefined);
   workerState.createWorker.mockResolvedValue({
     recognize: workerState.recognize,
@@ -192,9 +208,32 @@ describe('every OCR surface uses the shared cancellable helper', () => {
     expect(privacy).toContain('Cancelling or closing a scan stops it and saves nothing');
     expect(privacy).toContain('account scan history');
     expect(privacy).not.toContain('send the content you submit to third-party AI or OCR processing services');
+    // Audit defect: Section 1 must not list scanned screenshots as uploaded,
+    // and the third-party AI sentence must be conditional, not unconditional.
+    expect(privacy).not.toContain('uploaded rate confirmations, receipts and screenshots');
+    expect(privacy).toContain('does not upload it for scanning');
+    expect(privacy).not.toContain("send that text (never the scanned image) through HaulTrackerPro's processing layer to a third-party AI service");
+    expect(privacy).toContain('deterministic extraction runs by default');
+    expect(privacy).toContain('Only if optional AI processing is enabled');
+    expect(privacy).toContain('attach to a dispatch load is uploaded to private storage');
     expect(read('src/pages/FAQ.tsx')).toContain('never uploaded');
     expect(read('src/lib/docs/docsArticles.ts')).toContain('image is never uploaded for scanning');
+    expect(read('src/lib/docs/docsArticles.ts')).toContain('no third-party AI');
     expect(read('src/pages/HowToUseHaulTrackerPro.tsx')).toContain('never uploads it');
+    // No surface copy may call scanning an upload.
+    expect(read('src/lib/featureList.ts')).not.toContain('Upload a screenshot');
+    expect(read('src/pages/Pricing.tsx')).not.toContain('upload a rate con');
+    expect(read('src/components/ScanLoadModal.tsx')).not.toContain('Upload a screenshot');
+    expect(read('src/lib/featureList.ts')).toContain('never uploaded');
+  });
+
+  it('every surface guards stale scan settlement after cancel/restart', () => {
+    for (const f of surfaces) {
+      expect(read(f), f).toContain('scanRunRef');
+    }
+    const ops = read('src/components/telegram/DispatchOpsPanel.tsx');
+    expect(ops).toContain('Cancel scan');
+    expect(ops).toContain('That file type cannot be read here');
   });
 });
 
@@ -215,5 +254,142 @@ describe('ScanLoadModal close/cancel mid-scan (rendered)', () => {
     expect(await screen.findByText('Extract Info')).toBeTruthy();
     expect(onParsed).not.toHaveBeenCalled();
     expect(workerState.terminate).toHaveBeenCalled();
+  });
+});
+
+
+describe('audit defects: cancel-restart race (helper)', () => {
+  it('cancel then immediate restart: stale late result cannot win, new scan resolves', async () => {
+    let resolveFirst: (v: unknown) => void = () => undefined;
+    workerState.recognize
+      .mockReturnValueOnce(new Promise(res => { resolveFirst = res; }))
+      .mockResolvedValueOnce({ data: { text: 'second scan text' } });
+    const scan = createOcrScan();
+    const first = scan.run(img());
+    const firstAssertion = expect(first).rejects.toBeInstanceOf(OcrCancelledError);
+    await vi.waitFor(() => expect(workerState.recognize).toHaveBeenCalledTimes(1));
+    scan.cancel();
+    const second = scan.run(img());
+    resolveFirst({ data: { text: 'stale first text' } });
+    await firstAssertion;
+    await expect(second).resolves.toBe('second scan text');
+  });
+
+  it('stale settlement does not detach the restarted scan from cancel', async () => {
+    let resolveFirst: (v: unknown) => void = () => undefined;
+    workerState.recognize
+      .mockReturnValueOnce(new Promise(res => { resolveFirst = res; }))
+      .mockReturnValueOnce(new Promise(() => undefined));
+    const scan = createOcrScan();
+    const first = scan.run(img());
+    const firstAssertion = expect(first).rejects.toBeInstanceOf(OcrCancelledError);
+    await vi.waitFor(() => expect(workerState.recognize).toHaveBeenCalledTimes(1));
+    scan.cancel();
+    const second = scan.run(img());
+    const secondAssertion = expect(second).rejects.toBeInstanceOf(OcrCancelledError);
+    await vi.waitFor(() => expect(workerState.recognize).toHaveBeenCalledTimes(2));
+    resolveFirst({ data: { text: 'stale first text' } });
+    await firstAssertion;
+    await act(async () => undefined);
+    scan.cancel();
+    await secondAssertion;
+  });
+
+  it('cancel settles promptly even if worker termination hangs', async () => {
+    workerState.recognize.mockReturnValue(new Promise(() => undefined));
+    workerState.terminate.mockReturnValue(new Promise(() => undefined));
+    const scan = createOcrScan();
+    const pending = scan.run(img());
+    await vi.waitFor(() => expect(workerState.recognize).toHaveBeenCalled());
+    scan.cancel();
+    await expect(Promise.race([
+      pending,
+      new Promise((_res, rej) => setTimeout(() => rej(new Error('cancel hung on terminate')), 500)),
+    ])).rejects.toBeInstanceOf(OcrCancelledError);
+  });
+
+  it('a new run supersedes a running scan, which rejects cancelled', async () => {
+    workerState.recognize
+      .mockReturnValueOnce(new Promise(() => undefined))
+      .mockResolvedValueOnce({ data: { text: 'fresh text' } });
+    const scan = createOcrScan();
+    const first = scan.run(img());
+    const firstAssertion = expect(first).rejects.toBeInstanceOf(OcrCancelledError);
+    await vi.waitFor(() => expect(workerState.recognize).toHaveBeenCalledTimes(1));
+    await expect(scan.run(img())).resolves.toBe('fresh text');
+    await firstAssertion;
+  });
+});
+
+describe('audit defects: ScanLoadModal cancel-restart (rendered)', () => {
+  it('restart after cancel stays in scanning state until the new scan finishes', async () => {
+    const { ScanLoadModal } = await import('@/components/ScanLoadModal');
+    let resolveSecond: (v: unknown) => void = () => undefined;
+    workerState.recognize
+      .mockReturnValueOnce(new Promise(() => undefined))
+      .mockReturnValueOnce(new Promise(res => { resolveSecond = res; }));
+    const onParsed = vi.fn();
+    URL.createObjectURL = vi.fn(() => 'blob:test');
+    URL.revokeObjectURL = vi.fn();
+    const { container } = render(<ScanLoadModal open onOpenChange={() => undefined} onParsed={onParsed} />);
+    const input = container.ownerDocument.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [img()] } });
+    fireEvent.click(await screen.findByText('Extract Info'));
+    fireEvent.click(await screen.findByText('Cancel scan'));
+    fireEvent.click(await screen.findByText('Extract Info'));
+    // Old scan settlement must not flip the restarted scan back to preview.
+    await act(async () => undefined);
+    expect(screen.getByText('Cancel scan')).toBeTruthy();
+    expect(screen.queryByText('Extract Info')).toBeNull();
+    resolveSecond({ data: { text: RATE_CON_OCR } });
+    expect(await screen.findByText(/Houston, TX/)).toBeTruthy();
+    expect(onParsed).not.toHaveBeenCalled();
+  });
+});
+
+describe('audit defects: DispatchOpsPanel cancel + unsupported file (rendered)', () => {
+  const renderOps = async () => {
+    const { DispatchOpsPanel } = await import('@/components/telegram/DispatchOpsPanel');
+    render(<DispatchOpsPanel recruiterId="rec-1" drivers={[]} loads={[] as never}
+      canDispatch onChanged={() => undefined} />);
+    await screen.findByText(/Driver status board/);
+  };
+
+  it('unsupported file shows a plain message and no empty review', async () => {
+    await renderOps();
+    const file = new File(['x'], 'ratecon.docx', { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    fireEvent.change(screen.getByLabelText('Rate confirmation file'), { target: { files: [file] } });
+    fireEvent.click(screen.getByRole('button', { name: 'Extract fields for review' }));
+    expect(await screen.findByText(/That file type cannot be read here/)).toBeTruthy();
+    expect(screen.queryByLabelText('Rate confirmation extract review')).toBeNull();
+    expect(screen.queryByText('No fields read. Nothing was guessed.')).toBeNull();
+  });
+
+  it('empty text file shows no readable text and no empty review', async () => {
+    await renderOps();
+    const file = new File(['   '], 'ratecon.txt', { type: 'text/plain' });
+    Object.defineProperty(file, 'text', { value: async () => '   ' });
+    fireEvent.change(screen.getByLabelText('Rate confirmation file'), { target: { files: [file] } });
+    fireEvent.click(screen.getByRole('button', { name: 'Extract fields for review' }));
+    expect(await screen.findByText(/No readable text in that file/)).toBeTruthy();
+    expect(screen.queryByLabelText('Rate confirmation extract review')).toBeNull();
+  });
+
+  it('Cancel scan stops the scan, saves nothing, and restart extracts for review', async () => {
+    workerState.recognize
+      .mockReturnValueOnce(new Promise(() => undefined))
+      .mockResolvedValueOnce({ data: { text: RATE_CON_OCR } });
+    await renderOps();
+    fireEvent.change(screen.getByLabelText('Rate confirmation file'), { target: { files: [img()] } });
+    fireEvent.click(screen.getByRole('button', { name: 'Extract fields for review' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel scan' }));
+    expect(await screen.findByText(/Scan cancelled\. Nothing was extracted, saved, or attached\./)).toBeTruthy();
+    expect(screen.queryByLabelText('Rate confirmation extract review')).toBeNull();
+    expect(workerState.terminate).toHaveBeenCalled();
+    // Restart after cancel works and lands in review, never auto-attached.
+    fireEvent.click(screen.getByRole('button', { name: 'Extract fields for review' }));
+    expect(await screen.findByLabelText('Rate confirmation extract review')).toBeTruthy();
+    expect((screen.getByLabelText('Or paste rate confirmation text') as HTMLTextAreaElement).value)
+      .toContain('TEST-OCR-1001');
   });
 });
