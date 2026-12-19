@@ -56,6 +56,7 @@ BEGIN
   PERFORM public.expire_my_plan_trials();
   PERFORM set_config('app.plan_trial','1',true);
   IF EXISTS(SELECT 1 FROM public.plan_trials WHERE user_id=uid AND family=_family) THEN RAISE EXCEPTION 'trial_already_used'; END IF;
+  IF _family IN ('recruiter','agency') AND EXISTS(SELECT 1 FROM public.plan_trials WHERE user_id=uid AND family IN ('recruiter','agency') AND family<>_family AND status='active' AND ends_at>now()) THEN RAISE EXCEPTION 'business_trial_already_active'; END IF;
   plan := CASE _family WHEN 'driver' THEN 'pro_monthly' WHEN 'recruiter' THEN 'starter' ELSE 'agency_starter' END;
   IF _family='driver' THEN
     IF NOT EXISTS(SELECT 1 FROM public.user_capabilities WHERE user_id=uid AND capability='driver' AND status='active') THEN RAISE EXCEPTION 'driver_workspace_required'; END IF;
@@ -118,3 +119,18 @@ BEGIN
   END IF;
   NEW.stripe_customer_id:=OLD.stripe_customer_id; NEW.stripe_subscription_id:=OLD.stripe_subscription_id; NEW.plan:=OLD.plan; NEW.status:=OLD.status; NEW.active_opportunity_limit:=OLD.active_opportunity_limit; NEW.current_period_end:=OLD.current_period_end; NEW.recruiter_id:=OLD.recruiter_id; NEW.user_id:=OLD.user_id; RETURN NEW;
 END $$;
+
+
+-- Expiry-exact central resolvers: local (no Stripe subscription) trialing
+-- rows grant access only before current_period_end.
+DO $do$
+DECLARE d text;
+BEGIN
+  SELECT pg_get_functiondef(oid) INTO d FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname='effective_recruiter_tier';
+  d := replace(d, 'AND b.status IN (''active'', ''trialing'')', 'AND (b.status=''active'' OR (b.status=''trialing'' AND (b.stripe_subscription_id IS NOT NULL OR b.current_period_end>now())))');
+  d := replace(d, 'AND ae.status IN (''active'', ''trialing'')', 'AND (ae.status=''active'' OR (ae.status=''trialing'' AND (ae.stripe_subscription_id IS NOT NULL OR ae.current_period_end>now())))');
+  EXECUTE d;
+  SELECT pg_get_functiondef(oid) INTO d FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname='get_effective_agency_limits';
+  d := replace(d, 'RETURN QUERY SELECT ent.plan_key, ent.status,', 'RETURN QUERY SELECT ent.plan_key, CASE WHEN ent.status=''trialing'' AND ent.stripe_subscription_id IS NULL AND ent.current_period_end<=now() THEN ''cancelled'' ELSE ent.status END,');
+  EXECUTE d;
+END $do$;
