@@ -52,14 +52,22 @@ export function AgencySlugCard({ agencyId, isOwner }: { agencyId: string; isOwne
       <CardHeader>
         <CardTitle className="text-base flex items-center gap-2">
           <Link2 className="h-4 w-4 text-primary" />
-          Share request link
+          Share with drivers who may hire you
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Share this link with drivers so they can request help. They still must approve any
-          specific assistant before you can act on their account.
+          This is your hiring link. Share request link with drivers who may hire you for
+          paperwork or back-office help. Where to put it: your TikTok bio or a TikTok video,
+          a Facebook post or group, a WhatsApp message to a driver you know, or turned into a
+          QR code on a flyer or business card.
         </p>
+        <ol className="list-decimal space-y-1 pl-5 text-sm leading-relaxed text-muted-foreground">
+          <li>The driver opens your link and signs in.</li>
+          <li>They pick one of your service packages and send a request. A request alone gives you no access to their account.</li>
+          <li>You assign a team member in Requests.</li>
+          <li>The driver approves the exact access. Only then can you act, and they can revoke it anytime.</li>
+        </ol>
 
         {billingCancelled && (
           <p className="text-xs text-muted-foreground">
@@ -70,7 +78,7 @@ export function AgencySlugCard({ agencyId, isOwner }: { agencyId: string; isOwne
 
         {isOwner ? (
           <div className="space-y-2">
-            <Label htmlFor="ag-slug">Custom URL slug (optional)</Label>
+            <Label htmlFor="ag-slug">Short name in your link (optional)</Label>
             <div className="flex gap-2">
               <Input
                 id="ag-slug"
@@ -80,7 +88,7 @@ export function AgencySlugCard({ agencyId, isOwner }: { agencyId: string; isOwne
                 maxLength={40}
               />
               <Button
-                size="sm"
+                className="min-h-11"
                 disabled={
                   set.isPending ||
                   value === (slug ?? '') ||
@@ -106,26 +114,28 @@ export function AgencySlugCard({ agencyId, isOwner }: { agencyId: string; isOwne
                 Save
               </Button>
             </div>
-            <p className="text-[11px] text-muted-foreground">
-              3–40 chars, lowercase letters, digits, or dashes. Leave blank to remove.
+            <p className="text-xs text-muted-foreground">
+              Example: sunrise-bookkeeping makes your link end in /a/sunrise-bookkeeping.
+              3 to 40 characters, lowercase letters, digits, or dashes. Leave blank and save to remove it.
             </p>
           </div>
         ) : null}
 
         <div className="rounded-md border bg-muted/40 p-3 text-xs space-y-2">
-          <p className="font-medium">Share this link</p>
+          <p className="font-medium">Your share link</p>
           <div className="flex items-center gap-2">
-            <code className="flex-1 truncate rounded bg-background px-2 py-1">{shareUrl}</code>
+            <code className="min-w-0 flex-1 break-all rounded bg-background px-2 py-2">{shareUrl}</code>
             <Button
-              size="sm"
               variant="outline"
+              className="min-h-11 shrink-0"
               disabled={billingCancelled}
+              aria-label="Copy share link"
               onClick={() => {
                 navigator.clipboard.writeText(shareUrl);
-                toast({ title: 'Link copied' });
+                toast({ title: 'Link copied', description: 'Paste it on TikTok, Facebook, or WhatsApp, or turn it into a QR code.' });
               }}
             >
-              <Copy className="h-3.5 w-3.5" />
+              <Copy className="mr-1 h-4 w-4" aria-hidden /> Copy link
             </Button>
           </div>
         </div>

@@ -52,6 +52,7 @@ import {
 } from '@/components/profiles/ProfessionalProfileCard';
 import { useAuthorizedProfessionalProfiles } from '@/hooks/useProfessionalProfile';
 import { agencyVisibleTab } from '@/lib/dashboardControls';
+import { openHaulTrackerAssistant } from '@/components/assistant/HaulTrackerAssistantLauncher';
 
 /**
  * Private agency area. Anyone signed-in can create one personal agency profile
@@ -159,8 +160,11 @@ export default function AgencyDashboard() {
           <Button variant="outline" className="min-h-11" onClick={() => navigate('/start')}>
             Switch Workspace
           </Button>
-          <Button variant="outline" className="min-h-11" data-testid="agency-ai-assistant-link" onClick={() => navigate('/ai-assistant')}>
-            Guided Help
+          <Button variant="outline" className="min-h-11" data-testid="agency-guided-help" onClick={() => { if (!openHaulTrackerAssistant()) navigate('/how-to-use-haultrackerpro#agency-packages'); }}>
+            Guided Help (free)
+          </Button>
+          <Button variant="outline" className="min-h-11" onClick={() => navigate('/how-to-use-haultrackerpro#agency-packages')}>
+            Read the agency guide
           </Button>
         </div>
       </header>
@@ -228,11 +232,11 @@ export default function AgencyDashboard() {
                 </div>
                 <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
                   {[
-                    ['Share request link', 'Send a driver your private link.'],
-                    ['Driver picks a package', 'They choose the help they want.'],
-                    ['Driver approves access', 'Paperwork, Bookkeeper and Full Office presets. They can revoke anytime.'],
-                    ['Work lands in your queue', 'Tasks you owe that client, in one list.'],
-                    ['Review and close out', 'Check the work, then mark it done.'],
+                    ['Share with drivers who may hire you', 'Copy your link from Setup & Billing. Post it on TikTok or Facebook, send it on WhatsApp, or turn it into a QR code for a flyer or business card.'],
+                    ['Driver picks a package', 'The driver opens your link, signs in, picks the help they want, and sends a request. Sending a request gives you no access to their account.'],
+                    ['You assign, driver approves access', 'In Requests, assign a team member. The driver then approves the exact access (Paperwork, Bookkeeper and Full Office presets) and can revoke it anytime.'],
+                    ['Work lands in your queue', 'Tasks you owe that client, in one list. You only see what the driver approved.'],
+                    ['Review and close out', 'Check the work, then mark it done. You charge the driver outside HaulTrackerPro; the package price is display text only.'],
                   ].map(([title, detail], i) => (
                     <li key={title} className="rounded-xl border border-border/70 bg-background/40 p-3">
                       <p className="text-xs font-bold text-primary">Step {i + 1}</p>
@@ -614,15 +618,15 @@ function AgencySetupChecklist({
       action: { label: 'Open Packages', tab: 'packages' },
     },
     {
-      label: 'Share your request link',
+      label: 'Share with drivers who may hire you',
       detail:
         paidActive && (packageCount ?? 0) > 0
-          ? 'Ready to share. Copy your private request link from Setup & Billing and send it to drivers.'
-          : 'Your private request link lives in Setup & Billing. Share it after your plan and first package are ready.',
+          ? 'Ready to share. Copy your link from Setup & Billing, then post it on TikTok or Facebook, send it on WhatsApp, or turn it into a QR code for a flyer.'
+          : 'Your share link lives in Setup & Billing. Share it with drivers who may hire you after your plan and first package are ready.',
       // Sharing itself happens outside the platform, so never claim it is
       // done. This step completes when the first client arrives.
       done: clientCount > 0,
-      action: { label: 'Get request link', tab: 'overview' },
+      action: { label: 'Get my share link', tab: 'overview' },
     },
     {
       label: 'First driver approves access',

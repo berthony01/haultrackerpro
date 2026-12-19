@@ -55,7 +55,7 @@ export function ServicePackagesSection({ agencyId }: { agencyId: string }) {
         <div className="flex items-start justify-between gap-3">
           <CardTitle className="text-base flex items-center gap-2">
             <Package className="h-4 w-4 text-primary" />
-            Service packages
+            Service packages drivers can pick
           </CardTitle>
           {!permissionsLoading && !permissionsError && canManagePackages && (
             <PackageEditorDialog agencyId={agencyId} disabled={createDisabled} />
@@ -75,9 +75,19 @@ export function ServicePackagesSection({ agencyId }: { agencyId: string }) {
           </p>
         ) : (
           <>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Drivers request an active package through “Share request link” in Setup & Billing.
-            </p>
+            <div className="space-y-2 text-sm leading-relaxed text-muted-foreground">
+              <p>
+                A package is one offer a driver can pick, like monthly bookkeeping. Drivers see
+                your active packages when they open your share link in Setup &amp; Billing
+                (“Share with drivers who may hire you”).
+              </p>
+              <ol className="list-decimal space-y-1 pl-5">
+                <li>Name the help and say what is included.</li>
+                <li>Write the price drivers see. It is display text only: HaulTrackerPro does not charge the driver or process your service payment. You agree and collect payment outside the platform.</li>
+                <li>Suggest the access you need. That is a suggestion only. The driver approves the exact access later and can revoke it anytime.</li>
+                <li>Keep it Active so drivers can pick it. Inactive packages stay hidden from drivers.</li>
+              </ol>
+            </div>
 
             {billingCancelled && canManagePackages && (
               <p className="text-xs text-muted-foreground">
@@ -95,12 +105,14 @@ export function ServicePackagesSection({ agencyId }: { agencyId: string }) {
               <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />Loading…</p>
             ) : !packages || packages.length === 0 ? (
               <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground space-y-2">
-                <p className="font-medium text-foreground">No packages yet.</p>
-                <p>
-                  Common starter packages: <em>Basic Load Entry</em>,{' '}
-                  <em>Expense and Fuel Tracking</em>, <em>Monthly Bookkeeping Support</em>,{' '}
-                  <em>Full Back Office Management</em>.
-                </p>
+                <p className="font-medium text-foreground">No packages yet. Create your first one.</p>
+                <p>Examples drivers understand:</p>
+                <ul className="list-disc space-y-1 pl-5">
+                  <li><em>Basic Load Entry</em>: you enter their loads for them.</li>
+                  <li><em>Expense and Fuel Tracking</em>: you keep expenses and fuel logs up to date.</li>
+                  <li><em>Monthly Bookkeeping Support</em>: loads, expenses, fuel, and a monthly report check.</li>
+                  <li><em>Full Back Office Management</em>: day-to-day paperwork, settlements help, and reports.</li>
+                </ul>
               </div>
             ) : (
               <div className="space-y-2">
@@ -137,17 +149,26 @@ function PackageRow({
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <p className="font-medium truncate">{pkg.name}</p>
-            {!pkg.is_active && <Badge variant="outline">Inactive</Badge>}
+            {pkg.is_active
+              ? <Badge variant="outline">Active: drivers can pick this</Badge>
+              : <Badge variant="outline">Inactive: hidden from drivers</Badge>}
           </div>
           {pkg.description && (
             <p className="text-xs text-muted-foreground mt-1">{pkg.description}</p>
           )}
           <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted-foreground">
-            {pkg.price_display_text && <span>💵 {pkg.price_display_text}</span>}
+            {pkg.price_display_text && <span>Price drivers see: {pkg.price_display_text}</span>}
             {pkg.billing_frequency_display_text && (
-              <span>🗓 {pkg.billing_frequency_display_text}</span>
+              <span>How often: {pkg.billing_frequency_display_text}</span>
             )}
           </div>
+          {ASSISTANT_PERMISSION_KEYS.filter((k) => pkg.recommended_permissions?.[k]).length > 0 && (
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+              Suggested access (driver approves the real access later):{' '}
+              {ASSISTANT_PERMISSION_KEYS.filter((k) => pkg.recommended_permissions?.[k])
+                .map((k) => PERMISSION_LABELS[k]).join('; ')}
+            </p>
+          )}
         </div>
         {canManage && <PackageEditorDialog agencyId={agencyId} existing={pkg} />}
       </div>
@@ -224,8 +245,8 @@ function PackageEditorDialog({
     <Dialog open={open} onOpenChange={(o) => (disabled ? setOpen(false) : setOpen(o))}>
       <DialogTrigger asChild>
         {existing ? (
-          <Button variant="ghost" className="min-h-11">
-            <Pencil className="h-3.5 w-3.5" />
+          <Button variant="outline" className="min-h-11 shrink-0" aria-label={`Edit package ${existing.name}`}>
+            <Pencil className="mr-1 h-4 w-4" aria-hidden /> Edit
           </Button>
         ) : (
           <Button className="min-h-11" disabled={disabled}>
@@ -235,30 +256,31 @@ function PackageEditorDialog({
         )}
       </DialogTrigger>
 
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-h-[90dvh] max-w-lg overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{existing ? 'Edit package' : 'New service package'}</DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-2">
-            <Label>Name</Label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
+            <Label>Package name drivers see</Label>
+            <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder="e.g. Monthly Bookkeeping Support" />
           </div>
           <div className="space-y-2">
-            <Label>Description</Label>
+            <Label>What is included</Label>
             <Textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label>Price (display)</Label>
+              <Label>Price drivers see (display only)</Label>
               <Input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="$150" />
+              <p className="text-xs text-muted-foreground">HaulTrackerPro does not charge the driver. You collect payment outside the platform.</p>
             </div>
             <div className="space-y-2">
-              <Label>Billing frequency</Label>
+              <Label>How often</Label>
               <Input
                 value={freq}
                 onChange={(e) => setFreq(e.target.value)}
@@ -267,7 +289,8 @@ function PackageEditorDialog({
             </div>
           </div>
           <div className="space-y-2">
-            <Label>Recommended permissions (suggestion only)</Label>
+            <Label>Suggested access (suggestion only)</Label>
+            <p className="text-xs text-muted-foreground">Pick a starting point, then adjust. The driver approves the exact access before anyone can act, and can revoke it anytime.</p>
             <div className="flex flex-wrap gap-2" role="group" aria-label="Apply a preset">
               {(Object.keys(ASSISTANT_PRESETS) as AssistantPreset[]).map((k) => (
                 <Button
@@ -283,9 +306,14 @@ function PackageEditorDialog({
                 </Button>
               ))}
             </div>
+            <ul className="space-y-1 text-xs leading-relaxed text-muted-foreground">
+              {(Object.keys(ASSISTANT_PRESETS) as AssistantPreset[]).map((k) => (
+                <li key={k}><span className="font-semibold text-foreground">{ASSISTANT_PRESETS[k].label}:</span> {ASSISTANT_PRESETS[k].plain}</li>
+              ))}
+            </ul>
             {appliedPreset && (
               <p className="text-xs text-muted-foreground" data-testid="applied-preset-note">
-                {ASSISTANT_PRESETS[appliedPreset].label} applied: {ASSISTANT_PRESETS[appliedPreset].plain}
+                {ASSISTANT_PRESETS[appliedPreset].label} applied below. You can still turn any switch on or off.
               </p>
             )}
             <div className="grid grid-cols-1 gap-2 rounded-md border p-3">
@@ -295,30 +323,33 @@ function PackageEditorDialog({
                   className="flex items-center justify-between gap-3 text-sm cursor-pointer"
                 >
                   <span>{PERMISSION_LABELS[k]}</span>
-                  <Switch checked={!!perms[k]} onCheckedChange={() => togglePerm(k)} />
+                  <Switch aria-label={PERMISSION_LABELS[k]} checked={!!perms[k]} onCheckedChange={() => togglePerm(k)} />
                 </label>
               ))}
             </div>
             <p className="text-xs text-muted-foreground">
-              The driver still has to approve every assistant individually.
+              This never grants access by itself. The driver still has to approve every
+              assistant individually. Billing, account deletion, and inviting other assistants
+              are never included.
             </p>
           </div>
           {existing && (
             <label className="flex items-center justify-between text-sm">
-              <span>Active (visible to drivers)</span>
-              <Switch checked={isActive} onCheckedChange={setIsActive} />
+              <span>Active: drivers can pick this package</span>
+              <Switch aria-label="Active: drivers can pick this package" checked={isActive} onCheckedChange={setIsActive} />
             </label>
           )}
         </div>
         <DialogFooter>
-          <Button variant="ghost" onClick={() => setOpen(false)}>
+          <Button variant="ghost" className="min-h-11" onClick={() => setOpen(false)}>
             Cancel
           </Button>
           <Button
+            className="min-h-11"
             onClick={save}
             disabled={create.isPending || update.isPending || name.trim().length < 2}
           >
-            Save
+            {existing ? 'Save changes' : 'Create package'}
           </Button>
         </DialogFooter>
       </DialogContent>

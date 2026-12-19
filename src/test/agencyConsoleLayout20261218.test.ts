@@ -39,7 +39,7 @@ describe('agency console layout Dec 18 2026', () => {
     expect(dash).toContain('width: `${pct}%`');
     expect(dash).toContain('Next step');
     expect(dash).toContain('Manual beta access is active');
-    expect(dash).toContain("label: 'Get request link', tab: 'overview'");
+    expect(dash).toContain("label: 'Get my share link', tab: 'overview'");
     expect(dash).toContain('optional: true');
     expect(dash).not.toContain('doneCount >= 4');
   });

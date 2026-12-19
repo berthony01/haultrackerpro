@@ -656,6 +656,12 @@ const faqs: Faq[] = [
     keywords: 'assistant agency plans free 3 drivers starter team growth scale custom',
   },
   {
+    id: 'agency-packages-share-link',
+    question: 'How do agency packages and the share link work?',
+    answer: 'Create a package in Agency, Packages: name, what is included, price drivers see, how often, and suggested access (Paperwork, Bookkeeper, or Full Office). Keep it Active so drivers can pick it. Then copy your link from Setup & Billing under Share with drivers who may hire you and post it on TikTok or Facebook, send it on WhatsApp, or turn it into a QR code for a flyer. The driver signs in, picks a package, and sends a request; a request alone grants no access. You assign a team member in Requests, the driver approves the exact access, and they can revoke it anytime. Package price is display text only; HaulTrackerPro does not charge the driver or process your service payment. Guided Help (free) on the Agency page is built-in help, not Optional AI.',
+    keywords: 'agency packages share link drivers who may hire you tiktok facebook whatsapp qr request approve access',
+  },
+  {
     id: 'settlement-carrier-issuance',
     question: 'What does a carrier need to issue me a settlement?',
     answer: 'Carrier-issued settlement creation and finalization require an active standalone paid recruiter/carrier entitlement plus an active carrier↔driver relationship you accepted. An agency-included recruiter entitlement is a recruiting entitlement only and does not grant carrier-issued settlement authority.',

@@ -134,6 +134,7 @@ const faqs = [
   { q: 'What can each role do?', a: 'Driver: owns loads, money, reviews, and report card. Dispatcher: invite-only company staff who assigns and confirms loads for connected drivers. Safety: invite-only staff who can view loads, update status, confirm delivery, cancel a load, get alerts, and write fleet records, but the Safety preset does not grant dispatching or settlement access and agreed pay is not shown. Reports and team access are separate permissions not added by the Safety preset; if the owner separately grants them, that separate grant controls. View-only staff can view loads, status, and fleet records, cannot change loads or write fleet records, and do not see agreed pay; other recruiter permissions are separate grants not added by the view-only preset. Recruiter: posts jobs and manages applicants. Assistant: only permissions a driver granted. Agency: manages many approved driver clients within plan limits. Creator: shares tracked job links or QR codes with disclosure. Admin: platform moderation and dispute review; admin access is not a customer plan.' },
   { q: 'How do Opportunities and saved jobs work?', a: 'Open Opportunities and read the top line: openings, complete listings, and saved jobs. Filter by employment, team setup, route, trailer, minimum weekly gross, paid deadhead, or Saved only; the header says Showing X of Y and Reset filters clears the filters. Saving only bookmarks a job for you and tells no recruiter. Requesting info is what contacts the recruiter. Listing pay is a recruiter-provided estimate, not a guarantee.' },
   { q: 'How do Conversations with recruiters work?', a: 'Open Conversations and use the Driver inbox, or switch to the Recruiter inbox if you also recruit; each shows its own unread count. Requested means waiting for acceptance, Active means you can reply, and closed threads stay in the archive. Your phone and email stay private until you approve a separate contact request, recruiters see a neutral Driver label, and Report and Block are inside every thread. Guided Help (free) is separate built-in help, not a conversation and not paid AI.' },
+  { q: 'How do agency packages and the share link work?', a: 'Agency owner: create a service package in Agency, Packages (name, what is included, price drivers see, how often, suggested access), keep it Active, then copy your link from Setup & Billing under Share with drivers who may hire you. Post it on TikTok or Facebook, send it on WhatsApp, or turn it into a QR code for a flyer. The driver opens it, signs in, picks a package, and sends a request; a request alone grants no access. You assign a team member in Requests, then the driver approves the exact access and can revoke it anytime. Package price is display text only; HaulTrackerPro does not charge the driver or process your service payment. Guided Help (free) on the Agency page opens built-in help, not Optional AI.' },
   { q: 'Do I need accounting experience?', a: 'Not at all. HaulTrackerPro is designed for drivers, not accountants. Just log your loads and expenses — the app handles the math.' },
 ];
 
@@ -433,6 +434,28 @@ export default function HowToUseHaulTrackerPro() {
             <Button asChild variant="link" className="text-sm font-bold">
               <Link to="/docs/roles-access-relationships">Read the assistant guide <ArrowRight className="ml-1 h-3 w-3" /></Link>
             </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* AGENCY PACKAGES */}
+      <section id="agency-packages" className="border-b border-border">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+          <h2 className="text-2xl sm:text-3xl font-black font-heading text-center mb-3">Agency packages, share link, and driver approval</h2>
+          <p className="text-sm text-muted-foreground text-center mb-8">For back-office agencies selling paperwork help to drivers. Nothing starts until the driver approves the exact access.</p>
+          <div className="space-y-3">
+            {[
+              { title: '1. Create a package drivers can pick', desc: 'Open Agency, then Packages, then New package. Name the help (for example Monthly Bookkeeping Support), say what is included, write the price drivers see and how often, and suggest the access you need: Paperwork sees loads and reports and adds expenses and fuel; Bookkeeper adds settlements view and report export; Full Office runs the office day to day. Suggested access is a suggestion only. Keep the package Active so drivers can pick it; Inactive stays hidden. Plan limits: Starter 3 active packages, Team 25, Growth 100, Scale 250.' },
+              { title: '2. Share with drivers who may hire you', desc: 'Open Agency, Setup & Billing, and copy your link under Share with drivers who may hire you. Post it in your TikTok bio or a TikTok video, on Facebook or in a Facebook group, send it on WhatsApp to a driver you know, or turn it into a QR code for a flyer or business card. You can also set a short name so the link ends in /a/your-name.' },
+              { title: '3. Driver picks a package and requests help', desc: 'The driver opens your link, signs in, picks a package (or sends a request without one), and sends the request. Sending a request gives your agency no access to their account. Package price is display text only: HaulTrackerPro does not charge the driver or process your service payment. You agree and collect payment outside the platform.' },
+              { title: '4. You assign, the driver approves access', desc: 'The request lands in Agency, Requests. Assign a team member there. The driver then approves the exact access that person gets, and only then can you act on their account. Drivers can revoke access anytime. Billing, account deletion, and inviting other assistants are never included. Work then lands in your work queue, and you only see what the driver approved.' },
+              { title: 'Plans, trial, and help', desc: 'Agency Starter is $29/month after a 7-day trial with no card upfront, covering 2 members, 10 active driver clients, and 3 active packages. Team is $79/month (5/25/25), Growth $149/month (15/100/100), Scale $249/month (25/250/250); more than 250 active clients needs a custom plan. Paid agency clients can stay on Driver Free. On the Agency page, Guided Help (free) opens built-in step-by-step help, not paid AI; Optional AI is off and not available yet, even on paid plans. Back to Workspaces at the top returns to the workspace picker.' },
+            ].map((s) => (
+              <div key={s.title} className="p-4 rounded-xl border border-border bg-card shadow-card">
+                <h3 className="text-sm font-bold font-heading mb-1">{s.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
