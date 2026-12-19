@@ -65,7 +65,7 @@ export function NotificationPreferencesPanel() {
         <h3 className="text-base font-bold text-foreground">Notifications</h3>
       </div>
       <p className="text-xs text-muted-foreground mb-3">
-        Control which alerts you receive. Turn off a category to silence those alerts, even if the bell is off.
+        Control which alerts you receive. Turn off a category to silence those alerts, even if the bell is off. Bell alerts are not copied to email; the only notification email is the separate lifecycle helper email above, plus account-critical mail like password resets and receipts.
       </p>
 
       <div className="divide-y divide-border/60">
