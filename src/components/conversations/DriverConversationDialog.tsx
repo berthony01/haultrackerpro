@@ -19,6 +19,7 @@ import {
   type ConversationMessage,
 } from '@/hooks/conversations/useConversations';
 import { ConversationSafetyControls } from './ConversationSafetyControls';
+import { conversationTimestampLabel } from './conversationPresentation';
 
 const DEFAULT_INITIAL_MESSAGE =
   "Hi, I'm interested in this opportunity and would like to speak with a recruiter.";
@@ -50,6 +51,11 @@ function MessageRow({ message }: { message: ConversationMessage }) {
           {mine ? 'You' : 'Recruiter'}
         </p>
         <p className="text-sm whitespace-pre-line break-words">{message.body}</p>
+        {conversationTimestampLabel(message.created_at) && (
+          <p className="mt-1 text-[10px] opacity-70" data-testid="conversation-message-time">
+            <time dateTime={message.created_at}>{conversationTimestampLabel(message.created_at)}</time>
+          </p>
+        )}
       </div>
     </div>
   );
@@ -197,7 +203,8 @@ export function DriverConversationDialog({
               <div ref={bottomRef} />
             </div>
 
-            {(thread.status === 'active' || thread.status === 'requested') && <>
+            {(thread.status === 'active' || thread.status === 'requested') && (
+            <div className="sticky bottom-0 space-y-2 rounded-2xl border border-border/60 bg-card/95 p-3 shadow-lg backdrop-blur" data-testid="conversation-composer">
             <Textarea
               aria-label="Message the recruiter"
               value={reply}
@@ -224,7 +231,8 @@ export function DriverConversationDialog({
                 Close Conversation
               </Button>
             </div>
-            </>}
+            </div>
+            )}
             <ConversationSafetyControls threadId={thread.id} viewerActor="driver"
               onBlocked={() => onOpenChange(false)} />
           </div>
