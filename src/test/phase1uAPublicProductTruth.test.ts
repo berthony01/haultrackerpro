@@ -150,7 +150,7 @@ describe('Phase 1U-A — F. Settlement docs article', () => {
     expect(DOCS_ARTICLES).toContain('ARTICLE_SETTLEMENTS');
     expect(DOCS_ARTICLES).toContain("slug: 'settlement-statements-reconciliation'");
     expect(DOCS_ARTICLES).toContain('reviewedForProductAccuracy: REVIEWED');
-    expect(DOCS_ARTICLES).toContain("const REVIEWED = '2026-08-10' as const;");
+    expect(DOCS_ARTICLES).toContain("const REVIEWED = '2026-12-19' as const;");
     expect(DOCS_ARTICLES).not.toMatch(/new Date\(|Date\.now\(/);
   });
 
@@ -314,9 +314,9 @@ describe('Phase 1U-A-R2 — D/E. Docs registry and settlement article metadata',
     expect(DOCS_ARTICLES).toContain('It does not by itself prove underpayment or overpayment, and it does not block finalization of the statement.');
   });
 
-  it('article documents CSV export, browser print, lifecycle history and independent verification', () => {
-    expect(DOCS_ARTICLES).toContain('export settlement data to CSV');
-    expect(DOCS_ARTICLES).toContain('browser print function');
+  it('article documents per-statement CSV export and print, lifecycle history and independent verification', () => {
+    expect(DOCS_ARTICLES).toContain('Open one statement to export or print it with Download CSV or Print');
+    expect(DOCS_ARTICLES).toContain('There is no bulk settlement export');
     expect(DOCS_ARTICLES).toContain('creates a correction draft that supersedes the earlier version');
     expect(DOCS_ARTICLES).toContain('Finalize, void, correction and supersede events are recorded');
     expect(DOCS_ARTICLES).toContain('verify a statement independently against the original source statement');
@@ -325,7 +325,9 @@ describe('Phase 1U-A-R2 — D/E. Docs registry and settlement article metadata',
   it('article keeps the no-payroll / no-ACH boundary and authority rules', () => {
     expect(DOCS_ARTICLES).toContain('does not process payroll, send ACH or direct deposit');
     expect(DOCS_ARTICLES).toContain('An agency-included recruiter entitlement is a recruiting entitlement only');
-    expect(DOCS_ARTICLES).toContain('settlement view permission to view, settlement-management permission to prepare or modify, and settlement-finalize permission to finalize');
+    expect(DOCS_ARTICLES).toContain('Assistant settlement view permission only allows looking');
+    expect(DOCS_ARTICLES).toContain('Confirming or clearing a load match requires settlement-management permission');
+    expect(DOCS_ARTICLES).toContain('Direct assistant finalize requires settlement-finalize permission plus the recipient driver');
   });
 });
 

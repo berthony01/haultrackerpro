@@ -5,9 +5,9 @@ export default function DriverReferralGuide() {
     <ResourceArticle
       path="/resources/driver-referral-tracking"
       seoTitle="Driver Referral Tracking for Trucking Opportunities | HaulTrackerPro"
-      seoDescription="Learn how drivers can refer other drivers to recruiter opportunities and track referral progress with recruiter-stated terms."
+      seoDescription="Learn how drivers and creators can refer drivers to recruiter opportunities with tracked links, QR codes, disclosure, consent, and external bonus terms."
       pageTitle="Driver Referral Tracking Guide"
-      intro="HaulTrackerPro lets Pro drivers refer other drivers to recruiter opportunities and track referral progress. Recruiters update referral statuses based on their own stated terms. Free drivers can still view their existing referral history."
+      intro="HaulTrackerPro lets Pro drivers refer other drivers and lets creators share bonus-enabled jobs with tracked links or QR codes. Recruiters update statuses based on their own stated terms. Free drivers can still view existing referral history."
       sections={[
         {
           heading: 'How driver referrals work',
@@ -24,6 +24,17 @@ export default function DriverReferralGuide() {
           body: 'Statuses reflect updates the recruiter chooses to log. They are progress tracking only — they do not represent a payment guarantee or an enforceable promise from HaulTrackerPro.',
         },
         {
+          heading: 'Creator referrals, step by step',
+          bullets: [
+            'Share the bonus-enabled job with your tracked link or QR and the required paid-referral disclosure',
+            'Credit requires the driver to apply through your link and consent to credit you',
+            'Self-referrals and duplicates do not count',
+            'Never promise income, a hire, or a bonus',
+            'Bonus terms are company-set and locked when the credited referral is created',
+            'When the company marks a bonus paid externally, you confirm receipt or flag it not paid; the referred driver does not confirm payout',
+          ],
+        },
+        {
           heading: 'External referral terms',
           body: 'Any referral bonus terms come from the recruiter, not from HaulTrackerPro. Drivers should read those terms carefully on the opportunity before referring others.',
         },
@@ -37,7 +48,7 @@ export default function DriverReferralGuide() {
       ctaDescription="Referral bonuses, if offered, are paid externally by recruiters. HaulTrackerPro tracks progress only."
       ctas={[
         { label: 'Explore Opportunities', to: '/auth' },
-        { label: 'Apply for Recruiter Access', to: '/recruiters', variant: 'outline' },
+        { label: 'Add Recruiter Workspace', to: '/recruiters', variant: 'outline' },
       ]}
       related={[
         { to: '/resources/trucking-recruiter-tools', title: 'Trucking Recruiter Tools' },

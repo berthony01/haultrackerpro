@@ -27,7 +27,7 @@ const CSV_EXPORT_TYPES = {
 type ExportKey = keyof typeof CSV_EXPORT_TYPES;
 
 const EXPECTED_HEADER_SNAPSHOT = {
-  loads: ['Date','Pickup','Dropoff','Stops Summary','Loaded Miles','Deadhead Miles','Rate/Mile','Wait Fee','Detention Fee','Other Fees','Estimated Pay','Actual Pay','Difference','Status','Notes','Company Name','Company Start Date'],
+  loads: ['Date','Pickup','Dropoff','Stops Summary','Pay Model','Loaded Miles','Deadhead Miles','Total Miles','Rate/Mile','Deadhead Rate/Mile','Flat Rate','Effective RPM','Wait Fee','Detention Fee','Other Fees','Estimated Pay','Actual Pay','Difference','Status','Notes','Company Name','Company Start Date'],
   profit: ['Date','Pickup','Dropoff','Status','Loaded Miles','Deadhead Miles','Total Miles','Contract Rate','Gross Revenue','Actual Pay Received','Difference','Expenses','Net Profit','Effective RPM','Net RPM','Notes'],
   scheduleC: ['Schedule C Line','Line Description','Categories','Total Amount'],
 };
@@ -398,7 +398,7 @@ const faqs: Faq[] = [
   {
     id: 'estimated-vs-actual',
     question: 'Why is estimated pay different from actual?',
-    answer: 'Estimated pay is calculated from your rate per mile × loaded miles + fees (detention, wait, other). Actual pay is what the broker or carrier deposits into your account. Differences can occur due to deductions, adjustments, fuel surcharges, or billing corrections.',
+    answer: 'Estimated pay follows the load pay model: loaded miles only, total miles, loaded plus deadhead at separate rates, flat rate, percentage of linehaul, hourly, or manual, plus fees. Actual pay is what the broker or carrier deposits into your account. Differences can occur due to deductions, adjustments, fuel surcharges, or billing corrections.',
   },
   {
     id: 'export-reports',
@@ -417,19 +417,24 @@ const faqs: Faq[] = [
         <div className="mt-4">
           <p className="text-xs font-bold uppercase tracking-wider text-primary mb-2">Column definitions</p>
           <ColumnGroup
-            title="All Loads / Filtered / Monthly / Per-Week (17 columns)"
+            title="All Loads / Filtered / Monthly / Per-Week (22 columns)"
             columns={[
               { name: 'Date', def: 'Load date in YYYY-MM-DD' },
               { name: 'Pickup', def: 'Origin city, state' },
               { name: 'Dropoff', def: 'Destination city, state' },
               { name: 'Stops Summary', def: 'Concatenated multi-stop list (empty for single-stop)' },
+              { name: 'Pay Model', def: 'Loaded only, total miles, loaded plus deadhead, flat, percentage, hourly, or manual' },
               { name: 'Loaded Miles', def: 'Miles with freight on board' },
               { name: 'Deadhead Miles', def: 'Empty miles to pickup' },
+              { name: 'Total Miles', def: 'Loaded plus deadhead miles' },
               { name: 'Rate/Mile', def: 'Negotiated rate per loaded mile' },
+              { name: 'Deadhead Rate/Mile', def: 'Separate deadhead rate when the pay model uses one' },
+              { name: 'Flat Rate', def: 'Flat amount when the pay model is flat rate' },
+              { name: 'Effective RPM', def: 'Estimated or actual revenue divided by total miles' },
               { name: 'Wait Fee', def: 'Wait-time accessorial paid' },
               { name: 'Detention Fee', def: 'Detention accessorial paid' },
               { name: 'Other Fees', def: 'Lumper, fuel surcharge, layover, etc.' },
-              { name: 'Estimated Pay', def: '(loaded miles × rate) + all fees' },
+              { name: 'Estimated Pay', def: 'Pay-model estimate plus all fees' },
               { name: 'Actual Pay', def: 'What the broker actually deposited' },
               { name: 'Difference', def: 'Actual − Estimated (negative = short-pay)' },
               { name: 'Status', def: 'completed / cancelled / in-progress' },
@@ -439,18 +444,24 @@ const faqs: Faq[] = [
             ]}
           />
           <ColumnGroup
-            title="Profit Report (10 columns)"
+            title="Profit Report (16 columns)"
             columns={[
               { name: 'Date', def: 'Load date' },
               { name: 'Pickup', def: 'Origin city, state' },
               { name: 'Dropoff', def: 'Destination city, state' },
-              { name: 'Stops Summary', def: 'Multi-stop list if applicable' },
-              { name: 'Estimated Pay', def: 'Calculated revenue from rate + fees' },
-              { name: 'Actual Pay', def: 'Cash actually received' },
-              { name: 'Linked Expenses', def: 'Sum of expenses tagged to this load' },
-              { name: 'Net Load Profit', def: 'Actual Pay − Linked Expenses' },
-              { name: 'Company Name', def: 'Your company name' },
-              { name: 'Company Start Date', def: 'When you started operating' },
+              { name: 'Status', def: 'Load status' },
+              { name: 'Loaded Miles', def: 'Miles with freight on board' },
+              { name: 'Deadhead Miles', def: 'Empty miles' },
+              { name: 'Total Miles', def: 'Loaded plus deadhead miles' },
+              { name: 'Contract Rate', def: 'Agreed rate or amount for the load' },
+              { name: 'Gross Revenue', def: 'Revenue before expenses' },
+              { name: 'Actual Pay Received', def: 'Cash actually received' },
+              { name: 'Difference', def: 'Actual pay minus expected revenue' },
+              { name: 'Expenses', def: 'Expenses counted for the load' },
+              { name: 'Net Profit', def: 'Revenue minus expenses' },
+              { name: 'Effective RPM', def: 'Revenue divided by total miles' },
+              { name: 'Net RPM', def: 'Net profit divided by total miles' },
+              { name: 'Notes', def: 'Free-text notes on the load' },
             ]}
           />
           <ColumnGroup
@@ -469,10 +480,10 @@ const faqs: Faq[] = [
   {
     id: 'pdf-mock',
     question: 'PDF mock — what\'s inside the weekly / monthly PDF report?',
-    keywords: 'pdf mock preview report weekly monthly variance lane broker totals',
+    keywords: 'pdf mock preview report weekly monthly variance totals driver pro',
     answer: (
       <div>
-        <p className="mb-1">Each branded PDF is laid out as: a header with your company name and date range, a totals strip, a per-load table, pay variance callouts for short-paid or unpaid loads, and a brief lane and broker summary. Toggle <strong>"Matches your real PDF"</strong> below and hover (or Tab + Enter) any section to highlight it.</p>
+        <p className="mb-1">Driver Pro PDF reports include an executive summary, performance snapshot, load breakdown, pay-model summary, expense, fuel and mileage summaries, disputed or unpaid loads, and a tax estimate, depending on report type and data in range. Toggle <strong>"Matches your real PDF"</strong> below and hover (or Tab + Enter) any section to highlight it.</p>
         <PdfMockPreview />
       </div>
     ),
@@ -540,7 +551,7 @@ const faqs: Faq[] = [
       </div>
     ),
   },
-  { id: 'edit-loads', question: 'Can I edit past loads?', answer: 'Yes! Go to My Loads, tap on any load to see its details, then use the edit button to modify any field. You can update pay received, miles, locations, and all other details at any time.' },
+  { id: 'edit-loads', question: 'Can I edit past loads?', answer: 'Yes for your own editable loads. Go to My Loads, tap a load, then use Edit. Company-assigned loads, assistant permission limits, and settled records can restrict which fields you can change; the company or record owner may need to correct those.' },
   {
     id: 'delete-account',
     question: 'How do I delete my account?',
@@ -554,7 +565,7 @@ const faqs: Faq[] = [
           Any driver and recruiter subscriptions owned by that login are cancelled as part of the permanent-deletion flow before database cleanup — this is different from a normal cancel-at-period-end from the billing portal. Personal operational data (loads, expenses, fuel logs, settings, and similar direct account records) is targeted for transactional cleanup.
         </p>
         <p>
-          Some shared, audit, billing/payment, application, signature, security, fraud-prevention, dispute, legal, compliance, backup, or third-party-held records may remain, be detached from your identity, or be anonymized where operationally or lawfully necessary. If you own an agency, personal deletion is blocked until agency ownership is transferred or the agency is closed through support.
+          Some shared, audit, billing/payment, application, signature, security, fraud-prevention, dispute, legal, compliance, backup, or third-party-held records may remain, be detached from your identity, or be anonymized where operationally or lawfully necessary. If you own an agency, personal deletion is blocked until ownership is transferred. Archiving the agency does not unblock deletion or cancel billing.
         </p>
         <p>
           Export anything you need first — successful deletion has no self-service undo. See{' '}
@@ -570,20 +581,20 @@ const faqs: Faq[] = [
       </div>
     ),
   },
-  { id: 'weekly-closeout', question: 'What is the Weekly Closeout?', answer: 'The Weekly Closeout lets you finalize your week\'s data. It creates a snapshot of your earnings, miles, and deadhead percentage so you can track performance week over week.' },
+  { id: 'weekly-closeout', question: 'What is the Weekly Closeout?', answer: 'Weekly Closeout finalize is Driver Pro. It lets you finalize your week\'s data. It creates a snapshot of your earnings, miles, and deadhead percentage so you can track performance week over week.' },
   { id: 'multi-stop', question: 'How does multi-stop tracking work?', answer: 'Toggle "Multi-stop load?" to add route stops between pickup and final delivery. Each stop can have a type (Pickup, Stop, Drop), an optional stop date, and optional detention minutes. The top-level Pickup and Drop-off fields stay canonical — your manual Drop-off Date stays in control unless you enter a date on the final Drop stop, which then drives dashboard/reports/exports.' },
   { id: 'rate-con-scanner', question: 'How does the Rate Con Screenshot Scanner work?', answer: 'Open the load form and tap "Scan Rate Con Screenshot" (Pro feature). Upload or snap a photo of your rate confirmation. The app uses OCR to extract text from the image, then parses pickup, dropoff, miles, rate, and revenue from the text. You always review the extracted fields before saving — accuracy depends on image quality and format.' },
-  { id: 'money-health', question: 'What does Money Health measure?', answer: 'Money Health breaks down 4 money metrics from your own records: rate per mile, deadhead, expense control, and profit trend. Each metric includes a plain next action. It is not a driver score: no rank, no tiers, no medals, and no points system. Relatedly, Driver Free includes one settlement-short flag preview on your first short statement; Driver Pro flags every short statement.' },
-  { id: 'free-plan', question: 'What\'s included in the Free plan?', answer: 'The Free plan lets you log and edit loads, expenses, and fuel, see your dashboard and weekly profit, use basic reports, and export your own data as CSV or full JSON — no credit card required. A free driver can also be managed by a paid agency or bookkeeper they approved, without giving up their own dashboard. Upgrade to Pro to unlock Voice expense logging, receipt scanning, rate con screenshot scanning, Money Health, Weekly Closeout with anomaly detection, all 5 performance charts, dollar-impact Smart Alerts, branded PDF reports, and full tax breakdowns. You can also grab the Free Starter Kit (templates + guides) any time.' },
+  { id: 'money-health', question: 'What does Money Health measure?', answer: 'Money Health is Driver Pro. It breaks down 4 money metrics from your own records: rate per mile, deadhead, expense control, and profit trend. Each metric includes a plain next action. It is not a driver score: no rank, no tiers, no medals, and no points system. Relatedly, Driver Free includes one settlement-short flag preview on your first short statement; Driver Pro flags every short statement.' },
+  { id: 'free-plan', question: 'What\'s included in the Free plan?', answer: 'Driver Free includes unlimited load and expense logging, fuel, basic alerts, 2 charts, basic tax estimate, Paste Load Parser 5 times per week, CSV and full JSON export, private parking and parking expense export, Company Connections, verified reviews, and Driver Report Card. Driver Pro ($19.99/month or $179.88/year) adds score-a-load, best and worst lanes, broker reliability, money-slip alerts, start-of-week recap, voice expenses, receipt and rate-con scanning, unlimited paste parsing, all 5 charts, Money Health, Weekly Closeout, smart weekly report, lane advice, tax tips, full tax breakdown with quarterly schedule, PDF reports, driver-referral submissions, advanced settlement tools, and one direct assistant invite.' },
   { id: 'driver-settings', question: 'Do I need to fill in every driver setting?', answer: 'No. Smart defaults are already on and Settings opens grouped, with every group closed. Open Pay defaults only to pre-fill new loads, Telegram & assistants only to grant access, Notifications to choose what reaches you, and Your data to import, export or delete. Your money stays private unless you grant access.' },
-  { id: 'upgrade-pro', question: 'How do I upgrade to Pro?', answer: 'Go to Settings → tap "Upgrade to Pro" or visit the Pricing page to see current plans. Driver Pro is $19.99/mo. You can also preview a paid door first and start a 7-day trial with no card required; there is one trial per plan family and the 7 days start when you activate it.' },
-  { id: 'trial-preview', question: 'How do previews and the 7-day trial work?', answer: 'Paid doors offer a preview so you can look before you commit, plus a 7-day trial with no card required. There is one trial per plan family. The 7 days start when you activate the trial, not when you first open the preview.', keywords: 'trial preview 7 day no card free' },
-  { id: 'telegram-group-loads', question: 'How do Telegram group loads work?', answer: 'Your company binds a Telegram group to you, and you and your dispatcher each need a HaulTrackerPro account and role first. The dispatcher drops the load in the group (no command needed; /load is optional), reviews it, and taps Confirm. The bot posts and pins the Active Load card. You tap Accept or Reject, then En Route, Arrived Pickup, Loaded, Arrived Delivery, Delivered, and Upload POD. BOL and POD photos can be posted in the group. Send /status to refresh the same pinned card; the bot replies "Status updated. The pinned Active Load card is refreshed." If there is no load, it replies that there is no active load in the group. Type "arrived" to update the card in place without a repeat card. Appointment reminders go out before pickup and delivery, and your dispatcher gets an ETA follow-up if the load goes quiet. To call a load off, the dispatcher uses Cancel Load; there is no Undo button. Your private money never posts to the group, and safety staff see status, not pay.', keywords: 'telegram group load dispatch accept reject status pod bol pinned cancel' },
-  { id: 'mini-app-signup', question: 'Can I sign up inside the Telegram Mini App?', answer: 'Yes. Inside the Telegram Mini App you can create a new account, sign in to an existing one, or accept an invite. You only see the doors granted to your role. Dispatcher and safety roles are invite-only.', keywords: 'telegram mini app signup create account invite sign in' },
-  { id: 'facility-memory', question: 'What is Facility Memory?', answer: 'After a load is Delivered, you can optionally rate the facility, add tags and a note, or mark do not send me again. There is no time cutoff, and it stays private to your company.', keywords: 'facility memory rating tags note delivered' },
-  { id: 'guided-help', question: 'Is Guided Help AI?', answer: 'No. Guided Help is free and uses built-in rules, not AI. It answers from your own numbers and the help topics. Optional AI is a capped paid extra, off by default, and only runs when your plan and the server allow it.', keywords: 'guided help ai rules free assistant' },
-  { id: 'cancel-pro', question: 'Can I cancel my Pro subscription?', answer: 'Yes, anytime. Go to Settings → Plan & billing → Manage Subscription to open your billing portal. Cancel there and you\'ll keep Pro access until the end of your current billing period. You can always re-subscribe later.' },
-  { id: 'net-profit', question: 'How is net profit calculated?', answer: 'Net Profit = Gross Revenue − Total Expenses. Gross revenue uses actual pay received when available, and falls back to estimated pay (rate per mile × loaded miles + fees) for unpaid loads. Expenses include everything you\'ve logged across all categories. Net $/Mile divides net profit by total miles to show your true earning rate.' },
+  { id: 'upgrade-pro', question: 'How do I upgrade to Pro?', answer: 'Go to Settings → tap "Upgrade to Pro" or visit the Pricing page to see current plans. Driver Pro is $19.99/month or $179.88/year. Driver Pro has a preview and one 7-day no-card trial after Driver tools are on; the 7 days start when you activate it.' },
+  { id: 'trial-preview', question: 'How do previews and the 7-day trial work?', answer: 'Driver Pro, Recruiter Starter, and Agency Starter each offer a preview plus one 7-day no-card trial. Prerequisites: turn on Driver tools, finish the recruiter profile, or create the agency first. Recruiter and Agency business trials cannot run at the same time. The 7 days start when you activate the trial, not when you first open the preview. No Growth, Fleet, Team, or Scale trial is offered.', keywords: 'trial preview 7 day no card free' },
+  { id: 'telegram-group-loads', question: 'How do Telegram group loads work?', answer: 'Your company binds a Telegram group to you, and you and your dispatcher each need a HaulTrackerPro account and role first. The dispatcher drops the load in the group (no command needed; /load is optional), reviews it, and taps Confirm. The bot posts and pins the Active Load card. You tap Accept or Reject, then En Route, Arrived Pickup, Loaded, Arrived Delivery, Delivered, and Upload POD. BOL and POD photos can be posted in the group. Send /status in the bound driver group to refresh the existing pinned Active Load card. The bot edits that same card in place and updates its Checked time; it does not post a duplicate card, and it replies visibly: "Status updated. The pinned Active Load card is refreshed." If there is no active load, it replies, "Status checked. No active load in this group right now." If it cannot pin or refresh the card, the reply says so. Typing "arrived" is not a refresh: it records Arrived Pickup. Typing "arrived delivery" records Arrived Delivery. Reminders cover a load waiting for Accept, pickup approaching, delivery overdue, and missing POD. Nothing is auto-completed or cancelled. To call a load off, the dispatcher uses Cancel Load; there is no Undo button. Your private money never posts to the group, and safety can view loads, update status, confirm delivery, cancel a load, get alerts, and write fleet records, but cannot dispatch or see/edit pay, settlements, reports, or team permissions; view-only staff can see loads and change nothing.', keywords: 'telegram group load dispatch accept reject status pod bol pinned cancel' },
+  { id: 'mini-app-signup', question: 'Can I sign up inside the Telegram Mini App?', answer: 'In the Mini App, self-signup is for a driver or recruiter account. Confirm your email, return to the Mini App, and sign in with email and password; Google sign-in is not available in the Mini App. Dispatcher, safety, assistant, and agency access comes from an invite. Paste the full invite link or sign in with the exact invited email. Joining a Telegram group grants nothing, and some recruiter surfaces open the website.', keywords: 'telegram mini app signup create account invite sign in' },
+  { id: 'facility-memory', question: 'What is Facility Memory?', answer: 'After a load is Delivered, you can optionally rate the facility, add tags and a note, or mark do not send me again. There is no time cutoff. It stays private to your company, authorized dispatchers can see the warning, and do-not-send-again is a warning, not an automatic block.', keywords: 'facility memory rating tags note delivered' },
+  { id: 'guided-help', question: 'Is Guided Help AI?', answer: 'No. Guided Help is free and uses built-in rules, not AI. It searches step-by-step help topics and links; it does not read your account numbers in the question box. Optional AI is off and not available yet, even on paid plans.', keywords: 'guided help ai rules free assistant' },
+  { id: 'cancel-pro', question: 'Can I cancel my Pro subscription?', answer: 'Yes. Driver: Settings, Plan & billing, Manage Subscription. Recruiter: Recruiter Settings, Manage billing. Agency owner: Agency, Overview, Manage Billing. In Stripe, cancel and read the status and effective date before closing the tab. Cancellation stops renewal and does not delete your account or data.' },
+  { id: 'net-profit', question: 'How is net profit calculated?', answer: 'Net Profit = Gross Revenue − Total Expenses. Gross revenue uses actual pay received when available, and falls back to estimated pay using the pay model you chose (loaded miles, total miles, loaded plus deadhead, flat rate, percentage, hourly, or manual) plus applicable fees for unpaid loads. Expenses include everything you\'ve logged across all categories. Net $/Mile divides net profit by total miles to show your true earning rate.' },
   { id: 'tax-estimator', question: 'How does the tax estimator work?', answer: 'The Tax Set-Aside Planner uses the IRS method for self-employment tax: your income is first multiplied by 92.35%, then the SE tax rate (typically 15.3%) is applied. Half of SE tax is deducted from your income before calculating federal and state income tax. Pro users see a full breakdown by tax type. You can configure your federal rate, state rate, SE rate, and add a safety buffer in Settings. This is an estimate — always verify with a tax professional.' },
   { id: 'parking-private', question: 'How do private parking spots work?', answer: 'Save parking spots you trust and only you see them. HaulTrackerPro does not promise live public parking availability, so always confirm a spot is legal and safe before you stop.' },
   { id: 'parking-export', question: 'Can I export my parking expenses?', answer: 'Yes — every plan can export your own logged parking expenses as CSV or PDF for paperwork, free. Your data is yours. Your saved parking spots stay private and are never shared.' },
@@ -641,7 +652,7 @@ const faqs: Faq[] = [
   {
     id: 'assistant-agency-plans',
     question: 'How do Driver Assistant and Agency plans work?',
-    answer: 'A direct Driver Assistant pays no HaulTrackerPro fee and can help up to 3 drivers free; each inviting driver needs Driver Pro or an active Pro trial and approves the permissions. A 4th driver client needs a paid Agency Workspace: Agency Starter ($29/month) covers up to 10 driver clients, Team ($79/month) up to 25, Growth ($149/month) up to 100, and Scale ($249/month) up to 250. More than 250 driver clients needs a custom plan. Drivers managed by a paid agency can stay on Driver Free and keep their own dashboard.',
+    answer: 'A direct Driver Assistant pays no HaulTrackerPro fee and can help up to 3 drivers free; each inviting driver needs Driver Pro or an active Pro trial and approves the permissions. A 4th driver client needs a paid Agency Workspace: Agency Starter ($29/month) covers 2 members, 10 active driver clients, and 3 active packages; Team ($79/month) 5/25/25; Growth ($149/month) 15/100/100; Scale ($249/month) 25/250/250. Agency Starter includes Recruiter Starter recruiting access, Team includes Growth, and Growth/Scale include Fleet recruiting access, without carrier settlement authority or recruiter team seats. More than 250 driver clients needs a custom plan. Drivers managed by a paid agency can stay on Driver Free and keep their own dashboard.',
     keywords: 'assistant agency plans free 3 drivers starter team growth scale custom',
   },
   {
@@ -672,7 +683,7 @@ const faqs: Faq[] = [
   {
     id: 'driver-refer-driver',
     question: 'Can drivers refer other drivers to a recruiter opportunity?',
-    answer: 'Yes. Submitting a new driver referral is a Pro driver feature. Pro drivers can refer another driver to a recruiter opportunity and track referral progress in their dashboard. Free drivers can still view their existing referral history. Recruiters see referrals in their pipeline and can move them through contacted, interviewed, hired, closed, or marked paid externally.',
+    answer: 'Yes. Submitting a new driver referral is a Pro driver feature. Pro drivers can refer another driver to a recruiter opportunity and track referral progress in their dashboard. Free drivers can still view their existing referral history. Recruiters see referrals in their pipeline and can move them through contacted, interviewed, hired, waiting-period started or completed, eligible for bonus, closed not hired, or marked paid externally from eligible.',
     keywords: 'driver referral refer friend',
   },
   {
@@ -690,7 +701,7 @@ const faqs: Faq[] = [
   {
     id: 'proof-profile-pdf-qr',
     question: 'What is a proof profile, PDF, and live QR code?',
-    answer: 'Dispatcher and recruiter proof profiles are shareable pages built only from real records and verified driver reviews, with sample sizes and date ranges on every metric. They stay private until the owner shares them, and driver names, pay, and private money never show. The owner can export a premium PDF with a live QR code; scanning it opens the live profile, which is always current. Regenerating or revoking stops the old private share link, and any QR code that encodes that private link, from opening the live profile. It does not unpublish a public page; turn off Publish public page and save to close that. A PDF already downloaded stays readable; only its live QR/link stops working. QR codes are generated on your device, never by an outside QR service.',
+    answer: 'Dispatcher and recruiter proof profiles are shareable pages built only from real records and verified driver reviews, with sample sizes and date ranges on every metric. They stay private until the owner shares them, and driver names, pay, and private money never show. The owner can export a dated PDF snapshot; it carries a live QR only when a private share link or published public page exists, and scanning that QR opens the current live profile. Regenerating or revoking stops the old private share link, and any QR code that encodes that private link, from opening the live profile. It does not unpublish a public page; turn off Publish public page and save to close that. A PDF already downloaded stays readable; only its live QR/link stops working. QR codes are generated on your device, never by an outside QR service.',
     keywords: 'dispatcher proof recruiter proof pdf qr live profile share',
   },
   {
@@ -708,8 +719,26 @@ const faqs: Faq[] = [
   {
     id: 'driver-report-card',
     question: 'What is the Driver Report Card?',
-    answer: 'The Driver Report Card belongs to the driver and is free for every verified driver. A company that actually worked with the driver can rate communication, safety, reliability, paperwork, and professionalism. The driver sees every rating, who gave it, when, and the factual basis. There is no secret blacklist, no hidden company-to-company notes, and no ranking. A category score shows only after at least 3 eligible verified ratings, with count and date range. The driver can dispute a factually wrong rating; disputed ratings are excluded from scores while under review, and ratings expire from scores after 12 months. Bonus criteria are shown in plain words before the period starts and locked; HaulTrackerPro tracks progress and any bonus is paid externally. The card is private by default and the driver chooses what the share link and PDF with live QR show.',
+    answer: 'The Driver Report Card belongs to the driver and is free for every verified driver. A company that actually worked with the driver can rate communication, safety, reliability, paperwork, and professionalism. The driver sees every rating, who gave it, when, and the factual basis. There is no secret blacklist, no hidden company-to-company notes, and no ranking. A category score shows only after at least 3 eligible verified ratings, with count and date range. The driver can dispute a factually wrong rating; disputed ratings are excluded from scores while under review, and ratings expire from scores after 12 months. Bonus criteria are shown in plain words before the period starts and locked; HaulTrackerPro tracks progress and any bonus is paid externally. The card is private by default and the driver chooses what the share link shows. A dated PDF snapshot carries a live QR only when a private share link or published public page exists.',
     keywords: 'driver report card proof communication safety reliability paperwork professionalism dispute expiry blacklist bonus criteria',
+  },
+  {
+    id: 'company-connections-steps',
+    question: 'How do Company Connections work?',
+    answer: 'Open Company Connections, review the company request, then accept or decline. A company can assign loads and share settlements only after you accept. Authorized dispatchers see company loads, routes, mileage, and agreed pay; your personal loads, expenses, tax records, account, and private money stay private. You can disconnect any time, and disconnecting keeps your records. The same driver-owned area leads to assigned loads, settlements, your Driver Report Card, ratings, disputes, bonus criteria, sharing controls, dated PDF snapshot, and live QR when a share link or public page exists.',
+    keywords: 'company connections accept decline disconnect assigned loads settlements report card',
+  },
+  {
+    id: 'roles-and-limits',
+    question: 'What can each HaulTrackerPro role do?',
+    answer: 'Driver owns loads, money, reviews, and report card. Dispatcher is invite-only company staff who assigns and confirms loads for connected drivers. Safety is invite-only staff who can view loads, update status, confirm delivery, cancel a load, get alerts, and write fleet records, but cannot dispatch or see/edit pay, settlements, reports, or team permissions. View-only staff can view loads and cannot change them. Recruiter posts jobs and manages applicants. Assistant uses only driver-granted permissions. Agency manages approved driver clients within member, active-client, and package limits. Creator shares tracked job links or QR codes with disclosure. Admin handles platform moderation and dispute review and is not a customer plan.',
+    keywords: 'roles driver dispatcher safety view only recruiter assistant agency creator admin permissions',
+  },
+  {
+    id: 'screenshot-paste-limits',
+    question: 'What are the paste, screenshot, and voice limits?',
+    answer: 'Driver Free includes Paste Load Parser 5 times per week. Driver Pro adds unlimited paste parsing, voice expense logging, receipt scanning, and rate-con screenshot scanning. Smart tools fill fields for your review; check every field before saving. For recruiter Quick Post, a screenshot with job text in its caption works in the bot; a bare screenshot starts a draft and points you to Scan screenshot in the Mini App, where scanning runs on your device for your review.',
+    keywords: 'paste parser 5 per week screenshot ocr voice receipt rate con quick post',
   },
   {
     id: 'request-info-contact',
@@ -719,7 +748,7 @@ const faqs: Faq[] = [
   {
     id: 'contract-protection-overview',
     question: 'What is Contract Protection?',
-    answer: "Contract Protection helps drivers review recruiter-sent contracts using rule-based checks and risk flags. Recruiters can't mark a driver hired until the driver approves the current contract. If the driver also signs, HaulTrackerPro stores an in-app signature record. The recruiter-side workflow is included with the Growth and Fleet recruiter plans.",
+    answer: "Contract Protection helps drivers review contracts sent by Growth or Fleet recruiters using rule-based checks and risk flags. A driver cannot be marked hired until the offer is accepted and the current contract is approved; signature is optional. If the driver signs, HaulTrackerPro stores an in-app signature record.",
   },
   {
     id: 'contract-free-tools',
@@ -736,7 +765,7 @@ const faqs: Faq[] = [
   {
     id: 'contract-recruiter-needs-pro',
     question: 'Do recruiters need Driver Pro to upload contracts?',
-    answer: 'No. Recruiter contract upload and approval tracking belong to the recruiter-paid workflow. Driver Pro is separate and is meant for driver-side advanced review tools.',
+    answer: 'No. Recruiter contract upload and management require Recruiter Growth or Fleet. Starter does not include it. Driver Pro is separate and adds driver-side Plain-English Clause Rewrite.',
     keywords: 'recruiter pro upload contract',
   },
   {
