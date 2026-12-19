@@ -16,7 +16,7 @@ const DriverWorkConversation = lazy(() => import('@/components/home/DriverWorkCo
 
 export const ASSISTANT_NAME = 'Guided Help';
 export const GUIDED_LABEL = 'Guided Help · Free';
-export const AI_LABEL = 'Optional AI · Paid plans';
+export const AI_LABEL = 'Optional AI · Not available yet';
 export const AI_DISABLED_COPY = 'Optional AI is off and not available yet. Guided Help remains available and free.';
 const MODES: Mode[] = ['guided', 'ai'];
 const TAB_ID = (m: Mode) => `ht-assistant-tab-${m}`;
@@ -288,7 +288,7 @@ function AiPanel({ onUseGuided }: { onUseGuided: () => void }) {
         {s.availability === 'idle' || s.availability === 'loading' ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading…</p>
         ) : s.availability === 'ready' && s.contexts.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Optional AI is a capped paid extra on Driver Pro, paid Recruiter and paid Agency plans, and only runs when enabled. Guided Help stays free.</p>
+          <p className="text-sm text-muted-foreground">Optional AI is off and not available yet, even on paid plans. Guided Help stays free.</p>
         ) : (
           <>
             {s.messagesCursor && <Button variant="ghost" size="sm" onClick={() => a.loadOlderMessages()} disabled={s.messagesLoading}>Load older messages</Button>}
