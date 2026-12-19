@@ -27,7 +27,7 @@ describe('Dispatcher Mini App deterministic rules', () => {
   it.each(['loaded_miles_only','loaded_plus_deadhead','total_miles','flat_rate','manual'] as const)('uses canonical pay math for %s and rounds only pay', pay_model => {
     const form={...valid(),pay_model,deadhead_rate_per_mile:'1.005',flat_rate_amount:'100.005',manual_amount:'200.005',wait_fee:'10.005'};
     const oracle=computeLoadPay({payModel:pay_model,loadedMiles:200.45,deadheadMiles:10,totalMiles:210.45,loadedRpm:2.015,dhRpm:1.005,flatRate:100.005,manualGross:200.005,fees:10.005});
-    expect(dispatchPay(form)).toEqual(oracle); expect(dispatchPayload(form).loaded_miles).toBe(200.45); expect(dispatchPayload(form).rate_per_mile).toBe(2.015);
+    expect(dispatchPay(form)).toEqual(oracle); expect(dispatchPayload(form).loaded_miles).toBe(200.45); expect(dispatchPayload(form).rate_per_mile).toBe(['loaded_miles_only','loaded_plus_deadhead','total_miles'].includes(pay_model) ? 2.015 : 0);
   });
   it('rounds a decimal 1.005 flat amount to 1.01 without rewriting the original input', () => {const p=dispatchPayload({...valid(),pay_model:'flat_rate',flat_rate_amount:'1.005'});expect(p.estimated_pay).toBe(1.01);expect(p.flat_rate_amount).toBe(1.005);});
   it.each([['14.5','2.01',2915],['1.15','0.1',12],['201.05','0.1',2011]])('recognizes exact decimal miles %s × rate %s in cents', (loaded_miles,rate_per_mile,cents) => {

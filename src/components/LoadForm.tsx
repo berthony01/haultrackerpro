@@ -349,10 +349,12 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
       form.pay_model === 'loaded_miles_only' ||
       form.pay_model === 'total_miles' ||
       form.pay_model === 'loaded_plus_deadhead';
+    // Only validate the rate for per-mile models. For flat/manual/percentage/
+    // hourly the rate field is not rendered, so a stale negative rate left
+    // from a model switch blocked saving with focus landing nowhere. The
+    // stale value is also zeroed in the saved payload below.
     if (rpmRequired) {
       if (rpmRaw === '' || isNaN(rpm) || rpm <= 0) errs.rate_per_mile = 'Rate per mile is required';
-    } else if (rpmRaw !== '' && (isNaN(rpm) || rpm < 0)) {
-      errs.rate_per_mile = 'Must be 0 or positive';
     }
     // Flat rate requires flat_rate_amount
     if (form.pay_model === 'flat_rate') {
@@ -394,12 +396,18 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
     if (form.other_fees && parseFloat(form.other_fees) < 0) errs.other_fees = 'Cannot be negative';
     if (form.actual_pay_received && parseFloat(form.actual_pay_received) < 0) errs.actual_pay_received = 'Cannot be negative';
 
-    // Validate stops
+    // Validate stops. A stop can fail both checks at once; keep both
+    // messages in field order so the toast, the inline error, and the
+    // focused field (the first invalid one) all agree. Before, the
+    // detention message overwrote the location message while focus still
+    // went to the location field.
     const sErrs: Record<number, string> = {};
     if (multiStop) {
       stops.forEach((s, i) => {
-        if (!s.location.trim()) sErrs[i] = 'Location is required';
-        if (s.detention_minutes != null && s.detention_minutes < 0) sErrs[i] = 'Detention cannot be negative';
+        const parts: string[] = [];
+        if (!s.location.trim()) parts.push('Location is required');
+        if (s.detention_minutes != null && s.detention_minutes < 0) parts.push('Detention cannot be negative');
+        if (parts.length) sErrs[i] = parts.join('; ');
       });
     }
 
@@ -413,8 +421,14 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
       const firstStop = Object.keys(sErrs).map(Number).sort((a, b) => a - b)[0];
       const stopFieldId = firstStop === undefined ? null
         : !stops[firstStop]?.location.trim() ? `stop-${firstStop}-location` : `stop-${firstStop}-detention`;
-      toast.error(firstField ? errs[firstField]
-        : firstStop !== undefined ? `Stop ${firstStop + 1}: ${sErrs[firstStop]}` : 'Please fix the errors before submitting');
+      // Name every failing area, main field first, and focus that same
+      // first-named field. A combined main + stop failure used to toast
+      // only the main error, hiding the stop error until the next submit.
+      const toastParts = [
+        ...(firstField ? [errs[firstField]] : []),
+        ...(firstStop !== undefined ? [`Stop ${firstStop + 1}: ${sErrs[firstStop]}`] : []),
+      ];
+      toast.error(toastParts.length ? toastParts.join(' ') : 'Please fix the errors before submitting');
       // Two-minute journey fix: on a long phone form the first error can be
       // far above the Save button. Bring it into view and focus it instead
       // of leaving the driver hunting for what failed.
@@ -514,7 +528,9 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
       dropoff_location: normalized.dropoff_location,
       loaded_miles: parseFloat(form.loaded_miles) || 0,
       deadhead_miles: parseFloat(form.deadhead_miles) || 0,
-      rate_per_mile: parseFloat(form.rate_per_mile) || 0,
+      // Zero a stale rate for non-per-mile models (field not rendered there).
+      rate_per_mile: ['loaded_miles_only', 'total_miles', 'loaded_plus_deadhead'].includes(form.pay_model)
+        ? parseFloat(form.rate_per_mile) || 0 : 0,
       wait_fee: parseFloat(form.wait_fee) || 0,
       detention_fee: parseFloat(form.detention_fee) || 0,
       other_fees: parseFloat(form.other_fees) || 0,
@@ -675,7 +691,10 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
         </div>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        {/* noValidate: native min/required validation would block submit before
+            our validate() runs, so the error toast and focus-to-field would
+            never happen for a negative fee or an empty pickup. */}
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
           {/* First-time user banner */}
           {firstTimeUser && !initialData && (
             <div className="rounded-xl border-2 border-primary/30 bg-primary/5 p-3 flex items-start gap-2">
@@ -1304,7 +1323,17 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
             </div>
           )}
 
+          {/* Wait fee was validated and saved but had no input, so a negative
+              value from paste/scan/copy-last blocked saving with nowhere to
+              fix it. It is a real field now, beside detention and other. */}
           <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label htmlFor="wait_fee" className="flex items-center gap-1">
+                <Clock className="h-3 w-3" /> Wait Fee
+              </Label>
+              <Input id="wait_fee" type="number" step="0.01" {...numericProps} placeholder="0" value={form.wait_fee} onChange={e => update('wait_fee', e.target.value)} />
+              <FieldError field="wait_fee" />
+            </div>
             <div>
               <Label htmlFor="detention_fee" className="flex items-center gap-1">
                 <Clock className="h-3 w-3" /> Detention Fee
