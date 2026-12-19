@@ -271,7 +271,7 @@ export const TELEGRAM_RECRUITER_ASK_ANSWERS: Record<TelegramRecruiterAskResultCo
   recruiter_query_denied: "Ask-the-bot is for a linked recruiter account in this private chat. Send /menu to check your doors.",
   recruiter_message_pending: "Review the message below, then tap Send.",
   recruiter_message_sent: "Sent to the driver in HaulTrackerPro.",
-  recruiter_message_cancelled: "Message cancelled. Nothing was sent.",
+  recruiter_message_cancelled: "✖️ Message cancelled. Nothing was sent. You can paste a job post or ask about a driver.",
   recruiter_message_unavailable: "That message could not be sent. The conversation may not be open yet; the driver must accept first, or call if they released their number.",
   recruiter_call_card: "Contact card below. Tap it to call.",
   recruiter_call_blocked: "Calling is not available for this driver. They have not released their number, or they opted out of calls.",
@@ -1338,7 +1338,7 @@ export function classifyUpdate(
   if (!identity.text.startsWith("/")) {
     const replyAsk = parseRecruiterAsk(identity.text);
     if (replyAsk) return { kind: "recruiter_query", query: replyAsk };
-    if (identity.text.trim().length >= 80 &&
+    if (identity.text.trim().length >= 30 &&
         /\b(cdl|driver|hiring|dry van|reefer|flatbed|home time|cpm|per mile|weekly pay)\b/i.test(identity.text)) {
       return { kind: "quick_post_source", text: identity.text };
     }
@@ -1911,6 +1911,30 @@ export async function runTelegramPoll(
           }
         } catch (error) {
           log("answer_callback_failed", {
+            updateId,
+            code: sanitizeErrorCode(error),
+          });
+        }
+      }
+      // Message-confirm Cancel: replace the Send/Cancel card itself so no
+      // stale buttons remain. The follow-up send below is the fallback if
+      // editing is unavailable or fails.
+      if (classification.kind === "recruiter_action" &&
+          classification.action === "message_cancel" &&
+          terminal.isNew === true &&
+          terminal.resultCode === "recruiter_message_cancelled" &&
+          identity.telegramChatId !== null && identity.messageId != null &&
+          gateway.editMessageText) {
+        try {
+          const edited = await gateway.editMessageText({
+            chatId: identity.telegramChatId,
+            messageId: identity.messageId,
+            text: TELEGRAM_RECRUITER_ASK_ANSWERS.recruiter_message_cancelled,
+            buttons: null,
+          });
+          if (edited.ok) terminal.followUpText = null;
+        } catch (error) {
+          log("message_cancel_edit_failed", {
             updateId,
             code: sanitizeErrorCode(error),
           });

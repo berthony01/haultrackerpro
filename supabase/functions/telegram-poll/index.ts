@@ -481,6 +481,9 @@ function buildLedger(supabase: RpcClient, gateway: TelegramGateway, pilotOnly = 
         { text: "✅ Send", callbackData: composeRecruiterActionData("message_confirm", data.pending_id) },
         { text: "✖️ Cancel", callbackData: composeRecruiterActionData("message_cancel", data.pending_id) },
       ]];
+    } else if (resultCode === "recruiter_message_cancelled") {
+      terminal.followUpText = "✖️ Message cancelled. Nothing was sent. You can paste a job post or ask about a driver.";
+      terminal.followUpButtons = [];
     } else if (card && ["recruiter_query_card","recruiter_call_card","recruiter_call_blocked","recruiter_message_sent","recruiter_message_unavailable"].includes(resultCode)) {
       terminal.followUpText = composeDriverCardText(card, (data?.intent ?? intent) as any);
       terminal.followUpButtons = driverCardButtons(card);
