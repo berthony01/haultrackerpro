@@ -1208,6 +1208,63 @@ export type Database = {
           },
         ]
       }
+      carrier_fleet_assets: {
+        Row: {
+          asset_type: string
+          assigned_driver_name: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          inspection_expiry: string | null
+          insurance_expiry: string | null
+          notes: string | null
+          recruiter_id: string
+          registration_expiry: string | null
+          status: string
+          unit_number: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          asset_type: string
+          assigned_driver_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          inspection_expiry?: string | null
+          insurance_expiry?: string | null
+          notes?: string | null
+          recruiter_id: string
+          registration_expiry?: string | null
+          status?: string
+          unit_number: string
+          updated_at?: string
+        }
+        Update: {
+          asset_type?: string
+          assigned_driver_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          inspection_expiry?: string | null
+          insurance_expiry?: string | null
+          notes?: string | null
+          recruiter_id?: string
+          registration_expiry?: string | null
+          status?: string
+          unit_number?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "carrier_fleet_assets_recruiter_id_fkey"
+            columns: ["recruiter_id"]
+            isOneToOne: false
+            referencedRelation: "recruiter_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_driver_invites: {
         Row: {
           created_at: string
@@ -4125,6 +4182,10 @@ export type Database = {
           opportunity_id: string
           preferred_contact_method: string | null
           recruiter_id: string
+          referral_consent: boolean
+          referral_id: string | null
+          share_ref_user_id: string | null
+          share_source: string | null
           snapshot_version: number
           status: string
           submission_snapshot: NonNullable<Json>
@@ -4149,6 +4210,10 @@ export type Database = {
           opportunity_id: string
           preferred_contact_method?: string | null
           recruiter_id: string
+          referral_consent?: boolean
+          referral_id?: string | null
+          share_ref_user_id?: string | null
+          share_source?: string | null
           snapshot_version?: number
           status?: string
           submission_snapshot?: NonNullable<Json>
@@ -4172,6 +4237,10 @@ export type Database = {
           opportunity_id?: string
           preferred_contact_method?: string | null
           recruiter_id?: string
+          referral_consent?: boolean
+          referral_id?: string | null
+          share_ref_user_id?: string | null
+          share_source?: string | null
           snapshot_version?: number
           status?: string
           submission_snapshot?: NonNullable<Json>
@@ -4199,6 +4268,13 @@ export type Database = {
             columns: ["recruiter_id"]
             isOneToOne: false
             referencedRelation: "recruiter_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunity_applications_referral_id_fkey"
+            columns: ["referral_id"]
+            isOneToOne: false
+            referencedRelation: "driver_referrals"
             referencedColumns: ["id"]
           },
         ]
@@ -4635,6 +4711,40 @@ export type Database = {
           recruiter_id?: string
           skipped_count?: number
           skipped_opportunity_ids?: string[]
+        }
+        Relationships: []
+      }
+      plan_trials: {
+        Row: {
+          created_at: string
+          ends_at: string
+          family: string
+          id: string
+          plan_key: string
+          started_at: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ends_at: string
+          family: string
+          id?: string
+          plan_key: string
+          started_at?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          ends_at?: string
+          family?: string
+          id?: string
+          plan_key?: string
+          started_at?: string
+          status?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -7395,6 +7505,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      can_access_fleet: {
+        Args: { _recruiter_id: string; _write?: boolean }
+        Returns: boolean
+      }
       canonical_load_operating_miles: {
         Args: { _deadhead: number; _loaded: number; _stored_total: number }
         Returns: number
@@ -7858,6 +7972,10 @@ export type Database = {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
+      delete_fleet_asset: {
+        Args: { _id: string; _recruiter_id: string }
+        Returns: boolean
+      }
       delete_my_professional_profile: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -8166,6 +8284,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      expire_my_plan_trials: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       expire_stale_contact_requests: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -8306,6 +8428,25 @@ export type Database = {
           starts_at: string
         }[]
       }
+      get_my_plan_trials: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          ends_at: string
+          family: string
+          id: string
+          plan_key: string
+          started_at: string
+          status: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "plan_trials"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       get_my_professional_profile: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -8389,6 +8530,7 @@ export type Database = {
           updated_at: string
         }[]
       }
+      get_public_job: { Args: { _opportunity_id: string }; Returns: Json }
       get_public_resource_article: {
         Args: { _slug: string }
         Returns: {
@@ -8464,6 +8606,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      has_paid_agency_access: { Args: { _uid: string }; Returns: boolean }
       invite_agency_member: {
         Args: {
           _agency_id: string
@@ -8810,6 +8953,30 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "opportunities"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      list_fleet_assets: {
+        Args: { _recruiter_id: string }
+        Returns: {
+          asset_type: string
+          assigned_driver_name: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          inspection_expiry: string | null
+          insurance_expiry: string | null
+          notes: string | null
+          recruiter_id: string
+          registration_expiry: string | null
+          status: string
+          unit_number: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "carrier_fleet_assets"
           isOneToOne: false
           isSetofReturn: true
         }
@@ -10051,6 +10218,25 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      start_my_plan_trial: {
+        Args: { _family: string }
+        Returns: {
+          created_at: string
+          ends_at: string
+          family: string
+          id: string
+          plan_key: string
+          started_at: string
+          status: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "plan_trials"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       start_opportunity_conversation: {
         Args: {
           _client_message_id: string
@@ -10119,7 +10305,10 @@ export type Database = {
           _message: string
           _opportunity_id: string
           _preferred_contact_method: string
+          _referral_consent?: boolean
           _requirements_confirmed: boolean
+          _share_ref?: string
+          _share_source?: string
           _truth_attestation: boolean
         }
         Returns: {
@@ -10949,6 +11138,41 @@ export type Database = {
       update_recruiter_referral_status: {
         Args: { _recruiter_id: string; _referral_id: string; _status: string }
         Returns: boolean
+      }
+      upsert_fleet_asset: {
+        Args: {
+          _asset_type: string
+          _assigned_driver_name: string
+          _id: string
+          _inspection_expiry: string
+          _insurance_expiry: string
+          _notes: string
+          _recruiter_id: string
+          _registration_expiry: string
+          _status: string
+          _unit_number: string
+        }
+        Returns: {
+          asset_type: string
+          assigned_driver_name: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          inspection_expiry: string | null
+          insurance_expiry: string | null
+          notes: string | null
+          recruiter_id: string
+          registration_expiry: string | null
+          status: string
+          unit_number: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "carrier_fleet_assets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       upsert_my_professional_profile: {
         Args: {
