@@ -78,7 +78,7 @@ export function LoadTimeline({ loadId, reference }: { loadId: string; reference?
         {events.map((e) => (
           <li key={e.id} className="rounded-xl border border-border/60 bg-card px-3 py-2 text-sm">
             <span className="font-semibold">{LABEL[e.event_type] ?? e.event_type}</span>
-            {e.metadata?.to_stage ? <span> · {String(e.metadata.to_stage).replaceAll('_', ' ')}</span> : null}
+            {e.metadata?.to_stage ? <span> · {String(e.metadata.to_stage).replace(/_/g, ' ')}</span> : null}
             {e.metadata?.kind ? <span> · {String(e.metadata.kind)}</span> : null}
             <span className="block text-xs text-muted-foreground">
               {new Date(e.created_at).toLocaleString()} · via {e.source_channel}
@@ -88,7 +88,7 @@ export function LoadTimeline({ loadId, reference }: { loadId: string; reference?
       </ol>
       {docs.length > 0 && (
         <p className="text-sm text-muted-foreground">
-          Documents: {docs.map((d) => `${d.kind.toUpperCase()} (${d.status.replaceAll('_', ' ')})`).join(', ')}
+          Documents: {docs.map((d) => `${d.kind.toUpperCase()} (${d.status.replace(/_/g, ' ')})`).join(', ')}
         </p>
       )}
     </section>
