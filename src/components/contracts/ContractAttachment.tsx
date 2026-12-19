@@ -32,7 +32,7 @@ interface Props {
 }
 
 
-const ACCEPT = 'application/pdf,image/png,image/jpeg,image/webp';
+const ACCEPT = 'application/pdf';
 const MAX_BYTES = 25 * 1024 * 1024;
 
 function StatusBadge({ status }: { status: string | null }) {
@@ -280,6 +280,7 @@ export function ContractAttachment({
   const currentVersionId = contractWithVersion?.current_version?.id ?? null;
   const aiReviewRaw = contractWithVersion?.ai_review ?? null;
   const aiReview = aiReviewRaw && aiReviewRaw.version_id === currentVersionId ? aiReviewRaw : null;
+  const clauses = contractWithVersion?.clauses ?? [];
   const findings = (aiReview?.ai_findings as { risk_score?: number; risk_tier?: string; top_red_flags?: string[]; truncated?: boolean } | null) ?? null;
   const riskScore = typeof findings?.risk_score === 'number' ? findings.risk_score : null;
   const riskTier = (findings?.risk_tier || '').toLowerCase();
@@ -416,7 +417,7 @@ export function ContractAttachment({
       )}
       {role === 'recruiter' && (
         <p className="text-[11px] text-muted-foreground leading-relaxed">
-          Private: only {applicantName} can see, review, and sign this contract. It is not added
+          Upload a text-based PDF (image/scanned contracts cannot be risk-reviewed yet). Private: only {applicantName} can see, review, and sign this contract. It is not added
           to the public job posting. Upload an accurate, authorized contract. You can't mark a
           driver hired until they approve the current contract. If they also sign, HaulTrackerPro
           stores an in-app signature record (platform record of consent — not a DocuSign-equivalent
@@ -573,6 +574,19 @@ export function ContractAttachment({
                   <li key={i} className="break-words">{f}</li>
                 ))}
               </ul>
+            </div>
+          )}
+          {clauses.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-[11px] font-semibold text-muted-foreground">Flagged clauses ({clauses.length})</p>
+              {clauses.slice(0, 20).map((c: any) => (
+                <div key={c.id} className="rounded-md border border-border/60 bg-background/60 p-2.5 space-y-1">
+                  <p className="text-[11px] font-semibold capitalize">{String(c.clause_type || 'other').replace(/_/g, ' ')} · {c.severity}</p>
+                  <p className="text-xs text-foreground/90 break-words">{c.summary}</p>
+                  {c.raw_excerpt && <blockquote className="text-[11px] text-muted-foreground italic break-words">“{c.raw_excerpt}”</blockquote>}
+                  {c.metadata?.recommendation && <p className="text-[11px] text-primary break-words">Ask: {c.metadata.recommendation}</p>}
+                </div>
+              ))}
             </div>
           )}
           {findings?.truncated && (
