@@ -15,6 +15,15 @@ import SEOHead from '@/components/SEOHead';
 import { supabase } from '@/integrations/supabase/client';
 import { ProofMetricCards } from '@/components/dispatch/DispatcherProofProfile';
 import { proofVerdict, type PublicProof } from '@/lib/dispatcherProof';
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter,
+  DialogHeader, DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  REVIEW_WITHDRAW_BUTTON, REVIEW_WITHDRAW_CONFIRM_BODY,
+  REVIEW_WITHDRAW_CONFIRM_TITLE, REVIEW_WITHDRAWN_OWN_NOTE,
+  withdrawnByDriverLabel,
+} from '@/lib/reviewWithdraw';
 
 const rpc = supabase.rpc.bind(supabase) as unknown as (
   name: string, args: Record<string, unknown>) =>
@@ -26,7 +35,8 @@ interface ReviewState {
   relationship_id?: string | null;
   review?: { id: string; rating: number; body: string; original_rating?: number | null;
     driver_updated_at?: string | null; resolved_at?: string | null;
-    has_dispatcher_response?: boolean; is_anonymous: boolean; moderation_status: string } | null;
+    has_dispatcher_response?: boolean; is_anonymous: boolean; moderation_status: string;
+    withdrawn_at?: string | null } | null;
 }
 
 export default function DispatcherProofPublic() {
@@ -42,6 +52,7 @@ export default function DispatcherProofPublic() {
   const [markResolved, setMarkResolved] = useState(false);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
+  const [confirmWithdraw, setConfirmWithdraw] = useState(false);
 
   const load = useCallback(async () => {
     const result = await rpc('get_dispatcher_proof_public', {
@@ -105,6 +116,22 @@ export default function DispatcherProofPublic() {
     void load();
   };
 
+  const withdrawReview = async () => {
+    if (!reviewState?.review) return;
+    setConfirmWithdraw(false);
+    setBusy(true); setStatus('');
+    const result = await rpc('withdraw_my_dispatcher_review', {
+      _review_id: reviewState.review.id,
+    });
+    setBusy(false);
+    if (result.error) {
+      setStatus('Your review was not withdrawn. Only you, the driver who wrote it, can withdraw it.');
+      return;
+    }
+    setStatus(REVIEW_WITHDRAWN_OWN_NOTE);
+    void load();
+  };
+
   const reportReview = async (id: string) => {
     const result = await rpc('report_dispatcher_review', { _review_id: id });
     setStatus(result.error
@@ -142,7 +169,15 @@ export default function DispatcherProofPublic() {
 
       <ProofMetricCards metrics={proof.metrics} onReportReview={id => void reportReview(id)} />
 
-      {reviewState?.eligible && reviewState.relationship_id && (
+      {reviewState?.eligible && reviewState.relationship_id && reviewState.review?.withdrawn_at && (
+        <section className="premium-card space-y-3 p-4 sm:p-5" aria-label="Your withdrawn review">
+          <h2 className="text-lg font-bold">
+            {withdrawnByDriverLabel(reviewState.review.withdrawn_at, true)}
+          </h2>
+          <p className="text-sm text-muted-foreground">{REVIEW_WITHDRAWN_OWN_NOTE}</p>
+        </section>
+      )}
+      {reviewState?.eligible && reviewState.relationship_id && !reviewState.review?.withdrawn_at && (
         <section className="premium-card space-y-3 p-4 sm:p-5" aria-label="Leave a verified review">
           <h2 className="text-lg font-bold">
             {reviewState.review ? 'Your verified review' : 'Worked with this dispatcher?'}
@@ -150,6 +185,7 @@ export default function DispatcherProofPublic() {
           <p className="text-sm text-muted-foreground">
             You completed a dispatched load with this company, so your review is verified. Reviews and scores are free for every verified driver. No paid plan is needed to write, update, or read them.
             Anonymous is on by default. The dispatcher can respond but can never delete your review.
+            Only you can withdraw your review, free, at any time.
           </p>
           {reviewState.review && (
             <p className="text-sm text-muted-foreground">
@@ -194,11 +230,36 @@ export default function DispatcherProofPublic() {
               <Switch aria-label="Mark resolved" checked={markResolved} onCheckedChange={setMarkResolved} />
             </label>
           )}
-          <Button className="min-h-12" disabled={busy} onClick={() => void submitReview()}>
-            {reviewState.review ? 'Update review' : 'Post verified review'}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button className="min-h-12" disabled={busy} onClick={() => void submitReview()}>
+              {reviewState.review ? 'Update review' : 'Post verified review'}
+            </Button>
+            {reviewState.review && (
+              <Button variant="outline" className="min-h-12" disabled={busy}
+                onClick={() => setConfirmWithdraw(true)}>
+                {REVIEW_WITHDRAW_BUTTON}
+              </Button>
+            )}
+          </div>
         </section>
       )}
+      <Dialog open={confirmWithdraw} onOpenChange={setConfirmWithdraw}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{REVIEW_WITHDRAW_CONFIRM_TITLE}</DialogTitle>
+            <DialogDescription>{REVIEW_WITHDRAW_CONFIRM_BODY}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="ghost" className="min-h-12" onClick={() => setConfirmWithdraw(false)}>
+              Keep my review
+            </Button>
+            <Button variant="destructive" className="min-h-12" disabled={busy}
+              onClick={() => void withdrawReview()}>
+              Withdraw review
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       {status && <p role="status" className="text-sm font-medium">{status}</p>}
     </main></AppShell>
   );

@@ -34,9 +34,13 @@ export interface ProofSettings {
 
 export interface ProofReview {
   id: string;
-  rating: number;
-  body: string;
-  is_anonymous: boolean;
+  // Null on a withdrawn review: the company sees only the
+  // "Withdrawn by driver" marker with the date.
+  rating: number | null;
+  body: string | null;
+  is_anonymous: boolean | null;
+  withdrawn?: boolean;
+  withdrawn_at?: string | null;
   display_name: string | null;
   dispatcher_response: string | null;
   responded_at?: string | null;

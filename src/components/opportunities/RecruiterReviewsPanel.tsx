@@ -4,7 +4,9 @@
  * each needs 3+ verified milestone reviews before a number shows. The
  * company can respond and appeal; it can never edit or delete a review
  * or change a score. Only the driver who wrote a review can update it
- * after a response or claimed resolution. */
+ * after a response or claimed resolution, and only that driver can
+ * withdraw it (free, final). A withdrawn review leaves both scores and
+ * shows here only as a "Withdrawn by driver" marker with the date. */
 import { useCallback, useEffect, useState } from 'react';
 import { Flag, Star } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -12,6 +14,14 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter,
+  DialogHeader, DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  REVIEW_WITHDRAW_BUTTON, REVIEW_WITHDRAW_CONFIRM_BODY,
+  REVIEW_WITHDRAW_CONFIRM_TITLE, isWithdrawnReview, withdrawnByDriverLabel,
+} from '@/lib/reviewWithdraw';
 import { Label } from '@/components/ui/label';
 import {
   ANTI_COERCION_COPY,
@@ -34,12 +44,15 @@ const rpc = supabase.rpc.bind(supabase) as unknown as (
 
 interface Review {
   id: string;
-  rating: number;
+  // Null on a withdrawn review: marker only, no body or ratings.
+  rating: number | null;
   recruiter_rating: number | null;
   company_rating: number | null;
-  body: string;
+  body: string | null;
   milestone: string;
-  anonymous: boolean;
+  anonymous: boolean | null;
+  withdrawn?: boolean;
+  withdrawn_at?: string | null;
   author_label: string;
   company_response: string | null;
   company_responded_at: string | null;
@@ -49,7 +62,7 @@ interface Review {
   original_company_rating: number | null;
   original_body: string | null;
   driver_updated_at: string | null;
-  resolution_status: string;
+  resolution_status: string | null;
   resolved_at: string | null;
   moderation_status: string | null;
   moderation_outcome: string | null;
@@ -112,6 +125,7 @@ export function RecruiterReviewsPanel({ recruiterId }: { recruiterId: string }) 
   }>>({});
   const [feedback, setFeedback] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [confirmWithdrawId, setConfirmWithdrawId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const result = await rpc('list_recruiter_reviews', { _recruiter_id: recruiterId });
@@ -163,10 +177,23 @@ export function RecruiterReviewsPanel({ recruiterId }: { recruiterId: string }) 
     await load();
   };
 
+  const withdraw = async (reviewId: string) => {
+    setConfirmWithdrawId(null);
+    setBusyId(reviewId);
+    const result = await rpc('withdraw_my_recruiter_review', { _review_id: reviewId });
+    setBusyId(null);
+    if (result.error) {
+      setFeedback('Your review was not withdrawn. Only you, the driver who wrote it, can withdraw it.');
+      return;
+    }
+    setFeedback('Review withdrawn by you. It no longer counts in either score, and the company sees only "Withdrawn by driver" with the date.');
+    await load();
+  };
+
   const draftFor = (r: Review) => updateDrafts[r.id] ?? {
-    body: r.body,
-    recruiter: r.recruiter_rating ?? r.rating,
-    company: r.company_rating ?? r.rating,
+    body: r.body ?? '',
+    recruiter: r.recruiter_rating ?? r.rating ?? 5,
+    company: r.company_rating ?? r.rating ?? 5,
     resolved: r.resolution_status === 'resolved_by_driver',
   };
 
@@ -207,7 +234,8 @@ export function RecruiterReviewsPanel({ recruiterId }: { recruiterId: string }) 
         Free for every verified driver. Only drivers hired through HaulTrackerPro can review,
         at 30, 60 and 90 days and after leaving. Anonymous by default. Recruiter Score and
         Company Score are separate and never blended. The company can respond and appeal,
-        never edit, delete or change a score.
+        never edit, delete or change a score. Only the driver who wrote a review can
+        withdraw it, free, at any time.
       </p>
       {!data ? (
         <p className="mt-1 text-xs text-muted-foreground">Loading real hire reviews…</p>
@@ -224,7 +252,7 @@ export function RecruiterReviewsPanel({ recruiterId }: { recruiterId: string }) 
               {data.moderation_summary.removed} removed by moderation.
             </p>
           )}
-          {data.count === 0 ? (
+          {reviews.length === 0 ? (
             <p className="mt-2 text-xs text-muted-foreground">
               No verified hire reviews yet. Reviews appear only after a driver is hired through
               HaulTrackerPro, reaches a milestone, and chooses to write one.
@@ -232,6 +260,21 @@ export function RecruiterReviewsPanel({ recruiterId }: { recruiterId: string }) 
           ) : (
             <ul className="mt-2 space-y-3">
               {reviews.slice(0, 10).map((r) => {
+                if (isWithdrawnReview(r)) {
+                  return (
+                    <li key={r.id} className="rounded-md border border-border/50 bg-background/60 p-3 text-sm">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant="outline">{reviewMilestoneLabel(r.milestone)}</Badge>
+                        <span className="font-semibold">
+                          {withdrawnByDriverLabel(r.withdrawn_at, r.is_mine)}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        The driver withdrew this review. It does not count in either score.
+                      </p>
+                    </li>
+                  );
+                }
                 const outcome = moderationOutcomeLabel(r.moderation_outcome, r.moderation_reason_category);
                 const canDriverUpdate = r.is_mine
                   && (!!r.company_response || !!r.company_resolution_claimed_at);
@@ -358,6 +401,15 @@ export function RecruiterReviewsPanel({ recruiterId }: { recruiterId: string }) 
                         </Button>
                       </div>
                     )}
+                    {r.is_mine && (
+                      <div className="mt-2">
+                        <Button size="sm" variant="outline" className="min-h-11"
+                          disabled={busyId === r.id}
+                          onClick={() => setConfirmWithdrawId(r.id)}>
+                          {REVIEW_WITHDRAW_BUTTON}
+                        </Button>
+                      </div>
+                    )}
                     {r.can_report && (
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         <label className="text-xs text-muted-foreground" htmlFor={`report-reason-${r.id}`}>
@@ -387,6 +439,26 @@ export function RecruiterReviewsPanel({ recruiterId }: { recruiterId: string }) 
         </>
       )}
       {feedback && <p role="status" className="mt-2 text-sm">{feedback}</p>}
+      <Dialog open={!!confirmWithdrawId}
+        onOpenChange={(o) => { if (!o) setConfirmWithdrawId(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{REVIEW_WITHDRAW_CONFIRM_TITLE}</DialogTitle>
+            <DialogDescription>{REVIEW_WITHDRAW_CONFIRM_BODY}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="ghost" className="min-h-11"
+              onClick={() => setConfirmWithdrawId(null)}>
+              Keep my review
+            </Button>
+            <Button variant="destructive" className="min-h-11"
+              disabled={busyId === confirmWithdrawId}
+              onClick={() => { if (confirmWithdrawId) void withdraw(confirmWithdrawId); }}>
+              Withdraw review
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

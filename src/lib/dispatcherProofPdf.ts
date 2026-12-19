@@ -82,7 +82,7 @@ export function dispatcherProofPdfSections(
         score.value,
         score.detail,
         `Sample size: ${m.reviews.sample_size} verified reviews. ${range}`,
-        ...(m.reviews.items ?? []).slice(0, 5).map(r =>
+        ...(m.reviews.items ?? []).filter(r => !r.withdrawn && !r.withdrawn_at).slice(0, 5).map(r =>
           `${r.rating}/5, ${r.is_anonymous || !r.display_name ? 'verified driver (anonymous)' : r.display_name}, ${new Date(r.created_at).toLocaleDateString()}: ${r.body}` +
           (r.driver_updated_at ? ` (Updated by driver after response/resolution, ${new Date(r.driver_updated_at).toLocaleDateString()}. Original: ${r.original_rating ?? r.rating}/5.)` : '') +
           (r.resolved_at ? ' Marked resolved by the driver.' : '')),
