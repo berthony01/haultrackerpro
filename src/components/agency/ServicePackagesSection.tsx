@@ -75,14 +75,13 @@ export function ServicePackagesSection({ agencyId }: { agencyId: string }) {
           </p>
         ) : (
           <>
-            <p className="text-xs text-muted-foreground">
-              Drivers can request your active packages through the “Share request link” in the
-              Overview tab.
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Drivers request an active package through “Share request link” in Setup & Billing.
             </p>
 
             {billingCancelled && canManagePackages && (
               <p className="text-xs text-muted-foreground">
-                Agency billing is not active. Start or restart billing from Overview before creating
+                Agency billing is not active. Start or restart billing from Setup & Billing before creating
                 a new service package. Existing packages can still be edited or deactivated.
               </p>
             )}
@@ -225,11 +224,11 @@ function PackageEditorDialog({
     <Dialog open={open} onOpenChange={(o) => (disabled ? setOpen(false) : setOpen(o))}>
       <DialogTrigger asChild>
         {existing ? (
-          <Button variant="ghost" size="sm">
+          <Button variant="ghost" className="min-h-11">
             <Pencil className="h-3.5 w-3.5" />
           </Button>
         ) : (
-          <Button size="sm" disabled={disabled}>
+          <Button className="min-h-11" disabled={disabled}>
             <Plus className="mr-1 h-4 w-4" />
             New package
           </Button>

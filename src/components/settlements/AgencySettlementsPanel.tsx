@@ -105,7 +105,7 @@ export function AgencySettlementsPanel({ agencyId }: AgencySettlementsPanelProps
               <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>
                 Preparing settlement statements requires an active agency plan.
-                Your agency owner can update the plan in the Overview tab.
+                Your agency owner can update the plan in Setup & Billing.
               </span>
             </p>
           )}

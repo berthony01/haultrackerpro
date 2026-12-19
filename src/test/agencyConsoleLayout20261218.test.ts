@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'fs';
+
+const dash = readFileSync('src/pages/AgencyDashboard.tsx', 'utf8');
+const queue = readFileSync('src/components/agency/WorkQueueSection.tsx', 'utf8');
+const packages = readFileSync('src/components/agency/ServicePackagesSection.tsx', 'utf8');
+const requests = readFileSync('src/components/agency/ClientRequestsSection.tsx', 'utf8');
+
+describe('agency console layout Dec 18 2026', () => {
+  it('setup checklist is first, then work queue, funnel, manage lane', () => {
+    const checklist = dash.indexOf('<AgencySetupChecklist');
+    const work = dash.indexOf('<WorkQueueSection');
+    const funnel = dash.indexOf('data-testid="agency-funnel"');
+    const manage = dash.indexOf('data-testid="agency-manage"');
+    expect(checklist).toBeGreaterThan(-1);
+    expect(checklist).toBeLessThan(work);
+    expect(work).toBeLessThan(funnel);
+    expect(funnel).toBeLessThan(manage);
+    // The old duplicated bottom header is gone.
+    expect(dash.match(/Switch Workspace/g)).toHaveLength(1);
+  });
+
+  it('every shortcut scrolls to and focuses the manage lane', () => {
+    expect(dash).toContain('const openAgencyTab');
+    expect(dash).toContain('scrollIntoView');
+    expect(dash).toContain('manageHeadingRef.current?.focus');
+    expect(dash).toContain("onOpenTab={openAgencyTab}");
+    expect(dash).toContain("openAgencyTab('packages')");
+    expect(dash).not.toContain("onClick={() => setActiveTab('packages')}");
+  });
+
+  it('checklist is readable, progress based, next step highlighted', () => {
+    expect(dash).toContain('Finish setting up your agency');
+    expect(dash).toContain('role="progressbar"');
+    expect(dash).toContain('Next step');
+    expect(dash).toContain('Manual beta access is active');
+    expect(dash).toContain("label: 'Get request link', tab: 'overview'");
+    expect(dash).toContain('optional: true');
+    expect(dash).not.toContain('doneCount >= 4');
+  });
+
+  it('funnel is plain and empty states teach the next action', () => {
+    expect(dash).toContain('How clients come in');
+    expect(dash).toContain('Nothing starts until the driver approves');
+    expect(queue).toContain('No work waiting today.');
+    expect(queue).toContain('Add a task');
+    expect(requests).toContain('No driver requests waiting.');
+    expect(packages).toContain('Setup & Billing');
+    expect(packages).not.toContain('Overview tab');
+  });
+});

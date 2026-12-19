@@ -19,9 +19,9 @@ describe('Phase 1U-B — A: single truthful share-link UX', () => {
     expect(PACKAGES).not.toMatch(/\bCopy\b/);
   });
 
-  it('ServicePackagesSection points owners to the Overview share request link', () => {
+  it('ServicePackagesSection points owners to the Setup & Billing share request link', () => {
     expect(PACKAGES).toContain('Share request link');
-    expect(PACKAGES).toContain('Overview');
+    expect(PACKAGES).toContain('Setup & Billing');
   });
 
   it('AgencySlugCard is the canonical share-link surface with the exact title', () => {

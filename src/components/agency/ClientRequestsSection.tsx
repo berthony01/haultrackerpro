@@ -79,7 +79,7 @@ export function ClientRequestsSection({ agencyId }: { agencyId: string }) {
           </CardTitle>
           {canViewClientRequests && (
             <Select value={filter} onValueChange={(v) => setFilter(v as any)}>
-              <SelectTrigger className="w-36 h-8 text-xs">
+              <SelectTrigger className="min-h-11 w-40 text-sm" aria-label="Filter client requests">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -106,7 +106,14 @@ export function ClientRequestsSection({ agencyId }: { agencyId: string }) {
         ) : isLoading ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />Loading…</p>
         ) : filtered.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No requests match this filter.</p>
+          <div className="space-y-2 rounded-xl border border-dashed border-border/80 p-4">
+            <p className="font-bold">{filter === 'pending' ? 'No driver requests waiting.' : 'No requests match this filter.'}</p>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              {filter === 'pending'
+                ? 'Share your request link from Setup & Billing. When a driver asks for help, their request lands here for assignment and driver approval.'
+                : 'Try Pending to see requests that still need action, or All to see every request.'}
+            </p>
+          </div>
         ) : (
           <div className="space-y-2">
             {filtered.map((r) => (
@@ -169,7 +176,7 @@ function ClientRequestRow({
           {req.status === 'pending' && (
             <>
               {canManageDelegations && (
-                <Button size="sm" onClick={() => setOpen(true)}>
+                <Button className="min-h-11" onClick={() => setOpen(true)}>
                   Assign &amp; request delegation
                 </Button>
               )}

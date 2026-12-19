@@ -39,21 +39,21 @@ describe('Fix Batch 2 role homes', () => {
     expect(src).toContain('dispatcher-onboarding-checklist');
   });
 
-  it('agency home is the work queue with setup after daily work', () => {
+  it('agency home is setup next-step, work queue, funnel, then manage tabs', () => {
     const src = read('src/pages/AgencyDashboard.tsx');
-    // The queue mounts before header, lifecycle, and tabs. The tab area
-    // defaults to the first visible tab instead of rendering empty.
+    // Dec 18 2026 (Bert): the bottom checklist controlling the middle lane
+    // was confusing, so setup/next action moved to the top. The tab area
+    // still defaults to the first visible tab instead of rendering empty.
     expect(src).toContain('agencyVisibleTab(activeTab, tabs.map((t) => t.value))');
+    const checklistIdx = src.indexOf('<AgencySetupChecklist');
     const workIdx = src.indexOf('<WorkQueueSection');
+    const funnelIdx = src.indexOf('data-testid="agency-funnel"');
     const tabsIdx = src.indexOf('<Tabs value={safeActive}');
-    const headerIdx = src.indexOf('premium-card space-y-2 p-4', tabsIdx);
-    expect(workIdx).toBeGreaterThan(-1);
-    expect(workIdx).toBeLessThan(tabsIdx);
-    expect(tabsIdx).toBeLessThan(headerIdx);
-    // Fix Batch 4 (Audit 2): work queue is the first screen; the setup
-    // checklist mounts once, after the tabs.
     expect(src.match(/<AgencySetupChecklist/g)).toHaveLength(1);
-    expect(src.indexOf('<Tabs value={safeActive}')).toBeLessThan(src.indexOf('<AgencySetupChecklist'));
+    expect(checklistIdx).toBeGreaterThan(-1);
+    expect(checklistIdx).toBeLessThan(workIdx);
+    expect(workIdx).toBeLessThan(funnelIdx);
+    expect(funnelIdx).toBeLessThan(tabsIdx);
   });
 
   it('admin health home groups tools and makes no fake operational claim', () => {
