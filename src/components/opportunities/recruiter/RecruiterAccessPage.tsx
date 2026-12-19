@@ -395,97 +395,95 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
         </div>
       )}
 
-      {/* Approved layout */}
+      {/* Approved layout: equal columns, even bottom (Bert Dec 18 2026).
+          Left Tools matches right Billing + Next Steps stack height;
+          Recent Posts runs full width below so no blank dead space. */}
       {(state === 'active_billing' || state === 'active_no_billing') && (
-        <div className="grid lg:grid-cols-[1.5fr_1fr] gap-6">
-          {/* Left column */}
-          <div className="min-w-0 space-y-6">
-            <ToolsGrid
-              canPost={canPost}
-              newRequests={snapshot.newReq}
-              onPost={handlePost}
-              onManage={onManage}
-              onApplications={onApplications}
-              settlementsOpen={settlementsOpen}
-              onToggleSettlements={() => setSettlementsOpen((v) => !v)}
-              teamOpen={teamOpen}
-              onToggleTeam={() => setTeamOpen((v) => !v)}
-              onOpenConversations={() => navigate('/conversations?workspace=recruiter')}
-              onOpenDispatch={() => navigate('/dispatch')}
-              analyticsOpen={analyticsOpen}
-              onToggleAnalytics={() => setAnalyticsOpen((v) => !v)}
-              onOpenContracts={() => navigate('/dashboard?page=contracts')}
-            />
-
-            {settlementsOpen && (
-              <div
-                ref={settlementsRef}
-                tabIndex={-1}
-                data-testid="recruiter-settlements-anchor"
-                className="scroll-mt-24 outline-none"
-              >
-                <CarrierSettlementsPanel onManagePlan={openBilling} />
+        <div className="space-y-6" data-testid="recruiter-hub-layout">
+          <div className="grid items-stretch gap-6 lg:grid-cols-[1.5fr_1fr]">
+            <div className="min-w-0">
+          <ToolsGrid
+            canPost={canPost}
+            newRequests={snapshot.newReq}
+            onPost={handlePost}
+            onManage={onManage}
+            onApplications={onApplications}
+            settlementsOpen={settlementsOpen}
+            onToggleSettlements={() => setSettlementsOpen((v) => !v)}
+            teamOpen={teamOpen}
+            onToggleTeam={() => setTeamOpen((v) => !v)}
+            onOpenConversations={() => navigate('/conversations?workspace=recruiter')}
+            onOpenDispatch={() => navigate('/dispatch')}
+            analyticsOpen={analyticsOpen}
+            onToggleAnalytics={() => setAnalyticsOpen((v) => !v)}
+            onOpenContracts={() => navigate('/dashboard?page=contracts')}
+          />
+            </div>
+            <div className="flex min-w-0 flex-col gap-6">
+              <div className="flex-1 [&>*]:h-full">
+          <BillingSummary
+            loading={billingLoading}
+            plan={plan}
+            status={status}
+            hasPremiumAccess={hasPremiumAccess}
+            isAgencyIncluded={isAgencyIncluded}
+            effectiveRecruiterPlan={effectiveRecruiterPlan}
+            effectiveAgencyPlan={effectiveAgencyPlan}
+            canUsePriorityPlacement={canUsePriorityPlacement}
+            onManagePlan={openBilling}
+          />
               </div>
-            )}
-
-            {profile?.status === 'active' && profile.verification_status === 'approved' && canPost && <div className="space-y-4">
-              <Button variant="outline" onClick={() => setDriverCardsOpen(v => !v)}><Users className="mr-2 h-4 w-4" />{driverCardsOpen ? 'Close available drivers' : 'Find available drivers'}</Button>
-              {driverCardsOpen && <RecruiterJobSearchCards recruiterId={profile.id} />}
-            </div>}
-
-            {analyticsOpen && (
-              <div ref={analyticsRef} tabIndex={-1} data-testid="recruiter-analytics-anchor" className="scroll-mt-24 outline-none">
-                <RecruiterAnalyticsPanel apps={apps} opportunities={opportunities} onApplications={onApplications} onManage={onManage} />
+              <div className="flex-1 [&>*]:h-full">
+          <NextSteps
+            state={state}
+            hasPosts={opportunities.length > 0}
+            hasApps={snapshot.totalApps > 0}
+            responseRate={snapshot.responseRate}
+            onOpenOnboarding={onOpenOnboarding}
+            onChoosePlan={openBilling}
+            onPost={handlePost}
+            onApplications={onApplications}
+          />
               </div>
-            )}
-
-            {teamOpen && profile?.id && (
-              <div ref={teamRef} tabIndex={-1} data-testid="recruiter-team-anchor" className="scroll-mt-24 outline-none">
-                <RecruiterTeamPanel
-                  recruiterId={profile.id}
-                  companyName={profile.company_name ?? 'Your workspace'}
-                  canViewTeam
-                  canManageTeam
-                  isOwnerActor
-                />
-              </div>
-            )}
-
-            <RecentPosts
-              loading={oppsLoading}
-              posts={recentPosts}
-              onManage={onManage}
-              onPost={handlePost}
-              canPost={canPost}
-            />
-
+            </div>
           </div>
-
-          {/* Right column */}
-          <div className="space-y-6">
-            <NextSteps
-              state={state}
-              hasPosts={opportunities.length > 0}
-              hasApps={snapshot.totalApps > 0}
-              responseRate={snapshot.responseRate}
-              onOpenOnboarding={onOpenOnboarding}
-              onChoosePlan={openBilling}
-              onPost={handlePost}
-              onApplications={onApplications}
-            />
-            <BillingSummary
-              loading={billingLoading}
-              plan={plan}
-              status={status}
-              hasPremiumAccess={hasPremiumAccess}
-              isAgencyIncluded={isAgencyIncluded}
-              effectiveRecruiterPlan={effectiveRecruiterPlan}
-              effectiveAgencyPlan={effectiveAgencyPlan}
-              canUsePriorityPlacement={canUsePriorityPlacement}
-              onManagePlan={openBilling}
-            />
-
-          </div>
+          <RecentPosts
+            loading={oppsLoading}
+            posts={recentPosts}
+            onManage={onManage}
+            onPost={handlePost}
+            canPost={canPost}
+          />
+          {settlementsOpen && (
+            <div
+              ref={settlementsRef}
+              tabIndex={-1}
+              data-testid="recruiter-settlements-anchor"
+              className="scroll-mt-24 outline-none"
+            >
+              <CarrierSettlementsPanel onManagePlan={openBilling} />
+            </div>
+          )}
+          {profile?.status === 'active' && profile.verification_status === 'approved' && canPost && <div className="space-y-4">
+            <Button variant="outline" onClick={() => setDriverCardsOpen(v => !v)}><Users className="mr-2 h-4 w-4" />{driverCardsOpen ? 'Close available drivers' : 'Find available drivers'}</Button>
+            {driverCardsOpen && <RecruiterJobSearchCards recruiterId={profile.id} />}
+          </div>}
+          {analyticsOpen && (
+            <div ref={analyticsRef} tabIndex={-1} data-testid="recruiter-analytics-anchor" className="scroll-mt-24 outline-none">
+              <RecruiterAnalyticsPanel apps={apps} opportunities={opportunities} onApplications={onApplications} onManage={onManage} />
+            </div>
+          )}
+          {teamOpen && profile?.id && (
+            <div ref={teamRef} tabIndex={-1} data-testid="recruiter-team-anchor" className="scroll-mt-24 outline-none">
+              <RecruiterTeamPanel
+                recruiterId={profile.id}
+                companyName={profile.company_name ?? 'Your workspace'}
+                canViewTeam
+                canManageTeam
+                isOwnerActor
+              />
+            </div>
+          )}
         </div>
       )}
 
@@ -673,9 +671,19 @@ function ToolsGrid({
   onOpenContracts: () => void;
 }) {
   return (
-    <Card className="p-5 border-border/60">
+    <Card className="flex h-full flex-col p-5 border-border/60">
       <h3 className="text-base font-bold text-foreground mb-4">Your Recruiting Tools</h3>
-      <div className="grid sm:grid-cols-2 gap-3">
+      <div className="grid flex-1 auto-rows-fr gap-3 sm:grid-cols-2">
+        <ToolCard
+          icon={PlusCircle}
+          title="Post Opportunity"
+          body="One tap to post a new opportunity. Manage existing posts below it."
+          cta="Post Opportunity"
+          onClick={onPost}
+          disabled={!canPost}
+          primary
+          wide
+        />
         <ToolCard
           icon={Truck}
           title="Dispatch"
@@ -750,6 +758,7 @@ function ToolCard({
   disabled,
   primary,
   badge,
+  wide,
 }: {
   icon: typeof Briefcase;
   title: string;
@@ -759,9 +768,10 @@ function ToolCard({
   disabled?: boolean;
   primary?: boolean;
   badge?: string;
+  wide?: boolean;
 }) {
   return (
-    <div className={`rounded-xl border p-4 flex flex-col ${primary ? 'border-primary/40 bg-primary/5' : 'border-border/60 bg-card'}`}>
+    <div className={`rounded-xl border p-4 flex flex-col ${wide ? 'sm:col-span-2' : ''} ${primary ? 'border-primary/40 bg-primary/5' : 'border-border/60 bg-card'}`}>
       <div className="flex items-start gap-3 mb-2">
         <div className={`rounded-lg p-2 shrink-0 ${primary ? 'bg-primary text-primary-foreground' : 'bg-primary/15 text-primary'}`}>
           <Icon className="h-4 w-4" />
@@ -827,7 +837,7 @@ function RecentPosts({
           </Button>
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="grid gap-2 lg:grid-cols-2">
           {posts.map((o) => (
             <div key={o.id} className="rounded-lg border border-border/60 bg-card/60 p-3 flex items-center gap-3 flex-wrap">
               <div className="min-w-0 flex-1">
@@ -946,9 +956,9 @@ function NextSteps({
   ];
 
   return (
-    <Card className="p-5 border-border/60">
+    <Card className="flex h-full flex-col p-5 border-border/60">
       <h3 className="text-base font-bold text-foreground mb-4">Next Steps</h3>
-      <ul className="space-y-2">
+      <ul className="flex flex-1 flex-col justify-between gap-2">
         {steps.map((s) => (
           <li
             key={s.label}
@@ -995,7 +1005,7 @@ function BillingSummary({
   if (loading) return <Skeleton className="h-40 w-full" />;
   if (!hasPremiumAccess) {
     return (
-      <Card className="p-5 border-primary/30 bg-primary/5">
+      <Card className="flex h-full flex-col p-5 border-primary/30 bg-primary/5">
         <div className="flex items-start gap-3">
           <Sparkles className="h-5 w-5 text-primary shrink-0 mt-0.5" />
           <div className="min-w-0 flex-1">
@@ -1018,7 +1028,7 @@ function BillingSummary({
       ? ASSISTANT_AGENCY_PLANS[effectiveAgencyPlan].label
       : 'Agency plan';
     return (
-      <Card className="p-5 border-border/60" data-testid="recruiter-billing-summary-agency-included">
+      <Card className="flex h-full flex-col p-5 border-border/60" data-testid="recruiter-billing-summary-agency-included">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-bold text-foreground">Billing</h3>
           <Badge variant="default">Included with agency</Badge>
@@ -1038,7 +1048,7 @@ function BillingSummary({
   }
 
   return (
-    <Card className="p-5 border-border/60">
+    <Card className="flex h-full flex-col p-5 border-border/60">
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-sm font-bold text-foreground">Billing</h3>
         <Badge variant="default" className="capitalize">{status}</Badge>
@@ -1050,7 +1060,7 @@ function BillingSummary({
         <Row label="Premium tools" value="Based on your current plan" />
         <Row label="Priority placement" value={priorityPlacement} />
       </div>
-      <Button size="sm" variant="outline" className="w-full mt-4" onClick={onManagePlan}>
+      <Button size="sm" variant="outline" className="mt-4 w-full lg:mt-auto lg:translate-y-0" onClick={onManagePlan}>
         Manage Plan <ArrowRight className="h-3.5 w-3.5" />
       </Button>
     </Card>

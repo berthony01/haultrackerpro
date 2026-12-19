@@ -48,6 +48,16 @@ function lazyWithRetry<T extends React.ComponentType<any>>(
   );
 }
 
+
+// Rescue for tabs already bounced to /app by the old Cloudflare Pages
+// _redirects rewrite (Dec 18 2026): /app?page=recruiter-access carries
+// the dashboard page param, so send it back to the real dashboard URL
+// instead of Page Not Found.
+function AppShellRescue() {
+  const location = useLocation();
+  return <Navigate to={`/dashboard${location.search}`} replace />;
+}
+
 // Everything else — lazy loaded
 const Conversations = lazyWithRetry(() => import("./pages/Conversations"), "Conversations");
 const TelegramMiniApp = lazyWithRetry(() => import('./pages/TelegramMiniApp'), 'TelegramMiniApp');
@@ -243,6 +253,7 @@ const App = () => (
               <Route path="/conversations/*" element={<ProtectedRoute><Conversations /></ProtectedRoute>} />
               <Route path="/conversation" element={<Navigate to="/conversations?workspace=recruiter" replace />} />
               <Route path="/dashboard" element={<ProtectedRoute><Index /></ProtectedRoute>} />
+              <Route path="/app" element={<AppShellRescue />} />
               <Route path="/landing" element={<Navigate to="/" replace />} />
               {/* Legacy/preview aliases — keep deep links and stale preview URLs working */}
               <Route path="/index" element={<Navigate to="/" replace />} />
