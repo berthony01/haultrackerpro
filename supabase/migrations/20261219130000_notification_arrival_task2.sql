@@ -64,6 +64,7 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path TO 'pg_catalog', 'public', 'auth'
 AS $function$
+#variable_conflict use_column
 BEGIN
   UPDATE public.telegram_load_alerts a
      SET status = 'failed', attempts = 5,
@@ -79,6 +80,17 @@ BEGIN
           AND COALESCE(p.telegram_enabled, true)
           AND COALESCE(p.load_events, true)
      );
+  -- Group migrated since enqueue: retarget group alerts to the current
+  -- active binding chat instead of failing against the dead chat id
+  -- forever (TEST-001/TEST-002 alerts pointed at the pre-migration chat).
+  UPDATE public.telegram_load_alerts a
+     SET telegram_chat_id = b.telegram_chat_id
+    FROM public.telegram_chat_bindings b
+   WHERE a.chat_kind = 'group'
+     AND a.status IN ('pending','failed') AND a.attempts < 5
+     AND b.carrier_driver_relationship_id = a.carrier_driver_relationship_id
+     AND b.status = 'active'
+     AND b.telegram_chat_id <> a.telegram_chat_id;
   -- Recover claims whose poller died before mark sent/failed.
   UPDATE public.telegram_load_alerts a
      SET status = CASE WHEN a.attempts >= 5 THEN 'failed' ELSE 'pending' END,
@@ -234,6 +246,7 @@ RETURNS TABLE (reminder_id uuid, load_id uuid, telegram_chat_id bigint,
   pickup_date date, delivery_date date, stage text)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'pg_catalog','public','auth'
 AS $function$
+#variable_conflict use_column
 BEGIN
   INSERT INTO public.telegram_load_reminders (load_id, telegram_chat_id, kind, pass)
   SELECT l.id, b.telegram_chat_id, k.kind, k.pass
@@ -359,6 +372,12 @@ REVOKE ALL ON FUNCTION public.telegram_lifecycle_reminder_failed(uuid, text)
 GRANT EXECUTE ON FUNCTION public.telegram_lifecycle_reminder_failed(uuid, text)
   TO service_role;
 
+-- 7. ROOT CAUSE of zero Telegram load-alert/reminder arrival: the claim
+--    and reminder-due functions' RETURNS TABLE output names (status,
+--    load_id, kind, pass) collide with table columns, so every call
+--    raised 42702 ambiguous-column and the drain logged claim_failed
+--    with attempts stuck at 0 (TEST-001/TEST-002 group alerts pending
+--    since Dec 18/19). #variable_conflict use_column resolves it.
 -- 6. Self status change: no bell/private alert to the driver about
 -- their own tap (auth.uid() is the acting app user; service-role
 -- Telegram actions have no auth.uid() and keep prior behavior).
