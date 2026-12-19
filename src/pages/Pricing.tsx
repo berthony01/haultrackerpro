@@ -410,6 +410,7 @@ export default function Pricing() {
         </div>
       </div>
 
+      <p className="mx-auto max-w-3xl px-4 pb-5 text-center text-sm" style={{ color: 'hsl(220, 10%, 62%)' }}>Dispatchers and safety staff join by invitation inside a carrier or agency workspace. They are not charged personally.</p>
       <div className="mx-auto max-w-5xl px-4 pb-10"><PlanStory /></div>
 
       {audience === 'driver' && (
@@ -507,17 +508,17 @@ function DriverView({
               color: annual ? 'hsl(220, 20%, 10%)' : 'hsl(220, 10%, 60%)',
             }}
           >
-            Annual <span className="ml-1 text-xs opacity-80">Save $60/yr</span>
+            Annual <span className="ml-1 text-xs opacity-80">Save $59.88/yr</span>
           </button>
         </div>
       </div>
 
       {/* Driver plans */}
       <section id="driver-plans" className="max-w-4xl mx-auto px-4 sm:px-6 pb-16 scroll-mt-24">
-        <div className="grid sm:grid-cols-2 gap-6">
+        <div className="grid sm:grid-cols-2 gap-6 items-stretch">
           {/* Free */}
           <div
-            className="p-6 sm:p-8 rounded-2xl border flex flex-col"
+            className="p-6 sm:p-8 rounded-2xl border flex flex-col h-full"
             style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(220, 16%, 16%)' }}
           >
             <h3 className="text-lg font-bold mb-1" style={{ color: 'hsl(0, 0%, 100%)' }}>
@@ -562,7 +563,7 @@ function DriverView({
 
           {/* Pro */}
           <div
-            className="p-6 sm:p-8 rounded-2xl border relative flex flex-col"
+            className="p-6 sm:p-8 rounded-2xl border relative flex flex-col h-full"
             style={{
               background: 'hsl(220, 20%, 10%)',
               borderColor: 'hsl(25, 95%, 53%)',
@@ -574,7 +575,7 @@ function DriverView({
               className="absolute -top-3 right-6 px-3 py-1 rounded-full text-xs font-bold"
               style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)' }}
             >
-              MOST POPULAR
+              RECOMMENDED
             </div>
             <h3 className="text-lg font-bold mb-1" style={{ color: 'hsl(0, 0%, 100%)' }}>
               Pro
@@ -591,7 +592,7 @@ function DriverView({
               </span>
               {annual && (
                 <span className="block text-xs mt-1" style={{ color: 'hsl(25, 95%, 60%)' }}>
-                  $179.88/year — save $60
+                  $179.88/year — save $59.88
                 </span>
               )}
             </div>
@@ -623,7 +624,7 @@ function DriverView({
               ))}
             </ul>
             <details
-              className="mt-4 group rounded-lg border"
+              className="mt-auto pt-0 group rounded-lg border translate-y-4"
               style={{ borderColor: 'hsl(220, 16%, 18%)', background: '#070B14' }}
               data-testid="driver-pro-details"
             >
@@ -959,7 +960,7 @@ function RecruiterView({
           {recruiterPaidPlans.map((p) => (
             <div
               key={p.name}
-              className="p-6 rounded-2xl border relative flex flex-col"
+              className="p-6 rounded-2xl border relative flex flex-col h-full"
               style={{
                 background: 'hsl(220, 20%, 10%)',
                 borderColor: p.highlight ? 'hsl(25, 95%, 53%)' : 'hsl(220, 16%, 16%)',
@@ -973,7 +974,7 @@ function RecruiterView({
                   className="absolute -top-3 right-6 px-3 py-1 rounded-full text-[10px] font-bold"
                   style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)' }}
                 >
-                  MOST POPULAR
+                  RECOMMENDED
                 </div>
               )}
               {p.previewOnly && (
@@ -1239,7 +1240,7 @@ function AgencyView({ navigate }: { navigate: (path: string) => void }) {
             return (
               <div
                 key={p.key}
-                className="p-6 rounded-2xl border relative flex flex-col"
+                className="p-6 rounded-2xl border relative flex flex-col h-full"
                 style={{
                   background: 'hsl(220, 20%, 10%)',
                   borderColor: highlight ? 'hsl(25, 95%, 53%)' : 'hsl(220, 16%, 16%)',
@@ -1253,7 +1254,7 @@ function AgencyView({ navigate }: { navigate: (path: string) => void }) {
                     className="absolute -top-3 right-6 px-3 py-1 rounded-full text-[10px] font-bold"
                     style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)' }}
                   >
-                    MOST POPULAR
+                    RECOMMENDED
                   </div>
                 )}
                 <h3

@@ -38,11 +38,11 @@ export function SettingsSectionsNav() {
 
 export function PlanStory() {
   return (
-    <section aria-label="Plans in plain words" className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 space-y-2 text-white">
+    <section aria-label="Plans in plain words" className="rounded-3xl border border-white/10 bg-white/[0.04] p-5 sm:p-6 text-white">
       <h2 className="text-lg font-black">Plans in plain words</h2>
-      {Object.values(PLAN_ONE_SENTENCE).map((s) => <p key={s} className="text-sm">{s}</p>)}
-      {PLAN_STORY.map((s) => <p key={s} className="text-sm text-white/70">{s}</p>)}
-      <p className="text-sm text-white/70">{AI_HONEST_LABEL}</p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{Object.values(PLAN_ONE_SENTENCE).map((s) => <p key={s} className="rounded-2xl border border-white/10 bg-black/20 p-4 text-sm leading-relaxed">{s}</p>)}</div>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2">{PLAN_STORY.map((s) => <p key={s} className="text-sm leading-relaxed text-white/70">{s}</p>)}</div>
+      <p className="mt-4 border-t border-white/10 pt-4 text-sm text-white/70">{AI_HONEST_LABEL}</p>
     </section>
   );
 }

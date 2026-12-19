@@ -2,6 +2,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SEOHead from '@/components/SEOHead';
+import MarketingHeader from '@/components/marketing/MarketingHeader';
+import MarketingFooter from '@/components/marketing/MarketingFooter';
+import { MARKETING } from '@/lib/marketingTokens';
 
 export interface ResourceCTA {
   label: string;
@@ -65,47 +68,34 @@ export default function ResourceArticle({
   ];
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="min-h-dvh text-white" style={{ background: MARKETING.bg }}>
       <SEOHead title={seoTitle} description={seoDescription} path={path} jsonLd={jsonLd} />
 
-      <header className="sticky top-0 z-40 bg-background border-b border-border">
-        <div className="flex items-center gap-3 px-4 py-3 max-w-3xl mx-auto">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="rounded-xl h-10 w-10 shrink-0"
-            onClick={() => navigate(-1)}
-            aria-label="Back"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <h1 className="text-lg font-bold font-heading truncate">{pageTitle}</h1>
-        </div>
-      </header>
+      <MarketingHeader />
 
-      <main className="px-4 py-8 max-w-3xl mx-auto space-y-10">
-        <nav className="text-xs text-muted-foreground" aria-label="Breadcrumb">
-          <Link to="/" className="hover:text-primary">Home</Link>
+      <main className="mx-auto max-w-3xl space-y-10 px-4 py-12 sm:px-6">
+        <nav className="text-xs text-white/70" aria-label="Breadcrumb">
+          <Link to="/" className="hover:text-orange-400">Home</Link>
           <span className="mx-1">/</span>
-          <Link to="/resources" className="hover:text-primary">Resources</Link>
+          <Link to="/resources" className="hover:text-orange-400">Resources</Link>
           <span className="mx-1">/</span>
-          <span className="text-foreground">{pageTitle}</span>
+          <span className="text-white">{pageTitle}</span>
         </nav>
 
         <section className="space-y-3">
           <h2 className="text-3xl font-black font-heading">{pageTitle}</h2>
-          <p className="text-muted-foreground leading-relaxed">{intro}</p>
+          <p className="text-white/70 leading-relaxed">{intro}</p>
         </section>
 
         {sections.map((s) => (
           <section key={s.heading} className="space-y-3">
             <h3 className="text-xl font-bold font-heading">{s.heading}</h3>
-            {s.body && <p className="text-muted-foreground leading-relaxed">{s.body}</p>}
+            {s.body && <p className="text-white/70 leading-relaxed">{s.body}</p>}
             {s.bullets && (
               <ul className="space-y-2">
                 {s.bullets.map((b) => (
-                  <li key={b} className="flex items-start gap-2 text-sm text-muted-foreground">
-                    <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                  <li key={b} className="flex items-start gap-2 text-sm text-white/70">
+                    <CheckCircle2 className="h-4 w-4 text-orange-400 mt-0.5 shrink-0" />
                     <span>{b}</span>
                   </li>
                 ))}
@@ -115,15 +105,15 @@ export default function ResourceArticle({
         ))}
 
         {disclaimer && (
-          <section className="rounded-xl border border-border bg-muted/30 p-4 text-xs text-muted-foreground leading-relaxed">
+          <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 text-xs leading-relaxed text-white/70">
             {disclaimer}
           </section>
         )}
 
-        <section className="rounded-xl border border-primary/20 bg-primary/5 p-6 text-center space-y-4">
+        <section className="space-y-4 rounded-3xl border border-orange-500/30 bg-orange-500/[0.06] p-6 text-center sm:p-8">
           <h3 className="text-xl font-black font-heading">{ctaTitle ?? 'Get clearer numbers on every load'}</h3>
           {ctaDescription && (
-            <p className="text-sm text-muted-foreground max-w-xl mx-auto">{ctaDescription}</p>
+            <p className="text-sm text-white/70 max-w-xl mx-auto">{ctaDescription}</p>
           )}
           <div className="flex flex-wrap justify-center gap-3">
             {ctas.map((c) => (
@@ -148,22 +138,23 @@ export default function ResourceArticle({
                 <Link
                   key={r.to}
                   to={r.to}
-                  className="flex items-center justify-between gap-3 p-4 rounded-xl border border-border bg-card shadow-sm hover:border-primary/40 transition-colors"
+                  className="flex h-full items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 transition hover:border-orange-500/60"
                 >
                   <span className="text-sm font-semibold">{r.title}</span>
-                  <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                  <ArrowRight className="h-4 w-4 text-white/70" />
                 </Link>
               ))}
             </div>
-            <div className="text-xs text-muted-foreground pt-2">
-              See also: <Link to="/" className="text-primary hover:underline">Home</Link> ·{' '}
-              <Link to="/pricing" className="text-primary hover:underline">Pricing</Link> ·{' '}
-              <Link to="/faq" className="text-primary hover:underline">FAQ</Link> ·{' '}
-              <Link to="/recruiters" className="text-primary hover:underline">For Recruiters</Link>
+            <div className="text-xs text-white/70 pt-2">
+              See also: <Link to="/" className="text-orange-400 hover:underline">Home</Link> ·{' '}
+              <Link to="/pricing" className="text-orange-400 hover:underline">Pricing</Link> ·{' '}
+              <Link to="/faq" className="text-orange-400 hover:underline">FAQ</Link> ·{' '}
+              <Link to="/recruiters" className="text-orange-400 hover:underline">For Recruiters</Link>
             </div>
           </section>
         )}
       </main>
+      <MarketingFooter />
     </div>
   );
 }

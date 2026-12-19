@@ -6,6 +6,9 @@ import { buildBreadcrumbSchema } from '@/lib/breadcrumbSchema';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import SafeMarkdown from '@/components/resources/SafeMarkdown';
+import MarketingHeader from '@/components/marketing/MarketingHeader';
+import MarketingFooter from '@/components/marketing/MarketingFooter';
+import { MARKETING } from '@/lib/marketingTokens';
 
 interface PublishedArticle {
   id: string;
@@ -47,16 +50,16 @@ export default function ResourceArticleDynamic() {
   }, [slug]);
 
   if (loading) {
-    return <div className="min-h-dvh bg-background flex items-center justify-center text-muted-foreground">Loading…</div>;
+    return <div className="flex min-h-dvh items-center justify-center text-white/70" style={{ background: MARKETING.bg }}>Loading…</div>;
   }
 
   if (notFound || !article) {
     return (
-      <div className="min-h-dvh bg-background">
+      <div className="min-h-dvh text-white" style={{ background: MARKETING.bg }}>
         <SEOHead title="Resource not found | HaulTrackerPro" description="This trucking resource is not available." path={`/resources/${slug ?? ''}`} noindex />
         <main className="px-4 py-12 max-w-2xl mx-auto text-center space-y-4">
           <h1 className="text-2xl font-black font-heading">Resource not found</h1>
-          <p className="text-muted-foreground">This article may have been moved or is not yet published.</p>
+          <p className="text-white/70">This article may have been moved or is not yet published.</p>
           <Button onClick={() => navigate('/resources')}>Back to Resources</Button>
         </main>
       </div>
@@ -76,7 +79,7 @@ export default function ResourceArticleDynamic() {
   };
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="min-h-dvh text-white" style={{ background: MARKETING.bg }}>
       <SEOHead
         title={article.seo_title || article.title}
         description={article.meta_description}
@@ -90,26 +93,20 @@ export default function ResourceArticleDynamic() {
           ]),
         ]}
       />
-      <header className="sticky top-0 z-40 bg-background border-b border-border">
-        <div className="flex items-center gap-3 px-4 py-3 max-w-3xl mx-auto">
-          <Button variant="ghost" size="icon" className="rounded-xl h-10 w-10" onClick={() => navigate('/resources')} aria-label="Back to resources">
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <h1 className="text-lg font-bold font-heading truncate">{article.title}</h1>
-        </div>
-      </header>
-      <main className="px-4 py-8 max-w-3xl mx-auto space-y-6">
-        {article.excerpt && <p className="text-lg text-muted-foreground leading-relaxed">{article.excerpt}</p>}
+      <MarketingHeader />
+      <main className="mx-auto max-w-3xl space-y-6 px-4 py-12 sm:px-6">
+        {article.excerpt && <p className="text-lg text-white/70 leading-relaxed">{article.excerpt}</p>}
         <article className="max-w-none">
           <SafeMarkdown content={article.content} />
         </article>
-        <div className="border-t border-border pt-4 text-xs text-muted-foreground">
+        <div className="border-t border-white/10 pt-4 text-xs text-white/70">
           Educational content only. HaulTrackerPro is not a CPA, attorney, or financial advisor. Consult a qualified professional for tax, legal, or financial decisions.
         </div>
         <div className="text-center">
-          <Link to="/resources" className="text-sm text-primary hover:underline">← Back to all resources</Link>
+          <Link to="/resources" className="text-sm text-orange-400 hover:underline">← Back to all resources</Link>
         </div>
       </main>
+      <MarketingFooter />
     </div>
   );
 }

@@ -122,10 +122,10 @@ export default function AssistantsAgencies() {
               Many drivers don't want to enter loads, expenses, fuel logs, and paperwork themselves. Use HaulTrackerPro to offer bookkeeping-style support to truckers — as a Driver Assistant helping one driver, or as an Agency managing multiple approved driver clients. Drivers stay in full control of who can access their account.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-              <Button onClick={handleAgencyCTA} size="lg" className="text-base font-bold rounded-xl h-13 px-7 gap-2" style={{ background: AMBER, color: 'hsl(220, 20%, 10%)' }}>
+              <Button onClick={handleAgencyCTA} size="lg" className="text-base font-bold rounded-xl min-h-12 w-full px-7 sm:w-auto gap-2" style={{ background: AMBER, color: 'hsl(220, 20%, 10%)' }}>
                 <Building2 className="h-5 w-5" /> Create Agency Workspace
               </Button>
-              <Button onClick={handleAssistantCTA} size="lg" variant="outline" className="text-base font-bold rounded-xl h-13 px-7 gap-2 hover:bg-transparent" style={{ borderColor: AMBER, color: AMBER_BRIGHT, background: 'transparent', borderWidth: 2 }}>
+              <Button onClick={handleAssistantCTA} size="lg" variant="outline" className="text-base font-bold rounded-xl min-h-12 w-full px-7 sm:w-auto gap-2 hover:bg-transparent" style={{ borderColor: AMBER, color: AMBER_BRIGHT, background: 'transparent', borderWidth: 2 }}>
                 <Users className="h-5 w-5" /> {assistantCtaLabel}
               </Button>
             </div>
@@ -135,10 +135,25 @@ export default function AssistantsAgencies() {
           </div>
         </section>
 
+        <section className="mx-auto max-w-6xl px-4 pb-4 sm:px-6" aria-label="Who pays">
+          <div className="grid items-stretch gap-3 md:grid-cols-3">
+            {[
+              ['Direct assistant','Assistant pays $0','The inviting driver needs Driver Pro. One driver only.'],
+              ['Agency workspace','Agency pays from $29/mo','For multiple clients. Managed drivers can stay on Driver Free.'],
+              ['Your service fee','Paid outside HaulTrackerPro','You set your price and collect it directly from your client.'],
+            ].map(([t,price,d])=>(
+              <div key={t} className="flex h-full flex-col rounded-2xl border p-5" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
+                <div className="text-xs font-black uppercase tracking-wider" style={{ color: AMBER_BRIGHT }}>{t}</div>
+                <div className="mt-2 text-xl font-black text-white">{price}</div>
+                <p className="mt-2 flex-1 text-sm leading-relaxed" style={{ color: TEXT_MUTED }}>{d}</p>
+              </div>))}
+          </div>
+          <div className="mt-4 text-center"><Button onClick={() => navigate('/pricing?audience=agency')} variant="ghost" className="min-h-11 font-black" style={{ color: AMBER_BRIGHT }}>See assistant and agency pricing <ArrowRight className="ml-2 h-4 w-4" /></Button></div>
+        </section>
         {/* Three cards */}
         <section className="border-t" style={{ borderColor: NAVY_BORDER }}>
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
-            <div className="grid md:grid-cols-3 gap-4">
+            <div className="grid items-stretch gap-4 md:grid-cols-3">
               {[
                 {
                   icon: Users,
@@ -179,14 +194,14 @@ export default function AssistantsAgencies() {
                   onClick: () => navigate(user ? '/driver/assistant-control' : '/auth'),
                 },
               ].map((card) => (
-                <div key={card.tag} className="rounded-2xl border p-6 flex flex-col" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
+                <div key={card.tag} className="flex h-full flex-col rounded-3xl border p-6" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
                   <div className="flex items-center gap-2 mb-4">
                     <div className="p-2 rounded-lg" style={{ background: 'hsl(25, 95%, 53%, 0.12)' }}>
                       <card.icon className="h-5 w-5" style={{ color: AMBER }} />
                     </div>
                     <span className="text-xs font-bold uppercase tracking-wider" style={{ color: AMBER_BRIGHT }}>{card.tag}</span>
                   </div>
-                  <h3 className="text-lg font-black text-white leading-tight">{card.title}</h3>
+                  <h3 className="min-h-14 text-lg font-black leading-tight text-white">{card.title}</h3>
                   <div className="mt-4 space-y-2 flex-1">
                     {card.bullets.map((b) => (
                       <p key={b} className="text-sm flex items-start gap-2 text-white/90">
@@ -207,7 +222,7 @@ export default function AssistantsAgencies() {
         {/* What you can manage / What HTP does not do yet */}
         <section className="border-t" style={{ borderColor: NAVY_BORDER }}>
           <div className="max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-20 grid md:grid-cols-2 gap-6">
-            <div className="rounded-2xl border p-6" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
+            <div className="h-full rounded-3xl border p-6" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
               <h3 className="text-lg font-black text-white mb-3">What you can help manage</h3>
               <ul className="space-y-2 text-sm" style={{ color: TEXT_MUTED }}>
                 {[
@@ -222,7 +237,7 @@ export default function AssistantsAgencies() {
                 ))}
               </ul>
             </div>
-            <div className="rounded-2xl border p-6" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
+            <div className="h-full rounded-3xl border p-6" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
               <h3 className="text-lg font-black text-white mb-3">What HaulTrackerPro does NOT do</h3>
               <ul className="space-y-2 text-sm" style={{ color: TEXT_MUTED }}>
                 {[
@@ -250,8 +265,8 @@ export default function AssistantsAgencies() {
             <h2 className="text-2xl sm:text-3xl font-black text-white text-center mb-8">Common questions</h2>
             <div className="space-y-3">
               {faqs.map((f) => (
-                <details key={f.q} className="rounded-xl border p-5" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
-                  <summary className="text-sm sm:text-base font-bold text-white cursor-pointer">{f.q}</summary>
+                <details key={f.q} className="rounded-2xl border p-5" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
+                  <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold text-white sm:text-base">{f.q}</summary>
                   <p className="mt-3 text-sm leading-relaxed" style={{ color: TEXT_MUTED }}>{f.a}</p>
                 </details>
               ))}

@@ -222,8 +222,8 @@ describe('Phase 1M-A — recruiter foundation + exact paid grid', () => {
 
     expect(paid.contains(recruiterStandard)).toBe(false);
 
-    // Growth accompanied by MOST POPULAR (rendered inside recruiter view).
-    expect(within(paid).getAllByText(/MOST POPULAR/i).length).toBeGreaterThanOrEqual(1);
+    // Growth accompanied by RECOMMENDED (rendered inside recruiter view).
+    expect(within(paid).getAllByText(/RECOMMENDED/i).length).toBeGreaterThanOrEqual(1);
   });
 });
 
