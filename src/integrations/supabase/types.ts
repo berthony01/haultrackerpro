@@ -3532,6 +3532,8 @@ export type Database = {
           hourly_rate: number | null
           id: string
           invoice_submitted_date: string | null
+          lifecycle_stage: string | null
+          lifecycle_updated_at: string | null
           linehaul_amount: number | null
           load_date: string
           load_reference: string | null
@@ -3587,6 +3589,8 @@ export type Database = {
           hourly_rate?: number | null
           id?: string
           invoice_submitted_date?: string | null
+          lifecycle_stage?: string | null
+          lifecycle_updated_at?: string | null
           linehaul_amount?: number | null
           load_date: string
           load_reference?: string | null
@@ -3641,6 +3645,8 @@ export type Database = {
           hourly_rate?: number | null
           id?: string
           invoice_submitted_date?: string | null
+          lifecycle_stage?: string | null
+          lifecycle_updated_at?: string | null
           linehaul_amount?: number | null
           load_date?: string
           load_reference?: string | null
@@ -6389,6 +6395,39 @@ export type Database = {
           },
         ]
       }
+      telegram_group_load_cards: {
+        Row: {
+          last_card_message_id: number | null
+          load_id: string
+          pinned_message_id: number | null
+          telegram_chat_id: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          last_card_message_id?: number | null
+          load_id: string
+          pinned_message_id?: number | null
+          telegram_chat_id: number
+          updated_at?: string
+        }
+        Update: {
+          last_card_message_id?: number | null
+          load_id?: string
+          pinned_message_id?: number | null
+          telegram_chat_id?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "telegram_group_load_cards_load_id_fkey"
+            columns: ["load_id"]
+            isOneToOne: false
+            referencedRelation: "loads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       telegram_link_tokens: {
         Row: {
           consumed_at: string | null
@@ -6482,6 +6521,108 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "telegram_load_alerts_load_id_fkey"
+            columns: ["load_id"]
+            isOneToOne: false
+            referencedRelation: "loads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      telegram_load_documents: {
+        Row: {
+          caption: string | null
+          created_at: string
+          decided_at: string | null
+          file_unique_id: string | null
+          id: string
+          kind: string
+          load_id: string
+          status: string
+          telegram_chat_id: number
+          telegram_file_id: string
+          telegram_message_id: number | null
+          uploaded_by_telegram_user_id: number | null
+          uploaded_by_user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          caption?: string | null
+          created_at?: string
+          decided_at?: string | null
+          file_unique_id?: string | null
+          id?: string
+          kind: string
+          load_id: string
+          status?: string
+          telegram_chat_id: number
+          telegram_file_id: string
+          telegram_message_id?: number | null
+          uploaded_by_telegram_user_id?: number | null
+          uploaded_by_user_id?: string | null
+        }
+        Update: {
+          caption?: string | null
+          created_at?: string
+          decided_at?: string | null
+          file_unique_id?: string | null
+          id?: string
+          kind?: string
+          load_id?: string
+          status?: string
+          telegram_chat_id?: number
+          telegram_file_id?: string
+          telegram_message_id?: number | null
+          uploaded_by_telegram_user_id?: number | null
+          uploaded_by_user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "telegram_load_documents_load_id_fkey"
+            columns: ["load_id"]
+            isOneToOne: false
+            referencedRelation: "loads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      telegram_load_reminders: {
+        Row: {
+          created_at: string
+          due_at: string
+          escalated_at: string | null
+          id: string
+          kind: string
+          load_id: string
+          pass: number
+          sent_at: string | null
+          telegram_chat_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          due_at?: string
+          escalated_at?: string | null
+          id?: string
+          kind: string
+          load_id: string
+          pass?: number
+          sent_at?: string | null
+          telegram_chat_id: number
+        }
+        Update: {
+          created_at?: string
+          due_at?: string
+          escalated_at?: string | null
+          id?: string
+          kind?: string
+          load_id?: string
+          pass?: number
+          sent_at?: string | null
+          telegram_chat_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "telegram_load_reminders_load_id_fkey"
             columns: ["load_id"]
             isOneToOne: false
             referencedRelation: "loads"
@@ -8044,6 +8185,8 @@ export type Database = {
           hourly_rate: number | null
           id: string
           invoice_submitted_date: string | null
+          lifecycle_stage: string | null
+          lifecycle_updated_at: string | null
           linehaul_amount: number | null
           load_date: string
           load_reference: string | null
@@ -8177,6 +8320,8 @@ export type Database = {
           hourly_rate: number | null
           id: string
           invoice_submitted_date: string | null
+          lifecycle_stage: string | null
+          lifecycle_updated_at: string | null
           linehaul_amount: number | null
           load_date: string
           load_reference: string | null
@@ -8211,6 +8356,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      driver_advance_lifecycle: {
+        Args: { _action: string; _load_id: string }
+        Returns: Json
       }
       driver_can_access_opportunity: {
         Args: { _opportunity_id: string; _recruiter_id: string }
@@ -10508,6 +10657,8 @@ export type Database = {
           hourly_rate: number | null
           id: string
           invoice_submitted_date: string | null
+          lifecycle_stage: string | null
+          lifecycle_updated_at: string | null
           linehaul_amount: number | null
           load_date: string
           load_reference: string | null
@@ -10586,6 +10737,8 @@ export type Database = {
           hourly_rate: number | null
           id: string
           invoice_submitted_date: string | null
+          lifecycle_stage: string | null
+          lifecycle_updated_at: string | null
           linehaul_amount: number | null
           load_date: string
           load_reference: string | null
@@ -10694,6 +10847,73 @@ export type Database = {
           _telegram_user_id: number
         }
         Returns: boolean
+      }
+      telegram_granted_doors: {
+        Args: { _telegram_user_id: number }
+        Returns: Json
+      }
+      telegram_group_card_record: {
+        Args: {
+          _last_card_message_id: number
+          _load_id: string
+          _pinned_message_id: number
+          _telegram_chat_id: number
+        }
+        Returns: undefined
+      }
+      telegram_lifecycle_action: {
+        Args: {
+          _action: string
+          _load_id?: string
+          _telegram_chat_id: number
+          _telegram_user_id: number
+        }
+        Returns: Json
+      }
+      telegram_lifecycle_context: {
+        Args: { _telegram_chat_id: number; _telegram_user_id: number }
+        Returns: Json
+      }
+      telegram_lifecycle_document: {
+        Args: {
+          _caption: string
+          _file_id: string
+          _file_unique_id: string
+          _kind: string
+          _message_id: number
+          _telegram_chat_id: number
+          _telegram_user_id: number
+        }
+        Returns: Json
+      }
+      telegram_lifecycle_document_kind: {
+        Args: {
+          _document_id: string
+          _kind: string
+          _telegram_chat_id: number
+          _telegram_user_id: number
+        }
+        Returns: Json
+      }
+      telegram_lifecycle_reminder_sent: {
+        Args: { _reminder_id: string }
+        Returns: undefined
+      }
+      telegram_lifecycle_reminders_due: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          delivery_date: string
+          dropoff: string
+          kind: string
+          load_id: string
+          pass: number
+          pickup: string
+          pickup_date: string
+          reference: string
+          reminder_id: string
+          stage: string
+          telegram_chat_id: number
+        }[]
       }
       telegram_mark_conversation_alert_failed: {
         Args: { _alert_id: string; _error_code: string }
