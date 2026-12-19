@@ -139,7 +139,7 @@ export default function AgencyDashboard() {
       </div>
 
       {!agency ? (
-        <><TrialOfferCard family="agency" /><CreateAgencyCard /><AgencyLifecycleNote /></>
+        <><CreateAgencyCard /><AgencyLifecycleNote /></>
       ) : (
         (() => {
           const role = agency.my_role;
@@ -336,8 +336,10 @@ function CreateAgencyCard() {
             Growth ${ASSISTANT_AGENCY_PLANS.agency_growth.monthlyPrice}/month.
             Until you subscribe, the request link, packages, client requests,
             delegations, work items, and adding members or clients stay locked.
-            Viewing your profile and billing stay open. You choose a plan after
-            creation, and nothing is charged without checkout.
+            Viewing your profile and billing stay open. After you create the
+            agency, you can start a 7-day free trial of Agency Starter
+            ($29/month after, no card upfront) or choose a paid plan.
+            Nothing is charged without checkout.
           </p>
         </div>
         <div className="space-y-2">

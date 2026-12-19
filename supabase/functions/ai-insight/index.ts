@@ -339,11 +339,14 @@ serve(async (req) => {
     if (PRO_TYPES.has(type)) {
       const { data: sub } = await supabase
         .from("subscriptions")
-        .select("status")
+        .select("plan_key, status, trial_end")
         .eq("user_id", userId)
-        .eq("status", "active")
         .maybeSingle();
-      let isPro = !!sub;
+      // Driver Pro: pro plan active, or trialing before trial_end. // trial-allowlist: subscription status literal
+      let isPro = !!sub &&
+        (sub.plan_key === "pro_monthly" || sub.plan_key === "pro_yearly") &&
+        (sub.status === "active" ||
+          (sub.status === "trialing" && !!sub.trial_end && Date.parse(sub.trial_end) > Date.now())); // trial-allowlist: subscription status literal
       if (!isPro) {
         const { data: admin } = await supabase
           .from("admin_users")

@@ -424,7 +424,13 @@ export function RecruiterBillingPanel() {
 
           <div className="grid gap-3 sm:grid-cols-3">
             {PLANS.map((p) => {
-              const isCurrent = isBillingActive && plan === p.key;
+              // A local no-card trial (trialing, no Stripe subscription) can // trial-allowlist: subscription status literal
+              // convert to the same paid plan; only a paid current plan is
+              // locked. Stripe-backed trials convert through Manage Billing.
+              const isLocalTrial =
+                hook.status === 'trialing' && !hook.billing?.stripe_subscription_id; // trial-allowlist: subscription status literal
+              const isCurrent = isBillingActive && plan === p.key && !isLocalTrial;
+              const isTrialConversion = isLocalTrial && plan === p.key;
               // Phase 1R-E1 — Fleet is preview-only: existing Fleet
               // subscribers keep their plan, but no NEW checkout may start.
               const previewOnlyBlocked = p.previewOnly === true && !isCurrent;
@@ -432,7 +438,7 @@ export function RecruiterBillingPanel() {
                 isPending ||
                 isCurrent ||
                 previewOnlyBlocked ||
-                !canStartCheckout ||
+                (!canStartCheckout && !isTrialConversion) ||
                 entitlementBlocksCheckout;
               return (
                 <Card
@@ -445,6 +451,8 @@ export function RecruiterBillingPanel() {
                     </h3>
                     {isCurrent ? (
                       <Badge variant="default">Current</Badge>
+                    ) : isTrialConversion ? (
+                      <Badge variant="secondary">Trial</Badge>
                     ) : p.previewOnly ? (
                       <Badge
                         variant="outline"
@@ -477,6 +485,8 @@ export function RecruiterBillingPanel() {
                       </>
                     ) : isCurrent ? (
                       'Active'
+                    ) : isTrialConversion ? (
+                      `Keep ${RECRUITER_PLAN_LABELS[p.key]} after trial`
                     ) : previewOnlyBlocked ? (
                       'Fleet Preview'
 

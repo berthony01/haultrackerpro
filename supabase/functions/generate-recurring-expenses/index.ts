@@ -164,11 +164,17 @@ serve(async (req) => {
     const userIds = [...new Set(activeTemplates.map((t) => t.user_id))];
     const { data: subs } = await supabase
       .from("subscriptions")
-      .select("user_id, status")
+      .select("user_id, plan_key, status, trial_end")
       .in("user_id", userIds);
 
+    // Driver Pro: pro plan active, or trialing before trial_end. // trial-allowlist: subscription status literal
     const proUsers = new Set(
-      (subs || []).filter((s) => s.status === "active").map((s) => s.user_id)
+      (subs || [])
+        .filter((s) =>
+          (s.plan_key === "pro_monthly" || s.plan_key === "pro_yearly") &&
+          (s.status === "active" ||
+            (s.status === "trialing" && !!s.trial_end && Date.parse(s.trial_end) > Date.now()))) // trial-allowlist: subscription status literal
+        .map((s) => s.user_id)
     );
 
     const { data: admins } = await supabase

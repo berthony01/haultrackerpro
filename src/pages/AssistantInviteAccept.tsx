@@ -16,6 +16,7 @@ export default function AssistantInviteAccept() {
   const qc = useQueryClient();
   const [status, setStatus] = useState<'idle' | 'accepting' | 'success' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
+  const [secondDriver, setSecondDriver] = useState(false);
 
   if (!loading && !user) {
     const next = encodeURIComponent(`/assistant/invite/${token ?? ''}`);
@@ -33,7 +34,23 @@ export default function AssistantInviteAccept() {
       await qc.invalidateQueries({ queryKey: ['user-capabilities'] });
       toast({ title: 'Invitation accepted', description: 'You can now manage this driver.' });
     } catch (e: any) {
-      setError(e?.message ?? 'Unable to accept invitation');
+      const message = String(e?.message ?? '');
+      // One-driver free limit: point at the Agency path instead of a dead end.
+      if (/one driver free|Multiple driver clients|paid Agency/i.test(message)) {
+        setSecondDriver(true);
+        setError(
+          'You already help one driver for free, and direct assistants cover one driver. ' +
+            'To help more drivers, create an agency and start its 7-day free trial ' +
+            '(Agency Starter is $29/month after the trial, no card upfront), then come back ' +
+            'to this invitation and accept again.',
+        );
+      } else if (/no longer has Pro/i.test(message)) {
+        setError('This driver no longer has Driver Pro, so direct assistant access cannot start. Ask the driver to restart Pro or its 7-day trial, then accept again.');
+      } else if (/different email/i.test(message)) {
+        setError('This invitation was sent to a different email address. Sign in with the exact email the invitation was sent to, then accept again.');
+      } else {
+        setError('We could not accept this invitation. It may have already been used or revoked. Ask the driver to send a fresh invite.');
+      }
       setStatus('error');
     }
   }
@@ -69,10 +86,25 @@ export default function AssistantInviteAccept() {
                 <AlertCircle className="h-5 w-5 text-destructive mt-0.5" />
                 <p>{error}</p>
               </div>
-              <p className="text-xs text-muted-foreground">
-                Make sure you're signed in with the exact email address the invitation was sent to.
-              </p>
-              <Button variant="outline" className="w-full" onClick={accept}>Try again</Button>
+              {secondDriver ? (
+                <>
+                  <Button className="w-full min-h-11" onClick={() => navigate('/agency')}>
+                    Create agency and start 7-day trial
+                  </Button>
+                  <p className="text-xs text-muted-foreground">
+                    Agency Starter is $29/month after the 7-day trial. Keep this invitation link:
+                    after your agency trial starts, open it again and accept.
+                  </p>
+                  <Button variant="outline" className="w-full" onClick={accept}>Accept again</Button>
+                </>
+              ) : (
+                <>
+                  <p className="text-xs text-muted-foreground">
+                    Make sure you're signed in with the exact email address the invitation was sent to.
+                  </p>
+                  <Button variant="outline" className="w-full" onClick={accept}>Try again</Button>
+                </>
+              )}
             </>
           )}
         </CardContent>

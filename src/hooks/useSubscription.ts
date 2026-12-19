@@ -5,6 +5,7 @@ import { useAdmin } from '@/hooks/useAdmin';
 import { isProStatus, PlanKey } from '@/lib/billing/plans';
 import { useOwnerQaPersona } from '@/hooks/useOwnerQaPersona';
 import { driverQaOverlay } from '@/lib/billing/ownerQaPersona';
+import { driverProState } from '@/lib/planTrials';
 
 
 export interface SubscriptionState {
@@ -132,7 +133,9 @@ export function useSubscription(): SubscriptionState {
   }, [fetchSubscription, isAdminLoading]);
 
   // Owner QA driver persona wins over the admin auto-Pro override.
-  const isPro = driverQa ? driverQa.isPro : isAdmin || isProStatus(status);
+  // Expiry-exact: Pro plan key plus active, or trialing before its end.
+  const proState = driverProState(planKey, status, currentPeriodEnd);
+  const isPro = driverQa ? driverQa.isPro : isAdmin || proState.paidPro || proState.trialActive;
 
 
   return {
