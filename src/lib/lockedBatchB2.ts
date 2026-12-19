@@ -68,12 +68,12 @@ export const PLAN_ONE_SENTENCE: Record<string, string> = {
   driver_free: 'Free: log every load and expense and export your own data, no card.',
   driver_pro: 'Pro: protect your money with settlement checks, true rate per mile and tax set-aside.',
   recruiter_free: 'Recruiter Free: one active job post to prove it works.',
-  recruiter_paid: 'Recruiter paid: more active posts and team seats, dispatch included.',
-  agency: 'Agency: run paperwork for your driver clients, priced by clients, dispatch included.',
+  recruiter_paid: 'Recruiter paid: more active posts, team seats, and Dispatch driver connections on standalone Starter, Growth, or Fleet.',
+  agency: 'Agency: run paperwork for your driver clients, priced by clients. Agency-included recruiting does not by itself create Dispatch driver connections.',
 };
 export const PLAN_STORY = [
   'Your data is yours. Export it free on every plan.',
-  'Dispatch proof: connect 1 driver free. Paid recruiter and agency plans include dispatch.',
+  'Dispatch driver connections require an active or trialing standalone paid Recruiter plan, Starter, Growth, or Fleet, when the request is sent and when the driver accepts. There is no free one-driver Dispatch proof.',
   'Annual billing is being prepared. No annual price is charged today.',
 ] as const;
 /** Annual prepare only. Never creates a Stripe price. */

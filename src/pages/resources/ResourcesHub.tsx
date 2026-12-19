@@ -97,6 +97,7 @@ export default function ResourcesHub() {
         {dynamicArticles.length > 0 && (
           <section className="space-y-3 border-t border-white/10 pt-6">
             <h3 className="font-black font-heading text-lg text-center">More trucking articles</h3>
+            <p className="mx-auto max-w-2xl text-center text-sm text-white/70">Additional resource articles may be published from the admin article manager. Those articles are database-managed, not stored in the code repository, so their claims must be audited from the live published article records before they are treated as verified guide content.</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {dynamicArticles.map((a) => (
                 <Link key={a.id} to={`/resources/${a.slug}`} className="flex items-start gap-3 p-4 rounded-xl border border-white/10 bg-white/[0.04] hover:border-orange-500/60 transition-colors">
