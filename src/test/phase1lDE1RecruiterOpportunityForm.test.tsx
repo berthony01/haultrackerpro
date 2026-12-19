@@ -500,17 +500,20 @@ describe('Phase 1O-A — pay-model conditional inputs', () => {
     expect(screen.queryByTestId('mixed-components-editor')).toBeNull();
   });
 
-  it('CPM keeps miles + deadhead operational inputs visible on Optional Details alongside the CPM rate', () => {
+  it('CPM required weekly miles + deadhead-paid live in Essentials; loaded/deadhead miles stay Optional', () => {
     renderForm();
     gotoEssentials();
     choosePay('CPM');
     expect(screen.getByLabelText('CPM Rate ($/mi)')).toBeInTheDocument();
+    // Publish blockers for CPM: reachable in Essentials, not collapsed Optional.
+    expect(screen.getByLabelText("Total Weekly Miles")).toBeInTheDocument();
+    expect(screen.getByLabelText('Deadhead Paid?')).toBeInTheDocument();
     gotoOptional();
     expandGroup("group-mileage");
-    expect(screen.getByLabelText("Total Weekly Miles")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Total Weekly Miles")).toBeNull();
+    expect(screen.queryByLabelText('Deadhead Paid?')).toBeNull();
     expect(screen.getByLabelText('Loaded Miles')).toBeInTheDocument();
     expect(screen.getByLabelText('Deadhead Miles')).toBeInTheDocument();
-    expect(screen.getByLabelText('Deadhead Paid?')).toBeInTheDocument();
   });
 
   it('Mixed reveals the mixed components editor and hides every scalar pay-model input', () => {

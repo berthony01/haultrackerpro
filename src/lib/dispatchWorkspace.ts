@@ -90,6 +90,33 @@ export function validateDispatchForm(form: DispatchForm): string | null {
   if (form.notes.length > 5000 || form.pickup_location.length > 200 || form.dropoff_location.length > 200) return 'Location or notes are too long.';
   return null;
 }
+/** Element id of the field the dispatcher must fix for the first
+ * validateDispatchForm error, mirroring its branch order exactly.
+ * Returns null only when the form is valid. Every error branch maps to a
+ * field so Review can scroll to and focus it instead of leaving the
+ * dispatcher hunting on a long phone form. */
+export function dispatchFormErrorFieldId(form: DispatchForm): string | null {
+  if (!form.relationship_id) return 'dispatch-driver';
+  if (!validDispatchReference(form.load_reference)) return 'dispatch-load_reference';
+  if (!form.pickup_location.trim()) return 'dispatch-pickup_location';
+  if (!form.dropoff_location.trim()) return 'dispatch-dropoff_location';
+  if (!validDate(form.load_date)) return 'dispatch-load_date';
+  if (form.dropoff_date && (!validDate(form.dropoff_date) || form.dropoff_date < form.load_date)) return 'dispatch-dropoff_date';
+  const numeric = ['loaded_miles', 'deadhead_miles', 'total_miles', 'rate_per_mile', 'deadhead_rate_per_mile', 'flat_rate_amount', 'manual_amount', 'wait_fee', 'detention_fee', 'other_fees'] as const;
+  const badNumeric = numeric.find(k => form[k] !== '' && (!Number.isFinite(Number(form[k])) || Number(form[k]) < 0));
+  if (badNumeric) return `dispatch-${badNumeric}`;
+  const overLimit = numeric.find(k => Number(form[k]) > (k.endsWith('_miles') ? 100000 : k.includes('rate_per_mile') ? 1000 : 1000000));
+  if (overLimit) return `dispatch-${overLimit}`;
+  if (hasMileageContradiction({ loadedMiles: number(form.loaded_miles), deadheadMiles: number(form.deadhead_miles), totalMiles: form.total_miles === '' ? null : number(form.total_miles) })) return 'dispatch-total_miles';
+  const requiredKey = form.pay_model === 'manual' ? 'manual_amount' : form.pay_model === 'flat_rate' ? 'flat_rate_amount' : 'rate_per_mile';
+  if (form[requiredKey] === '') return `dispatch-${requiredKey}`;
+  if (form.pay_model === 'loaded_plus_deadhead' && form.deadhead_rate_per_mile === '') return 'dispatch-deadhead_rate_per_mile';
+  if (dispatchAgreedCents(form) > 100000000) return `dispatch-${requiredKey}`;
+  if (form.pickup_location.length > 200) return 'dispatch-pickup_location';
+  if (form.dropoff_location.length > 200) return 'dispatch-dropoff_location';
+  if (form.notes.length > 5000) return 'dispatch-notes';
+  return null;
+}
 export function validDate(s: string) { return /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T12:00:00Z`)) && new Date(`${s}T12:00:00Z`).toISOString().slice(0, 10) === s; }
 export function validDeliveryDate(date: string, pickup: string, today = localDispatchDate()) { return validDate(date) && date >= pickup && date <= today; }
 export function dispatchPayload(form: DispatchForm) {

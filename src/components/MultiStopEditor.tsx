@@ -89,6 +89,9 @@ export function MultiStopEditor({ stops, onChange, errors = {} }: MultiStopEdito
                 </div>
 
                 <Input
+                  id={`stop-${i}-location`}
+                  aria-label={`Stop ${i + 1} location`}
+                  aria-invalid={!!errors[i] && !stop.location.trim() || undefined}
                   placeholder="City, ST"
                   value={stop.location}
                   onChange={e => updateStop(i, 'location', e.target.value)}
@@ -109,6 +112,8 @@ export function MultiStopEditor({ stops, onChange, errors = {} }: MultiStopEdito
               <div className="flex items-center gap-2">
                 <Label className="text-[10px] text-muted-foreground whitespace-nowrap">Det. min</Label>
                 <Input
+                  id={`stop-${i}-detention`}
+                  aria-label={`Stop ${i + 1} detention minutes`}
                   type="number"
                   min="0"
                   placeholder="0"

@@ -11,7 +11,10 @@ import path from 'node:path';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { parseLoadText } from '@/lib/parseLoadText';
-import { parseDispatchForm, emptyDispatchForm, localDispatchDate } from '@/lib/dispatchWorkspace';
+import { parseDispatchForm, emptyDispatchForm, localDispatchDate, validateDispatchForm, dispatchFormErrorFieldId, type DispatchForm } from '@/lib/dispatchWorkspace';
+import { EMPTY_AUTHORING_STATE, validateOpportunityReadiness, type CanonicalOpportunityAuthoringState } from '@/lib/opportunities/opportunityCanonical';
+import { payTransparencyBlockers } from '@/lib/recruiterTrust';
+import { MultiStopEditor } from '@/components/MultiStopEditor';
 import { DispatchWorkspace } from '@/components/telegram/DispatchWorkspace';
 
 const h = vi.hoisted(() => ({ state: {} as any, rpc: vi.fn(), refresh: vi.fn() }));
@@ -26,7 +29,13 @@ const JOURNEYS = {
   driverBefore: sum([T.tap, T.scan, T.short, T.short, T.short, T.short, T.scan, T.tap, T.hunt, T.tap, T.hunt, T.tap, T.tap, T.hunt, T.tap, T.scan]),
   driverAfter: sum([T.tap, T.scan, T.short, T.short, T.short, T.short, T.scan, T.tap, T.tap, T.tap, T.scan]),
   recruiterBefore: sum([T.tap, T.paste, T.tap, T.scan, T.tap, T.scan, T.tap, T.hunt, T.tap, T.short, T.short, T.hunt, T.tap, T.long, T.tap, T.scan, T.tap, T.tap, T.tap, T.scan, T.tap]),
-  recruiterAfter: sum([T.tap, T.paste, T.tap, T.scan, T.short, T.short, T.long, T.tap, T.scan, T.tap, T.tap, T.tap, T.scan, T.tap]),
+  // Worst case is CPM: weekly miles (short) and deadhead-paid (open select,
+  // decide, tap) are required in Essentials and counted here.
+  recruiterAfter: sum([T.tap, T.paste, T.tap, T.scan, T.short, T.short, T.long, T.short, T.tap, T.decide, T.tap, T.tap, T.scan, T.tap, T.tap, T.tap, T.scan, T.tap]),
+  // Error recovery: toast/alert names the field and focus scrolls to it,
+  // replacing the scroll hunt on driver multi-stop and dispatcher errors.
+  errorRecoveryBefore: sum([T.hunt, T.scan]),
+  errorRecoveryAfter: sum([T.scan]),
   dispatcherBefore: sum([T.tap, T.paste, T.tap, T.scan, T.tap, T.tap, T.scan, T.tap, T.datePicker, T.tap, T.hunt, T.tap, T.tap, T.scan, T.tap]),
   dispatcherAfter: sum([T.tap, T.paste, T.tap, T.scan, T.tap, T.tap, T.scan, T.tap, T.tap, T.tap, T.tap, T.tap, T.scan, T.tap]),
 };
@@ -55,6 +64,7 @@ describe('Task 3 timed two-minute journeys', () => {
     expect(JOURNEYS.driverAfter).toBeLessThan(JOURNEYS.driverBefore);
     expect(JOURNEYS.recruiterAfter).toBeLessThan(JOURNEYS.recruiterBefore);
     expect(JOURNEYS.dispatcherAfter).toBeLessThan(JOURNEYS.dispatcherBefore);
+    expect(JOURNEYS.errorRecoveryAfter).toBeLessThan(JOURNEYS.errorRecoveryBefore);
   });
 
   it('machine time: synthetic load and dispatch paste parse in well under 2s', () => {
@@ -90,7 +100,14 @@ describe('Task 3 timed two-minute journeys', () => {
     const optional = form.slice(form.indexOf("stage === 'optional'"), form.indexOf("stage === 'review'"));
     expect(optional).not.toContain('aria-label="Detention Pay"');
     expect(optional).not.toContain('aria-label="Description"');
-    expect(form).toContain('Truly optional');
+    expect(form).toContain('You can skip this step');
+    expect(form).not.toContain('Truly optional');
+    // CPM publish blockers are conditional Essentials fields, and the
+    // Optional copies are hidden for CPM so there is one reachable copy.
+    expect(essentials).toContain("state.pay_model === 'cpm'");
+    expect(essentials).toContain('aria-label="Total Weekly Miles"');
+    expect(essentials).toContain('ariaLabel="Deadhead Paid?"');
+    expect(optional).toContain("state.pay_model !== 'cpm'");
     const apps = src('src/components/opportunities/RecruiterApplicationsDashboard.tsx');
     expect(apps.indexOf('applicant-next-actions')).toBeLessThan(apps.indexOf('<ContractAttachment'));
   });
@@ -112,6 +129,129 @@ describe('Task 3 timed two-minute journeys', () => {
     expect(guide).toContain('id="two-minute-journeys"');
     expect(guide).toContain('Check settlement');
     expect(guide).toContain('Delivered today');
-    expect(guide).toContain('Nothing posts or saves before your confirm tap');
+    expect(guide).toContain('nothing posts until you publish or confirm');
+    expect(guide).toContain('total weekly miles and whether deadhead is paid are required there too');
+    expect(guide).toContain('tick the accuracy confirmation there');
+    expect(guide).not.toContain('Everything required to publish is on that one step');
+    expect(guide).not.toContain('Optional Details is truly optional');
+  });
+
+  it('blocker-field reachability: every publish blocker maps to Essentials or Review, never only collapsed Optional', () => {
+    const form = src('src/components/opportunities/RecruiterOpportunityForm.tsx');
+    const essentials = form.slice(form.indexOf("stage === 'essentials'"), form.indexOf("stage === 'optional'"));
+    const review = form.slice(form.indexOf("stage === 'review'"));
+    const valid: CanonicalOpportunityAuthoringState = { ...EMPTY_AUTHORING_STATE,
+      title: 'Regional Driver', company_name: 'QA Carrier', employment_model: 'company_driver',
+      team_configuration: 'solo', route_type: 'Regional', trailer_type: 'Dry Van',
+      hiring_city: 'Dallas', hiring_state: 'TX', description: 'Regional dry van.',
+      home_time: 'Home weekly', pay_model: 'cpm', cpm: '0.75',
+      estimated_weekly_miles: '2800', deadhead_paid: 'yes',
+      detention_pay: 'None', layover_pay: 'None', transparency_confirmed: true };
+    const transparency = (s: CanonicalOpportunityAuthoringState) => payTransparencyBlockers({
+      pay_model: s.pay_model, cpm: s.cpm, flat_weekly_pay: s.flat_weekly_pay,
+      percentage_rate: s.percentage_rate, salary_amount: s.salary_amount,
+      other_weekly_gross: s.other_weekly_gross, detention_pay: s.detention_pay,
+      layover_pay: s.layover_pay, home_time: s.home_time,
+      equipment_year: s.equipment_year, trailer_type: s.trailer_type,
+      title: s.title, description: s.description });
+    expect(validateOpportunityReadiness(valid).canPublish).toBe(true);
+    expect(transparency(valid)).toEqual([]);
+    // [mutation, blocker fragment, marker that must be in Essentials]
+    const cases: [Partial<CanonicalOpportunityAuthoringState>, string, string][] = [
+      [{ title: '' }, 'title is required', 'aria-label="Opportunity Title"'],
+      [{ company_name: '' }, 'Company name is required', 'aria-label="Company Name"'],
+      [{ employment_model: 'unknown' }, 'employment arrangement', 'testId="employment-arrangement"'],
+      [{ team_configuration: 'unspecified' }, 'driving configuration', 'testId="driving-configuration"'],
+      [{ route_type: '' }, 'route type', 'ariaLabel="Route Type"'],
+      [{ trailer_type: '' }, 'trailer type', 'ariaLabel="Trailer Type"'],
+      [{ hiring_city: '', hiring_state: '', hiring_states: [] }, 'hiring city', '<HiringCoverageEditor'],
+      [{ description: '' }, 'Description is required', 'aria-label="Description"'],
+      [{ home_time: '' }, 'Home time is required', 'aria-label="Home Time"'],
+      [{ pay_model: 'unknown' }, 'Select a pay model', 'testId="pay-model"'],
+      [{ cpm: '' }, 'CPM must be greater', 'label="CPM Rate ($/mi)"'],
+      [{ estimated_weekly_miles: '' }, 'Total weekly miles', 'aria-label="Total Weekly Miles"'],
+      [{ deadhead_paid: 'unknown' }, 'deadhead miles are paid', 'ariaLabel="Deadhead Paid?"'],
+      [{ pay_model: 'percentage', percentage_rate: '', percentage_basis_label: 'Gross', percentage_weekly_revenue_basis: '5000' }, 'Percentage rate', 'label="Percentage (%)"'],
+      [{ pay_model: 'percentage', percentage_rate: '30', percentage_basis_label: '', percentage_weekly_revenue_basis: '5000' }, 'basis label', 'aria-label="Percentage Basis Label"'],
+      [{ pay_model: 'percentage', percentage_rate: '30', percentage_basis_label: 'Gross', percentage_weekly_revenue_basis: '' }, 'revenue basis', 'label="Weekly Revenue Basis ($)"'],
+      [{ pay_model: 'flat_weekly', flat_weekly_pay: '' }, 'Flat weekly pay', 'label="Flat Weekly Pay ($)"'],
+      [{ pay_model: 'salary', salary_amount: '', salary_frequency: 'weekly' }, 'Salary amount', 'label="Salary Amount ($)"'],
+      [{ pay_model: 'salary', salary_amount: '1500', salary_frequency: null }, 'Salary pay period', 'ariaLabel="Salary Pay Period"'],
+      [{ pay_model: 'mixed', mixed_pay_components: [] }, 'Mixed pay requires', '<MixedComponentsEditor'],
+      [{ pay_model: 'other', other_pay_method_label: '', other_weekly_gross: '1500' }, 'Pay method label', 'aria-label="Pay Method Label"'],
+      [{ pay_model: 'other', other_pay_method_label: 'Guarantee', other_weekly_gross: '' }, 'Supported weekly gross', 'label="Supported Weekly Gross ($)"'],
+    ];
+    for (const [patch, fragment, marker] of cases) {
+      const s = { ...valid, ...patch };
+      const blockers = [...validateOpportunityReadiness(s).blockingReasons, ...transparency(s)];
+      expect(blockers.some(b => b.includes(fragment)), fragment).toBe(true);
+      expect(essentials, marker).toContain(marker);
+    }
+    // Pay-transparency blockers: detention/layover in Essentials.
+    for (const [patch, fragment, marker] of [
+      [{ detention_pay: '' }, 'detention pay terms', 'aria-label="Detention Pay"'],
+      [{ layover_pay: '' }, 'layover pay terms', 'aria-label="Layover Pay"'],
+    ] as const) {
+      expect(transparency({ ...valid, ...patch }).some(b => b.includes(fragment))).toBe(true);
+      expect(essentials).toContain(marker);
+    }
+    // The one publish blocker outside Essentials is the accuracy
+    // confirmation, and it sits on Review where publishing happens.
+    const unconfirmed = { ...valid, transparency_confirmed: false };
+    expect(validateOpportunityReadiness(unconfirmed).blockingReasons
+      .some(b => b.includes('Confirm the opportunity is accurate'))).toBe(true);
+    expect(review).toContain('aria-label="Transparency confirmation"');
+    // Remaining Optional blockers only arise from entries the recruiter
+    // started there (cost pair, escrow, loaded-miles zero, provided gross);
+    // the subtitle tells them to complete or clear that entry.
+    expect(form).toContain('complete or clear that entry');
+  });
+
+  it('dispatcher: every validation error maps to a focusable field', () => {
+    const valid: DispatchForm = { ...emptyDispatchForm(), relationship_id: 'rel-1',
+      load_reference: 'QA1234', pickup_location: 'Dallas, TX', dropoff_location: 'Austin, TX',
+      load_date: '2026-12-19', dropoff_date: '2026-12-20', loaded_miles: '200',
+      deadhead_miles: '10', total_miles: '210', rate_per_mile: '2.50' };
+    expect(validateDispatchForm(valid)).toBeNull();
+    expect(dispatchFormErrorFieldId(valid)).toBeNull();
+    const cases: [Partial<DispatchForm>, string][] = [
+      [{ relationship_id: '' }, 'dispatch-driver'],
+      [{ load_reference: 'bad ref!' }, 'dispatch-load_reference'],
+      [{ pickup_location: ' ' }, 'dispatch-pickup_location'],
+      [{ dropoff_location: '' }, 'dispatch-dropoff_location'],
+      [{ load_date: '2026-02-30' }, 'dispatch-load_date'],
+      [{ dropoff_date: '2026-12-18' }, 'dispatch-dropoff_date'],
+      [{ wait_fee: '-5' }, 'dispatch-wait_fee'],
+      [{ loaded_miles: '100001' }, 'dispatch-loaded_miles'],
+      [{ total_miles: '300' }, 'dispatch-total_miles'],
+      [{ rate_per_mile: '' }, 'dispatch-rate_per_mile'],
+      [{ pay_model: 'loaded_plus_deadhead', deadhead_rate_per_mile: '' }, 'dispatch-deadhead_rate_per_mile'],
+      [{ pay_model: 'flat_rate', flat_rate_amount: '' }, 'dispatch-flat_rate_amount'],
+      [{ pay_model: 'manual', manual_amount: '' }, 'dispatch-manual_amount'],
+      [{ loaded_miles: '2000', deadhead_miles: '0', total_miles: '', rate_per_mile: '1000' }, 'dispatch-rate_per_mile'],
+      [{ pickup_location: 'x'.repeat(201) }, 'dispatch-pickup_location'],
+      [{ notes: 'x'.repeat(5001) }, 'dispatch-notes'],
+    ];
+    for (const [patch, fieldId] of cases) {
+      const f = { ...valid, ...patch };
+      expect(validateDispatchForm(f), fieldId).not.toBeNull();
+      expect(dispatchFormErrorFieldId(f)).toBe(fieldId);
+    }
+    const form = src('src/components/telegram/dispatch/DispatchLoadForm.tsx');
+    expect(form).toContain('focusErrorField()');
+    expect(form).toContain("closest('details')");
+    expect(form).toContain('panel.open = true');
+  });
+
+  it('driver: multi-stop-only error names the stop and scrolls to its field', () => {
+    const loadForm = src('src/components/LoadForm.tsx');
+    expect(loadForm).toContain('Stop ${firstStop + 1}: ${sErrs[firstStop]}');
+    expect(loadForm).toContain('stop-${firstStop}-location');
+    expect(loadForm).toContain('stop-${firstStop}-detention');
+    render(<MultiStopEditor stops={[{ stop_order: 1, location: '', stop_type: 'Stop', detention_minutes: -5, stop_date: null }]}
+      onChange={() => {}} errors={{ 0: 'Location is required' }} />);
+    expect(document.getElementById('stop-0-location')).not.toBeNull();
+    expect(document.getElementById('stop-0-detention')).not.toBeNull();
+    expect(screen.getByLabelText('Stop 1 location')).toBeInTheDocument();
   });
 });
