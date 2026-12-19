@@ -28,6 +28,7 @@ function ScopedDispatch({ recruiterId, companyName, owner, sharedText = '' }: { 
       <Button className="mt-4 min-h-12" variant="outline" onClick={perms.refetch}>Check access again</Button>
     </div>
   );
+  const viewOnly = !owner && !perms.canDispatchLoads && !perms.canUpdateLoadStatus;
   return (
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
@@ -35,8 +36,9 @@ function ScopedDispatch({ recruiterId, companyName, owner, sharedText = '' }: { 
           <p className="text-sm font-semibold nav-active-label">Company workspace</p>
           <p className="break-words text-xl font-bold">{companyName}</p>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-            The website and Telegram Mini App share assignments and load history.
-            Enter the driver’s agreed pay when assigning a load.
+            {viewOnly
+              ? 'You have view-only access. You can see loads and status, but cannot assign loads, change status, or see agreed pay.'
+              : 'The website and Telegram Mini App share assignments and load history. Enter the driver’s agreed pay when assigning a load.'}
           </p>
         </div>
         {owner && (
@@ -50,7 +52,7 @@ function ScopedDispatch({ recruiterId, companyName, owner, sharedText = '' }: { 
         <DispatchWorkspace recruiterId={recruiterId} sharedText={sharedText} />
       </div>
       <DispatcherProofProfile recruiterId={recruiterId} />
-      <CompanyRateDriverPanel recruiterId={recruiterId} />
+      {(owner || perms.canDispatchLoads) && <CompanyRateDriverPanel recruiterId={recruiterId} />}
     </div>
   );
 }
