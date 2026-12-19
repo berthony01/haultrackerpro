@@ -293,7 +293,7 @@ export const CONTRACT_RISK_LEXICON: { type: string; label: string; re: RegExp; s
   { type: "maintenance_responsibility", label: "Maintenance responsibility", re: /maintenance[^.]{0,60}(?:driver|contractor|your) (?:responsib|expense|cost)|responsible for (?:all )?maintenance/i, severity: "medium", explain: "Maintenance costs may fall on you. Check whether major repairs are included or excluded.", ask: "Which repairs are mine, and is there a maintenance account or cap?" },
   { type: "equipment_liability", label: "Equipment liability", re: /liable for (?:damage|loss|equipment)|responsible for (?:damage|loss) to (?:the )?(?:equipment|trailer|truck)/i, severity: "high", explain: "You may be liable for equipment damage or loss, possibly beyond insurance deductibles.", ask: "What is my maximum liability for equipment damage, and what insurance covers it?" },
   { type: "insurance_responsibility", label: "Insurance responsibility", re: /insurance[^.]{0,60}(?:driver|contractor) (?:shall|must|responsib|pay)/i, severity: "medium", explain: "You may pay for some insurance lines. Confirm which policies and weekly cost.", ask: "Which insurance do I pay for and what is the weekly amount?" },
-  { type: "vague_discretion", label: "Vague company discretion", re: /sole discretion|at (?:the )?company'?s discretion|as (?:the )?company (?:deems|determines)/i, severity: "medium", explain: "The company can decide this on its own wording. Vague discretion is where surprise charges hide.", ask: "Can this discretion be narrowed with written limits or examples?" },
+  { type: "company_discretion", label: "Vague company discretion", re: /sole discretion|at (?:the )?company'?s discretion|as (?:the )?company (?:deems|determines)/i, severity: "medium", explain: "The company can decide this on its own wording. Vague discretion is where surprise charges hide.", ask: "Can this discretion be narrowed with written limits or examples?" },
   { type: "lease_purchase_risk", label: "Lease-purchase risk", re: /lease[-\s]?purchase|lease to own/i, severity: "high", explain: "Lease-purchase ties your income to truck payments. Total cost, balloon payment, and walk-away terms decide if it works.", ask: "What is the total paid over the term, the balloon, and what happens if I walk away?" },
   { type: "non_compete", label: "Non-compete", re: /non[-\s]?compete|shall not (?:work|drive) for/i, severity: "high", explain: "You may be barred from working for competitors after leaving, for a set time and area.", ask: "How long and how wide is the non-compete, and who does it cover?" },
   { type: "non_solicit", label: "Non-solicit", re: /non[-\s]?solicit|shall not solicit/i, severity: "medium", explain: "You may be barred from soliciting the company's customers or drivers after leaving.", ask: "Which customers or drivers does the non-solicit cover and for how long?" },
@@ -307,6 +307,8 @@ export function analyzeContractDeterministic(text: string) {
   for (const rule of CONTRACT_RISK_LEXICON) {
     const m = raw.match(new RegExp(`[^.\\n]{0,160}${rule.re.source}[^.\\n]{0,200}`, "i"));
     if (!m) continue;
+    // Negated wording ("no escrow", "shall not deduct") is not a risk flag.
+    if (/\b(no|not|never|without|none of)\b[^.\n]{0,40}$/i.test(m[0].slice(0, Math.max(0, m[0].search(rule.re))))) continue;
     let severity = rule.severity;
     const dollars = [...m[0].matchAll(/\$\s?([\d,]+)/g)].map((d) => parseFloat(d[1].replace(/,/g, "")));
     if (dollars.some((d) => d >= 5000) && severity === "medium") severity = "high";
@@ -319,7 +321,7 @@ export function analyzeContractDeterministic(text: string) {
   }
   const weight: Record<string, number> = { info: 2, low: 5, medium: 10, high: 18, critical: 30 };
   const score = Math.min(100, clauses.reduce((s, c) => s + (weight[c.severity] ?? 5), 0));
-  const tier = score >= 60 ? "critical" : score >= 40 ? "high" : score >= 20 ? "medium" : score > 0 ? "low" : "info";
+  const tier = score >= 80 ? "severe" : score >= 60 ? "high" : score >= 40 ? "elevated" : score >= 20 ? "moderate" : "low";
   const flags = clauses.filter((c) => c.severity === "high" || c.severity === "critical").slice(0, 5)
     .map((c) => c.summary.split(":")[0]);
   const summary = clauses.length

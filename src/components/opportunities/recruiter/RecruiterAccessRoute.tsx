@@ -198,6 +198,7 @@ function StaffWorkspaceRoute({
         companyName={workspace.companyName}
         canViewContracts={perms.canViewContracts}
         canManageContracts={perms.canManageContracts}
+        canReplyConversations={perms.canReplyConversations}
         onBack={() => setStaffView('home')}
       />
     );

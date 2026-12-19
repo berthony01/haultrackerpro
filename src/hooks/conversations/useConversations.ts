@@ -8,8 +8,9 @@
  * as client input. Client state is UX only; the database is authoritative.
  *
  * No admin check, no profile / auth.users / driver_opportunity_profiles read,
- * no application, contact-request, offer, contract, referral, settlement,
- * billing, or Telegram coupling.
+ * no application, contact-request, offer, referral, settlement, billing, or
+ * Telegram coupling. Queue item 5 contract tags are read separately in
+ * useContractThreadTags; contract writes stay in the contract_ask_question RPC.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';

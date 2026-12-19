@@ -13,14 +13,11 @@ const corsHeaders = {
 
 const BUCKET = "contract-documents";
 const MAX_BYTES = 25 * 1024 * 1024; // 25 MB
-const ALLOWED_MIME = new Set([
-  "application/pdf",
-  "image/png",
-  "image/jpeg",
-  "image/jpg",
-  "image/webp",
-]);
-const ALLOWED_EXT = /\.(pdf|png|jpe?g|webp)$/i;
+// Text extraction supports PDF only. Images/scans cannot be risk-reviewed,
+ // so accepting them would strand the driver waiting for a review that
+ // can never run. Reject up front with a clear message instead.
+const ALLOWED_MIME = new Set(["application/pdf"]);
+const ALLOWED_EXT = /\.pdf$/i;
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -66,7 +63,7 @@ serve(async (req) => {
     const titleInput = body.title ? String(body.title).slice(0, 200) : null;
 
     if (!application_id) return json({ error: "application_id required" }, 400);
-    if (!ALLOWED_MIME.has(mime_type)) return json({ error: "Unsupported file type" }, 400);
+    if (!ALLOWED_MIME.has(mime_type)) return json({ error: "Upload a PDF contract. Image and scanned-photo contracts cannot be text-extracted for risk review yet." }, 400);
     if (!ALLOWED_EXT.test(file_name)) return json({ error: "Unsupported file extension" }, 400);
     if (!Number.isFinite(file_size) || file_size <= 0 || file_size > MAX_BYTES) {
       return json({ error: `File size must be 1 byte – ${MAX_BYTES} bytes` }, 400);

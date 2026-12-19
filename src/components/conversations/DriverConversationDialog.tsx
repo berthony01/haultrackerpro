@@ -20,6 +20,8 @@ import {
 } from '@/hooks/conversations/useConversations';
 import { ConversationSafetyControls } from './ConversationSafetyControls';
 import { conversationTimestampLabel } from './conversationPresentation';
+import { contractTagLabel, stripContractTag, type ContractAskLink } from '@/lib/contracts/contractAsk';
+import { useContractThreadTags } from '@/hooks/contracts/useContractThreadTags';
 
 const DEFAULT_INITIAL_MESSAGE =
   "Hi, I'm interested in this opportunity and would like to speak with a recruiter.";
@@ -33,7 +35,7 @@ interface Props {
   existingThreadId?: string | null;
 }
 
-function MessageRow({ message }: { message: ConversationMessage }) {
+function MessageRow({ message, contractTag }: { message: ConversationMessage; contractTag?: ContractAskLink | null }) {
   // Actor is server-derived on insert; the client never supplies it.
   const mine = message.sender_actor_type === 'driver';
   return (
@@ -47,10 +49,15 @@ function MessageRow({ message }: { message: ConversationMessage }) {
           mine ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'
         }`}
       >
-        <p className="text-[10px] font-bold uppercase tracking-wider opacity-80">
-          {mine ? 'You' : 'Recruiter'}
+        <p className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider opacity-80">
+          <span>{mine ? 'You' : 'Recruiter'}</span>
+          {contractTag && (
+            <span data-testid="conversation-contract-tag" className="rounded-full border border-current/30 px-1.5 py-0.5 normal-case tracking-normal">
+              {contractTagLabel(contractTag)}
+            </span>
+          )}
         </p>
-        <p className="text-sm whitespace-pre-line break-words">{message.body}</p>
+        <p className="text-sm whitespace-pre-line break-words">{contractTag ? stripContractTag(message.body) : message.body}</p>
         {conversationTimestampLabel(message.created_at) && (
           <p className="mt-1 text-[10px] opacity-70" data-testid="conversation-message-time">
             <time dateTime={message.created_at}>{conversationTimestampLabel(message.created_at)}</time>
@@ -81,6 +88,7 @@ export function DriverConversationDialog({
   } = useDriverOpportunityConversation(opportunityId, open, existingThreadId);
 
   const { user } = useAuth();
+  const contractTags = useContractThreadTags(thread?.id ? [thread.id] : [], open && !!thread?.id);
   const inputKey = JSON.stringify([user?.id, opportunityId, existingThreadId, thread?.id, open]);
   const currentInputKey = useRef(inputKey);
   currentInputKey.current = inputKey;
@@ -198,7 +206,7 @@ export function DriverConversationDialog({
               data-testid="conversation-message-list"
             >
               {messages.map((m) => (
-                <MessageRow key={m.id} message={m} />
+                <MessageRow key={m.id} message={m} contractTag={contractTags.byMessage[m.id] ?? null} />
               ))}
               <div ref={bottomRef} />
             </div>

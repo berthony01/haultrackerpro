@@ -47,7 +47,7 @@ export const recruiterFeatureList: RecruiterFeatureCategory[] = [
   {
     category: 'Contract Protection',
     features: [
-      { icon: FileText, title: 'Recruiter Contract Management (Growth & Fleet)', description: 'The recruiter contract-management dashboard and contract upload/management interface let Growth and Fleet recruiters attach the contract you want a driver to sign directly to an application — PDF or image.' },
+      { icon: FileText, title: 'Recruiter Contract Management (Growth & Fleet)', description: 'The recruiter contract-management dashboard and contract upload/management interface let Growth and Fleet recruiters attach the text-based PDF contract you want a driver to sign directly to an application. Image/scanned contracts cannot be risk-reviewed yet.' },
       { icon: Sparkles, title: 'Contract Risk Checks (Growth & Fleet)', description: 'HaulTrackerPro extracts key contract details and surfaces plain-English risk flags for the driver on Growth and Fleet recruiter plans. Informational only, not legal advice.' },
       { icon: FileSignature, title: 'Driver Review, Decision & In-App Signature (Universal)', description: 'Every driver can view the contract sent by a recruiter, approve, request changes to, reject, or record an optional in-app signature. Available on every driver plan.' },
       { icon: ShieldCheck, title: 'Hired-Status Workflow Protection (Universal)', description: "Recruiters can't mark a driver hired until the driver approves the current contract. If the driver also signs, HaulTrackerPro stores an in-app signature record. This driver protection is universal and does not depend on the recruiter's paid plan." },

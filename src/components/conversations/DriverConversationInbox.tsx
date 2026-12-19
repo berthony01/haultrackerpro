@@ -7,10 +7,12 @@ import { newestFirst } from '@/lib/opportunities/closedList';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useDriverConversationThreads } from '@/hooks/conversations/useConversations';
+import { useContractThreadTags } from '@/hooks/contracts/useContractThreadTags';
 import { DriverConversationDialog } from './DriverConversationDialog';
 import { DriverJobSearchInvitations } from './DriverJobSearchInvitations';
 import { conversationStartedLabel, conversationStatusLabel } from './conversationPresentation';
 import { unreadBadgeLabel } from '@/lib/lockedBatchD';
+import { contractTagLabel } from '@/lib/contracts/contractAsk';
 
 interface Props {
   selectedThreadId: string | null;
@@ -19,6 +21,7 @@ interface Props {
 
 export function DriverConversationInbox({ selectedThreadId, onSelectedThreadChange }: Props) {
   const { threads, opportunityTitles, unreadByThread, totalUnread, isLoading, error } = useDriverConversationThreads(true);
+  const contractTags = useContractThreadTags(threads.map((t) => t.id), true);
   const selected = threads.find(t => t.id === selectedThreadId) ?? null;
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('any');
@@ -27,8 +30,9 @@ export function DriverConversationInbox({ selectedThreadId, onSelectedThreadChan
     const q = search.trim().toLowerCase();
     if (!q) return true;
     const title = t.opportunity_id ? opportunityTitles[t.opportunity_id] ?? 'Opportunity' : 'General enquiry';
-    return title.toLowerCase().includes(q);
-  }), [threads, opportunityTitles, search, statusFilter]);
+    const tag = contractTags.byThread[t.id];
+    return title.toLowerCase().includes(q) || (tag ? contractTagLabel(tag).toLowerCase().includes(q) || q === 'contract' : false);
+  }), [threads, opportunityTitles, search, statusFilter, contractTags.byThread]);
   const activeThreads = filteredThreads.filter((t) => !['closed', 'declined'].includes(t.status));
   const closedThreads = newestFirst(filteredThreads.filter((t) => ['closed', 'declined'].includes(t.status)));
   const openCount = threads.filter((t) => !['closed', 'declined'].includes(t.status)).length;
@@ -45,7 +49,14 @@ export function DriverConversationInbox({ selectedThreadId, onSelectedThreadChan
             <MessageSquareText className="h-5 w-5" aria-hidden="true" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block break-words text-sm font-bold text-foreground">{title}</span>
+            <span className="flex flex-wrap items-center gap-2">
+              <span className="break-words text-sm font-bold text-foreground">{title}</span>
+              {contractTags.byThread[t.id] && (
+                <Badge variant="outline" data-testid="conversation-contract-tag" className="text-[10px]">
+                  {contractTagLabel(contractTags.byThread[t.id])}
+                </Badge>
+              )}
+            </span>
             <span className="mt-0.5 block text-xs text-muted-foreground">
               {t.status === 'requested' ? 'Waiting for the recruiter to accept' : t.status === 'active' ? 'Open conversation with a recruiter' : 'Archived conversation'}
               {started ? ` · Started ${started}` : ''}

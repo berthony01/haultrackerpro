@@ -11,6 +11,10 @@ import { useApplicationContract } from '@/hooks/contracts/useApplicationContract
 import { useSubscription } from '@/hooks/useSubscription';
 import { supabase } from '@/integrations/supabase/client';
 import { ContractSummaryPanel } from './ContractSummaryPanel';
+import { ContractAskPanel, ContractClauseAsk } from './ContractAskBox';
+import { useContractAsk } from '@/hooks/contracts/useContractAsk';
+import { canOfferContractAsk, type ContractQuickAction } from '@/lib/contracts/contractAsk';
+import { conversationUrl } from '@/lib/conversations/conversationNavigation';
 
 interface Props {
   applicationId: string;
@@ -27,12 +31,17 @@ interface Props {
    * contract Edge Functions remain authoritative.
    */
   canManageRecruiterContract?: boolean;
+  /**
+   * Queue item 5: recruiter Ask composer gate. Staff need contracts_manage
+   * AND conversations_reply server-side; defaults true for the owner.
+   */
+  canReplyConversations?: boolean;
   /** Applicant name used in the private send-contract action label. */
   driverName?: string | null;
 }
 
 
-const ACCEPT = 'application/pdf,image/png,image/jpeg,image/webp';
+const ACCEPT = 'application/pdf';
 const MAX_BYTES = 25 * 1024 * 1024;
 
 function StatusBadge({ status }: { status: string | null }) {
@@ -197,6 +206,7 @@ export function ContractAttachment({
   applicationId,
   role,
   canManageRecruiterContract = true,
+  canReplyConversations = true,
   driverName,
 }: Props) {
   const applicantName = driverName?.trim() || 'this applicant';
@@ -280,6 +290,7 @@ export function ContractAttachment({
   const currentVersionId = contractWithVersion?.current_version?.id ?? null;
   const aiReviewRaw = contractWithVersion?.ai_review ?? null;
   const aiReview = aiReviewRaw && aiReviewRaw.version_id === currentVersionId ? aiReviewRaw : null;
+  const clauses = contractWithVersion?.clauses ?? [];
   const findings = (aiReview?.ai_findings as { risk_score?: number; risk_tier?: string; top_red_flags?: string[]; truncated?: boolean } | null) ?? null;
   const riskScore = typeof findings?.risk_score === 'number' ? findings.risk_score : null;
   const riskTier = (findings?.risk_tier || '').toLowerCase();
@@ -288,6 +299,51 @@ export function ContractAttachment({
     hasContract && parseStatus === 'parsed' && role === 'recruiter' && recruiterCanManage;
 
   const showAnalyzeBtn = canAnalyze && !aiReview;
+
+  // Queue item 5: Contract Ask box. Same recruiter-driver thread, tagged to
+  // this exact version/clause; server RPC derives parties and permissions.
+  const contractAsk = useContractAsk(
+    applicationId,
+    contractWithVersion?.contract.id ?? null,
+    currentVersionId,
+    hasContract,
+  );
+  const canAskContract = canOfferContractAsk({
+    role,
+    hasContract,
+    contractStatus: status,
+    canManageRecruiterContract,
+    canReplyConversations,
+  });
+  const askUnavailableReason =
+    status === 'expired' || status === 'archived'
+      ? 'This contract is no longer current, so questions are closed. Ask the recruiter to send a current version.'
+      : role === 'recruiter' && (!canManageRecruiterContract || !canReplyConversations)
+        ? 'View only: your access lets you read contract questions, not send them. Sending needs contract management and conversation reply access.'
+        : null;
+  const handleAsk = async (body: string, clauseId?: string | null) => {
+    try {
+      await contractAsk.ask({ body, clauseId: clauseId ?? null });
+      toast.success(
+        clauseId
+          ? 'Question sent and tagged to that clause in your conversation.'
+          : 'Question sent and tagged to this contract in your conversation.',
+      );
+    } catch (e) {
+      toast.error((e as Error).message || 'Your question could not be sent.');
+      throw e;
+    }
+  };
+  // Quick-action tag after the real decision/sign record succeeds. Best
+  // effort: the decision stands even if the thread post fails, and the
+  // driver is told plainly instead of the failure being hidden.
+  const postQuickActionTag = async (action: ContractQuickAction, body: string) => {
+    try {
+      await contractAsk.ask({ body, quickAction: action });
+    } catch {
+      toast.error('Your decision was recorded, but the conversation note could not be posted.');
+    }
+  };
 
   // Driver decision (Phase 5) — bound to current version only.
   const driverReviewRaw = contractWithVersion?.driver_review ?? null;
@@ -338,6 +394,7 @@ export function ContractAttachment({
     try {
       await signContract.mutateAsync({ typed_name: name, consent: true });
       toast.success('Contract signed');
+      await postQuickActionTag('sign', `I signed contract v${versionNumber}.`);
       setShowSignBox(false);
       setTypedName('');
       setSignConsent(false);
@@ -346,19 +403,30 @@ export function ContractAttachment({
     }
   };
 
-  const submitDecision = async (d: 'approve_contract' | 'reject_contract' | 'request_changes') => {
-    if (d === 'request_changes' && !changesNote.trim()) {
+  const submitDecision = async (
+    d: 'approve_contract' | 'reject_contract' | 'request_changes',
+    noteOverride?: string,
+  ) => {
+    const note = (noteOverride ?? changesNote).trim();
+    if (d === 'request_changes' && !note) {
       toast.error('Please describe the changes you need.');
       return;
     }
     setPendingDecision(d);
     try {
-      await reviewContract.mutateAsync({ decision: d, note: changesNote.trim() || undefined });
+      await reviewContract.mutateAsync({ decision: d, note: note || undefined });
       if (d === 'approve_contract') toast.success('Contract approved');
       else if (d === 'reject_contract') toast.success('Contract rejected');
       else toast.success('Changes requested');
       setShowChangesBox(false);
       setChangesNote('');
+      if (d === 'approve_contract') {
+        await postQuickActionTag('approve', `I approved contract v${versionNumber}.`);
+      } else if (d === 'reject_contract') {
+        await postQuickActionTag('decline', `I declined contract v${versionNumber}.`);
+      } else {
+        await postQuickActionTag('request_change', note);
+      }
     } catch (e) {
       toast.error((e as Error).message || 'Could not submit decision');
     } finally {
@@ -401,6 +469,41 @@ export function ContractAttachment({
   const isAnalyzing = analyzeContract.isPending;
   const isParsing = parseContract.isPending || parseStatus === 'parsing';
 
+  const askPanel = hasContract ? (
+    <ContractAskPanel
+      role={role}
+      versionNumber={versionNumber ?? null}
+      messages={contractAsk.messages}
+      audit={contractAsk.audit}
+      threadId={contractAsk.threadId}
+      conversationsHref={conversationUrl(role, contractAsk.threadId)}
+      isLoading={contractAsk.isLoading}
+      error={contractAsk.error}
+      canAsk={canAskContract}
+      askUnavailableReason={askUnavailableReason}
+      isAsking={contractAsk.isAsking}
+      onAsk={(body) => handleAsk(body)}
+      quickActions={
+        role === 'driver'
+          ? {
+              canDecide: canDriverDecide,
+              canSign: canDriverSign,
+              isBusy: reviewContract.isPending || signContract.isPending,
+              onApprove: () => void submitDecision('approve_contract'),
+              onDecline: () => void submitDecision('reject_contract'),
+              onRequestChange: (note) => void submitDecision('request_changes', note),
+              onSign: () => {
+                setShowSignBox(true);
+                window.setTimeout(() => {
+                  document.getElementById('contract-sign-panel')?.scrollIntoView({ block: 'center' });
+                }, 50);
+              },
+            }
+          : null
+      }
+    />
+  ) : null;
+
   return (
     <div className="rounded-lg border border-border/60 bg-muted/20 p-3 space-y-2">
       <ContractSummaryPanel applicationId={applicationId} role={role} />
@@ -416,7 +519,7 @@ export function ContractAttachment({
       )}
       {role === 'recruiter' && (
         <p className="text-[11px] text-muted-foreground leading-relaxed">
-          Private: only {applicantName} can see, review, and sign this contract. It is not added
+          Upload a text-based PDF (image/scanned contracts cannot be risk-reviewed yet). Private: only {applicantName} can see, review, and sign this contract. It is not added
           to the public job posting. Upload an accurate, authorized contract. You can't mark a
           driver hired until they approve the current contract. If they also sign, HaulTrackerPro
           stores an in-app signature record (platform record of consent — not a DocuSign-equivalent
@@ -575,13 +678,34 @@ export function ContractAttachment({
               </ul>
             </div>
           )}
+          {clauses.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-[11px] font-semibold text-muted-foreground">Flagged clauses ({clauses.length})</p>
+              {clauses.slice(0, 20).map((c: any) => (
+                <div key={c.id} className="rounded-md border border-border/60 bg-background/60 p-2.5 space-y-1">
+                  <p className="text-[11px] font-semibold capitalize">{String(c.clause_type || 'other').replace(/_/g, ' ')} · {c.severity}</p>
+                  <p className="text-xs text-foreground/90 break-words">{c.summary}</p>
+                  {c.raw_excerpt && <blockquote className="text-[11px] text-muted-foreground italic break-words">“{c.raw_excerpt}”</blockquote>}
+                  {c.metadata?.recommendation && <p className="text-[11px] text-primary break-words">Suggested question: {c.metadata.recommendation}</p>}
+                  <ContractClauseAsk
+                    clauseType={String(c.clause_type || 'other')}
+                    canAsk={canAskContract}
+                    isAsking={contractAsk.isAsking}
+                    onAsk={(body) => handleAsk(body, c.id)}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
           {findings?.truncated && (
             <p className="text-[10px] text-amber-400">
               Note: Contract was long; only the first portion was analyzed.
             </p>
           )}
+          {askPanel}
         </div>
       )}
+      {hasContract && !aiReview && askPanel}
       {role === 'driver' && !hasContract && !isLoading && (
         <p className="text-[11px] text-muted-foreground">
           The recruiter has not attached a contract for this application yet.
@@ -718,7 +842,7 @@ export function ContractAttachment({
 
       {/* Phase 8 — Driver signature panel */}
       {role === 'driver' && hasContract && (canDriverSign || isSigned) && (
-        <div className="mt-2 rounded-md border border-border/60 bg-background/40 p-3 space-y-2">
+        <div id="contract-sign-panel" className="mt-2 rounded-md border border-border/60 bg-background/40 p-3 space-y-2">
           <div className="flex items-center gap-2">
             <PenLine className="h-3.5 w-3.5 text-primary" />
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
