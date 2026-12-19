@@ -40,7 +40,7 @@ interface SettingsViewProps {
 
 const proFeatures = [
   { label: 'Smart Alerts 2.0', desc: 'Advanced alerts: profit drops, RPM dips, high expense ratio warnings' },
-  { label: 'Driver Scorecard', desc: 'Performance grade across RPM, deadhead, expenses, and profit trend' },
+  { label: 'Money Health', desc: 'RPM, deadhead, expenses, and profit trend from your own records' },
   { label: 'Weekly Closeout', desc: 'Finalize weekly summaries with pay variance and deadhead tracking' },
   { label: 'Advanced Exports', desc: 'PDF exports and profit reports with expense breakdowns' },
   { label: 'Unlimited Paste Load Parser', desc: 'Unlimited auto-fill from pasted load details (free: 5/week)' },
@@ -287,7 +287,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           {isPro && !subscription.isLoading && (
             <div className="pt-2 space-y-1">
               <p className="text-label">Pro Plan Active</p>
-              <p className="text-xs text-muted-foreground">All features unlocked including advanced alerts, scorecard, exports, and unlimited parsing.</p>
+              <p className="text-xs text-muted-foreground">All features unlocked including advanced alerts, money health, exports, and unlimited parsing.</p>
             </div>
           )}
       </div>

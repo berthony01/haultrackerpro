@@ -11,8 +11,6 @@ import {
   sumDeadheadMiles,
 } from '@/lib/loadMetrics';
 
-export type Tier = 'Bronze' | 'Silver' | 'Gold' | 'Platinum';
-
 export interface ScorecardMetric {
   label: string;
   score: number;
@@ -23,15 +21,7 @@ export interface ScorecardMetric {
 
 export interface ScorecardResult {
   totalScore: number;
-  tier: Tier;
   metrics: ScorecardMetric[];
-}
-
-function getTier(score: number): Tier {
-  if (score >= 80) return 'Platinum';
-  if (score >= 60) return 'Gold';
-  if (score >= 40) return 'Silver';
-  return 'Bronze';
 }
 
 export function computeScorecard(loads: Load[], expenses: Expense[], weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6 = 0): ScorecardResult {
@@ -104,13 +94,12 @@ export function computeScorecard(loads: Load[], expenses: Expense[], weekStartsO
     expScore >= 10 ? 'Review recurring expenses — small cuts add up weekly.' :
     'Expenses are eating into profit. Audit fuel stops, tolls, and subscriptions.';
 
-  const profitRec = profitScore >= 14 ? 'Profit trend is strong — maintain consistency.' :
+  const profitRec = profitScore >= 14 ? 'Profit trend is strong — keep the same cost control.' :
     profitScore >= 8 ? 'Profit dipped slightly. Check if expenses spiked or revenue dropped.' :
     'Profit is declining. Compare this week\'s loads and expenses to find the gap.';
 
   return {
     totalScore,
-    tier: getTier(totalScore),
     metrics: [
       { label: 'RPM Performance', score: rpmScore, maxScore: 30, detail: rpmDetail, recommendation: rpmRec },
       { label: 'Deadhead Efficiency', score: dhScore, maxScore: 25, detail: dhDetail, recommendation: dhRec },
