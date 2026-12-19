@@ -32,7 +32,7 @@ export default function RealRpmGuide() {
         },
         {
           heading: 'How HaulTrackerPro tracks real RPM',
-          body: 'HaulTrackerPro calculates real RPM on every logged load and tracks it across lanes, brokers, and weeks. You can see which routes consistently pay and which ones drain the truck.',
+          body: 'HaulTrackerPro calculates real RPM on every logged load. Lane, broker, and week trend insights are Driver Pro.',
         },
       ]}
       ctaTitle="Track your real RPM before you commit"

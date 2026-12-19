@@ -29,7 +29,9 @@ describe('Dec 19 guide strict audit', () => {
     const combined = guideFiles.map(read).join('\n');
     expect(combined).toContain('Checked time');
     expect(combined).toContain('does not post a duplicate');
-    expect(combined).toContain('may not send a new reply');
+    expect(combined).toContain('Status updated. The pinned Active Load card is refreshed.');
+    expect(combined).toContain('Status checked. No active load in this group right now.');
+    expect(combined).not.toContain('may not send a new reply');
     expect(combined).toContain('Typing "arrived" is not a refresh');
     expect(combined).not.toMatch(/arrived.{0,40}bring back/i);
     expect(combined).not.toMatch(/bring back.{0,40}arrived/i);
@@ -49,7 +51,7 @@ describe('Dec 19 guide strict audit', () => {
     for (const phrase of [
       'Company Connections, staff roles, and disconnects',
       'Tap Skip',
-      'send cancel to cancel the draft',
+      'Send cancel before publish to cancel the draft',
       'bare screenshot starts a draft',
       'creator/referrer who shared the link confirms receipt',
       'dated PDF snapshot carries a live QR only when',
@@ -65,8 +67,9 @@ describe('Dec 19 guide strict audit', () => {
     expect(combined).not.toContain('Provide your company name, DOT and/or MC number');
     expect(combined).toContain('DOT or MC number is required only');
     expect(read('src/pages/Pricing.tsx')).toContain("free: '✓ Included free', pro: '✓ Included free'");
-    expect(read('src/pages/Pricing.tsx')).toContain('Recruiter team seats: coming soon — not included today');
-    expect(read('src/pages/Pricing.tsx')).not.toContain('Team seats: 2 total including owner');
+    expect(read('src/pages/Pricing.tsx')).toContain('Team seats: 2 total including owner');
+    expect(read('src/pages/Pricing.tsx')).toContain('Team seats: 5 total including owner');
+    expect(read('src/pages/Pricing.tsx')).toContain('Team seats: 15 total including owner');
   });
 
   it('keeps plan limits and role boundaries explicit', () => {
@@ -76,7 +79,7 @@ describe('Dec 19 guide strict audit', () => {
       'Standard includes 1 active opportunity',
       'Starter includes 5 active, Growth 15, and Fleet 25',
       '2 members, 10 active driver clients, and 3 active packages',
-      'Safety sees status and alerts, not pay',
+      'confirm delivery, cancel a load, get alerts, and write fleet records',
       'View-only staff can view loads and cannot change them',
       'no secret blacklist',
     ]) expect(combined).toContain(phrase);
@@ -110,6 +113,45 @@ describe('Dec 19 guide strict audit', () => {
     expect(GUIDE_TOPICS.dispatcher.length).toBeGreaterThan(2);
     expect(GUIDE_TOPICS.safety.length).toBeGreaterThan(2);
     expect(GUIDE_TOPICS.view_only.length).toBeGreaterThan(2);
+  });
+
+  it('incorporates child-audit truth for reminders, CSV, agency, AI, and Quick Post', () => {
+    const combined = [
+      ...guideFiles,
+      'src/pages/Docs.tsx',
+      'src/pages/resources/ResourcesHub.tsx',
+      'src/components/assistant/HaulTrackerAssistantLauncher.tsx',
+      'src/pages/AiAssistant.tsx',
+    ].map(read).join('\n');
+    for (const phrase of [
+      'Reminders cover a load waiting for Accept, pickup approaching, delivery overdue, and missing POD',
+      'All Loads / Filtered / Monthly / Per-Week (22 columns)',
+      'Profit Report (16 columns)',
+      'Leave, transfer, or archive an agency',
+      'Archive does not cancel billing, change owner, or unblock personal deletion',
+      'Optional AI is off and not available yet, even on paid plans',
+      'Contract Protection',
+      'Pay must be exact, not a range',
+      'Skip does not waive an essential',
+      'Telegram privacy mode can hide ordinary group messages',
+      'Roles are granted, never self-picked',
+      'Agency Starter includes Recruiter Starter recruiting access',
+      'waiting-period started or completed',
+      'eligible for bonus',
+      'closed not hired',
+      'Search guide titles and topics',
+      'private saved parking spots',
+      'Proof Profiles, PDF & Live QR',
+      'Facility Memory',
+    ]) expect(combined).toContain(phrase);
+    for (const falseClaim of [
+      'ETA follow-up if the load goes quiet',
+      'Recruiter team seats are coming soon',
+      'Contract Analyzer',
+      'Optional AI is a capped paid extra',
+      'Apply for Recruiter Access',
+      'parking reports and tax estimates',
+    ]) expect(combined).not.toContain(falseClaim);
   });
 
   it('feature lists carry the trust surfaces without absolute review claims', () => {

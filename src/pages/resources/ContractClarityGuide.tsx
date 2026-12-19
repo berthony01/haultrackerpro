@@ -29,14 +29,14 @@ export default function ContractClarityGuide() {
         },
         {
           heading: 'How HaulTrackerPro helps',
-          body: 'HaulTrackerPro contract tools provide structured summaries and highlight common clauses drivers want to review carefully. The tools are informational and do not replace your own review.',
+          body: 'When a Growth or Fleet recruiter sends you a contract, Contract Protection provides structured summaries and plain-English risk flags. A driver cannot upload their own contract for this workflow. Driver Pro adds Plain-English Clause Rewrite. The tools are informational, not legal advice, and do not replace your own review.',
         },
       ]}
       disclaimer="Contract tools are informational only and are not legal advice. Drivers should review documents carefully and consult a qualified professional when needed."
       ctaTitle="Review contracts with more confidence"
       ctaDescription="Use informational contract summaries and risk flags to review documents more clearly. Not legal advice."
       ctas={[
-        { label: 'Review Contracts More Clearly', to: '/auth' },
+        { label: 'See Contract Protection Steps', to: '/how-to-use-haultrackerpro' },
         { label: 'View Pricing', to: '/pricing', variant: 'outline' },
       ]}
       related={[

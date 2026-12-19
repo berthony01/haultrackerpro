@@ -48,7 +48,7 @@ export default function DriverReferralGuide() {
       ctaDescription="Referral bonuses, if offered, are paid externally by recruiters. HaulTrackerPro tracks progress only."
       ctas={[
         { label: 'Explore Opportunities', to: '/auth' },
-        { label: 'Apply for Recruiter Access', to: '/recruiters', variant: 'outline' },
+        { label: 'Add Recruiter Workspace', to: '/recruiters', variant: 'outline' },
       ]}
       related={[
         { to: '/resources/trucking-recruiter-tools', title: 'Trucking Recruiter Tools' },

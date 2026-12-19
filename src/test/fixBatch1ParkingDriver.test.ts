@@ -69,7 +69,7 @@ describe('Fix Batch 1 Guided Help and honest AI claims', () => {
   it('assistant is renamed Guided Help, optional AI accurately labeled', () => {
     const src = read('src/components/assistant/HaulTrackerAssistantLauncher.tsx');
     expect(src).toContain("ASSISTANT_NAME = 'Guided Help'");
-    expect(src).toContain("AI_LABEL = 'Optional AI · Paid plans'");
+    expect(src).toContain("AI_LABEL = 'Optional AI · Not available yet'");
     expect(src).not.toMatch(/HaulTracker Assistant|AI answers/);
     expect(read('src/components/BottomNav.tsx')).toContain("label: 'Guided Help'");
     expect(read('src/components/premium/AppSidebar.tsx')).toContain("label: 'Guided Help'");
