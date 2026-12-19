@@ -20,7 +20,7 @@ describe('Phase 1U-B — A: single truthful share-link UX', () => {
   });
 
   it('ServicePackagesSection points owners to the Setup & Billing share request link', () => {
-    expect(PACKAGES).toContain('Share request link');
+    expect(PACKAGES).toContain('Share with drivers who may hire you');
     expect(PACKAGES).toContain('Setup & Billing');
   });
 

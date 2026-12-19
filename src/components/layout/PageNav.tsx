@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Home, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -49,8 +49,16 @@ export function PageNav({
   className,
 }: PageNavProps) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const resolvedHomeTo = home?.to ?? homeHref;
   const resolvedHomeLabel = home?.label ?? 'Dashboard';
+  // On the workspace root itself (e.g. /agency), "Back to Agency" navigated
+  // to the page already open and looked broken (Bert, Dec 19 2026). Back
+  // goes to the workspace picker instead, and the duplicate home button
+  // (also a same-page no-op) is hidden; the breadcrumb shows location.
+  const atHome = pathname === resolvedHomeTo;
+  const backTo = atHome ? '/start' : resolvedHomeTo;
+  const backLabel = atHome ? 'Workspaces' : resolvedHomeLabel;
 
 
   // React Router marks the initial history entry with key === 'default'.
@@ -60,7 +68,7 @@ export function PageNav({
   // Deterministic back: always the workspace home, never history.
   // History back loops (Safety -> Switch workspace -> Back -> Safety).
   const handleBack = () => {
-    navigate(resolvedHomeTo);
+    navigate(backTo);
   };
 
 
@@ -76,16 +84,17 @@ export function PageNav({
           variant="ghost"
           size="sm"
           onClick={handleBack}
-          aria-label={`Back to ${resolvedHomeLabel}`}
+          aria-label={`Back to ${backLabel}`}
           data-testid="pagenav-back"
           className="-ml-2 min-h-[44px] px-3 text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="mr-1 h-4 w-4" />
-          Back to {resolvedHomeLabel}
+          Back to {backLabel}
         </Button>
       )}
 
 
+      {!atHome && (
       <Button
         asChild
         variant="ghost"
@@ -97,6 +106,7 @@ export function PageNav({
           {resolvedHomeLabel}
         </Link>
       </Button>
+      )}
 
 
       {trail.length > 0 && (

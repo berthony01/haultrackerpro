@@ -271,6 +271,17 @@ const DOCS_ENTRIES: readonly DocsEntry[] = Object.freeze(
         keywords: ['assistant control checking verdict', 'my drivers not now work queue', 'guided help free optional ai built-in rules'],
       },
       {
+        id: 'agency-packages-share-link-guide',
+        title: 'Agency packages & share link, step by step',
+        description:
+          'Create a package drivers can pick, share with drivers who may hire you on TikTok, Facebook, WhatsApp, or QR, then assign in Requests while the driver approves the exact access. Price is display text only.',
+        category: 'agencies',
+        audiences: ['agency', 'driver'],
+        route: '/how-to-use-haultrackerpro#agency-packages',
+        status: 'live',
+        keywords: ['agency packages share link hire tiktok facebook whatsapp qr', 'driver picks package request approve access revoke', 'guided help free agency optional ai'],
+      },
+      {
         id: 'assistant-agency-permissions',
         title: 'Assistant & agency permission setup',
         description:

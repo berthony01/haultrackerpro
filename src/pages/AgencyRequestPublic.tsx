@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { AgencyBookkeepingPanel } from '@/components/LockedBatchCPanels';
+import { ASSISTANT_PERMISSION_KEYS, PERMISSION_LABELS } from '@/lib/assistantPermissions';
 import {
   useAgencyPackages,
   useAgencyPublicView,
@@ -87,9 +88,19 @@ export default function AgencyRequestPublic() {
               Contact: <a className="underline" href={`mailto:${agency.contact_email}`}>{agency.contact_email}</a>
             </p>
           )}
-          <p className="text-xs text-muted-foreground pt-2">
-            Payment for agency services is handled outside HaulTrackerPro for now.
-          </p>
+          <div className="space-y-2 pt-2 text-sm leading-relaxed text-muted-foreground">
+            <p className="font-semibold text-foreground">How hiring this agency works</p>
+            <ol className="list-decimal space-y-1 pl-5">
+              <li>Pick a package below, or send a request without one.</li>
+              <li>Send your request. That alone gives the agency no access to your account.</li>
+              <li>The agency assigns a person to you.</li>
+              <li>You approve the exact access that person gets. Nothing starts before your approval, and you can revoke access anytime.</li>
+            </ol>
+            <p>
+              Package prices are what the agency shows you. Payment for agency services is
+              handled outside HaulTrackerPro; HaulTrackerPro does not charge you for the package.
+            </p>
+          </div>
         </CardContent>
       </Card>
 
@@ -97,7 +108,7 @@ export default function AgencyRequestPublic() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Active service packages</CardTitle>
+          <CardTitle className="text-base">Pick a package (optional)</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           {!packages || packages.length === 0 ? (
@@ -127,6 +138,13 @@ export default function AgencyRequestPublic() {
                     {p.description && (
                       <p className="text-xs text-muted-foreground mt-1">{p.description}</p>
                     )}
+                    {ASSISTANT_PERMISSION_KEYS.filter((k) => p.recommended_permissions?.[k]).length > 0 && (
+                      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                        Suggested access if you approve later (you choose the real access):{' '}
+                        {ASSISTANT_PERMISSION_KEYS.filter((k) => p.recommended_permissions?.[k])
+                          .map((k) => PERMISSION_LABELS[k]).join('; ')}
+                      </p>
+                    )}
                   </div>
                   <div className="text-right text-xs text-muted-foreground shrink-0">
                     {p.price_display_text && <div>{p.price_display_text}</div>}
@@ -155,7 +173,7 @@ export default function AgencyRequestPublic() {
               placeholder="Tell the agency what you'd like help with."
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-2">
               <Label>Preferred contact</Label>
               <Input
@@ -182,6 +200,7 @@ export default function AgencyRequestPublic() {
             </span>
           </label>
           <Button
+            className="min-h-11 w-full sm:w-auto"
             disabled={!consent || submit.isPending}
             onClick={async () => {
               try {
