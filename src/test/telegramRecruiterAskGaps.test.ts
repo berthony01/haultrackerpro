@@ -801,19 +801,67 @@ describe("runTelegramPoll — Active Load card dedupe", () => {
     });
   });
 
-  it("existing card for a DIFFERENT load is not edited or reused", async () => {
+  it("existing card for a DIFFERENT load is not edited or reused, and is unpinned+deleted after the new card posts", async () => {
     const h = harness({
       lifecycleTerminal: lifecycleTerminal({
         lifecycleExistingCard: existingCard({
           loadId: "33333333-3333-4333-8333-333333333333",
+          pinnedMessageId: 40, lastCardMessageId: 50,
         }),
       }),
     });
     await h.run([h.groupMsg(1, "/status")]);
     expect(h.gateway.editMessageText).not.toHaveBeenCalled();
     expect(sentTexts(h)).toEqual([CARD_TEXT]);
+    // Previous load's card AND pin are removed (distinct ids, once each)
+    // so only the new Active Load card lives; then the new card pins.
+    expect(h.gateway.unpinMessage.mock.calls.map((c) => c[0]))
+      .toEqual([{ chatId: GROUP_CHAT, messageId: 50 },
+                { chatId: GROUP_CHAT, messageId: 40 }]);
+    expect(h.gateway.deleteMessage.mock.calls.map((c) => c[0]))
+      .toEqual([{ chatId: GROUP_CHAT, messageId: 50 },
+                { chatId: GROUP_CHAT, messageId: 40 }]);
+    expect(h.gateway.pinMessage.mock.calls.map((c) => c[0]))
+      .toEqual([{ chatId: GROUP_CHAT, messageId: 900 }]);
+    const order = (fn: { mock: { invocationCallOrder: number[] } }) =>
+      fn.mock.invocationCallOrder[0];
+    expect(order(h.gateway.sendMessage)).toBeLessThan(order(h.gateway.unpinMessage));
+    expect(order(h.gateway.deleteMessage)).toBeLessThan(order(h.gateway.pinMessage));
     expect(h.ledger.recordGroupCard.mock.calls[0][0])
-      .toMatchObject({ loadId: LOAD_ID, lastCardMessageId: 900 });
+      .toMatchObject({ loadId: LOAD_ID, pinnedMessageId: 900, lastCardMessageId: 900 });
+  });
+
+  it("different-load cleanup failure never blocks the new card pin/record", async () => {
+    const h = harness({
+      unpinDeleteThrow: true,
+      lifecycleTerminal: lifecycleTerminal({
+        lifecycleExistingCard: existingCard({
+          loadId: "33333333-3333-4333-8333-333333333333",
+        }),
+      }),
+    });
+    const result = await h.run([h.groupMsg(1, "/status")]);
+    expect(result.kind).toBe("ok");
+    expect(h.gateway.unpinMessage).toHaveBeenCalledTimes(1);
+    expect(h.gateway.deleteMessage).toHaveBeenCalledTimes(1);
+    expect(h.gateway.pinMessage).toHaveBeenCalledTimes(1);
+    expect(h.ledger.recordGroupCard.mock.calls[0][0])
+      .toMatchObject({ loadId: LOAD_ID, pinnedMessageId: 900, lastCardMessageId: 900 });
+  });
+
+  it("document kind ask never deletes the pinned Active Load card", async () => {
+    const h = harness({
+      lifecycleTerminal: lifecycleTerminal({
+        resultCode: "document_needs_kind",
+        lifecyclePin: false,
+        lifecycleExistingCard: existingCard(),
+      }),
+    });
+    await h.run([h.groupMsg(1, "/status")]);
+    expect(sentTexts(h)[0]).toContain(CARD_TEXT);
+    expect(h.gateway.unpinMessage).not.toHaveBeenCalled();
+    expect(h.gateway.deleteMessage).not.toHaveBeenCalled();
+    expect(h.ledger.recordGroupCard).not.toHaveBeenCalled();
   });
 
   it("replayed terminal (isNew=false) sends/edits/records nothing", async () => {

@@ -483,7 +483,9 @@ function PostHireReviewForm({ applicationId }: { applicationId: string }) {
     setBusy(false);
     if (result.error) {
       const message = String(result.error.message ?? '');
-      setFeedback(message.includes('review_withdrawn')
+      setFeedback(message.includes('review_already_submitted')
+        ? 'This milestone review is already saved and cannot be overwritten. After the company responds or claims a resolution, you can send a resolution update, or you can withdraw your review.'
+        : message.includes('review_withdrawn')
         ? 'You withdrew this review. Withdrawing is final, so it cannot be saved again.'
         : message.includes('review_milestone_not_reached')
         ? 'That milestone has not been reached yet based on your recorded hire date.'
@@ -554,7 +556,7 @@ function PostHireReviewForm({ applicationId }: { applicationId: string }) {
             <option key={m.value} value={m.value} disabled={locked}>
               {m.label}
               {state?.withdrawn_at ? ' (withdrawn by you)'
-                : state?.submitted ? ' (saved, you can update it)' : ''}
+                : state?.submitted ? ' (saved)' : ''}
               {locked && state?.unlock_at
                 ? ` (unlocks ${new Date(state.unlock_at).toLocaleDateString()})` : ''}
             </option>
@@ -617,8 +619,8 @@ function PostHireReviewForm({ applicationId }: { applicationId: string }) {
       </div>
     )}
     <div className="mt-2 flex flex-wrap gap-2">
-      <Button size="sm" className="min-h-11" disabled={busy} onClick={() => void submit()}>
-        {busy ? 'Saving…' : selectedState?.submitted ? 'Update milestone review' : 'Save milestone review'}
+      <Button size="sm" className="min-h-11" disabled={busy || !!selectedState?.submitted} onClick={() => void submit()}>
+        {busy ? 'Saving…' : selectedState?.submitted ? 'Milestone review saved' : 'Save milestone review'}
       </Button>
       {selectedState?.submitted && selectedState.review_id && (
         <Button size="sm" variant="outline" className="min-h-11" disabled={busy}
@@ -627,6 +629,12 @@ function PostHireReviewForm({ applicationId }: { applicationId: string }) {
         </Button>
       )}
     </div>
+    {selectedState?.submitted && (
+      <p className="mt-2 text-xs text-muted-foreground">
+        A saved milestone review cannot be overwritten. After the company responds or claims a
+        resolution, you can send a resolution update from the review list, or withdraw it here.
+      </p>
+    )}
     </>)}
     {feedback && <p role="status" className="mt-2 text-sm">{feedback}</p>}
     <Dialog open={confirmWithdraw} onOpenChange={setConfirmWithdraw}>

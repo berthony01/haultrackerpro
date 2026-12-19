@@ -701,7 +701,7 @@ const faqs: Faq[] = [
   {
     id: 'creator-referral-marketplace',
     question: 'How do creator referrals work?',
-    answer: 'A creator shares a tracked link or QR code for a job, using a ready-made content kit with clear disclosure wording. If a driver applies through that link and consents, the referral is tracked, bonus terms are locked in a snapshot, and self-referrals and duplicates are blocked. The driver confirms when a bonus is received. HaulTrackerPro tracks referrals only; bonuses are paid outside the platform by the company that offered them, and no income is guaranteed.',
+    answer: 'A creator shares a tracked link or QR code for a job, using a ready-made content kit with clear disclosure wording. If a driver applies through that link and consents, the referral is tracked, bonus terms are locked in a snapshot, and self-referrals and duplicates are blocked. When the company marks a bonus paid externally, the creator/referrer who shared the link confirms receipt or flags it not paid; the referred driver does not confirm payout. HaulTrackerPro tracks referrals only; bonuses are paid outside the platform by the company that offered them, and no income is guaranteed.',
     keywords: 'creator referral tracked link qr content kit disclosure bonus snapshot payout',
   },
   {

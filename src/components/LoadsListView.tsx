@@ -146,7 +146,7 @@ export function LoadsListView({ loads, expenses = [], onEdit, onDelete, onUpdate
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-32 h-9 text-xs rounded-lg bg-secondary/40 border-border/60">
+            <SelectTrigger className="w-32 min-h-[44px] text-xs rounded-lg bg-secondary/40 border-border/60">
               <SelectValue placeholder="All statuses" />
             </SelectTrigger>
             <SelectContent>
@@ -158,7 +158,7 @@ export function LoadsListView({ loads, expenses = [], onEdit, onDelete, onUpdate
             </SelectContent>
           </Select>
           <Select value={payFilter} onValueChange={setPayFilter}>
-            <SelectTrigger className="w-32 h-9 text-xs rounded-lg bg-secondary/40 border-border/60">
+            <SelectTrigger className="w-32 min-h-[44px] text-xs rounded-lg bg-secondary/40 border-border/60">
               <SelectValue placeholder="All pay" />
             </SelectTrigger>
             <SelectContent>

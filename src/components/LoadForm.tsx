@@ -1334,7 +1334,7 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
                   <div>
                     <Label htmlFor="payment_status" className="text-xs">Payment Status</Label>
                     <Select value={form.payment_status} onValueChange={v => update('payment_status', v)}>
-                      <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
+                      <SelectTrigger className="min-h-[44px] text-xs"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="unpaid">Unpaid</SelectItem>
                         <SelectItem value="invoiced">Invoiced</SelectItem>

@@ -290,7 +290,7 @@ export function CSVImport({ isPro }: CSVImportProps) {
                     value={mapping[field] != null && mapping[field] >= 0 ? mapping[field].toString() : 'unmapped'}
                     onValueChange={(v) => updateMapping(field, v === 'unmapped' ? '' : v)}
                   >
-                    <SelectTrigger className="h-9 text-xs rounded-lg">
+                    <SelectTrigger className="min-h-[44px] text-xs rounded-lg">
                       <SelectValue placeholder="Select column" />
                     </SelectTrigger>
                     <SelectContent>
