@@ -1481,3 +1481,16 @@ describe("message-confirm Cancel clearing", () => {
       /IF NOT FOUND THEN\s+UPDATE public\.telegram_pending_actions SET state = 'cancelled'/);
   });
 });
+
+describe("stale live draft jam fix", () => {
+  const SQL_80000 = readMigration("20261219080000_stale_draft_jam_fix.sql");
+  it("sweeps expired live drafts and supersedes before every insert path", () => {
+    expect(SQL_80000).toMatch(
+      /UPDATE public\.telegram_opportunity_drafts\s+SET state = 'expired'[\s\S]*?expires_at <= now\(\)/);
+    const supersedes = SQL_80000.match(
+      /SET state = CASE WHEN expires_at <= now\(\) THEN 'expired' ELSE 'cancelled' END/g) ?? [];
+    expect(supersedes.length).toBe(2); // source + photo insert paths
+    expect(SQL_80000).toContain(
+      "ARRAY['awaiting_input', 'extracting', 'review', 'awaiting_essential']");
+  });
+});
