@@ -67,6 +67,13 @@ export type LifecycleResultCode =
   | "lifecycle_unmapped" | "lifecycle_no_active_load" | "lifecycle_wrong_stage"
   | "document_attached" | "document_needs_kind" | "document_duplicate"
   | "document_already_handled";
+export const TELEGRAM_STATUS_ACK = {
+  pinnedRefreshed: "Status updated. The pinned Active Load card is refreshed.",
+  refreshed: "Status updated. The Active Load card is refreshed.",
+  refreshedNotPinned: "Status updated. The Active Load card is refreshed, but I could not pin it.",
+  noActiveLoad: "Status checked. No active load in this group right now.",
+  refreshFailed: "Status checked, but I could not refresh the Active Load card. Try /status again.",
+} as const;
 export const LIFECYCLE_ANSWERS: Record<LifecycleResultCode, string> = {
   lifecycle_card: "Active load below.",
   lifecycle_updated: "Load updated.",
@@ -2212,6 +2219,24 @@ export async function runTelegramPoll(
         log("contact_card_failed", { code: sanitizeErrorCode(error) });
       }
     }
+    // Explicit group /status always gets one visible acknowledgement after
+    // the card work. Other lifecycle taps/actions keep their existing card
+    // or callback feedback, so this does not add spam to load updates.
+    // Receipt replay (isNew=false) sends nothing, preventing duplicates.
+    const explicitGroupStatus = terminal.isNew &&
+      classification.kind === "lifecycle_action" &&
+      classification.action === "status" &&
+      identity.callbackQueryId == null &&
+      identity.telegramChatId !== null && identity.telegramChatId < 0 &&
+      (identity.chatType === "group" || identity.chatType === "supergroup");
+    let statusAckText: string | null = explicitGroupStatus &&
+        !terminal.lifecycleCardText
+      ? terminal.resultCode === "lifecycle_no_active_load"
+        ? TELEGRAM_STATUS_ACK.noActiveLoad
+        : terminal.resultCode === "lifecycle_card"
+        ? TELEGRAM_STATUS_ACK.refreshFailed
+        : `Status checked. ${LIFECYCLE_ANSWERS[terminal.resultCode as LifecycleResultCode] ?? "No status change was made."}`
+      : null;
     // Lifecycle card dedupe: edit/reuse the pinned Active Load card.
     // Repeated /status edits in place (or no-ops inside the cooldown when
     // nothing changed); a fresh card posts only when the old one is gone,
@@ -2244,13 +2269,17 @@ export async function runTelegramPoll(
         let cardMid: number | null = existingMid;
         let pinnedMid: number | null = sameLoad ? existing.pinnedMessageId : null;
         let handled = false;
+        let cardDelivered = false;
 
         if (existingMid !== null && gateway.editMessageText) {
           const edited = await gateway.editMessageText({
             chatId, messageId: existingMid, text, buttons,
           }).catch(() => ({ ok: false }));
           // "message is not modified" also means the card is already right.
-          if (edited.ok || unchanged) handled = true;
+          if (edited.ok || unchanged) {
+            handled = true;
+            cardDelivered = true;
+          }
         }
         if (!handled) {
           const sent = await gateway.sendMessage({
@@ -2259,6 +2288,7 @@ export async function runTelegramPoll(
           const mid = sent.result?.message_id;
           if (sent.ok && typeof mid === "number") {
             cardMid = mid;
+            cardDelivered = true;
             // Replace old card: unpin + delete so only one Active Load
             // lives. This must also run on a DIFFERENT-load transition:
             // existingMid/pinnedMid are same-load only (null when the
@@ -2309,8 +2339,39 @@ export async function runTelegramPoll(
             cardTextHash: hash, pinWarned,
           }).catch(() => null);
         }
+        if (explicitGroupStatus) {
+          statusAckText = !cardDelivered || cardMid === null
+            ? TELEGRAM_STATUS_ACK.refreshFailed
+            : pinnedMid === cardMid
+            ? TELEGRAM_STATUS_ACK.pinnedRefreshed
+            : terminal.lifecyclePin
+            ? TELEGRAM_STATUS_ACK.refreshedNotPinned
+            : TELEGRAM_STATUS_ACK.refreshed;
+        }
       } catch (error) {
         log("lifecycle_card_failed", { code: sanitizeErrorCode(error) });
+        if (explicitGroupStatus) {
+          statusAckText = TELEGRAM_STATUS_ACK.refreshFailed;
+        }
+      }
+    }
+    if (statusAckText !== null && identity.telegramChatId !== null) {
+      try {
+        const sent = await gateway.sendMessage({
+          chatId: identity.telegramChatId,
+          text: statusAckText,
+        });
+        if (!sent.ok) {
+          log("status_ack_failed", {
+            updateId,
+            code: sent.errorCode ?? "telegram_gateway_error",
+          });
+        }
+      } catch (error) {
+        log("status_ack_failed", {
+          updateId,
+          code: sanitizeErrorCode(error),
+        });
       }
     }
     const quickPostMessages: Array<
