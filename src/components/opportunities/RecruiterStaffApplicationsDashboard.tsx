@@ -66,6 +66,8 @@ import {
 } from '@/lib/opportunities/applicationStatus';
 import { ApplicationTimeline } from './ApplicationTimeline';
 import { pipelineCounts, hireConversionRate } from '@/lib/opportunities/pipelineAnalytics';
+import { ClosedArchiveSection } from './ClosedArchiveSection';
+import { newestFirst } from '@/lib/opportunities/closedList';
 
 interface Props {
   recruiterId: string;
@@ -345,7 +347,7 @@ export function RecruiterStaffApplicationsDashboard({
           Recruiting Pipeline
         </h1>
         <p className="text-sm text-muted-foreground mb-4">
-          Only the actions your workspace owner granted are available to you.
+          Driver requests and contact permission live together here. Active drivers stay first; closed drivers move to the archive below. Only actions your workspace owner granted are available.
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <Stat label="Total Applicants" value={analytics.total} />
@@ -447,7 +449,7 @@ export function RecruiterStaffApplicationsDashboard({
         />
       ) : (
         <div className="space-y-6">
-          {RECRUITER_PIPELINE_GROUPS.map((g) => {
+          {RECRUITER_PIPELINE_GROUPS.filter((g) => g.key !== 'closed').map((g) => {
             const apps = grouped.get(g.key) ?? [];
             if (apps.length === 0) return null;
             return (
@@ -464,6 +466,14 @@ export function RecruiterStaffApplicationsDashboard({
               </section>
             );
           })}
+          <ClosedArchiveSection
+            items={newestFirst(grouped.get('closed') ?? [])}
+            statusLabels={STATUS_LABEL}
+            renderItem={renderCard}
+            forceOpen={['hired', 'rejected', 'withdrawn'].includes(statusFilter)}
+            resetKey={`${search}|${statusFilter}|${opportunityFilter}`}
+            testId="staff-closed-archive"
+          />
         </div>
       )}
 

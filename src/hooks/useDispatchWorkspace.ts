@@ -7,6 +7,11 @@ import { parseRecruiterStaffPermissions } from '@/lib/recruiterStaffPermissions'
 export type DispatchRpc = (name: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }>;
 export const dispatchRpc = supabase.rpc.bind(supabase) as unknown as DispatchRpc;
 const denied: DispatchPermissions = { view: false, create: false, status: false };
+// Short-lived verified-page cache keyed by user + company + query. Revisiting
+// Safety/Dispatch paints instantly, then a background refresh replaces it.
+// Server denial clears the entry; keys never cross users or companies.
+const pageCache = new Map<string, { at: number; permissions: DispatchPermissions; page: DispatchPage }>();
+const PAGE_CACHE_TTL_MS = 30_000;
 export interface DispatchQuery { relationship: string; bucket: 'active' | 'history'; status: string; offset: number; date: string; driverOffset: number }
 interface DispatchState { scope: string; queryKey: string; permissions: DispatchPermissions; page: DispatchPage | null; error: string | null; loading: boolean; refreshing: boolean; verified: boolean }
 interface InFlight { scope: string; queryKey: string; generation: number; promise: Promise<void> }
@@ -17,7 +22,12 @@ export function useDispatchWorkspace(recruiterId: string, query: DispatchQuery) 
   const latestScope = useRef(scope); latestScope.current = scope;
   const generation = useRef(0);
   const inFlight = useRef<InFlight | null>(null);
-  const [state, setState] = useState<DispatchState | null>(null);
+  const [state, setState] = useState<DispatchState | null>(() => {
+    const hit = pageCache.get(`${scope}|${JSON.stringify(query)}`);
+    return hit && Date.now() - hit.at < PAGE_CACHE_TTL_MS
+      ? { scope, queryKey: JSON.stringify(query), permissions: hit.permissions, page: hit.page, error: null, loading: false, refreshing: true, verified: true }
+      : null;
+  });
   const queryKey = JSON.stringify(query);
   const invalidate = useCallback(() => { generation.current += 1; inFlight.current = null; }, []);
 
@@ -42,15 +52,20 @@ export function useDispatchWorkspace(recruiterId: string, query: DispatchQuery) 
       let accessDenied = false;
       const deniedByServer = (error: unknown) => !!error && typeof error === 'object' && ('code' in error && error.code === '42501' || 'message' in error && String(error.message).includes('dispatch_not_authorized'));
       try {
-        const resolved = await dispatchRpc('get_my_recruiter_permissions', { _recruiter_id: recruiterId });
+        const q = JSON.parse(queryKey) as DispatchQuery;
+        // Parallel: both RPCs are server-authorized. Data is held until
+        // permissions resolve so safety pay-stripping still applies before
+        // anything reaches state. Saves one full round trip per load.
+        const [resolved, result] = await Promise.all([
+          dispatchRpc('get_my_recruiter_permissions', { _recruiter_id: recruiterId }),
+          dispatchRpc('dispatch_mini_read', { _recruiter_id: recruiterId, _relationship_id: q.relationship || null, _bucket: q.bucket, _status: q.status || null, _offset: q.offset, _limit: 25, _as_of: q.date, _driver_offset: q.driverOffset }),
+        ]);
         if (!valid()) return;
         if (resolved.error) { accessDenied = deniedByServer(resolved.error); throw new Error('Your dispatch permissions could not be verified.'); }
         const parsed = parseRecruiterStaffPermissions(resolved.data);
         if (!parsed) { accessDenied = true; throw new Error('Your dispatch permissions could not be verified.'); }
         const permissions = dispatchPermissions(parsed);
-        if (!permissions.view) { setState({ scope, queryKey, permissions: denied, page: null, error: 'Dispatch access is not assigned in this workspace.', loading: false, refreshing: false, verified: true }); return; }
-        const q = JSON.parse(queryKey) as DispatchQuery;
-        const result = await dispatchRpc('dispatch_mini_read', { _recruiter_id: recruiterId, _relationship_id: q.relationship || null, _bucket: q.bucket, _status: q.status || null, _offset: q.offset, _limit: 25, _as_of: q.date, _driver_offset: q.driverOffset });
+        if (!permissions.view) { pageCache.delete(`${scope}|${queryKey}`); setState({ scope, queryKey, permissions: denied, page: null, error: 'Dispatch access is not assigned in this workspace.', loading: false, refreshing: false, verified: true }); return; }
         if (!valid()) return;
         if (result.error) { accessDenied = deniedByServer(result.error); throw new Error('Dispatch loads could not be loaded. Retry or check workspace access.'); }
         const rawPage = result.data as DispatchPage | null;
@@ -60,6 +75,7 @@ export function useDispatchWorkspace(recruiterId: string, query: DispatchQuery) 
           ? { ...rawPage, loads: rawPage.loads.map((l) => ({ ...l, estimated_pay: null })) }
           : rawPage;
         if (!page || !Array.isArray(page.loads) || !Array.isArray(page.drivers) || !Array.isArray(page.summaries) || !Number.isFinite(page.total)) throw new Error('The dispatch response could not be verified.');
+        pageCache.set(`${scope}|${queryKey}`, { at: Date.now(), permissions, page });
         setState({ scope, queryKey, permissions, page, error: null, loading: false, refreshing: false, verified: true });
       } catch (error) {
         // Transient poll error keeps the last verified board visible;

@@ -3,6 +3,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Input } from '@/components/ui/input';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,6 +29,8 @@ import {
   UserPlus,
   ArrowRight,
   Trash2,
+  Search,
+  Archive,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useRecruiterProfile } from '@/hooks/opportunities/useRecruiterProfile';
@@ -54,6 +57,31 @@ import { useRecruiterQaPublicationContext } from '@/hooks/opportunities/useRecru
 import { listingStaleState } from '@/lib/recruiterTrust';
 import { RecruiterTrustBadge } from './RecruiterTrustBadge';
 import { supabase } from '@/integrations/supabase/client';
+import { ClosedArchiveSection, ShowMoreList } from './ClosedArchiveSection';
+import { newestFirst } from '@/lib/opportunities/closedList';
+
+const OPPORTUNITY_STATUS_LABELS: Record<string,string> = { active:'Active', paused:'Paused', draft:'Draft', closed:'Archived (closed)', removed:'Removed' };
+const OPPORTUNITY_ACTIVE_RANK: Record<string,number> = { active:0, paused:1, draft:2 };
+function opportunityListState(opportunities: Opportunity[], search: string, statusFilter: string) {
+  const q = search.trim().toLowerCase();
+  const filtered = opportunities.filter((o) => {
+    if (statusFilter !== 'any' && o.status !== statusFilter) return false;
+    if (!q) return true;
+    return [o.title, o.company_name, (o as any).hiring_city, (o as any).hiring_state].filter(Boolean).join(' ').toLowerCase().includes(q);
+  });
+  const active = filtered.filter((o) => !['closed','removed'].includes(o.status)).sort((a,b) => (OPPORTUNITY_ACTIVE_RANK[a.status] ?? 9) - (OPPORTUNITY_ACTIVE_RANK[b.status] ?? 9));
+  const closed = newestFirst(filtered.filter((o) => ['closed','removed'].includes(o.status)));
+  return { filtered, active, closed };
+}
+function OpportunityListFilters({ search, setSearch, statusFilter, setStatusFilter, total, activeCount, closedCount }: any) {
+  return (
+    <Card className="p-4 border-border/60 space-y-3">
+      <div className="relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /><Input placeholder="Search opportunity, company, city, state…" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" /></div>
+      <div><label className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Status</label><select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="mt-1 flex min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"><option value="any">Any status</option>{Object.entries(OPPORTUNITY_STATUS_LABELS).map(([status,label]) => <option key={status} value={status}>{label}</option>)}</select></div>
+      <p className="text-xs text-muted-foreground">{total} matching · {activeCount} active first · {closedCount} in closed archive</p>
+    </Card>
+  );
+}
 
 interface Props {
   onBack: () => void;
@@ -82,6 +110,9 @@ export function RecruiterOpportunityManager({ onBack, initialAction, onCreationF
   const [pendingAction, setPendingAction] = useState<
     { kind: 'create' } | { kind: 'activate'; id: string } | null
   >(null);
+  const [oppSearch, setOppSearch] = useState('');
+  const [oppStatusFilter, setOppStatusFilter] = useState('any');
+  const [deleteBlocked, setDeleteBlocked] = useState<Opportunity | null>(null);
 
   // Phase RB-3B-B — optional Telegram Quick Post draft locator. Read only
   // AFTER the normal recruiter workspace authorization below is satisfied; the
@@ -201,7 +232,7 @@ export function RecruiterOpportunityManager({ onBack, initialAction, onCreationF
     setStatus.mutate(
       { id, status },
       {
-        onSuccess: () => { toast.success(`Opportunity ${status}`); billing.refresh(); },
+        onSuccess: () => { toast.success(status === 'closed' ? 'Opportunity archived. Removed from public view; applications, contracts, and audit history are preserved.' : `Opportunity ${status}`); billing.refresh(); },
         onError: (e: Error) => toast.error(e.message),
       }
     );
@@ -247,17 +278,21 @@ export function RecruiterOpportunityManager({ onBack, initialAction, onCreationF
   const confirmDelete = (event: MouseEvent) => {
     event.preventDefault();
     if (!pendingDelete) return;
-    deleteOpportunity.mutate(pendingDelete.id, {
+    const target = pendingDelete;
+    deleteOpportunity.mutate(target.id, {
       onSuccess: () => {
         toast.success('Opportunity deleted permanently');
         setPendingDelete(null);
       },
       onError: (e: Error) => {
-        toast.error(e.message);
+        setPendingDelete(null);
+        if (/connected applications|related/i.test(e.message)) setDeleteBlocked(target);
+        else toast.error(e.message);
       },
     });
   };
 
+  const oppList = opportunityListState(opportunities, oppSearch, oppStatusFilter);
   return (
     <div className="space-y-6 animate-fade-in">
       <Card className="p-6 border-border/60 bg-gradient-to-br from-card via-card to-primary/5">
@@ -324,6 +359,7 @@ export function RecruiterOpportunityManager({ onBack, initialAction, onCreationF
         </div>
       </Card>
 
+      <OpportunityListFilters search={oppSearch} setSearch={setOppSearch} statusFilter={oppStatusFilter} setStatusFilter={setOppStatusFilter} total={oppList.filtered.length} activeCount={oppList.active.length} closedCount={oppList.closed.length} />
       {isLoading ? (
         <div className="space-y-3">
           {[0, 1, 2].map((i) => <Skeleton key={i} className="h-32 w-full" />)}
@@ -341,22 +377,16 @@ export function RecruiterOpportunityManager({ onBack, initialAction, onCreationF
             <Plus className="h-4 w-4" /> Create Opportunity
           </Button>
         </Card>
+      ) : oppList.filtered.length === 0 ? (
+        <Card className="p-10 border-dashed border-border/60 text-center"><h3 className="text-base font-bold mb-1">No opportunities match your filters</h3><p className="text-sm text-muted-foreground mb-4">Try clearing search or choosing another status.</p><Button variant="outline" onClick={() => { setOppSearch(''); setOppStatusFilter('any'); }}>Clear filters</Button></Card>
       ) : (
-        <div className="space-y-3">
-          {opportunities.map((o) => (
-            <OpportunityRow
-              key={o.id}
-              o={o}
-              publicationContext={publicationContext.context}
-              onEdit={() => openEdit(o)}
-              onPause={() => handleStatus(o.id, 'paused')}
-              onActivate={() => requestActivate(o)}
-              onClose={() => handleStatus(o.id, 'closed')}
-              onDelete={() => setPendingDelete(o)}
-              busy={busy}
-              canActivate={canActivate}
-            />
-          ))}
+        <div className="space-y-6">
+          <ShowMoreList items={oppList.active} resetKey={`${oppSearch}|${oppStatusFilter}`} label="active opportunities" renderItem={(o) => (
+            <OpportunityRow key={o.id} o={o} publicationContext={publicationContext.context} onEdit={() => openEdit(o)} onPause={() => handleStatus(o.id, 'paused')} onActivate={() => requestActivate(o)} onClose={() => handleStatus(o.id, 'closed')} onDelete={() => setPendingDelete(o)} busy={busy} canActivate={canActivate} />
+          )} />
+          <ClosedArchiveSection title="Closed opportunities" items={oppList.closed} statusLabels={OPPORTUNITY_STATUS_LABELS} forceOpen={['closed','removed'].includes(oppStatusFilter)} resetKey={`${oppSearch}|${oppStatusFilter}`} testId="opportunity-closed-archive" renderItem={(o) => (
+            <OpportunityRow key={o.id} o={o} publicationContext={publicationContext.context} onEdit={() => openEdit(o)} onPause={() => handleStatus(o.id, 'paused')} onActivate={() => requestActivate(o)} onClose={() => handleStatus(o.id, 'closed')} onDelete={() => setPendingDelete(o)} busy={busy} canActivate={canActivate} />
+          )} />
         </div>
       )}
 
@@ -391,9 +421,9 @@ export function RecruiterOpportunityManager({ onBack, initialAction, onCreationF
                 <p>
                   {`You are about to permanently delete "${pendingDelete?.title ?? ''}" at ${pendingDelete?.company_name ?? ''}.`}
                 </p>
-                <p>This cannot be undone.</p>
+                <p>This cannot be undone. Permanent delete only succeeds when there are no connected applications, referrals, offers, contracts, or reports. If records are connected, archive instead: the listing leaves public view and the history is preserved.</p>
                 <p>
-                  Listings with connected applications, referrals, offers, contracts, or reports cannot be deleted.
+                  Permanent delete only succeeds when there are no connected applications, referrals, offers, contracts, or reports. If records are connected, archive instead: the listing leaves public view and the history is preserved.
                 </p>
               </div>
             </AlertDialogDescription>
@@ -407,6 +437,22 @@ export function RecruiterOpportunityManager({ onBack, initialAction, onCreationF
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               Delete permanently
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AlertDialog open={deleteBlocked !== null} onOpenChange={(open) => { if (!open) setDeleteBlocked(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Archive this opportunity instead</AlertDialogTitle>
+            <AlertDialogDescription>
+              “{deleteBlocked?.title}” has connected records, so permanent delete is blocked to protect applications, contracts, referrals, offers, reports, and audit history. Archiving removes it from public view and keeps those records available in the closed archive.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep as is</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { if (deleteBlocked) { handleStatus(deleteBlocked.id, 'closed'); setOppStatusFilter('closed'); } setDeleteBlocked(null); }}>
+              Archive listing
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -452,7 +498,7 @@ function OpportunityRow({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2 mb-1">
             <h3 className="text-base font-bold text-foreground truncate">{o.title}</h3>
-            <Badge variant={statusVariant[o.status] ?? 'outline'} className="capitalize">{`Listing: ${o.status}`}</Badge>
+            <Badge variant={statusVariant[o.status] ?? 'outline'} className="capitalize">{o.status === 'closed' ? 'Archived (closed)' : `Listing: ${o.status}`}</Badge>
             <Badge
               variant={publication.variant}
               data-testid={`publication-status-${o.id}`}
@@ -512,9 +558,12 @@ function OpportunityRow({
             </Button>
           ))}
           {canChangeStatus && o.status !== 'closed' && (
-            <Button size="sm" variant="outline" onClick={onClose} disabled={busy}>
-              <XCircle className="h-4 w-4" /> Close
+            <Button size="sm" variant="outline" onClick={onClose} disabled={busy} title="Remove from public view and preserve connected records">
+              <Archive className="h-4 w-4" /> Archive listing
             </Button>
+          )}
+          {o.status === 'closed' && (
+            <p className="text-xs text-muted-foreground">Archived: not public. Applications, contracts, and audit history stay preserved.</p>
           )}
           {o.status === 'active' && (
             <Button size="sm" variant="outline" disabled={busy}
@@ -541,6 +590,9 @@ function OpportunityRow({
             >
               <Trash2 className="h-4 w-4" /> Delete permanently
             </Button>
+          )}
+          {canDelete && (
+            <p className="text-xs text-muted-foreground">Permanent delete only works with no connected applications, referrals, offers, contracts, or reports.</p>
           )}
         </div>
       </div>
@@ -611,6 +663,9 @@ export function RecruiterStaffOpportunityManager({
   const [view, setView] = useState<'list' | 'form'>('list');
   const [editing, setEditing] = useState<Opportunity | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Opportunity | null>(null);
+  const [oppSearch, setOppSearch] = useState('');
+  const [oppStatusFilter, setOppStatusFilter] = useState('any');
+  const [deleteBlocked, setDeleteBlocked] = useState<Opportunity | null>(null);
   const initialCreateHandled = useRef(false);
   useEffect(() => {
     if (initialAction !== 'create' || initialCreateHandled.current || store.isLoading ||
@@ -665,7 +720,7 @@ export function RecruiterStaffOpportunityManager({
     store.setStatus.mutate(
       { id, status },
       {
-        onSuccess: () => toast.success(`Opportunity ${status}`),
+        onSuccess: () => toast.success(status === 'closed' ? 'Opportunity archived. Removed from public view; applications, contracts, and audit history are preserved.' : `Opportunity ${status}`),
         onError: (e: Error) => toast.error(e.message),
       },
     );
@@ -674,15 +729,21 @@ export function RecruiterStaffOpportunityManager({
   const confirmDelete = (event: MouseEvent) => {
     event.preventDefault();
     if (!pendingDelete) return;
-    store.deleteOpportunity.mutate(pendingDelete.id, {
+    const target = pendingDelete;
+    store.deleteOpportunity.mutate(target.id, {
       onSuccess: () => {
         toast.success('Opportunity deleted permanently');
         setPendingDelete(null);
       },
-      onError: (e: Error) => toast.error(e.message),
+      onError: (e: Error) => {
+        setPendingDelete(null);
+        if (/connected applications|related/i.test(e.message)) setDeleteBlocked(target);
+        else toast.error(e.message);
+      },
     });
   };
 
+  const oppList = opportunityListState(store.opportunities, oppSearch, oppStatusFilter);
   return (
     <div className="space-y-6 animate-fade-in" data-testid="recruiter-staff-opportunity-manager">
       <Card className="p-6 border-border/60 bg-gradient-to-br from-card via-card to-primary/5">
@@ -713,6 +774,7 @@ export function RecruiterStaffOpportunityManager({
         </div>
       </Card>
 
+      <OpportunityListFilters search={oppSearch} setSearch={setOppSearch} statusFilter={oppStatusFilter} setStatusFilter={setOppStatusFilter} total={oppList.filtered.length} activeCount={oppList.active.length} closedCount={oppList.closed.length} />
       {store.isLoading ? (
         <div className="space-y-3">
           {[0, 1, 2].map((i) => <Skeleton key={i} className="h-32 w-full" />)}
@@ -724,25 +786,16 @@ export function RecruiterStaffOpportunityManager({
           </div>
           <h3 className="text-base font-bold text-foreground mb-1">No opportunities yet</h3>
         </Card>
+      ) : oppList.filtered.length === 0 ? (
+        <Card className="p-10 border-dashed border-border/60 text-center"><h3 className="text-base font-bold mb-1">No opportunities match your filters</h3><p className="text-sm text-muted-foreground mb-4">Try clearing search or choosing another status.</p><Button variant="outline" onClick={() => { setOppSearch(''); setOppStatusFilter('any'); }}>Clear filters</Button></Card>
       ) : (
-        <div className="space-y-3">
-          {store.opportunities.map((o) => (
-            <OpportunityRow
-              key={o.id}
-              o={o}
-              onEdit={() => { setEditing(o); setView('form'); }}
-              onPause={() => handleStatus(o.id, 'paused')}
-              onActivate={() => handleStatus(o.id, 'active')}
-              onClose={() => handleStatus(o.id, 'closed')}
-              onDelete={() => setPendingDelete(o)}
-              busy={busy}
-              canActivate={permissions.canChangeOpportunityStatus}
-              publicationContext={publicationContext.context}
-              canEdit={permissions.canEditOpportunities}
-              canChangeStatus={permissions.canChangeOpportunityStatus}
-              canDeletePermission={permissions.canDeleteOpportunities}
-            />
-          ))}
+        <div className="space-y-6">
+          <ShowMoreList items={oppList.active} resetKey={`${oppSearch}|${oppStatusFilter}`} label="active opportunities" renderItem={(o) => (
+            <OpportunityRow key={o.id} o={o} onEdit={() => { setEditing(o); setView('form'); }} onPause={() => handleStatus(o.id, 'paused')} onActivate={() => handleStatus(o.id, 'active')} onClose={() => handleStatus(o.id, 'closed')} onDelete={() => setPendingDelete(o)} busy={busy} canActivate={permissions.canChangeOpportunityStatus} publicationContext={publicationContext.context} canEdit={permissions.canEditOpportunities} canChangeStatus={permissions.canChangeOpportunityStatus} canDeletePermission={permissions.canDeleteOpportunities} />
+          )} />
+          <ClosedArchiveSection title="Closed opportunities" items={oppList.closed} statusLabels={OPPORTUNITY_STATUS_LABELS} forceOpen={['closed','removed'].includes(oppStatusFilter)} resetKey={`${oppSearch}|${oppStatusFilter}`} testId="staff-opportunity-closed-archive" renderItem={(o) => (
+            <OpportunityRow key={o.id} o={o} onEdit={() => { setEditing(o); setView('form'); }} onPause={() => handleStatus(o.id, 'paused')} onActivate={() => handleStatus(o.id, 'active')} onClose={() => handleStatus(o.id, 'closed')} onDelete={() => setPendingDelete(o)} busy={busy} canActivate={permissions.canChangeOpportunityStatus} publicationContext={publicationContext.context} canEdit={permissions.canEditOpportunities} canChangeStatus={permissions.canChangeOpportunityStatus} canDeletePermission={permissions.canDeleteOpportunities} />
+          )} />
         </div>
       )}
 
@@ -760,7 +813,7 @@ export function RecruiterStaffOpportunityManager({
                 <p>
                   {`You are about to permanently delete "${pendingDelete?.title ?? ''}" at ${pendingDelete?.company_name ?? ''}.`}
                 </p>
-                <p>This cannot be undone.</p>
+                <p>This cannot be undone. Permanent delete only succeeds when there are no connected applications, referrals, offers, contracts, or reports. If records are connected, archive instead: the listing leaves public view and the history is preserved.</p>
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -773,6 +826,22 @@ export function RecruiterStaffOpportunityManager({
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               Delete permanently
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AlertDialog open={deleteBlocked !== null} onOpenChange={(open) => { if (!open) setDeleteBlocked(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Archive this opportunity instead</AlertDialogTitle>
+            <AlertDialogDescription>
+              “{deleteBlocked?.title}” has connected records, so permanent delete is blocked to protect applications, contracts, referrals, offers, reports, and audit history. Archiving removes it from public view and keeps those records available in the closed archive.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep as is</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { if (deleteBlocked) { handleStatus(deleteBlocked.id, 'closed'); setOppStatusFilter('closed'); } setDeleteBlocked(null); }}>
+              Archive listing
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

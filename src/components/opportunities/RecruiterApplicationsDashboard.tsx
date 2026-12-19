@@ -68,6 +68,8 @@ import {
 } from '@/lib/opportunities/pipelineAnalytics';
 import { responseTimeStats } from '@/lib/recruiterTrust';
 import { HireOnboardingPanel } from './HireOnboardingPanel';
+import { ClosedArchiveSection } from './ClosedArchiveSection';
+import { newestFirst } from '@/lib/opportunities/closedList';
 import { RecruiterReviewsPanel } from './RecruiterReviewsPanel';
 
 interface Props {
@@ -460,7 +462,7 @@ export function RecruiterApplicationsDashboard({ onBack }: Props) {
       <Card className="p-6 border-border/60 bg-gradient-to-br from-card via-card to-primary/5">
         <h1 className="text-2xl font-black tracking-tight text-foreground mb-1">Recruiting Pipeline</h1>
         <p className="text-sm text-muted-foreground mb-4">
-          Move drivers through your hiring workflow.
+          Driver requests and contact permission live together here. Active drivers stay first; closed drivers move to the archive below.
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <Stat label="Total Applicants" value={analytics.total} />
@@ -571,7 +573,7 @@ export function RecruiterApplicationsDashboard({ onBack }: Props) {
         />
       ) : (
         <div className="space-y-6">
-          {RECRUITER_PIPELINE_GROUPS.map((g) => {
+          {RECRUITER_PIPELINE_GROUPS.filter((g) => g.key !== 'closed').map((g) => {
             const apps = grouped.get(g.key) ?? [];
             if (apps.length === 0) return null;
             return (
@@ -588,6 +590,14 @@ export function RecruiterApplicationsDashboard({ onBack }: Props) {
               </section>
             );
           })}
+          <ClosedArchiveSection
+            items={newestFirst(grouped.get('closed') ?? [])}
+            statusLabels={STATUS_LABEL}
+            renderItem={renderCard}
+            forceOpen={['hired', 'rejected', 'withdrawn'].includes(statusFilter)}
+            resetKey={`${search}|${statusFilter}|${opportunityFilter}`}
+            testId="recruiter-closed-archive"
+          />
         </div>
       )}
 

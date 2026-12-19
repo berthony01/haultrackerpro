@@ -30,6 +30,7 @@ export function SafetyFleetAssets({ recruiterId, canWrite }: { recruiterId: stri
   const [feedback, setFeedback] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [visible, setVisible] = useState(10);
 
   const load = useCallback(async () => {
     const { data, error } = await (supabase as any).rpc('list_fleet_assets', { _recruiter_id: recruiterId });
@@ -104,7 +105,7 @@ export function SafetyFleetAssets({ recruiterId, canWrite }: { recruiterId: stri
         </div>
       )}
       {assets.length === 0 ? <p className="text-sm text-muted-foreground">No trucks or trailers recorded yet.{canWrite ? ' Add the first unit to track document expiry.' : ''}</p> :
-        <div className="grid gap-3 sm:grid-cols-2">{assets.map((a) => (
+        <div className="grid gap-3 sm:grid-cols-2">{assets.slice(0, visible).map((a) => (
           <article key={a.id} className="rounded-xl border border-border/60 p-4">
             <div className="flex items-start justify-between gap-2">
               <div><p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{a.asset_type}</p>
@@ -128,6 +129,11 @@ export function SafetyFleetAssets({ recruiterId, canWrite }: { recruiterId: stri
             )}
           </article>))}
         </div>}
+      {assets.length > visible && (
+        <Button variant="outline" className="min-h-11 w-full" onClick={() => setVisible((v) => v + 10)}>
+          Show more units ({visible} of {assets.length})
+        </Button>
+      )}
     </section>
   );
 }

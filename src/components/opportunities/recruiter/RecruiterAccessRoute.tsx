@@ -97,6 +97,7 @@ function StaffWorkspaceRoute({
     | 'team'
     | 'conversations'
   >('home');
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, [staffView]);
   useEffect(() => {
     if (requestedView === 'hub') setStaffView('home');
     else if (requestedView === 'manager') setStaffView('opportunities');
@@ -278,6 +279,9 @@ function StaffWorkspaceRoute({
           Recruiter tools are permission-controlled. Only the areas your workspace owner
           granted are available to you.
         </p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          You are working inside {workspace.companyName} only. If another company invites this same login, use Change recruiter workspace to switch; jobs, applicants, contracts, and permissions do not mix between companies.
+        </p>
         {perms.isLoading && <p role="status" className="mt-3 text-sm font-semibold">Loading your permissions...</p>}
         {perms.error && <div role="alert" className="mt-3 text-sm"><p className="font-semibold">Permissions could not load.</p><button type="button" onClick={() => perms.refetch?.()} className="mt-2 min-h-[44px] rounded-md border px-4 font-semibold">Retry</button></div>}
         {!perms.isLoading && !perms.error && !canOpenOpportunities && !canOpenApplications && !canOpenReferrals && !canOpenContracts && !canOpenReports && !canOpenSettlements && !canOpenTeam && !canOpenConversations && !perms.canViewLoads && <p role="status" className="mt-3 text-sm font-semibold">No tools have been granted yet. Ask the workspace owner to grant access.</p>}
@@ -447,6 +451,7 @@ export function RecruiterAccessRoute({
     resolveInternal(initialView),
   );
   const view = resolveInternal(value ?? internalView);
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, [view]);
   const setViewSafe = useCallback(
     (requested: RecruiterSubview) => {
       const safe = resolveInternal(requested);

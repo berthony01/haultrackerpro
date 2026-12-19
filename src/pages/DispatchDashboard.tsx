@@ -107,7 +107,7 @@ export default function DispatchDashboard() {
     <main className="mx-auto w-full min-w-0 max-w-5xl space-y-6 px-4 py-6">
       <SEOHead title="Dispatch | HaulTrackerPro" description="Your company Dispatch workspace." path="/dispatch" noindex />
       <Button asChild variant="outline" className="min-h-12">
-        <Link to={access.recruiterHubAllowed ? '/dashboard?page=recruiter-access' : '/dashboard'}>Back to workspace</Link>
+        <Link to={access.recruiterHubAllowed ? '/dashboard?page=recruiter-access' : '/dashboard'}>Back to Recruiter</Link>
       </Button>
       {content}
     </main>

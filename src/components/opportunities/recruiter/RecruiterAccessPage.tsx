@@ -26,6 +26,7 @@ import {
   Info,
   Receipt,
   MessageSquare,
+  FileText,
 } from 'lucide-react';
 import { useRecruiterProfile, type RecruiterProfile } from '@/hooks/opportunities/useRecruiterProfile';
 import { useRecruiterBilling, RECRUITER_PLAN_LABELS } from '@/hooks/opportunities/useRecruiterBilling';
@@ -109,6 +110,9 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
   const howRef = useRef<HTMLDivElement | null>(null);
   const onboardingRef = useRef<HTMLDivElement | null>(null);
   const settlementsRef = useRef<HTMLDivElement | null>(null);
+  const teamRef = useRef<HTMLDivElement | null>(null);
+  const analyticsRef = useRef<HTMLDivElement | null>(null);
+  const topRef = useRef<HTMLDivElement | null>(null);
 
   const { state, canPost } = resolveState(profile, hasPremiumAccess, !!intentRecruiter);
   const apps = recruiterApplications;
@@ -165,6 +169,8 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
   // pattern as settlements. Never gated by client plan/capability logic —
   // the server seat-status RPC is authoritative.
   const [teamOpen, setTeamOpen] = useState(false);
+  const [analyticsOpen, setAnalyticsOpen] = useState(false);
+  const [billingFocusNonce, setBillingFocusNonce] = useState(0);
   const [driverCardsOpen, setDriverCardsOpen] = useState(false);
   // Phase CF-1B: owner Conversation Inbox mounts on demand only — same
   // low-risk pattern as settlements/team. Server RPC authority remains final.
@@ -196,6 +202,32 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
     node.focus({ preventScroll: true });
   }, [settlementsOpen]);
 
+  useEffect(() => {
+    if (!teamOpen) return;
+    const node = teamRef.current;
+    if (!node) return;
+    node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    node.focus({ preventScroll: true });
+  }, [teamOpen]);
+
+  useEffect(() => {
+    if (!analyticsOpen) return;
+    const node = analyticsRef.current;
+    if (!node) return;
+    node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    node.focus({ preventScroll: true });
+  }, [analyticsOpen]);
+
+  useEffect(() => {
+    if (!billingFocusNonce) return;
+    const node = billingRef.current;
+    if (!node) return;
+    node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    node.focus({ preventScroll: true });
+  }, [billingFocusNonce]);
+
+  const openBilling = () => setBillingFocusNonce((n) => n + 1);
+
 
 
   if (profileLoading) {
@@ -209,7 +241,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
   }
 
   return (
-    <div className="space-y-6 animate-fade-in pb-12">
+    <div ref={topRef} tabIndex={-1} className="space-y-6 animate-fade-in pb-12 scroll-mt-24 outline-none">
 
       <RecruiterReadinessDialog
         open={readinessOpen}
@@ -309,12 +341,21 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
         </Button>
       </div>
 
+      <Card className="p-5 border-border/60" data-testid="recruiter-company-context">
+        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Current company workspace</p>
+        <h2 className="mt-1 text-lg font-black text-foreground">{profile?.company_name || 'Your recruiter company'}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Jobs, applicants, contracts, conversations, team permissions, and billing in this view belong to this company only.
+          One login can own one recruiter company today. The same login can be invited as staff or admin to other companies and switch between those staff workspaces; each company keeps its own data and permissions.
+        </p>
+      </Card>
+
       {/* State-specific status bar */}
       <StateCard
         state={state}
         profile={profile}
         onOpenOnboarding={() => { onboardingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); onOpenOnboarding(); }}
-        onChoosePlan={() => scrollTo(billingRef)}
+        onChoosePlan={openBilling}
       />
 
       {/* Onboarding entry (only when missing or rejected) */}
@@ -371,6 +412,9 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
               onToggleTeam={() => setTeamOpen((v) => !v)}
               onOpenConversations={() => navigate('/conversations?workspace=recruiter')}
               onOpenDispatch={() => navigate('/dispatch')}
+              analyticsOpen={analyticsOpen}
+              onToggleAnalytics={() => setAnalyticsOpen((v) => !v)}
+              onOpenContracts={() => navigate('/dashboard?page=contracts')}
             />
 
             {settlementsOpen && (
@@ -380,7 +424,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
                 data-testid="recruiter-settlements-anchor"
                 className="scroll-mt-24 outline-none"
               >
-                <CarrierSettlementsPanel onManagePlan={() => scrollTo(billingRef)} />
+                <CarrierSettlementsPanel onManagePlan={openBilling} />
               </div>
             )}
 
@@ -389,8 +433,14 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
               {driverCardsOpen && <RecruiterJobSearchCards recruiterId={profile.id} />}
             </div>}
 
+            {analyticsOpen && (
+              <div ref={analyticsRef} tabIndex={-1} data-testid="recruiter-analytics-anchor" className="scroll-mt-24 outline-none">
+                <RecruiterAnalyticsPanel apps={apps} opportunities={opportunities} onApplications={onApplications} onManage={onManage} />
+              </div>
+            )}
+
             {teamOpen && profile?.id && (
-              <div data-testid="recruiter-team-anchor" className="scroll-mt-24">
+              <div ref={teamRef} tabIndex={-1} data-testid="recruiter-team-anchor" className="scroll-mt-24 outline-none">
                 <RecruiterTeamPanel
                   recruiterId={profile.id}
                   companyName={profile.company_name ?? 'Your workspace'}
@@ -419,7 +469,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
               hasApps={snapshot.totalApps > 0}
               responseRate={snapshot.responseRate}
               onOpenOnboarding={onOpenOnboarding}
-              onChoosePlan={() => scrollTo(billingRef)}
+              onChoosePlan={openBilling}
               onPost={handlePost}
               onApplications={onApplications}
             />
@@ -432,7 +482,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
               effectiveRecruiterPlan={effectiveRecruiterPlan}
               effectiveAgencyPlan={effectiveAgencyPlan}
               canUsePriorityPlacement={canUsePriorityPlacement}
-              onManagePlan={() => scrollTo(billingRef)}
+              onManagePlan={openBilling}
             />
 
           </div>
@@ -441,7 +491,16 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
 
       {/* Full billing panel (anchor) */}
       {(state === 'active_billing' || state === 'active_no_billing') && (
-        <div ref={billingRef} className="scroll-mt-6">
+        <div ref={billingRef} tabIndex={-1} data-testid="recruiter-billing-anchor" className="scroll-mt-24 space-y-3 outline-none">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-xl font-black tracking-tight text-foreground">Plan and billing</h2>
+              <p className="text-sm text-muted-foreground">This is the full plan area. Manage Plan brings you here on purpose.</p>
+            </div>
+            <Button variant="outline" className="min-h-11" onClick={() => { topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); topRef.current?.focus({ preventScroll: true }); }}>
+              <ArrowLeft className="h-4 w-4" /> Back to recruiter home
+            </Button>
+          </div>
           <RecruiterBillingPanel />
         </div>
       )}
@@ -512,6 +571,76 @@ function StateCard({
   );
 }
 
+function RecruiterAnalyticsPanel({ apps, opportunities, onApplications, onManage }: {
+  apps: any[];
+  opportunities: any[];
+  onApplications: () => void;
+  onManage: () => void;
+}) {
+  const now = Date.now();
+  const last30 = apps.filter((a) => now - Date.parse(a.created_at ?? '') <= 30 * 24 * 60 * 60 * 1000).length;
+  const open = apps.filter((a) => !['hired', 'rejected', 'withdrawn'].includes(a.status)).length;
+  const closed = apps.length - open;
+  const hired = apps.filter((a) => a.status === 'hired').length;
+  const responded = apps.filter((a) => a.status !== 'new').length;
+  const views = opportunities.reduce((sum, o) => sum + (Number(o.view_count) || 0), 0);
+  const byOpportunity = opportunities.map((o) => ({
+    id: o.id,
+    title: o.title || 'Opportunity',
+    status: o.status,
+    requests: apps.filter((a) => a.opportunity_id === o.id).length,
+    hired: apps.filter((a) => a.opportunity_id === o.id && a.status === 'hired').length,
+    views: Number(o.view_count) || 0,
+  })).sort((a, b) => b.requests - a.requests || b.views - a.views).slice(0, 5);
+  const funnel = [
+    ['New', apps.filter((a) => a.status === 'new').length],
+    ['Contact requested', apps.filter((a) => ['contact_requested', 'contacted'].includes(a.status)).length],
+    ['Interview / call', apps.filter((a) => ['call_scheduled', 'interviewing'].includes(a.status)).length],
+    ['Offer / onboarding', apps.filter((a) => ['offer_sent', 'onboarding'].includes(a.status)).length],
+    ['Hired', hired],
+    ['Closed archive', closed],
+  ] as const;
+  return (
+    <Card className="p-5 border-border/60" data-testid="recruiter-analytics-panel">
+      <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+        <div>
+          <h3 className="text-base font-bold text-foreground">Recruiting Analytics</h3>
+          <p className="text-xs text-muted-foreground">Live basic analytics from records already in this workspace.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" className="min-h-11" onClick={onApplications}>Driver pipeline</Button>
+          <Button size="sm" variant="outline" className="min-h-11" onClick={onManage}>Opportunities</Button>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        <SnapshotStat label="Driver requests (30d)" value={last30} />
+        <SnapshotStat label="Open requests" value={open} />
+        <SnapshotStat label="Hired" value={hired} />
+        <SnapshotStat label="Hire rate" value={apps.length ? `${Math.round((hired / apps.length) * 100)}%` : '0%'} />
+        <SnapshotStat label="Response rate" value={apps.length ? `${Math.round((responded / apps.length) * 100)}%` : '0%'} />
+        <SnapshotStat label="Opportunity views" value={views} />
+      </div>
+      <h4 className="mt-5 mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Pipeline funnel</h4>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {funnel.map(([label, value]) => <SnapshotStat key={label} label={label} value={value} />)}
+      </div>
+      <h4 className="mt-5 mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Top opportunities by driver requests</h4>
+      {byOpportunity.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Post an opportunity and requests will be counted here.</p>
+      ) : (
+        <div className="space-y-2">
+          {byOpportunity.map((o) => (
+            <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/50 bg-card/40 p-3 text-sm">
+              <span className="min-w-0 font-semibold text-foreground">{o.title} <span className="font-normal capitalize text-muted-foreground">· {o.status}</span></span>
+              <span className="text-xs text-muted-foreground">{o.requests} requests · {o.hired} hired · {o.views} views</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </Card>
+  );
+}
+
 function ToolsGrid({
   canPost,
   newRequests,
@@ -524,6 +653,9 @@ function ToolsGrid({
   onToggleTeam,
   onOpenConversations,
   onOpenDispatch,
+  analyticsOpen,
+  onToggleAnalytics,
+  onOpenContracts,
 }: {
   canPost: boolean;
   newRequests: number;
@@ -536,6 +668,9 @@ function ToolsGrid({
   onToggleTeam: () => void;
   onOpenConversations: () => void;
   onOpenDispatch: () => void;
+  analyticsOpen: boolean;
+  onToggleAnalytics: () => void;
+  onOpenContracts: () => void;
 }) {
   return (
     <Card className="p-5 border-border/60">
@@ -549,18 +684,16 @@ function ToolsGrid({
           onClick={onOpenDispatch}
         />
         <ToolCard
-          icon={PlusCircle}
-          title="Post an Opportunity"
-          body="Reach qualified drivers with a structured opportunity posting."
-          cta="Create Post"
-          onClick={onPost}
-          disabled={!canPost}
-          primary
+          icon={FileText}
+          title="Contracts"
+          body="Send a contract to one specific applicant and track review and signing."
+          cta="Open Contracts"
+          onClick={onOpenContracts}
         />
         <ToolCard
           icon={Briefcase}
           title="Manage Opportunities"
-          body="Edit, pause, close, or submit your opportunity postings."
+          body="Post here in context, or edit, pause, archive, and review your opportunity postings."
           cta="Manage"
           onClick={onManage}
           disabled={!canPost}
@@ -568,17 +701,10 @@ function ToolsGrid({
         <ToolCard
           icon={Users}
           title="Driver Requests"
-          body="Review drivers who requested information."
-          cta="View Requests"
+          body="Review driver requests and request contact permission inside each driver record."
+          cta="Open Driver Pipeline"
           onClick={onApplications}
           badge={newRequests > 0 ? `${newRequests} new` : undefined}
-        />
-        <ToolCard
-          icon={Mail}
-          title="Contact Requests"
-          body="Request contact permission from interested drivers."
-          cta="Manage Contact Requests"
-          onClick={onApplications}
         />
         <ToolCard
           icon={Receipt}
@@ -606,11 +732,9 @@ function ToolsGrid({
         <ToolCard
           icon={BarChart3}
           title="Recruiting Analytics"
-          body="Track pipeline activity and improve your results."
-          cta="Analytics Coming Soon"
-          onClick={onApplications}
-          disabled
-          comingSoon
+          body="Real counts from your opportunities and driver requests. No invented numbers."
+          cta={analyticsOpen ? 'Hide Analytics' : 'Open Analytics'}
+          onClick={onToggleAnalytics}
         />
       </div>
     </Card>
@@ -626,7 +750,6 @@ function ToolCard({
   disabled,
   primary,
   badge,
-  comingSoon,
 }: {
   icon: typeof Briefcase;
   title: string;
@@ -636,7 +759,6 @@ function ToolCard({
   disabled?: boolean;
   primary?: boolean;
   badge?: string;
-  comingSoon?: boolean;
 }) {
   return (
     <div className={`rounded-xl border p-4 flex flex-col ${primary ? 'border-primary/40 bg-primary/5' : 'border-border/60 bg-card'}`}>
@@ -648,7 +770,6 @@ function ToolCard({
           <div className="flex items-center gap-2 flex-wrap">
             <p className="text-sm font-bold text-foreground">{title}</p>
             {badge && <Badge variant="default" className="text-[10px]">{badge}</Badge>}
-            {comingSoon && <Badge variant="outline" className="text-[10px]">Coming Soon</Badge>}
           </div>
           <p className="text-xs text-muted-foreground mt-0.5 leading-snug">{body}</p>
         </div>

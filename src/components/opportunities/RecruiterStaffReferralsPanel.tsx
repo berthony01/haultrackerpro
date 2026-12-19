@@ -10,7 +10,7 @@
  * All data flows through the RC-1F staff hooks (safe RPCs only). Client
  * booleans are UX only; PostgreSQL remains authoritative.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -44,6 +44,7 @@ import {
   Clock,
   ChevronDown,
   ChevronUp,
+  Search,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -61,8 +62,11 @@ import {
   REFERRAL_STATUS_LABELS,
   EXTERNAL_PAYMENT_DISCLAIMER,
   referralStatusLabel,
+  isClosedReferral,
   type ReferralStatus,
 } from '@/lib/opportunities/referralStatus';
+import { ClosedArchiveSection, ShowMoreList } from './ClosedArchiveSection';
+import { newestFirst } from '@/lib/opportunities/closedList';
 
 interface Props {
   recruiterId: string;
@@ -150,6 +154,18 @@ function StaffReferralList({
     });
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [pendingExternal, setPendingExternal] = useState<{ id: string } | null>(null);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('any');
+  const referralList = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const filtered = referrals.filter((r) => {
+      if (statusFilter !== 'any' && r.status !== statusFilter) return false;
+      if (!q) return true;
+      return [r.referred_driver_name, r.referred_driver_email, r.referred_driver_phone, r.opportunities?.title, r.opportunities?.company_name]
+        .filter(Boolean).join(' ').toLowerCase().includes(q);
+    });
+    return { filtered, active: filtered.filter((r) => !isClosedReferral(r.status)), closed: newestFirst(filtered.filter((r) => isClosedReferral(r.status))) };
+  }, [referrals, search, statusFilter]);
 
   const applyStatus = (id: string, status: ReferralStatus) => {
     updateStatus.mutate(
@@ -196,19 +212,23 @@ function StaffReferralList({
 
   return (
     <>
-      <div className="space-y-3">
-        {referrals.map((r) => (
-          <StaffReferralRow
-            key={r.id}
-            referral={r}
-            expanded={expandedId === r.id}
-            onToggle={() => setExpandedId(expandedId === r.id ? null : r.id)}
-            onChangeStatus={(s) => handleSelect(r.id, s)}
-            canManageReferralStatus={canManageReferralStatus}
-            busy={updateStatus.isPending}
-          />
-        ))}
+      <Card className="p-4 border-border/60 space-y-3">
+        <div className="relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /><Input placeholder="Search referred driver or opportunity…" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" /></div>
+        <div><label className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Status</label><select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="mt-1 flex min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"><option value="any">Any status</option>{Object.entries(REFERRAL_STATUS_LABELS).map(([status,label]) => <option key={status} value={status}>{label}</option>)}</select></div>
+        <p className="text-xs text-muted-foreground">{referralList.filtered.length} matching · {referralList.active.length} active first · {referralList.closed.length} in closed archive</p>
+      </Card>
+      {referralList.filtered.length === 0 ? (
+        <EmptyState title="No referrals match your filters" body="Try clearing search or choosing another status." action={<Button variant="outline" onClick={() => { setSearch(''); setStatusFilter('any'); }}>Clear filters</Button>} />
+      ) : (
+      <div className="space-y-6">
+        <ShowMoreList items={referralList.active} resetKey={`${search}|${statusFilter}`} label="active referrals" renderItem={(r) => (
+          <StaffReferralRow key={r.id} referral={r} expanded={expandedId === r.id} onToggle={() => setExpandedId(expandedId === r.id ? null : r.id)} onChangeStatus={(s) => handleSelect(r.id, s)} canManageReferralStatus={canManageReferralStatus} busy={updateStatus.isPending} />
+        )} />
+        <ClosedArchiveSection title="Closed referrals" items={referralList.closed} statusLabels={REFERRAL_STATUS_LABELS} forceOpen={isClosedReferral(statusFilter)} resetKey={`${search}|${statusFilter}`} testId="staff-referral-closed-archive" renderItem={(r) => (
+          <StaffReferralRow key={r.id} referral={r} expanded={expandedId === r.id} onToggle={() => setExpandedId(expandedId === r.id ? null : r.id)} onChangeStatus={(s) => handleSelect(r.id, s)} canManageReferralStatus={canManageReferralStatus} busy={updateStatus.isPending} />
+        )} />
       </div>
+      )}
 
       <AlertDialog
         open={!!pendingExternal}
