@@ -1,8 +1,8 @@
-export const MINI_APP_VIEWS = ['home', 'post', 'opportunities', 'applications', 'conversations', 'dispatch', 'account', 'today', 'loads', 'money', 'more', 'inbox', 'assistant'] as const;
+export const MINI_APP_VIEWS = ['home', 'post', 'opportunities', 'applications', 'conversations', 'dispatch', 'account', 'today', 'loads', 'money', 'more', 'inbox', 'jobs', 'assistant'] as const;
 /** Driver Mini App tabs (locked Dec 18): own data only, never group money.
  * Batch D adds 'inbox' inside More: the driver's own conversation threads,
  * same records and privacy as the website inbox, never a group surface. */
-export const DRIVER_MINI_APP_VIEWS = ['today', 'loads', 'money', 'more', 'inbox'] as const;
+export const DRIVER_MINI_APP_VIEWS = ['today', 'loads', 'money', 'more', 'inbox', 'jobs'] as const;
 export type DriverMiniAppView = typeof DRIVER_MINI_APP_VIEWS[number];
 export function isDriverMiniAppView(view: MiniAppView): view is DriverMiniAppView {
   return (DRIVER_MINI_APP_VIEWS as readonly string[]).includes(view);
@@ -71,6 +71,7 @@ export function isMiniAppLocation(pathname: string, search = ''): boolean {
 
 export function websitePathForMiniApp(view: MiniAppView): string {
   if (view === 'assistant') return '/assistant';
+  if (view === 'jobs') return '/find-work';
   if (view === 'inbox') return '/conversations?workspace=driver';
   if (isDriverMiniAppView(view)) return '/dashboard';
   if (view === 'dispatch') return '/dispatch';
@@ -110,4 +111,10 @@ export function miniAppConnectionMessage(code: string | null) {
   if (code === 'telegram_connection_conflict') return 'This Telegram account and HaulTracker account are not connected to each other. Sign in to the connected HaulTracker account, or manage the connection on the website.';
   if (code === 'sign_in_required') return 'Please sign in again with your confirmed HaulTracker account.';
   return 'The Telegram connection could not be verified. Try again or open HaulTrackerPro.com.';
+}
+
+/** Only same-origin invite routes may be opened from a pasted link. */
+export function invitePathFromInput(raw: string): string | null {
+  const match = raw.trim().match(/\/(recruiter|assistant|agency)\/invite\/([A-Za-z0-9._~-]+)/);
+  return match ? `/${match[1]}/invite/${match[2]}` : null;
 }

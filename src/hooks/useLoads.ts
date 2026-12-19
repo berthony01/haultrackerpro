@@ -5,7 +5,7 @@ import { useTargetUserId } from '@/hooks/useActingContext';
 import type { Tables, TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { getEffectiveDate } from '@/lib/loadEffectiveDate';
 
-export type Load = Tables<'loads'> & { actual_delivery_date?: string | null; dispatch_company_name?: string | null; driver_response_status?: string | null; driver_responded_at?: string | null };
+export type Load = Tables<'loads'> & { actual_delivery_date?: string | null; dispatch_company_name?: string | null; driver_response_status?: string | null; driver_responded_at?: string | null; lifecycle_stage?: string | null };
 // `estimated_pay` is now app-written (no longer a DB-generated column) so the
 // pay-model engine (computeLoadPay) can persist correct values for flat_rate,
 // total_miles, loaded_plus_deadhead, and manual loads. Keep it optional on

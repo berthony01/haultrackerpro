@@ -59,6 +59,12 @@ import {
   type TelegramLoadAlertClaim,
   type TelegramLoadAlertOutbox,
 } from "../_shared/telegram-load-alerts.ts";
+import {
+  DOOR_LABEL, DOOR_PATH, OPPORTUNITY_GUIDANCE_TEXT, REMINDER_TEXT, UNLINKED_TEXT, guessDocumentKind,
+  opportunityBaitRange, opportunityMissingEssentials, opportunityStrength,
+  lifecycleButtons, lifecycleCardText, roleDiscoveryText, roleDoors,
+  type LifecycleCardLoad, type LifecycleStage, type ReminderKind,
+} from "../_shared/telegram-load-lifecycle.ts";
 import { classifyChatMember, membershipWarningText } from "../_shared/telegram-membership.ts";
 import {
   runTelegramDriverConversationDrain,
@@ -184,6 +190,15 @@ function buildGateway(lovableApiKey: string, connectionKey: string): TelegramGat
     // Re-audit fix: mapped-driver group membership enforcement.
     getChatMember: ({ chatId, userId }) =>
       call<unknown>("getChatMember", { chat_id: chatId, user_id: userId }),
+    pinMessage: ({ chatId, messageId }) =>
+      call<unknown>("pinChatMessage", {
+        chat_id: chatId, message_id: messageId, disable_notification: true,
+      }),
+    setChatMenuButton: ({ chatId, text, url }) =>
+      call<unknown>("setChatMenuButton", {
+        chat_id: chatId,
+        menu_button: { type: "web_app", text, web_app: { url } },
+      }),
   };
 }
 
@@ -310,6 +325,22 @@ function buildDispatchDeliveryLedger(supabase: RpcClient, qaOnly = false, pilotO
       if (error) throw new Error(boundedRpcErrorCode(error));
       return data === true;
     },
+  };
+}
+
+function cardFromContext(ctx: any, heading?: string) {
+  const load = ctx?.load;
+  if (!load?.id) return null;
+  const card: LifecycleCardLoad = {
+    id: load.id, reference: load.reference ?? null, driverName: null,
+    pickup: load.pickup ?? "", dropoff: load.dropoff ?? "",
+    pickupDate: load.pickup_date ?? null, deliveryDate: load.delivery_date ?? null,
+    stage: (load.stage ?? "awaiting_accept") as LifecycleStage,
+  };
+  return {
+    text: lifecycleCardText(card, heading),
+    buttons: lifecycleButtons(card, ctx?.can_dispatch === true),
+    loadId: card.id as string,
   };
 }
 
@@ -520,13 +551,43 @@ function buildLedger(supabase: RpcClient, gateway: TelegramGateway, pilotOnly = 
       }
       const baseText = composeMenuText(resultCode, row?.workspaces, input.command);
       const baseButtons = composeMenuButtons(resultCode, row?.workspaces, input.command);
+      // First-access role discovery: doors ONLY from granted access.
+      let doorText = ""; let doorButtons: TelegramInlineButton[][] = [];
+      try {
+        const { data: granted } = await supabase.rpc("telegram_granted_doors", {
+          _telegram_user_id: input.telegramUserId,
+        });
+        if (granted?.linked) {
+          const doors = roleDoors({
+            driver: granted.driver === true,
+            dispatcher: granted.dispatcher === true,
+            recruiter: granted.recruiter === true,
+            safety: granted.safety === true,
+            assistant: granted.assistant === true,
+            agency: granted.agency === true,
+          });
+          doorText = "\n\n" + roleDiscoveryText(doors);
+          doorButtons = doors.map((d) => [{
+            text: DOOR_LABEL[d], url: `${APP_BASE_URL}${DOOR_PATH[d]}`,
+          }]);
+          if (granted.driver === true && gateway.setChatMenuButton) {
+            await gateway.setChatMenuButton({
+              chatId: input.telegramChatId, text: "My Load",
+              url: `${APP_BASE_URL}/telegram?view=today`,
+            }).catch(() => null);
+          }
+        }
+      } catch { doorText = ""; doorButtons = []; }
+      const menuText = resultCode === "menu_unlinked"
+        ? UNLINKED_TEXT
+        : (baseText ? baseText + assistantText + doorText
+           : (assistantText + doorText).trim() || null);
+      const menuButtons = [...doorButtons, ...assistantButtons, ...(baseButtons ?? [])];
       return {
         isNew: row?.is_new === true,
         resultCode,
-        menuText: baseText ? baseText + assistantText : (assistantText ? assistantText.trim() : null),
-        menuButtons: [...assistantButtons, ...(baseButtons ?? [])].length
-          ? [...assistantButtons, ...(baseButtons ?? [])]
-          : null,
+        menuText,
+        menuButtons: menuButtons.length ? menuButtons : null,
       };
     },
     // RB-2B. Private-chat Accept / Pass. The database derives the acting
@@ -908,10 +969,82 @@ _lease_token: input.leaseToken,
       const row = (Array.isArray(data) ? data[0] : data) as
         | { is_new?: boolean; result_code?: string; load_reference?: unknown }
         | null;
-      return {
+      const terminal: TelegramTerminalResult = {
         isNew: row?.is_new === true,
         resultCode: (row?.result_code ?? "") as TelegramResultCode,
         dropLoadReference: typeof row?.load_reference === "string" ? row.load_reference : null,
+      };
+      // Group-first: Confirm immediately posts the pinned Active Load card
+      // with driver Accept/Reject and dispatcher Cancel.
+      if (terminal.isNew && terminal.resultCode === "drop_load_confirmed") {
+        try {
+          const { data: ctx } = await supabase.rpc("telegram_lifecycle_context", {
+            _telegram_chat_id: input.telegramChatId,
+            _telegram_user_id: input.telegramUserId,
+          });
+          const card = cardFromContext(ctx, "Active load — driver, please accept or reject");
+          if (card) {
+            terminal.lifecycleCardText = card.text;
+            terminal.lifecycleCardButtons = card.buttons;
+            terminal.lifecyclePin = true;
+            terminal.lifecycleLoadId = card.loadId;
+          }
+        } catch { /* card is best-effort; load already committed */ }
+      }
+      return terminal;
+    },
+    async processLifecycleUpdate(input: any): Promise<TelegramTerminalResult> {
+      let data: any; let error: any;
+      if (input.action === "document") {
+        const ctxRes = await supabase.rpc("telegram_lifecycle_context", {
+          _telegram_chat_id: input.telegramChatId,
+          _telegram_user_id: input.telegramUserId,
+        });
+        const stage = (ctxRes.data?.load?.stage ?? "awaiting_accept") as LifecycleStage;
+        const kind = guessDocumentKind(input.caption ?? null, stage);
+        ({ data, error } = await supabase.rpc("telegram_lifecycle_document", {
+          _telegram_chat_id: input.telegramChatId,
+          _telegram_user_id: input.telegramUserId,
+          _message_id: input.messageId,
+          _file_id: input.fileId,
+          _file_unique_id: input.fileUniqueId,
+          _caption: input.caption,
+          _kind: kind,
+        }));
+      } else if (input.action === "document_kind") {
+        ({ data, error } = await supabase.rpc("telegram_lifecycle_document_kind", {
+          _telegram_chat_id: input.telegramChatId,
+          _telegram_user_id: input.telegramUserId,
+          _document_id: input.documentId,
+          _kind: input.kind,
+        }));
+      } else {
+        ({ data, error } = await supabase.rpc("telegram_lifecycle_action", {
+          _telegram_chat_id: input.telegramChatId,
+          _telegram_user_id: input.telegramUserId,
+          _action: input.action,
+          _load_id: input.loadId,
+        }));
+      }
+      if (error) throw new Error(boundedRpcErrorCode(error));
+      const resultCode = (data?.result_code ?? "lifecycle_denied") as TelegramResultCode;
+      const card = cardFromContext(data?.context);
+      const needsKind = resultCode === "document_needs_kind" && data?.document_id;
+      return {
+        isNew: true,
+        resultCode,
+        lifecycleCardText: needsKind
+          ? "What is this document? Tap BOL, POD, or Other so it files to the right place on the load."
+          : card?.text ?? null,
+        lifecycleCardButtons: needsKind
+          ? [[
+              { text: "BOL", callbackData: `dk1:bol:${data.document_id}` },
+              { text: "POD", callbackData: `dk1:pod:${data.document_id}` },
+              { text: "Other", callbackData: `dk1:other:${data.document_id}` },
+            ]]
+          : card?.buttons ?? null,
+        lifecyclePin: !needsKind && !!card,
+        lifecycleLoadId: card?.loadId ?? data?.load_id ?? null,
       };
     },
     async processQuickPostActionUpdate(input: {
@@ -1053,13 +1186,18 @@ function composeQuickPostReview(payload: unknown): string {
   const lines = QUICK_POST_REVIEW_FIELDS.map(
     (field) => `${field.label}: ${formatQuickPostValue(record[field.key])}`,
   );
+  const missing = opportunityMissingEssentials(record);
+  const bait = opportunityBaitRange(record);
   return [
-    "Review this draft opportunity",
+    "Driver preview: review this draft opportunity",
+    `Post strength: ${opportunityStrength(record)}`,
     "",
     ...lines,
     "",
-    "Check pay, route, home time, equipment and qualifications above. Save Draft stores it in HaulTrackerPro. Review and publish it on the website.",
-  ].join("\n");
+    missing.length ? `Still needed before publish: ${missing.join(", ")}. Tap Edit Details and add them one at a time. Publish stays blocked until complete.` : "Essentials complete. Confirm accuracy in Edit Details to publish.",
+    bait ? "Pay looks like a range or 'up to' figure. Drivers need exact pay. Fix it before publishing." : "",
+    "Save Draft stores it in HaulTrackerPro. Nothing is public until you publish.",
+  ].filter(Boolean).join("\n");
 }
 
 // RB-3B-B. The Edit Details link carries the draft id as an OPAQUE locator in
@@ -1123,8 +1261,7 @@ function buildQuickPostExtractor(
 
 
 
-const QUICK_POST_GUIDANCE_TEXT =
-  "Ready to draft an opportunity.\n\nPaste the full job description as one message. I'll show you the details to review. Use Save Draft to keep it, then open HaulTrackerPro to publish.";
+const QUICK_POST_GUIDANCE_TEXT = OPPORTUNITY_GUIDANCE_TEXT;
 
 function composeQuickPostActionFollowUp(
   resultCode: TelegramResultCode,
@@ -1476,7 +1613,7 @@ function composeMenuText(
 
   const heading = command === "start" ? "Welcome to HaulTrackerPro" : "HaulTrackerPro";
   const posting = canQuickPost(workspaces)
-    ? "\nPost Opportunity opens a form inside Telegram. Review the details, then save a draft or publish. Use /post for the chat-based draft workflow."
+    ? "\nTap Post Opportunity, then paste or forward the full job text here. No command needed. You review the draft before anything publishes. A screenshot works only with the job text in its caption; otherwise paste the text. /post is an optional shortcut."
     : "";
   return `${heading}\n\nPrivate recruiter tools\nMy Opportunities and Conversations open your HaulTracker Mini App inside Telegram. Results opens the full website.${posting}\n\nSign in with your existing HaulTracker account, or create one in the Mini App. Use /menu for your tools, /status for your workspace access or /help for guidance.`;
 }
@@ -1600,6 +1737,40 @@ Deno.serve(async (req: Request) => {
       });
     } catch (error) {
       log("load_alert_drain_unhandled_error", { code: sanitizeErrorCode(error) });
+    }
+    // Appointment reminders: repost the same card, escalate on pass 2.
+    try {
+      const { data: due } = await supabase.rpc("telegram_lifecycle_reminders_due");
+      for (const r of (Array.isArray(due) ? due : [])) {
+        const card: LifecycleCardLoad = {
+          id: r.load_id, reference: r.reference ?? null, driverName: null,
+          pickup: r.pickup ?? "", dropoff: r.dropoff ?? "",
+          pickupDate: r.pickup_date ?? null, deliveryDate: r.delivery_date ?? null,
+          stage: (r.stage ?? "awaiting_accept") as LifecycleStage,
+        };
+        const heading = (r.pass === 2 ? "Dispatch follow-up needed. " : "") +
+          REMINDER_TEXT[r.kind as ReminderKind];
+        const sent = await gateway.sendMessage({
+          chatId: Number(r.telegram_chat_id),
+          text: lifecycleCardText(card, heading),
+          buttons: lifecycleButtons(card, true),
+        });
+        if (sent.ok) {
+          const mid = sent.result?.message_id;
+          if (gateway.pinMessage && typeof mid === "number") {
+            await gateway.pinMessage({ chatId: Number(r.telegram_chat_id), messageId: mid })
+              .catch(() => null);
+          }
+          await supabase.rpc("telegram_lifecycle_reminder_sent", { _reminder_id: r.reminder_id });
+          await supabase.rpc("telegram_group_card_record", {
+            _telegram_chat_id: Number(r.telegram_chat_id), _load_id: r.load_id,
+            _pinned_message_id: typeof mid === "number" ? mid : null,
+            _last_card_message_id: typeof mid === "number" ? mid : null,
+          });
+        }
+      }
+    } catch (error) {
+      log("lifecycle_reminder_drain_failed", { code: sanitizeErrorCode(error) });
     }
     try {
       await runTelegramDriverConversationDrain({

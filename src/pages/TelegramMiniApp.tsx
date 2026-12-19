@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ExternalLink, LogOut, ShieldCheck, Truck } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
@@ -6,7 +6,7 @@ import { useTelegramMiniAppConnection } from '@/hooks/useTelegramMiniAppConnecti
 import { Button } from '@/components/ui/button';
 import { MiniAppAuth } from '@/components/telegram/MiniAppAuth';
 import { MiniAppNotice } from '@/components/telegram/MiniAppNotice';
-import { loadMiniAppRuntime, readMiniAppRuntime, miniAppView, miniAppPath, miniAppConnectionMessage, openMiniAppWebsite, isDriverMiniAppView, MINI_APP_BOT_URL, type MiniAppView } from '@/lib/telegramMiniApp';
+import { loadMiniAppRuntime, readMiniAppRuntime, miniAppView, miniAppPath, miniAppConnectionMessage, miniAppGroupChatId, openMiniAppWebsite, isDriverMiniAppView, MINI_APP_BOT_URL, type MiniAppView } from '@/lib/telegramMiniApp';
 import '@/styles/telegram-mini-app.css';
 
 const MiniAppWorkspace = lazy(() => import('@/components/telegram/MiniAppWorkspace').then(module => ({ default: module.MiniAppWorkspace })));
@@ -14,13 +14,22 @@ const MiniAppWorkspace = lazy(() => import('@/components/telegram/MiniAppWorkspa
 function ConnectedWorkspace({ userId, token, view, thread, navigate }: { userId: string; token: string; view: MiniAppView; thread: string | null; navigate: (view: MiniAppView, thread?: string | null) => void }) {
   const { user } = useAuth();
   const connection = useTelegramMiniAppConnection(userId, token);
+  const autoConnectTried = useRef(false);
+  useEffect(() => {
+    // Bert lock: signing in inside the Mini App links this Telegram identity
+    // automatically. Manual button remains only as a fallback below.
+    if (connection.phase === 'not_linked' && !connection.busy && !autoConnectTried.current) {
+      autoConnectTried.current = true;
+      void connection.connect();
+    }
+  }, [connection]);
   useEffect(() => {
     const runtime = readMiniAppRuntime();
     if (connection.preserveWorkspace) runtime?.enableClosingConfirmation?.();
     return () => runtime?.disableClosingConfirmation?.();
   }, [connection.preserveWorkspace]);
   if (connection.phase === 'checking') return <MiniAppNotice title="Verifying your Telegram connection…" />;
-  if (connection.phase === 'not_linked') return <MiniAppNotice title="Connect your accounts"><p>Connect this Telegram account to your signed-in HaulTracker account: <strong className="break-all text-foreground">{user?.email}</strong>.</p><p className="mt-2">Your opportunities and team permissions stay with that HaulTracker account.</p><Button className="mt-4 min-h-11 w-full" disabled={connection.busy} onClick={() => { void connection.connect(); }}><ShieldCheck className="mr-2 h-4 w-4" />{connection.busy ? 'Connecting…' : 'Connect this Telegram account'}</Button></MiniAppNotice>;
+  if (connection.phase === 'not_linked') return <MiniAppNotice title="Connect your accounts"><p>Linking this Telegram account to your signed-in HaulTracker account: <strong className="break-all text-foreground">{user?.email}</strong>.</p><p className="mt-2">Your opportunities and team permissions stay with that HaulTracker account.</p><Button className="mt-4 min-h-11 w-full" disabled={connection.busy} onClick={() => { void connection.connect(); }}><ShieldCheck className="mr-2 h-4 w-4" />{connection.busy ? 'Linking automatically…' : 'Try linking again'}</Button></MiniAppNotice>;
   return <>
     {connection.phase === 'error' && <MiniAppNotice title="Connection needs attention"><p>{miniAppConnectionMessage(connection.code)}</p>{connection.preserveWorkspace && <p className="mt-2">Your open form is kept in this window while we reconnect.</p>}<Button className="mt-4" variant="outline" disabled={connection.busy} onClick={() => { void connection.retry(); }}>Try again</Button></MiniAppNotice>}
     {connection.preserveWorkspace && <div key="workspace" hidden={connection.phase !== 'linked'}><Suspense fallback={<MiniAppNotice title="Opening your workspace…" />}><MiniAppWorkspace key={userId} view={view} thread={thread} navigate={navigate} /></Suspense></div>}
@@ -62,6 +71,7 @@ export default function TelegramMiniApp() {
     </header>
     <div className="mx-auto w-full min-w-0 max-w-4xl space-y-5 px-4 py-5 sm:px-6">
       {view !== 'home' && <Button variant="ghost" size="sm" onClick={() => navigate('home')}><ArrowLeft className="mr-2 h-4 w-4" />Home</Button>}
+      {runtimeState === 'ready' && miniAppGroupChatId(readMiniAppRuntime()) !== null && <MiniAppNotice title="Opened from a driver group"><p>Sign up or sign in here, no website trip needed. Your role comes from your HaulTracker account or invite, never from picking a title. An authorized dispatcher connects this group to one driver in Recruiter Settings, Dispatch Telegram group.</p></MiniAppNotice>}
       {loading || runtimeState === 'loading' ? <MiniAppNotice title="Opening HaulTrackerPro…" /> : runtimeState === 'outside' ? <MiniAppNotice title="Open this workspace in Telegram"><p>Open @HaulTrackerBot and use its Mini App buttons. You can also continue on the full website.</p><Button className="mt-4 w-full min-h-11" asChild><a href={MINI_APP_BOT_URL} target="_blank" rel="noopener noreferrer">Open HaulTracker Bot</a></Button><Button className="mt-3 w-full min-h-11" variant="outline" onClick={() => openMiniAppWebsite(view)}>Open HaulTrackerPro.com</Button></MiniAppNotice> : !user || !session ? <MiniAppAuth view={view} /> : <ConnectedWorkspace key={user.id} userId={user.id} token={session.access_token} view={view} thread={query.get('thread')} navigate={navigate} />}
       <p className="pt-2 text-center text-xs text-muted-foreground"><button type="button" className="min-h-11 underline underline-offset-4" onClick={() => openMiniAppWebsite(view)}>Open HaulTrackerPro.com</button></p>
     </div>

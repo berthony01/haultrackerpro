@@ -4,6 +4,7 @@
  * handoff, and settlement-ready packet. Confirm-before-post everywhere;
  * capture never auto-approves pay and extract never guesses. */
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { LoadTimeline } from '@/components/LoadTimeline';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -251,6 +252,7 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
           <option value="">{loads.length === 0 ? 'No loads in this view' : 'Pick a load'}</option>
           {loads.map(l => <option key={l.id} value={l.id}>{l.load_reference || l.id} · {l.display_name}</option>)}
         </select>
+        {selectedLoad && <LoadTimeline loadId={selectedLoad.id} reference={selectedLoad.load_reference} />}
         {selectedLoad && <p className="dispatch-caption">Attaching to {selectedLoad.load_reference || selectedLoad.id} for {selectedLoad.display_name}.</p>}
       </div>
       <div className="space-y-2"><Label className="dispatch-label" htmlFor="ops-ratecon-file">Rate confirmation file</Label>
