@@ -62,29 +62,8 @@ export function ProInsightCard({ loads, expenses, isPro, onNavigate }: ProInsigh
     const rpm = fleetEffectiveRPM(recentLoads);
     const expRatio = totalRev > 0 ? (totalExp / totalRev) * 100 : 0;
 
-    // Compute estimated scorecard score (simplified version)
-    const rpmScore = Math.min(30, Math.round((rpm / 3) * 30));
-    const dhScore = Math.max(0, Math.min(25, Math.round((1 - dhPct / 40) * 25)));
-    const expScore = totalRev > 0 ? Math.max(0, Math.min(25, Math.round((1 - expRatio / 100) * 25))) : 12;
-    const trendScore = 10; // Neutral estimate
-    const totalScore = rpmScore + dhScore + expScore + trendScore;
-
     // Pick the most impactful insight to show based on user's data
     const insights: InsightData[] = [];
-
-    // Always show the scorecard score if we have enough data
-    if (recentLoads.length >= 3) {
-      insights.push({
-        icon: Crown,
-        iconColor: 'text-warning',
-        title: 'Your estimated Driver Score',
-        metric: `${totalScore}/100`,
-        metricLabel: totalScore >= 80 ? 'Platinum tier' : totalScore >= 60 ? 'Gold tier' : totalScore >= 40 ? 'Silver tier' : 'Bronze tier',
-        description: 'Upgrade to see your full breakdown — which metrics are pulling you up and which are dragging you down.',
-        cta: 'See Full Scorecard',
-        ctaPage: 'scorecard',
-      });
-    }
 
     // Show deadhead insight if it's high
     if (dhPct > 15 && totalAllMiles > 100) {
@@ -124,7 +103,7 @@ export function ProInsightCard({ loads, expenses, isPro, onNavigate }: ProInsigh
         metricLabel: 'expenses typed manually',
         description: 'Pro lets you speak expenses out loud — "$85 fuel at Pilot" — and it is logged for your review. No more typing at truck stops.',
         cta: 'Try voice expense logging',
-        ctaPage: 'scorecard',
+        ctaPage: 'expenses',
       });
     }
 

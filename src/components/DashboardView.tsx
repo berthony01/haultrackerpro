@@ -615,8 +615,7 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
               <div className="space-y-4">
                 <DriverScoreGauge
                   score={scorecard.totalScore}
-                  tier={scorecard.tier}
-                  percentileLabel="Based on your full recorded history, not the selected period."
+                  percentileLabel="Last 30 days: RPM, deadhead, expenses, and profit trend. Not a ranking."
                 />
                 {filteredLoads.length > 0 && (
                   <RecentLoadsPanel loads={filteredLoads} onViewAll={showPersonalWidgets && onNavigate ? () => onNavigate('loads') : undefined} />

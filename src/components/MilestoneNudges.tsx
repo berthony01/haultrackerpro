@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Crown, TrendingUp, BarChart3, Mic, CalendarCheck, PieChart, X, ArrowRight } from 'lucide-react';
+import { ShieldCheck, TrendingUp, BarChart3, Mic, CalendarCheck, PieChart, X, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface MilestoneNudgesProps {
@@ -22,15 +22,6 @@ interface Nudge {
 
 const nudges: Nudge[] = [
   {
-    id: 'scorecard_teaser',
-    icon: Crown,
-    title: 'Unlock Your Driver Score',
-    description: 'See how you rank across RPM, deadhead, and consistency.',
-    cta: 'View Scorecard',
-    action: 'upgrade',
-    condition: (l) => l >= 3,
-  },
-  {
     id: 'add_expenses_prompt',
     icon: BarChart3,
     title: 'Track Your Expenses',
@@ -38,6 +29,15 @@ const nudges: Nudge[] = [
     cta: 'Add Expense',
     action: 'add_expense',
     condition: (l, e) => l >= 2 && e === 0,
+  },
+  {
+    id: 'settlement_protection_prompt',
+    icon: ShieldCheck,
+    title: 'Check Agreed Pay Against Your Settlement',
+    description: 'Pro matches promised pay to what landed and flags short pay before it becomes your loss.',
+    cta: 'Protect My Pay',
+    action: 'upgrade',
+    condition: (l, e) => l >= 3 && e > 0,
   },
   {
     id: 'rpm_trend_teaser',

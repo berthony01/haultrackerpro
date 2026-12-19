@@ -103,7 +103,7 @@ export function assistantPageGate(page: string): PageGate {
   const gate = ASSISTANT_PAGE_ALLOWLIST[page];
   if (gate) return gate;
   // Unknown / owner-only / recruiter / settings / contracts / alerts /
-  // scorecard / closeout / recurring expenses / upgrade → fail closed.
+  // money health / closeout / recurring expenses / upgrade → fail closed.
   return 'BLOCKED';
 }
 

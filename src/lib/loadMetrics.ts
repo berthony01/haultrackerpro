@@ -1,7 +1,7 @@
 /**
  * Single source of truth for load-derived metrics.
  *
- * All dashboards, reports, alerts, scorecard, charts, AI summaries, and CSV/PDF
+ * All dashboards, reports, alerts, money health, charts, AI summaries, and CSV/PDF
  * exports MUST use these helpers instead of computing RPM / mileage / pay
  * inline. They respect `pay_model` (with `loaded_miles_only` as the safe legacy
  * default), handle null/undefined safely, and never divide by zero.
