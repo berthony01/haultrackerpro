@@ -188,7 +188,7 @@ describe('proof PDF and live QR', () => {
     expect(qrSource).toContain("from 'react-qr-code'");
     expect(qrSource + panelSource).not.toMatch(/qrserver|api\.qr|quickchart|chart\.googleapis/);
     expect(panelSource).toContain('Download proof PDF');
-    expect(panelSource).toContain('Rotating or revoking the share link kills old QR codes');
+    expect(panelSource).toContain('does not unpublish a public page');
   });
 });
 
