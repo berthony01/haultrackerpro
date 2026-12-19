@@ -30,6 +30,13 @@ describe('Dec 19 guide strict audit', () => {
     expect(combined).toContain('Checked time');
     expect(combined).toContain('does not post a duplicate');
     expect(combined).toContain('Status updated. The pinned Active Load card is refreshed.');
+    expect(combined).toContain('Status updated. A new Active Load card is posted and pinned.');
+    // Same-load unpinned card edits in place and pins; a replacement
+    // posts only with no editable pinned/current-load card or edit fail.
+    expect(combined).toContain('not pinned yet, the bot edits that same card in place and pins it');
+    expect(combined).toContain('not pinned yet, it edits that same card in place and pins it');
+    expect(combined).toContain('only when there is no pinned or current-load card it can edit, or the edit fails');
+    expect(combined).not.toContain('no pinned card or it cannot be edited');
     expect(combined).toContain('Status checked. No active load in this group right now.');
     expect(combined).not.toContain('may not send a new reply');
     expect(combined).toContain('Typing "arrived" is not a refresh');

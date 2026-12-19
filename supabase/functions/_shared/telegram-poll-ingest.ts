@@ -69,6 +69,9 @@ export type LifecycleResultCode =
   | "document_already_handled";
 export const TELEGRAM_STATUS_ACK = {
   pinnedRefreshed: "Status updated. The pinned Active Load card is refreshed.",
+  pinnedPosted: "Status updated. A new Active Load card is posted and pinned.",
+  postedNotPinned: "Status updated. A new Active Load card is posted, but I could not pin it.",
+  posted: "Status updated. A new Active Load card is posted.",
   refreshed: "Status updated. The Active Load card is refreshed.",
   refreshedNotPinned: "Status updated. The Active Load card is refreshed, but I could not pin it.",
   noActiveLoad: "Status checked. No active load in this group right now.",
@@ -2238,38 +2241,79 @@ export async function runTelegramPoll(
         : `Status checked. ${LIFECYCLE_ANSWERS[terminal.resultCode as LifecycleResultCode] ?? "No status change was made."}`
       : null;
     // Lifecycle card dedupe: edit/reuse the pinned Active Load card.
-    // Repeated /status edits in place (or no-ops inside the cooldown when
-    // nothing changed); a fresh card posts only when the old one is gone,
-    // and then the old pin/card are removed. Pin warning at most once/day.
+    // Explicit /status always carries a Checked time and prefers editing
+    // the existing pinned card in place, even when that card still shows
+    // the previous load (the same pinned message is transformed to the
+    // current load and re-recorded under its load id). A replacement card
+    // posts only when there is no pinned card to edit (or no same-load
+    // card) or the edit is unavailable/fails; then the old pin/card are
+    // removed and the replacement is pinned. Non-status lifecycle actions
+    // keep their previous behavior. Pin warning at most once/day.
     if (terminal.isNew && terminal.lifecycleCardText &&
         identity.telegramChatId !== null && identity.telegramChatId < 0) {
       const chatId = identity.telegramChatId;
       try {
-        // Visible refresh on every /status: the checked time changes, so
-        // editing the pinned card in place is seen, with no repeat card.
+        // Visible refresh on every explicit /status: the checked time is
+        // appended whether the card is edited in place, freshly posted,
+        // or a replacement, so the refresh is always seen.
         const checked = new Intl.DateTimeFormat("en-US", {
           hour: "numeric", minute: "2-digit", second: "2-digit",
           timeZone: "America/Chicago",
         }).format(new Date());
-        const text = terminal.lifecycleExistingCard?.loadId === terminal.lifecycleLoadId
-          && (terminal.lifecycleExistingCard?.lastCardMessageId != null
-            || terminal.lifecycleExistingCard?.pinnedMessageId != null)
+        const text = explicitGroupStatus
+          || (terminal.lifecycleExistingCard?.loadId === terminal.lifecycleLoadId
+            && (terminal.lifecycleExistingCard?.lastCardMessageId != null
+              || terminal.lifecycleExistingCard?.pinnedMessageId != null))
           ? `${terminal.lifecycleCardText}\nChecked ${checked} CT`
           : terminal.lifecycleCardText;
         const buttons = terminal.lifecycleCardButtons?.length
           ? terminal.lifecycleCardButtons : null;
         const hash = await sha256(text + JSON.stringify(buttons ?? []));
         const existing = terminal.lifecycleExistingCard ?? null;
+        const documentNeedsKind =
+          terminal.resultCode === "document_needs_kind";
         const sameLoad = existing !== null && terminal.lifecycleLoadId != null
-          && terminal.resultCode !== "document_needs_kind"
+          && !documentNeedsKind
           && existing.loadId === terminal.lifecycleLoadId;
-        const existingMid = sameLoad
-          ? (existing.lastCardMessageId ?? existing.pinnedMessageId) : null;
+        // Edit target: explicit /status prefers the pinned card even on a
+        // load transition; without a pin it may still edit the same-load
+        // last card. A different-load unpinned card is never edited, and
+        // document_needs_kind never touches the Active Load card.
+        const existingMid = documentNeedsKind
+          ? null
+          : explicitGroupStatus
+          ? (existing?.pinnedMessageId
+            ?? (sameLoad ? existing?.lastCardMessageId ?? null : null))
+          : sameLoad
+          ? (existing.lastCardMessageId ?? existing.pinnedMessageId)
+          : null;
         const unchanged = sameLoad && existing.cardTextHash === hash;
         let cardMid: number | null = existingMid;
-        let pinnedMid: number | null = sameLoad ? existing.pinnedMessageId : null;
+        let pinnedMid: number | null = !documentNeedsKind
+            && (sameLoad || explicitGroupStatus)
+          ? existing?.pinnedMessageId ?? null
+          : null;
         let handled = false;
         let cardDelivered = false;
+        let postedNewCard = false;
+        // Distinct recorded card ids other than the one kept: duplicates
+        // to clean up so only one Active Load card lives.
+        const duplicateMids = (keepMid: number) => documentNeedsKind
+          ? [] : [...new Set(
+            [existing?.lastCardMessageId, existing?.pinnedMessageId]
+              .filter((id): id is number =>
+                typeof id === "number" && id !== keepMid))];
+        const cleanupCards = async (mids: number[]) => {
+          for (const mid of mids) {
+            if (gateway.unpinMessage) {
+              await gateway.unpinMessage({ chatId, messageId: mid }).catch(() => null);
+            }
+            if (gateway.deleteMessage) {
+              await gateway.deleteMessage({ chatId, messageId: mid }).catch(() => null);
+            }
+            if (pinnedMid === mid) pinnedMid = null;
+          }
+        };
 
         if (existingMid !== null && gateway.editMessageText) {
           const edited = await gateway.editMessageText({
@@ -2279,6 +2323,12 @@ export async function runTelegramPoll(
           if (edited.ok || unchanged) {
             handled = true;
             cardDelivered = true;
+            // /status edited one card in place: remove any distinct
+            // duplicate (e.g. pinned vs last card) so only it lives.
+            // Failures never block recording the refreshed card.
+            if (explicitGroupStatus) {
+              await cleanupCards(duplicateMids(existingMid));
+            }
           }
         }
         if (!handled) {
@@ -2289,31 +2339,23 @@ export async function runTelegramPoll(
           if (sent.ok && typeof mid === "number") {
             cardMid = mid;
             cardDelivered = true;
-            // Replace old card: unpin + delete so only one Active Load
-            // lives. This must also run on a DIFFERENT-load transition:
-            // existingMid/pinnedMid are same-load only (null when the
-            // load changed), so clean up every distinct previous card
-            // id recorded for this chat, after the new card is posted
-            // (a failed post keeps the old card). Failures never block
-            // pinning/recording the replacement.
-            const previousMids = terminal.resultCode === "document_needs_kind"
-              ? [] : [...new Set(
-              [existing?.lastCardMessageId, existing?.pinnedMessageId]
-                .filter((id): id is number =>
-                  typeof id === "number" && id !== mid))];
-            for (const previousMid of previousMids) {
-              if (gateway.unpinMessage) {
-                await gateway.unpinMessage({ chatId, messageId: previousMid }).catch(() => null);
-              }
-              if (gateway.deleteMessage) {
-                await gateway.deleteMessage({ chatId, messageId: previousMid }).catch(() => null);
-              }
-            }
-            if (previousMids.length > 0) pinnedMid = null;
+            postedNewCard = true;
+            // Replace old card: unpin + delete every distinct previous
+            // card id recorded for this chat, after the new card is
+            // posted (a failed post keeps the old card). Failures never
+            // block pinning/recording the replacement.
+            await cleanupCards(duplicateMids(mid));
           }
         }
+        // Only a card that was actually delivered (edited in place or
+        // freshly posted) may be pinned, warned about, or recorded.
+        // When the edit fails and the replacement post also fails,
+        // cardMid still points at the old card: pinning it or recording
+        // it under the new load/hash would claim a refresh that never
+        // reached the group. The old recorded card stays untouched.
         let pinWarned = false;
-        if (terminal.lifecyclePin && cardMid !== null && pinnedMid !== cardMid) {
+        if (cardDelivered && terminal.lifecyclePin && cardMid !== null
+            && pinnedMid !== cardMid) {
           const pinned = gateway.pinMessage
             ? await gateway.pinMessage({ chatId, messageId: cardMid }).catch(() => ({ ok: false }))
             : { ok: false };
@@ -2331,7 +2373,8 @@ export async function runTelegramPoll(
             }
           }
         }
-        if (ledger.recordGroupCard && terminal.lifecycleLoadId && cardMid !== null
+        if (cardDelivered && ledger.recordGroupCard
+            && terminal.lifecycleLoadId && cardMid !== null
             && terminal.resultCode !== "document_needs_kind") {
           await ledger.recordGroupCard({
             telegramChatId: chatId, loadId: terminal.lifecycleLoadId,
@@ -2340,8 +2383,17 @@ export async function runTelegramPoll(
           }).catch(() => null);
         }
         if (explicitGroupStatus) {
+          // Truthful ack: an edited-in-place pinned card is "refreshed";
+          // a newly posted card is "posted" (and pinned or not), never
+          // dressed up as a refresh of the old card.
           statusAckText = !cardDelivered || cardMid === null
             ? TELEGRAM_STATUS_ACK.refreshFailed
+            : postedNewCard
+            ? pinnedMid === cardMid
+              ? TELEGRAM_STATUS_ACK.pinnedPosted
+              : terminal.lifecyclePin
+              ? TELEGRAM_STATUS_ACK.postedNotPinned
+              : TELEGRAM_STATUS_ACK.posted
             : pinnedMid === cardMid
             ? TELEGRAM_STATUS_ACK.pinnedRefreshed
             : terminal.lifecyclePin
