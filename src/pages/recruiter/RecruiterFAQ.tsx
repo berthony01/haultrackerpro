@@ -77,7 +77,7 @@ const faqs = [
   },
   {
     q: 'Can I message drivers in-app?',
-    a: 'Yes. Use your authorized Conversations inbox for in-app conversations with drivers in your workspace. The Telegram Mini App also provides a permitted recruiter inbox. Driver contact details remain permissioned and are not automatically revealed just because a conversation is available. Guided Help is separate from conversations with real drivers.',
+    a: 'Yes. Open Conversations and use the Recruiter inbox; the Driver inbox is separate if you also drive, and each side shows its own unread count, plus unread, open, requested, and total counts. Requested means waiting for acceptance, Active means you can reply, and closed threads stay in the archive. Drivers appear under a neutral Driver label, contact details are released only after the driver approves a separate contact request, and Report and Block are inside every thread. View-only staff can read granted threads but cannot reply. The Telegram Mini App also provides a permitted recruiter inbox. Guided Help is separate built-in help, not a conversation with a real driver.',
   },
   {
     q: 'Can drivers refer other drivers to my opportunities?',
@@ -93,7 +93,7 @@ const faqs = [
   },
   {
     q: 'How do contract workflow tools work?',
-    a: "Universal driver contract workflow protections — viewing the contract sent by a recruiter, approving, requesting changes, rejecting, recording an optional in-app signature, and the hired-state protection that prevents recruiters from marking a driver hired until the driver approves the current contract — are available on every driver plan and do not depend on a paid recruiter plan. Growth and Fleet recruiter plans add the recruiter contract-management dashboard, contract upload/management interface, and rule-based contract risk checks that surfaces plain-English risk flags. These tools are designed to make the workflow clearer — they are not legal advice.",
+    a: "Universal driver contract workflow protections — viewing the contract sent by a recruiter, approving, requesting changes, rejecting, recording an optional in-app signature, and the hired-state protection that prevents recruiters from marking a driver hired until the driver approves the current contract — are available on every driver plan and do not depend on a paid recruiter plan. Growth and Fleet recruiter plans add the recruiter contract-management dashboard, contract upload/management interface, and rule-based contract risk checks that surfaces plain-English risk flags. When a driver asks a question in the Ask about this contract box under the summary, or Ask about this clause under a flagged clause, it is tagged to that exact contract version or clause and lands in the same private conversation in your Recruiter inbox, with quick approve, decline, request-change, and sign actions posted to that thread. HaulTrackerPro does not answer contract questions. These tools are designed to make the workflow clearer — they are not legal advice.",
   },
   {
     q: 'Is the in-app signature legally binding?',

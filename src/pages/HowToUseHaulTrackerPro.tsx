@@ -132,6 +132,8 @@ const faqs = [
   { q: 'How do Company Connections work, step by step?', a: '1. Open Company Connections. 2. Review the company request and what acceptance allows. 3. Accept only if you choose that company, or decline. 4. After acceptance, the company can assign loads and share settlements; authorized dispatchers see company loads, routes, mileage, and agreed pay. 5. Your personal loads, expenses, tax records, account, and private money stay private. 6. Disconnect any time; disconnecting stops new company access and keeps your records. Your Driver Report Card, ratings, disputes, bonus criteria, sharing controls, dated PDF snapshot, and live QR are also managed from your driver-owned area.' },
   { q: 'How do creator referrals work?', a: 'Share a bonus-enabled job with your tracked link or QR. Put the paid-referral disclosure in every post and never promise income, a hire, or a bonus. You are credited only when the driver applies through your link and consents to credit you. Self-referrals do not count. Bonus terms are set by the company, locked when the credited referral is created, and paid externally. When the company marks it paid, you as creator/referrer confirm receipt or flag it not paid; the referred driver does not confirm payout.' },
   { q: 'What can each role do?', a: 'Driver: owns loads, money, reviews, and report card. Dispatcher: invite-only company staff who assigns and confirms loads for connected drivers. Safety: invite-only staff who can view loads, update status, confirm delivery, cancel a load, get alerts, and write fleet records, but the Safety preset does not grant dispatching or settlement access and agreed pay is not shown. Reports and team access are separate permissions not added by the Safety preset; if the owner separately grants them, that separate grant controls. View-only staff can view loads, status, and fleet records, cannot change loads or write fleet records, and do not see agreed pay; other recruiter permissions are separate grants not added by the view-only preset. Recruiter: posts jobs and manages applicants. Assistant: only permissions a driver granted. Agency: manages many approved driver clients within plan limits. Creator: shares tracked job links or QR codes with disclosure. Admin: platform moderation and dispute review; admin access is not a customer plan.' },
+  { q: 'How do Opportunities and saved jobs work?', a: 'Open Opportunities and read the top line: openings, complete listings, and saved jobs. Filter by employment, team setup, route, trailer, minimum weekly gross, paid deadhead, or Saved only; the header says Showing X of Y and Reset filters clears the filters. Saving only bookmarks a job for you and tells no recruiter. Requesting info is what contacts the recruiter. Listing pay is a recruiter-provided estimate, not a guarantee.' },
+  { q: 'How do Conversations with recruiters work?', a: 'Open Conversations and use the Driver inbox, or switch to the Recruiter inbox if you also recruit; each shows its own unread count. Requested means waiting for acceptance, Active means you can reply, and closed threads stay in the archive. Your phone and email stay private until you approve a separate contact request, recruiters see a neutral Driver label, and Report and Block are inside every thread. Guided Help (free) is separate built-in help, not a conversation and not paid AI.' },
   { q: 'Do I need accounting experience?', a: 'Not at all. HaulTrackerPro is designed for drivers, not accountants. Just log your loads and expenses — the app handles the math.' },
 ];
 
@@ -319,6 +321,31 @@ export default function HowToUseHaulTrackerPro() {
         </div>
       </section>
 
+
+      {/* OPPORTUNITIES AND CONVERSATIONS */}
+      <section id="opportunities-conversations" className="border-y border-border">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+          <h2 className="text-2xl sm:text-3xl font-black font-heading text-center mb-3">Opportunities and Conversations, step by step</h2>
+          <p className="text-sm text-muted-foreground text-center mb-10 max-w-2xl mx-auto">Find work, save what fits, and talk to recruiters in one private inbox. Nothing is sent to a recruiter until you choose to send it.</p>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {[
+              { num: '01', title: 'Open Opportunities and read the top line', desc: 'The top line tells you how many openings, complete listings, and saved jobs you have. Four tiles sit under it: Find Work, Opportunity Preferences, My Requests, and My Referrals.' },
+              { num: '02', title: 'Filter, then check Showing X of Y', desc: 'Use search and filters for employment, team setup, route, trailer, minimum weekly gross, paid deadhead, and Saved only. The list header says Showing X of Y so you know how much the filters hid. Reset filters clears them in one tap.' },
+              { num: '03', title: 'Save is private, request info sends', desc: 'Saving a job only bookmarks it for you; no recruiter is told. Requesting info is the step that contacts the recruiter, and your preferences only affect match quality and what approved recruiters see when you request info. Pay and miles on a listing are recruiter-provided estimates, never guaranteed; verify them with the recruiter.' },
+              { num: '04', title: 'Open Conversations and pick your inbox', desc: 'Conversations has a Driver inbox and, if you also recruit, a Recruiter inbox. Switch at the top; each side shows its own unread count. The summary strip shows unread, open, requested, and total threads.' },
+              { num: '05', title: 'Know requested, active, and closed', desc: 'Requested means waiting for the other side to accept. Active means you can read and reply. Closed and declined threads stay in the closed archive, out of your way but still readable. Search and the status filter find a thread; Clear filters resets them if nothing matches.' },
+              { num: '06', title: 'Stay private and stay safe', desc: 'Conversations are private, not public chat. Recruiters see a neutral Driver label, and your phone and email stay private until you approve a separate contact request. Report and Block are inside every thread, and the other side is never told who reported them. View-only staff can read threads they are granted but cannot reply. Contract questions from the Ask box land in this same inbox with a contract tag.' },
+            ].map((s) => (
+              <div key={s.num} className="p-5 rounded-2xl border border-border bg-card shadow-card">
+                <span className="text-xs font-bold text-primary tracking-wider">STEP {s.num}</span>
+                <h3 className="text-base font-bold font-heading mt-1 mb-1.5">{s.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* FREE VS PRO */}
       <section className="border-y border-border bg-muted/30">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
@@ -379,6 +406,33 @@ export default function HowToUseHaulTrackerPro() {
                 <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+
+      {/* ASSISTANT CONTROL AND GUIDED HELP */}
+      <section id="assistant-guided-help" className="border-y border-border">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+          <h2 className="text-2xl sm:text-3xl font-black font-heading text-center mb-3">Assistant control, My drivers, and Guided Help (free)</h2>
+          <p className="text-sm text-muted-foreground text-center mb-8">Help is free and built in. Guided Help uses built-in rules, not paid AI, and Optional AI is off and not available yet, even on paid plans.</p>
+          <div className="space-y-3">
+            {[
+              { title: 'Driver: who can help you', desc: 'Open Assistant control to see pending invites, active assistants, and past assistants. The verdict at the top says Checking while it loads; it never claims nobody has access before the check finishes. Invite by exact email, pick a preset or exact permissions, and set an expiry. Cancel stops a pending invite; revoke ends active access right away.' },
+              { title: 'Assistant: My drivers home', desc: 'Assistants land on My drivers home, with pending invitations first, then the drivers they already help, a work queue, and Switch driver while helping. Back to my drivers returns home. On an invite, Not now accepts nothing; the invitation stays waiting until it expires or the driver cancels it. There is no assistant leave button yet; ask the driver to remove you.' },
+              { title: 'Free-3, then Agency', desc: 'A direct assistant pays no HaulTrackerPro fee and can help up to 3 Pro or trial drivers free. A 4th driver client needs Agency Starter at $29/month after a 7-day trial, covering up to 10 clients, and paid agency clients can stay on Driver Free.' },
+              { title: 'Guided Help (free) vs Optional AI', desc: 'Tap Guided Help (free) for step-by-step topics and links that match your role. It does not read your account numbers in the question box. Optional AI is a separate, off-by-default door and is not the guide. Full steps live in the roles and access guide.' },
+            ].map((s) => (
+              <div key={s.title} className="p-4 rounded-xl border border-border bg-card shadow-card">
+                <h3 className="text-sm font-bold font-heading mb-1">{s.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
+              </div>
+            ))}
+          </div>
+          <div className="text-center mt-6">
+            <Button asChild variant="link" className="text-sm font-bold">
+              <Link to="/docs/roles-access-relationships">Read the assistant guide <ArrowRight className="ml-1 h-3 w-3" /></Link>
+            </Button>
           </div>
         </div>
       </section>
