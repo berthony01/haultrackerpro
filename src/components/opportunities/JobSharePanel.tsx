@@ -63,7 +63,7 @@ export function JobSharePanel({
             Send it to a driver who fits. The link shows where it was shared from, nothing private.
           </p>
         </div>
-        <div className="rounded-lg bg-white p-1" role="img" aria-label="QR code for this job link">
+        <div className="rounded-lg bg-white p-4" role="img" aria-label="QR code for this job link">
           <QRCode value={link('qr')} size={84} />
         </div>
       </div>
