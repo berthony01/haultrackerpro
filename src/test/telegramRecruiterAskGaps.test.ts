@@ -1494,3 +1494,56 @@ describe("stale live draft jam fix", () => {
       "ARRAY['awaiting_input', 'extracting', 'review', 'awaiting_essential']");
   });
 });
+
+describe("skip progression + cancel card cleanup (Dec 19 retest)", () => {
+  const SQL_90000 = readMigration("20261219090000_skip_progression_cancel_text.sql");
+
+  it("Skip advances to the next essential instead of looping on pay", () => {
+    expect(nextEssentialField({ _skipped_essentials: ["exact_pay"] }))
+      .toBe("home_time");
+    expect(nextEssentialField({
+      _skipped_essentials: ["exact_pay", "home_time", "trailer_type"],
+    })).toBe("hiring_area");
+    expect(nextEssentialField({
+      _skipped_essentials: [
+        "exact_pay", "home_time", "trailer_type",
+        "hiring_area", "route_type", "title",
+      ],
+    })).toBeNull();
+    // Answered fields still win; junk skipped values are ignored.
+    expect(nextEssentialField({ cpm: 0.65, _skipped_essentials: "exact_pay" }))
+      .toBe("home_time");
+    expect(nextEssentialField({ _skipped_essentials: [42, null] }))
+      .toBe("exact_pay");
+  });
+
+  it("migration records skipped field and handles cancel/skip text", () => {
+    expect(SQL_90000).toContain("'{_skipped_essentials}'");
+    expect(SQL_90000).toMatch(
+      /lower\(_trimmed\) IN \('cancel','cancel draft','stop'\)[\s\S]*?'quick_post_cancelled'/);
+    expect(SQL_90000).toMatch(
+      /lower\(_trimmed\) IN \('skip','skip for now'\)[\s\S]*?'quick_post_essential_skipped'/);
+    // essential_skip returns the updated payload so the adapter advances.
+    expect(SQL_90000).toMatch(
+      /RETURNING extracted_payload INTO _payload;[\s\S]*?'payload', COALESCE\(_payload/);
+  });
+
+  it("Cancel edit failure deletes the stale card and still acks", async () => {
+    const h = harness({
+      recruiterActionTerminal: () => ({
+        isNew: true,
+        resultCode: "recruiter_message_cancelled",
+        followUpText: "✖️ Message cancelled. Nothing was sent. You can paste a job post or ask about a driver.",
+        followUpButtons: [],
+      }),
+      editOk: false,
+    });
+    await h.run([h.callback(1, composeRecruiterActionData("message_cancel", APP_ID))]);
+    expect(h.gateway.deleteMessage).toHaveBeenCalledTimes(1);
+    expect(h.gateway.deleteMessage.mock.calls[0][0])
+      .toMatchObject({ chatId: USER, messageId: 99 });
+    expect(sentTexts(h)).toEqual([
+      "✖️ Message cancelled. Nothing was sent. You can paste a job post or ask about a driver.",
+    ]);
+  });
+});

@@ -334,8 +334,19 @@ const ESSENTIAL_FIELD_BY_LABEL: Record<string, EssentialField> = {
 };
 
 export function nextEssentialField(record: Record<string, unknown>): EssentialField | null {
-  const missing = opportunityMissingEssentials(record);
-  return missing.length ? ESSENTIAL_FIELD_BY_LABEL[missing[0]] ?? null : null;
+  // Skipped essentials are recorded on the draft payload so Skip advances
+  // to the NEXT question instead of looping back to the same one. The
+  // field stays missing for strength/review copy; it is only not re-asked.
+  const skipped = new Set(
+    Array.isArray(record._skipped_essentials)
+      ? record._skipped_essentials.filter((v): v is string => typeof v === "string")
+      : [],
+  );
+  for (const label of opportunityMissingEssentials(record)) {
+    const field = ESSENTIAL_FIELD_BY_LABEL[label];
+    if (field && !skipped.has(field)) return field;
+  }
+  return null;
 }
 
 export const ESSENTIAL_PROMPTS: Record<EssentialField, string> = {
