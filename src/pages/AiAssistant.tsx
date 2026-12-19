@@ -124,7 +124,7 @@ export default function AiAssistant() {
             <Button asChild variant="ghost" size="sm"><Link to="/contact">Contact support</Link></Button>
           </div>
           <p className="w-full text-xs text-muted-foreground">
-            This is the capped paid AI extra. Free Guided Help uses built-in rules, not AI. Separate from the free Find Work guide and from Conversations with real people. If it cannot answer, contact support instead of guessing.
+            Optional AI is off and not available yet, even on paid plans. Free Guided Help uses built-in rules, not AI. Separate from the free Find Work guide and from Conversations with real people. If it cannot answer, contact support instead of guessing.
           </p>
         </header>
 
@@ -197,8 +197,8 @@ export default function AiAssistant() {
                   </div>
                 ) : s.contexts.length === 0 ? (
                   <div className="m-auto max-w-md space-y-2 py-10 text-center">
-                    <p className="font-medium">{pinnedMissing ? 'Optional AI is not available for this driver.' : 'Optional AI is a capped paid extra. Guided Help stays free.'}</p>
-                    <p className="text-sm text-muted-foreground">Driver Pro, paid Recruiter and paid Agency plans include it, within the access you already have. The free Find Work guide stays available.</p>
+                    <p className="font-medium">{pinnedMissing ? 'Optional AI is not available for this driver.' : 'Optional AI is off and not available yet, even on paid plans. Guided Help stays free.'}</p>
+                    <p className="text-sm text-muted-foreground">No paid plan turns Optional AI on today. The free Find Work guide stays available.</p>
                   </div>
                 ) : s.messages.length === 0 && !s.messagesLoading ? (
                   <div className="mx-auto max-w-lg space-y-3 py-6 text-center">
