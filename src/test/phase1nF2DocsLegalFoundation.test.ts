@@ -182,6 +182,9 @@ describe('docs registry — link honesty', () => {
     '/assistants-agencies',
     '/terms',
     '/privacy',
+    '/agency',
+    '/find-work',
+    '/dispatch',
   ];
 
   it('every known static live route is actually mounted', () => {
