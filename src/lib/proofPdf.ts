@@ -26,7 +26,7 @@ export interface ProofPdfInput {
 export const PROOF_PDF_LIVE_NOTE =
   'This PDF is a snapshot. The live profile is the current source of truth. ' +
   'Scan the QR code or open the live link for current numbers. ' +
-  'If the share link is rotated or revoked, old PDFs and QR codes stop working.';
+  'If the private share link is regenerated or revoked, a QR encoding that old link stops opening the live profile. A published public page stays live until unpublished. This PDF stays readable as a dated snapshot.';
 
 export function buildProofPdf(input: ProofPdfInput): jsPDF {
   const doc = new jsPDF({ unit: 'pt', format: 'letter' });

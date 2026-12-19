@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Copy, Download, FileDown, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
-import QRCode from 'react-qr-code';
 import { supabase } from '@/integrations/supabase/client';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -23,6 +22,8 @@ import {
   type DriverScore,
   type RecruiterProofSectionKey,
 } from '@/lib/opportunities/verifiedHireReviews';
+import { LiveProofQr, liveProofQrPngDataUrl } from '@/components/proof/LiveProofQr';
+import { downloadQrSvgWithQuietZone } from '@/lib/qrDownload';
 
 const rpc = supabase.rpc.bind(supabase) as unknown as (
   name: string, args?: Record<string, unknown>,
@@ -80,6 +81,7 @@ export function RecruiterProofPanel({ recruiterId }: { recruiterId: string }) {
   const [shareToken, setShareToken] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const qrRef = useRef<HTMLDivElement>(null);
 
   const owner = useQuery({
     queryKey: ['recruiter-proof-owner', recruiterId],
@@ -109,8 +111,15 @@ export function RecruiterProofPanel({ recruiterId }: { recruiterId: string }) {
 
   const data = owner.data;
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://haultrackerpro.com';
-  const liveUrl = recruiterProofShareUrl(origin, slug || settings?.share_slug || null, shareToken);
-  const hasLiveLink = isPublic && !!slug || !!shareToken;
+  // QR/PDF use saved settings only. An unsaved page name typed in the form
+  // must never be encoded into a QR or PDF before it is saved.
+  const savedSlug = settings?.share_slug ?? null;
+  const liveUrl = shareToken
+    ? recruiterProofShareUrl(origin, savedSlug, shareToken)
+    : settings?.is_public && savedSlug
+      ? recruiterProofShareUrl(origin, savedSlug)
+      : '';
+  const hasLiveLink = !!liveUrl;
 
   const save = async () => {
     setBusy(true);
@@ -145,7 +154,7 @@ export function RecruiterProofPanel({ recruiterId }: { recruiterId: string }) {
     setBusy(false);
     if (error || !result) { setFeedback('Share link was not created.'); return; }
     setShareToken((result as { share_token: string }).share_token);
-    setFeedback('New live share link created. Any old link, QR or PDF pointing to the old link no longer proves current standing.');
+    setFeedback('New private share link created. The old private link, and any QR encoding it, no longer opens your proof. Copy the new link now; for safety it cannot be shown again.' + (settings?.is_public ? ' Your public page is still published and its page-name link and QR still work until you turn off Publish and save.' : ''));
     await qc.invalidateQueries({ queryKey: ['recruiter-proof-owner', recruiterId] });
   };
 
@@ -157,7 +166,7 @@ export function RecruiterProofPanel({ recruiterId }: { recruiterId: string }) {
     setBusy(false);
     if (error) { setFeedback('Share link was not revoked.'); return; }
     setShareToken(null);
-    setFeedback('Share link revoked. Old QR codes and PDFs pointing to it stop working as proof.');
+    setFeedback('Private share link revoked. QR codes encoding that private link no longer open your proof.' + (settings?.is_public ? ' Your public page is still published and its page-name link and QR still work until you turn off Publish and save.' : '') + ' A PDF already downloaded stays readable as a dated snapshot.');
     await qc.invalidateQueries({ queryKey: ['recruiter-proof-owner', recruiterId] });
   };
 
@@ -185,6 +194,13 @@ export function RecruiterProofPanel({ recruiterId }: { recruiterId: string }) {
     doc.text('Separate Recruiter Score and Company Score. Live profile is the source of truth.', 48, 64);
     doc.setTextColor(17, 24, 39);
     let y = 128;
+    if (liveUrl) {
+      const qrPng = await liveProofQrPngDataUrl(qrRef.current);
+      if (qrPng) {
+        doc.addImage(qrPng, 'PNG', 48, y, 132, 132);
+        y += 144;
+      }
+    }
     for (const line of lines.slice(1)) {
       if (!line) { y += 10; continue; }
       const wrapped = doc.splitTextToSize(line, 516) as string[];
@@ -199,16 +215,9 @@ export function RecruiterProofPanel({ recruiterId }: { recruiterId: string }) {
   };
 
   const downloadQr = () => {
-    const svg = document.getElementById('recruiter-proof-qr')?.querySelector('svg');
-    if (!svg) { toast.error('Create or publish the live link first.'); return; }
-    const blob = new Blob([new XMLSerializer().serializeToString(svg)],
-      { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'recruiter-proof-qr.svg';
-    a.click();
-    URL.revokeObjectURL(url);
+    if (!downloadQrSvgWithQuietZone('recruiter-proof-qr', 'recruiter-proof-qr.svg')) {
+      toast.error('Create or publish the live link first.');
+    }
   };
 
   return (
@@ -304,16 +313,15 @@ export function RecruiterProofPanel({ recruiterId }: { recruiterId: string }) {
           </div>
           {hasLiveLink ? (
             <div className="flex flex-wrap items-start gap-4 rounded-lg border border-border/60 p-3">
-              <div id="recruiter-proof-qr" className="rounded-lg bg-white p-2" role="img"
-                aria-label="QR code for your live recruiter proof page">
-                <QRCode value={liveUrl} size={112} />
+              <div id="recruiter-proof-qr">
+                <LiveProofQr ref={qrRef} url={liveUrl} size={112}
+                  caption="Scan for the live recruiter proof profile." />
               </div>
               <div className="min-w-0 flex-1 space-y-2">
                 <p className="break-all rounded-md bg-muted/30 p-2 text-xs">{liveUrl}</p>
                 <p className="text-xs text-muted-foreground">
-                  Live QR, generated on this device only. It encodes the live proof link and is
-                  never sent to an outside QR service. Rotating or revoking the link invalidates
-                  old QR codes and PDFs.
+                  Live QR, generated on this device only, from your saved settings. It encodes
+                  the live proof link and is never sent to an outside QR service. Regenerating or revoking stops the old private share link, and any QR code that encodes that private link, from opening the live profile. It does not unpublish a public page; turn off Publish public page and save to close that. A PDF already downloaded stays readable; only its live QR/link stops working.
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="outline" className="min-h-11"

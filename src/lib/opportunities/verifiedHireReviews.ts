@@ -246,7 +246,7 @@ export function recruiterProofPdfLines(input: {
   lines.push(
     '',
     `Generated ${input.generatedAt.toLocaleString()}. This PDF is a snapshot. The live profile is the source of truth: ${input.liveUrl}`,
-    'If the link was rotated or revoked, this snapshot no longer proves current standing.',
+    'If the private share link was regenerated or revoked, a QR encoding that old link stops opening the live profile. A published public page stays live until unpublished. This PDF stays readable as a dated snapshot.',
   );
   return lines;
 }

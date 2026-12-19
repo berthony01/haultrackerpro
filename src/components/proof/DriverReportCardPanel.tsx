@@ -212,8 +212,8 @@ export function DriverReportCardPanel() {
     setBusy(false);
     const payload = result.data as { share_token?: string; share_slug?: string | null } | null;
     if (result.error || !payload?.share_token) { setStatus('Share link could not be created.'); return; }
-    setShareUrl(reportShareUrl(origin, payload.share_slug ?? (slug.trim().toLowerCase() || null), payload.share_token));
-    setStatus('New share link created. Any previous link and QR code no longer work. Copy it now; for safety it cannot be shown again.');
+    setShareUrl(reportShareUrl(origin, payload.share_slug ?? data.settings.share_slug ?? null, payload.share_token));
+    setStatus('New private share link created. The old private link, and any QR encoding it, no longer opens your report card. Copy it now; for safety it cannot be shown again.' + (data.settings.is_public ? ' Your public page is still published and its page-name link and QR still work until you turn off Publish public page and save.' : ''));
     void load();
   };
 
@@ -223,7 +223,7 @@ export function DriverReportCardPanel() {
     setBusy(false);
     if (result.error) { setStatus('Share link could not be revoked.'); return; }
     setShareUrl('');
-    setStatus('Share link revoked. It no longer opens your report card, and printed QR codes stop working.');
+    setStatus('Private share link revoked. QR codes encoding that private link no longer open your report card.' + (data.settings.is_public ? ' Your public page is still published and its page-name link and QR still work until you turn off Publish public page and save.' : '') + ' A PDF already downloaded stays readable as a dated snapshot.');
     void load();
   };
 
@@ -378,7 +378,7 @@ export function DriverReportCardPanel() {
         {data.settings.has_share_link && !shareUrl && (
           <p className="text-sm text-muted-foreground">
             A share link is active. For safety the link itself cannot be shown again.
-            Regenerate it to get a fresh link; the old one stops working.
+            Regenerate it to get a fresh private link; the old private link stops working. A published public page stays live until you unpublish it.
           </p>
         )}
         {shareUrl && (
@@ -397,8 +397,7 @@ export function DriverReportCardPanel() {
             <p className="max-w-md text-xs text-muted-foreground">
               The PDF shows only the sections you saved as shared, with counts, date
               ranges and dispute notes. It carries a live QR code to this profile,
-              generated on your device. Rotating or revoking the share link kills
-              old QR codes and PDFs, because they point at the live profile.
+              generated on your device, from your saved settings. Regenerating or revoking stops the old private share link, and any QR code that encodes that private link, from opening the live profile. It does not unpublish a public page; turn off Publish public page and save to close that. A PDF already downloaded stays readable; only its live QR/link stops working.
             </p>
           </div>
           {liveUrl && <LiveProofQr ref={qrRef} url={liveUrl} />}
