@@ -5,6 +5,9 @@ import { Button } from '@/components/ui/button';
 import SEOHead from '@/components/SEOHead';
 import { buildBreadcrumbSchema } from '@/lib/breadcrumbSchema';
 import { supabase } from '@/integrations/supabase/client';
+import MarketingHeader from '@/components/marketing/MarketingHeader';
+import MarketingFooter from '@/components/marketing/MarketingFooter';
+import { MARKETING } from '@/lib/marketingTokens';
 
 interface PublishedArticle {
   id: string; slug: string; title: string; excerpt: string | null; topic_cluster: string;
@@ -18,6 +21,7 @@ export const RESOURCE_GUIDES = [
   { to: '/resources/trucking-contract-clarity', title: 'Trucking Contract Clarity', desc: 'Spot risks in carrier and lease contracts before signing.', icon: FileSignature },
   { to: '/resources/driver-referral-tracking', title: 'Driver Referral Tracking', desc: 'Track recruiter referrals and recruiter-stated terms.', icon: Users },
   { to: '/resources/trucking-recruiter-tools', title: 'Trucking Recruiter Tools', desc: 'Verified recruiter access, applicants, and premium visibility.', icon: Briefcase },
+  { to: '/calculator', title: 'Load Profit Calculator', desc: 'Run the numbers before you accept the load.', icon: Calculator },
 ];
 
 export default function ResourcesHub() {
@@ -38,7 +42,7 @@ export default function ResourcesHub() {
   }, []);
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="min-h-dvh text-white" style={{ background: MARKETING.bg }}>
       <SEOHead
         title="Trucking Resources for Profit, Expenses, Contracts & Recruiting | HaulTrackerPro"
         description="Free trucking guides for owner-operators, 1099 drivers, and recruiters — load profit, real RPM, expenses, contracts and referral tracking."
@@ -55,59 +59,48 @@ export default function ResourcesHub() {
         ]}
       />
 
-      <header className="sticky top-0 z-40 bg-background border-b border-border">
-        <div className="flex items-center gap-3 px-4 py-3 max-w-4xl mx-auto">
-          <Button variant="ghost" size="icon" className="rounded-xl h-10 w-10 shrink-0" onClick={() => navigate('/')} aria-label="Home">
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <h1 className="text-lg font-bold font-heading">Resources</h1>
-        </div>
-      </header>
+      <MarketingHeader />
 
-      <main className="px-4 py-8 max-w-4xl mx-auto space-y-10">
+      <main className="mx-auto max-w-6xl space-y-12 px-4 py-12 sm:px-6 sm:py-16">
         <section className="text-center space-y-4 py-4">
           <div className="flex justify-center">
-            <BookOpen className="h-10 w-10 text-primary" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl" style={{ background: 'hsl(25, 95%, 53%, 0.12)' }}><BookOpen className="h-6 w-6" style={{ color: MARKETING.amber }} /></div>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-black font-heading">
+          <h1 className="mx-auto max-w-3xl text-4xl font-black leading-tight tracking-tight sm:text-5xl">
             Trucking Resources for Profit, Expenses, Contracts, Referrals, and Recruiting
-          </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+          </h1>
+          <p className="mx-auto max-w-2xl leading-relaxed" style={{ color: MARKETING.textMuted }}>
             Practical guides to help truck drivers and recruiters understand trucking business workflows — from load profit and real RPM to expenses, contracts and referral tracking.
           </p>
         </section>
 
-        <section className="grid gap-3 sm:grid-cols-2">
+        <section className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {RESOURCE_GUIDES.map((g) => {
             const Icon = g.icon;
             return (
               <Link
                 key={g.to}
                 to={g.to}
-                className="flex items-start gap-3 p-5 rounded-xl border border-border bg-card shadow-sm hover:border-primary/40 transition-colors group"
+                className="group flex h-full flex-col rounded-3xl border p-5 transition hover:border-orange-500/60" style={{ background: MARKETING.surface, borderColor: MARKETING.border }}
               >
-                <Icon className="h-6 w-6 text-primary mt-0.5 shrink-0" />
-                <div className="flex-1">
-                  <div className="font-semibold text-foreground group-hover:text-primary transition-colors">{g.title}</div>
-                  <div className="text-sm text-muted-foreground mt-1 leading-relaxed">{g.desc}</div>
-                </div>
-                <ArrowRight className="h-4 w-4 text-muted-foreground mt-1 shrink-0" />
+                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl" style={{ background: 'hsl(25, 95%, 53%, 0.12)' }}><Icon className="h-5 w-5" style={{ color: MARKETING.amber }} /></div>
+                <div className="flex-1"><div className="min-h-12 font-black leading-snug text-white">{g.title}</div><div className="mt-2 text-sm leading-relaxed" style={{ color: MARKETING.textMuted }}>{g.desc}</div></div><span className="mt-4 inline-flex items-center gap-1 text-xs font-black" style={{ color: MARKETING.amberBright }}>Read guide <ArrowRight className="h-3.5 w-3.5" /></span>
               </Link>
             );
           })}
         </section>
 
         {dynamicArticles.length > 0 && (
-          <section className="space-y-3 border-t border-border pt-6">
+          <section className="space-y-3 border-t border-white/10 pt-6">
             <h3 className="font-black font-heading text-lg text-center">More trucking articles</h3>
             <div className="grid gap-3 sm:grid-cols-2">
               {dynamicArticles.map((a) => (
-                <Link key={a.id} to={`/resources/${a.slug}`} className="flex items-start gap-3 p-4 rounded-xl border border-border bg-card hover:border-primary/40 transition-colors">
-                  <FileText className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                <Link key={a.id} to={`/resources/${a.slug}`} className="flex items-start gap-3 p-4 rounded-xl border border-white/10 bg-white/[0.04] hover:border-orange-500/60 transition-colors">
+                  <FileText className="h-5 w-5 text-orange-400 mt-0.5 shrink-0" />
                   <div className="flex-1">
-                    <div className="font-semibold text-foreground text-sm">{a.title}</div>
-                    {a.excerpt && <div className="text-xs text-muted-foreground mt-1 leading-relaxed">{a.excerpt}</div>}
-                    <div className="text-[10px] text-muted-foreground/70 mt-1 uppercase tracking-wider">{a.topic_cluster}</div>
+                    <div className="font-semibold text-white text-sm">{a.title}</div>
+                    {a.excerpt && <div className="text-xs text-white/70 mt-1 leading-relaxed">{a.excerpt}</div>}
+                    <div className="text-[10px] text-white/50 mt-1 uppercase tracking-wider">{a.topic_cluster}</div>
                   </div>
                 </Link>
               ))}
@@ -117,20 +110,20 @@ export default function ResourcesHub() {
 
 
 
-        <section className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-primary/20 bg-primary/5 p-6 space-y-3 text-center">
-            <Truck className="h-8 w-8 text-primary mx-auto" />
+        <section className="grid items-stretch gap-4 sm:grid-cols-2">
+          <div className="flex h-full flex-col rounded-3xl border border-orange-500/30 bg-orange-500/[0.06] p-6 text-center">
+            <Truck className="h-8 w-8 text-orange-400 mx-auto" />
             <h3 className="font-black font-heading">For Drivers</h3>
-            <p className="text-sm text-muted-foreground">Track loads, fuel, expenses, and real RPM in one place.</p>
+            <p className="text-sm text-white/70">Track loads, fuel, expenses, and real RPM in one place.</p>
             <div className="flex flex-wrap justify-center gap-2">
               <Button size="sm" className="rounded-xl" onClick={() => navigate('/auth')}>Start Tracking Free</Button>
               <Button size="sm" variant="outline" className="rounded-xl" onClick={() => navigate('/pricing')}>View Pricing</Button>
             </div>
           </div>
-          <div className="rounded-xl border border-primary/20 bg-primary/5 p-6 space-y-3 text-center">
-            <Briefcase className="h-8 w-8 text-primary mx-auto" />
+          <div className="flex h-full flex-col rounded-3xl border border-orange-500/30 bg-orange-500/[0.06] p-6 text-center">
+            <Briefcase className="h-8 w-8 text-orange-400 mx-auto" />
             <h3 className="font-black font-heading">For Recruiters</h3>
-            <p className="text-sm text-muted-foreground">Recruiter tools after profile completion, applicants, referral tracking, and premium tools. The Verified badge is a separate trust review.</p>
+            <p className="text-sm text-white/70">Recruiter tools after profile completion, applicants, referral tracking, and premium tools. The Verified badge is a separate trust review.</p>
             <div className="flex flex-wrap justify-center gap-2">
               <Button size="sm" className="rounded-xl" onClick={() => navigate('/recruiters')}>Apply for Recruiter Access</Button>
               <Button size="sm" variant="outline" className="rounded-xl" onClick={() => navigate('/recruiter/features')}>Explore Recruiter Tools</Button>
@@ -138,24 +131,24 @@ export default function ResourcesHub() {
           </div>
         </section>
 
-        <section className="space-y-3 border-t border-border pt-6">
+        <section className="space-y-3 border-t border-white/10 pt-6">
           <h3 className="font-black font-heading text-lg text-center">Compare trucking profit tracking options</h3>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid items-stretch gap-4 sm:grid-cols-3">
             {[
               { to: '/haultrackerpro-vs-spreadsheets', title: 'HaulTrackerPro vs Spreadsheets', desc: 'Trucking profit tracker compared to spreadsheets.' },
               { to: '/haultrackerpro-vs-quickbooks', title: 'HaulTrackerPro vs QuickBooks', desc: 'Trucking-specific tracker vs general bookkeeping.' },
               { to: '/best-truck-driver-profit-tracker', title: 'Best Truck Driver Profit Tracker', desc: 'What owner-operators should look for.' },
             ].map((c) => (
-              <Link key={c.to} to={c.to} className="block p-4 rounded-xl border border-border bg-card hover:border-primary/40 transition-colors">
-                <div className="font-semibold text-foreground text-sm">{c.title}</div>
-                <div className="text-xs text-muted-foreground mt-1">{c.desc}</div>
+              <Link key={c.to} to={c.to} className="block h-full rounded-2xl border border-white/10 bg-white/[0.04] p-5 transition hover:border-orange-500/60">
+                <div className="font-semibold text-white text-sm">{c.title}</div>
+                <div className="text-xs text-white/70 mt-1">{c.desc}</div>
               </Link>
             ))}
           </div>
         </section>
 
-        <nav aria-label="More about HaulTrackerPro" className="border-t border-border pt-6 text-center space-y-3">
-          <p className="text-sm text-muted-foreground">More about HaulTrackerPro</p>
+        <nav aria-label="More about HaulTrackerPro" className="border-t border-white/10 pt-6 text-center space-y-3">
+          <p className="text-sm text-white/70">More about HaulTrackerPro</p>
           <div className="flex flex-wrap justify-center gap-2">
             <Button size="sm" variant="outline" className="rounded-xl" onClick={() => navigate('/about')}>About</Button>
             <Button size="sm" variant="outline" className="rounded-xl" onClick={() => navigate('/features')}>Features</Button>
@@ -165,6 +158,7 @@ export default function ResourcesHub() {
           </div>
         </nav>
       </main>
+      <MarketingFooter />
     </div>
   );
 }

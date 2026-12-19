@@ -29,7 +29,7 @@ function renderInline(text: string, keyBase: string): ReactNode[] {
     const href = m[2];
     if (href.startsWith('/')) {
       out.push(
-        <Link key={`${keyBase}-l-${i++}`} to={href} className="text-primary hover:underline">
+        <Link key={`${keyBase}-l-${i++}`} to={href} className="text-orange-400 hover:underline">
           {label}
         </Link>,
       );
@@ -40,7 +40,7 @@ function renderInline(text: string, keyBase: string): ReactNode[] {
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-primary hover:underline"
+          className="text-orange-400 hover:underline"
         >
           {label}
         </a>,
@@ -102,7 +102,7 @@ function parse(md: string): Block[] {
 export default function SafeMarkdown({ content }: { content: string }) {
   const blocks = parse(content || '');
   return (
-    <div className="space-y-4 leading-relaxed text-foreground">
+    <div className="space-y-4 leading-relaxed text-white">
       {blocks.map((b, i) => {
         const key = `b-${i}`;
         if (b.type === 'h1') return <h1 key={key} className="text-3xl font-black font-heading mt-6">{renderInline(b.content ?? '', key)}</h1>;
@@ -110,14 +110,14 @@ export default function SafeMarkdown({ content }: { content: string }) {
         if (b.type === 'h3') return <h3 key={key} className="text-lg font-bold font-heading mt-4">{renderInline(b.content ?? '', key)}</h3>;
         if (b.type === 'ul') {
           return (
-            <ul key={key} className="list-disc pl-6 space-y-1 text-muted-foreground">
+            <ul key={key} className="list-disc pl-6 space-y-1 text-white/70">
               {(b.items ?? []).map((it, j) => (
                 <li key={`${key}-i-${j}`}>{renderInline(it, `${key}-i-${j}`)}</li>
               ))}
             </ul>
           );
         }
-        return <p key={key} className="text-muted-foreground">{renderInline(b.content ?? '', key)}</p>;
+        return <p key={key} className="text-white/70">{renderInline(b.content ?? '', key)}</p>;
       })}
     </div>
   );
