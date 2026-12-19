@@ -1424,6 +1424,91 @@ export type Database = {
           },
         ]
       }
+      contract_conversation_links: {
+        Row: {
+          application_id: string
+          clause_id: string | null
+          clause_type: string | null
+          contract_id: string
+          created_at: string
+          created_by_user_id: string
+          id: string
+          kind: string
+          message_id: string
+          quick_action: string | null
+          thread_id: string
+          version_id: string
+          version_number: number
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          clause_id?: string | null
+          clause_type?: string | null
+          contract_id: string
+          created_at?: string
+          created_by_user_id: string
+          id?: string
+          kind: string
+          message_id: string
+          quick_action?: string | null
+          thread_id: string
+          version_id: string
+          version_number: number
+        }
+        Update: {
+          application_id?: string
+          clause_id?: string | null
+          clause_type?: string | null
+          contract_id?: string
+          created_at?: string
+          created_by_user_id?: string
+          id?: string
+          kind?: string
+          message_id?: string
+          quick_action?: string | null
+          thread_id?: string
+          version_id?: string
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contract_conversation_links_clause_id_fkey"
+            columns: ["clause_id"]
+            isOneToOne: false
+            referencedRelation: "contract_clauses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contract_conversation_links_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contract_conversation_links_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: true
+            referencedRelation: "conversation_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contract_conversation_links_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "conversation_threads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contract_conversation_links_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "contract_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contract_reviews: {
         Row: {
           ai_findings: Json | null
@@ -8637,6 +8722,17 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      contract_ask_question: {
+        Args: {
+          _application_id: string
+          _body: string
+          _clause_id: string
+          _client_message_id: string
+          _quick_action?: string
+          _version_id: string
+        }
+        Returns: Json
       }
       conversation_block_thread: {
         Args: { _thread_id: string }
