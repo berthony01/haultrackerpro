@@ -86,7 +86,7 @@ const log = (step: string, details?: Record<string, string | number | boolean>) 
 const json = (body: Record<string, unknown>, status: number) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json", "x-htp-function-version": "reaudit-residuals-2026-12-18" },
+    headers: { "Content-Type": "application/json", "x-htp-function-version": "lifecycle-receipt-fix-2026-12-19" },
   });
 
 async function sha256Hex(input: string): Promise<string> {
@@ -1111,44 +1111,36 @@ _lease_token: input.leaseToken,
       return terminal;
     },
     async processLifecycleUpdate(input: any): Promise<TelegramTerminalResult> {
-      let data: any; let error: any;
+      // Terminal receipt + lifecycle action in ONE transaction via wrapper
+      // RPC. Calling the bare lifecycle RPCs here jammed the poll cursor:
+      // no receipt, advance raised telegram_poll_update_not_terminal forever.
+      let kind = input.kind ?? null;
       if (input.action === "document") {
         const ctxRes = await supabase.rpc("telegram_lifecycle_context", {
           _telegram_chat_id: input.telegramChatId,
           _telegram_user_id: input.telegramUserId,
         });
         const stage = (ctxRes.data?.load?.stage ?? "awaiting_accept") as LifecycleStage;
-        const kind = guessDocumentKind(input.caption ?? null, stage);
-        ({ data, error } = await supabase.rpc("telegram_lifecycle_document", {
-          _telegram_chat_id: input.telegramChatId,
-          _telegram_user_id: input.telegramUserId,
-          _message_id: input.messageId,
-          _file_id: input.fileId,
-          _file_unique_id: input.fileUniqueId,
-          _caption: input.caption,
-          _kind: kind,
-        }));
-      } else if (input.action === "document_kind") {
-        ({ data, error } = await supabase.rpc("telegram_lifecycle_document_kind", {
-          _telegram_chat_id: input.telegramChatId,
-          _telegram_user_id: input.telegramUserId,
-          _document_id: input.documentId,
-          _kind: input.kind,
-        }));
-      } else {
-        ({ data, error } = await supabase.rpc("telegram_lifecycle_action", {
-          _telegram_chat_id: input.telegramChatId,
-          _telegram_user_id: input.telegramUserId,
-          _action: input.action,
-          _load_id: input.loadId,
-        }));
+        kind = guessDocumentKind(input.caption ?? null, stage);
       }
+      const { data, error } = await supabase.rpc("telegram_process_lifecycle_update", {
+        _lease_token: input.leaseToken, _update_id: input.updateId,
+        _payload_hash: input.payloadHash,
+        _telegram_user_id: input.telegramUserId,
+        _telegram_chat_id: input.telegramChatId,
+        _update_type: input.action === "document_kind" || input.loadId ? "callback_query" : "message",
+        _action: input.action, _load_id: input.loadId ?? null,
+        _message_id: input.messageId ?? null, _file_id: input.fileId ?? null,
+        _file_unique_id: input.fileUniqueId ?? null,
+        _caption: input.caption ?? null, _kind: kind,
+        _document_id: input.documentId ?? null,
+      });
       if (error) throw new Error(boundedRpcErrorCode(error));
       const resultCode = (data?.result_code ?? "lifecycle_denied") as TelegramResultCode;
       const card = cardFromContext(data?.context);
       const needsKind = resultCode === "document_needs_kind" && data?.document_id;
       return {
-        isNew: true,
+        isNew: data?.is_new === true,
         resultCode,
         lifecycleCardText: needsKind
           ? "What is this document? Tap BOL, POD, or Other so it files to the right place on the load."
