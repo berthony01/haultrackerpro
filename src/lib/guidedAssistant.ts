@@ -1,7 +1,7 @@
 /**
- * Guided assistant without spend: deterministic data-intent router +
- * keyword search over guided-help topics/docs. No model calls. Anything
- * outside intents/search falls back to guided help, honestly labeled.
+ * Guided assistant without spend: deterministic topic search across guided-help
+ * audiences. Data intents answer only when an authorized snapshot is supplied;
+ * the launcher does not supply one, so it directs users to Reports instead.
  */
 import { GUIDE_TOPICS, type GuideTopic } from '@/components/assistant/guidedTopics';
 import type { GuideAudience } from '@/components/assistant/HaulTrackerAssistantLauncher';
@@ -58,22 +58,52 @@ export function answerGuidedIntent(question: string, data: GuidedDataSnapshot): 
   }
 }
 
-export interface GuidedSearchHit { label: string; body?: string; to?: string; score: number }
+export interface GuidedSearchHit {
+  id: string;
+  audience: GuideAudience;
+  label: string;
+  body?: string;
+  to?: string;
+  links: NonNullable<GuideTopic['links']>;
+  score: number;
+}
 
-/** Keyword search over guided topics (labels, bodies, link hints). */
+const SEARCH_SYNONYMS: Record<string, string[]> = {
+  photo: ['screenshot', 'ocr'],
+  paycheck: ['settlement'],
+  invite: ['company', 'connections', 'accept'],
+  job: ['opportunity', 'quick', 'post'],
+  qr: ['qr', 'proof'],
+  ai: ['ai', 'guided', 'help'],
+};
+
+/** Keyword search over all guided audiences, current audience ranked first. */
 export function searchGuidedTopics(audience: GuideAudience, query: string): GuidedSearchHit[] {
-  const terms = query.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length > 2);
+  const normalized = query.toLowerCase().trim();
+  const terms = normalized.split(/[^a-z0-9/]+/).filter(Boolean);
   if (!terms.length) return [];
+  const expanded = terms.flatMap((term) => [term, ...(SEARCH_SYNONYMS[term] ?? [])]);
   const hits: GuidedSearchHit[] = [];
-  const walk = (topics: GuideTopic[]) => {
-    for (const t of topics) {
-      const hay = `${t.label} ${t.body ?? ''} ${(t.links ?? []).map((l) => `${l.label} ${l.hint}`).join(' ')}`.toLowerCase();
-      const score = terms.reduce((s, term) => s + (hay.includes(term) ? 1 : 0), 0);
-      if (score > 0) hits.push({ label: t.label, body: t.body, to: t.links?.[0]?.to, score });
-      if (t.children) walk(t.children);
-    }
-  };
-  walk(GUIDE_TOPICS[audience] ?? []);
+  const seen = new Set<string>();
+  const audiences = [audience, ...(Object.keys(GUIDE_TOPICS) as GuideAudience[]).filter((a) => a !== audience)];
+  for (const hitAudience of audiences) {
+    const walk = (topics: GuideTopic[]) => {
+      for (const t of topics) {
+        const hay = `${t.id} ${t.label} ${t.body ?? ''} ${t.keywords ?? ''} ${(t.links ?? []).map((l) => `${l.label} ${l.hint}`).join(' ')}`.toLowerCase();
+        const phraseScore = normalized.length > 2 && hay.includes(normalized) ? 10 : 0;
+        const termScore = expanded.reduce((score, term) => score + (hay.includes(term) ? 1 : 0), 0);
+        const audienceScore = hitAudience === audience ? 3 : 0;
+        const score = phraseScore + termScore + audienceScore;
+        const dedupeKey = `${t.label}|${t.body ?? ''}`;
+        if (termScore > 0 && !seen.has(dedupeKey)) {
+          seen.add(dedupeKey);
+          hits.push({ id: t.id, audience: hitAudience, label: t.label, body: t.body, to: t.links?.[0]?.to, links: t.links ?? [], score });
+        }
+        if (t.children) walk(t.children);
+      }
+    };
+    walk(GUIDE_TOPICS[hitAudience] ?? []);
+  }
   return hits.sort((a, b) => b.score - a.score).slice(0, 5);
 }
 
@@ -82,5 +112,5 @@ export function guidedAnswer(question: string, audience: GuideAudience, data: Gu
   if (intent) return { text: intent, hits: [] };
   const hits = searchGuidedTopics(audience, question);
   if (hits.length) return { text: 'Here is the closest guided help:', hits };
-  return { text: 'I can answer from your numbers (this week, best lane, who owes you, deadhead) or search guided help. Try one of those, or browse the topics below. This is guided help, not AI.', hits: [] };
+  return { text: 'Search guided help for Company Connections, Driver Report Card, /status, proof and QR, verified reviews, creator referrals, Quick Post, screenshots, plans, or your role. For your own numbers, open Reports. This is guided help, not AI.', hits: [] };
 }
