@@ -3,7 +3,7 @@
  * rate confirmation attach with deterministic extract review, shift
  * handoff, and settlement-ready packet. Confirm-before-post everywhere;
  * capture never auto-approves pay and extract never guesses. */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LoadTimeline } from '@/components/LoadTimeline';
 import { dispatchInsights } from '@/lib/dispatchInsights';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import { dispatchRpc } from '@/hooks/useDispatchWorkspace';
 import type { DispatchDriver, DispatchLoad } from '@/lib/dispatchWorkspace';
 import { ACCESSORIAL_KINDS, BOARD_COLUMNS, detentionAmount, rateconExtractReview } from '@/lib/dispatchOps';
 import { isPdfFile, rateconAttachBlocker, validateAccessorialCapture } from '@/lib/dashboardControls';
+import { createOcrScan, isOcrCancelled, OcrUserError } from '@/lib/ocrScan';
 
 interface BoardRow { relationship_id: string; display_name: string; board_status: string; active_loads: number }
 interface ExceptionRow { load_id: string; load_reference: string | null; display_name: string; kind: string; label: string }
@@ -47,6 +48,8 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
   const [rateconFile, setRateconFile] = useState<File | null>(null);
   const [review, setReview] = useState<ReturnType<typeof rateconExtractReview> | null>(null);
   const [facilityWarnings, setFacilityWarnings] = useState<{facility:string;rating:number|null;tags:string[];dont_send_again:boolean}[]>([]);
+  const scanRef = useRef(createOcrScan());
+  useEffect(() => () => scanRef.current.cancel(), []);
 
   const load = useCallback(async () => {
     const result = await Promise.resolve(
@@ -91,14 +94,24 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
       return;
     }
     if (!text.trim() && rateconFile && rateconFile.type.startsWith('image/')) {
-      setBusy(true); setFeedback('Reading the image on this device. No paid AI is used.');
+      setBusy(true); setFeedback('Reading the image on this device. No paid AI is used and the image is not uploaded for scanning.');
       try {
-        const { createWorker } = await import('tesseract.js');
-        const worker = await createWorker('eng');
-        const { data: ocr } = await worker.recognize(rateconFile);
-        await worker.terminate();
-        text = ocr.text; setRateconText(text);
-      } catch { setFeedback('The image could not be read here. Paste the rate confirmation text instead.'); }
+        text = await scanRef.current.run(rateconFile);
+        if (!text.trim()) {
+          setReview(null);
+          setFeedback('No readable text in that image. Paste the rate confirmation text instead.');
+          return;
+        }
+        setRateconText(text);
+      } catch (err) {
+        // Cancelled or failed scan must not fall through to an empty review
+        // that looks like extracted fields were checked.
+        setReview(null);
+        if (!isOcrCancelled(err)) {
+          setFeedback(err instanceof OcrUserError ? err.message : 'The image could not be read here. Paste the rate confirmation text instead.');
+        }
+        return;
+      }
       finally { setBusy(false); }
     } else if (!text.trim() && rateconFile && (rateconFile.type.startsWith('text/') || rateconFile.name.endsWith('.txt'))) {
       text = await rateconFile.text(); setRateconText(text);

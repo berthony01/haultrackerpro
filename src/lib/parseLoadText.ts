@@ -422,6 +422,13 @@ function extractStopBlocks(lines: string[], warnings: string[]): ParsedStopDetai
     const facilityRaw = m[2].trim();
     // Value on the label line must not be money / a bare number.
     if (/^\$|^[\d,.]+$/.test(facilityRaw)) continue;
+    // Single-line labelled location ("Pickup: Houston, TX", the common
+    // rate-con screenshot form) is handled by the labelled-location pass.
+    // It is not an incomplete multi-line block: do not warn and do not
+    // suppress labelled extraction (Dec 19, 2026 real-image OCR defect).
+    if (/^[A-Za-z][A-Za-z .'-]*,\s*[A-Z]{2}(?:\s+\d{5}(?:-\d{4})?)?$/.test(facilityRaw)) continue;
+    // Date/time values on the label line are appointments, not blocks.
+    if (/^\d{1,2}[\/\-]\d{1,2}/.test(facilityRaw)) continue;
     const street: string[] = [];
     let city: RegExpMatchArray | null = null;
     let j = i + 1;

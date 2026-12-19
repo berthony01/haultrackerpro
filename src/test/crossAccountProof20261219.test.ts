@@ -414,9 +414,11 @@ describe('screenshot OCR parse + cancel-without-save contract', () => {
 
   it('scan modal only saves via onParsed after review; cancel clears state', () => {
     const src = read('src/components/ScanLoadModal.tsx');
-    // OCR runs only after explicit extract; parse is deterministic (usedAI false).
-    expect(src).toContain('usedAI: false');
-    expect(src).toContain('createWorker');
+    // OCR runs only after explicit extract via the shared on-device helper;
+    // parse is deterministic, no paid AI, close/cancel stops the worker.
+    expect(src).toContain('createOcrScan');
+    expect(src).toContain('scanRef.current.cancel()');
+    expect(src).not.toContain('usedAI');
     // Closing clears preview/pending/parsed so nothing is saved on cancel.
     expect(src).toMatch(/setPendingFile\(null\)/);
     expect(src).toMatch(/setParsed\(null\)/);
