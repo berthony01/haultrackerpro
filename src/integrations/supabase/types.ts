@@ -8104,6 +8104,10 @@ export type Database = {
       }
       admin_can: { Args: { _cap: string }; Returns: boolean }
       admin_has_scope: { Args: { _scope: string }; Returns: boolean }
+      admin_list_driver_report_disputes: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_list_reported_recruiter_reviews: {
         Args: Record<PropertyKey, never>
         Returns: Json
