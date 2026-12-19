@@ -2979,6 +2979,66 @@ export type Database = {
           },
         ]
       }
+      facility_memory: {
+        Row: {
+          created_at: string
+          dont_send_again: boolean
+          driver_user_id: string
+          facility_key: string
+          facility_label: string
+          id: string
+          load_id: string
+          moderation_status: string
+          note: string | null
+          rating: number | null
+          recruiter_id: string | null
+          tags: string[]
+          updated_at: string
+          verified_visit: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dont_send_again?: boolean
+          driver_user_id: string
+          facility_key: string
+          facility_label: string
+          id?: string
+          load_id: string
+          moderation_status?: string
+          note?: string | null
+          rating?: number | null
+          recruiter_id?: string | null
+          tags?: string[]
+          updated_at?: string
+          verified_visit?: boolean
+        }
+        Update: {
+          created_at?: string
+          dont_send_again?: boolean
+          driver_user_id?: string
+          facility_key?: string
+          facility_label?: string
+          id?: string
+          load_id?: string
+          moderation_status?: string
+          note?: string | null
+          rating?: number | null
+          recruiter_id?: string | null
+          tags?: string[]
+          updated_at?: string
+          verified_visit?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "facility_memory_load_id_fkey"
+            columns: ["load_id"]
+            isOneToOne: true
+            referencedRelation: "loads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feedback_responses: {
         Row: {
           category: string | null
@@ -8357,6 +8417,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      dispatcher_facility_warnings: {
+        Args: { _recruiter_id: string }
+        Returns: Json
+      }
       driver_advance_lifecycle: {
         Args: { _action: string; _load_id: string }
         Returns: Json
@@ -8406,6 +8470,16 @@ export type Database = {
       driver_respond_to_work_item: {
         Args: { _id: string; _response: string }
         Returns: string
+      }
+      driver_save_facility_memory: {
+        Args: {
+          _dont_send_again: boolean
+          _load_id: string
+          _note: string
+          _rating: number
+          _tags: string[]
+        }
+        Returns: Json
       }
       effective_recruiter_active_opportunity_limit: {
         Args: { _recruiter_id: string }
