@@ -86,7 +86,7 @@ describe('article registry shape', () => {
 
   it('every article has the fixed reviewed-for-product-accuracy date literal', () => {
     for (const a of getAllArticles()) {
-      expect(a.reviewedForProductAccuracy).toBe('2026-08-10');
+      expect(a.reviewedForProductAccuracy).toBe('2026-12-19');
     }
   });
 
@@ -251,12 +251,11 @@ describe('docs registry ↔ article parity', () => {
     }
   });
 
-  it('planned role-exit and consent controls remain planned with null route', () => {
+  it('still-planned role-exit and consent controls remain planned with null route', () => {
     const entries = getAllDocs();
     const stillPlanned = [
       'recruiter-profile-closure',
       'assistant-self-leave',
-      'agency-transfer-closure',
       'universal-consent-controls',
     ];
     for (const id of stillPlanned) {
@@ -315,19 +314,19 @@ describe('article factual content', () => {
     expect(t).toMatch(/third part(y|ies)/);
   });
 
-  it('Roles article marks all four missing self-service controls as unavailable and does not imply they exist', () => {
+  it('Roles article marks only still-missing controls unavailable and states live agency exit controls', () => {
     const a = getArticleBySlug('roles-access-relationships')!;
     const t = fullText(a);
     const missing = [
       /assistant .*leave.* not yet available/,
-      /agency-member .*leave.* not yet available/,
-      /agency ownership transfer and self-service agency closure are not yet available/,
       /recruiter-profile-only closure is not yet available/,
     ];
     for (const re of missing) expect(t).toMatch(re);
-    // Do not claim these controls exist affirmatively.
-    expect(t).not.toMatch(/click .* to leave the agency/);
-    expect(t).not.toMatch(/use the transfer ownership button/);
+    expect(t).toMatch(/non-owner member can leave/);
+    expect(t).toMatch(/transfer ownership to an active member/);
+    expect(t).toMatch(/archive only changes lifecycle status/);
+    expect(t).not.toMatch(/agency-member .*leave.* not yet available/);
+    expect(t).not.toMatch(/agency ownership transfer and self-service agency closure are not yet available/);
     // Never advise sharing credentials.
     expect(t).toMatch(/never share (passwords|credentials)/);
   });
@@ -402,7 +401,7 @@ describe('article factual content', () => {
     const t = fullText(a);
     expect(t).not.toMatch(/active agency workspace/);
     expect(t).toMatch(/agency profile\/workspace still records you as its owner|records you as (its )?owner/);
-    expect(t).toMatch(/does not inspect an active\/inactive qualifier/);
+    expect(t).toMatch(/archiving does not unblock deletion/);
   });
 
   it('deletion article does not absolutely promise HaulTrackerPro cannot restore records; it says treat successful deletion as irreversible with no self-service undo/restore', () => {
@@ -471,7 +470,7 @@ describe('DocsArticle page', () => {
     const productDocMatches = screen.getAllByText(/product documentation/i);
     expect(productDocMatches.length).toBeGreaterThanOrEqual(2);
     // Reviewed-for-product-accuracy fixed literal appears.
-    expect(screen.getByText(/2026-08-10/)).toBeTruthy();
+    expect(screen.getByText(/2026-12-19/)).toBeTruthy();
     // No raw HTML in source.
     const src = readFileSync('src/pages/DocsArticle.tsx', 'utf8');
     expect(src).not.toContain('dangerouslySetInnerHTML');
