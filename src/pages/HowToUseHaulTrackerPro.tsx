@@ -360,7 +360,7 @@ export default function HowToUseHaulTrackerPro() {
           </p>
           <div className="grid gap-5 sm:grid-cols-2">
             {[
-              { num: '01', title: 'Recruiter uploads the contract', desc: 'The recruiter adds the contract document to the opportunity workflow so the driver can review it.' },
+              { num: '01', title: 'Recruiter uploads the contract', desc: 'The recruiter uploads a text-based PDF contract (25 MB max; image/scanned contracts cannot be risk-reviewed yet) so the driver can review it.' },
               { num: '02', title: 'Built-in checks read the document', desc: 'HaulTrackerPro extracts text and key details with rule-based checks to make the contract easier to review at a glance.' },
               { num: '03', title: 'Plain-English risk flags', desc: 'Drivers see possible red flags and key points in plain language. This is informational only — not legal advice.' },
               { num: '03b', title: 'Optional: Plain-English Clause Rewrite (Driver Pro)', desc: 'Driver Pro users can paste a confusing clause into the Plain-English Clause Rewrite tool to get a clearer explanation, concern points, and questions to ask the recruiter. Informational only — not legal advice.' },
