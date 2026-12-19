@@ -5,9 +5,9 @@ export default function RecruiterToolsGuide() {
     <ResourceArticle
       path="/resources/trucking-recruiter-tools"
       seoTitle="Trucking Recruiter Tools & Driver Referral Tracking | HaulTrackerPro"
-      seoDescription="Recruiter profile eligibility, Quick Post, structured opportunities, applicant tracking, referral analytics, premium visibility, Telegram dispatch, and contract workflow tools."
+      seoDescription="Recruiter profile eligibility, Quick Post, structured opportunities, applicant tracking, Company Connections, proof profiles, verified reviews, creator referrals, Telegram dispatch, and contract workflow tools."
       pageTitle="Trucking Recruiter Tools Guide"
-      intro="HaulTrackerPro gives eligible recruiter workspaces tools to post opportunities, manage applicants, and track driver-to-driver referrals."
+      intro="HaulTrackerPro gives eligible recruiter workspaces tools to post opportunities, manage applicants, connect drivers with consent, build proof, and track driver and creator referrals."
       sections={[
         {
           heading: 'Recruiter profile eligibility',
@@ -24,15 +24,27 @@ export default function RecruiterToolsGuide() {
         },
         {
           heading: 'Quick Post',
-          body: 'Tap Post Opportunity and paste or forward the job post you already have. An example and checklist show what complete looks like, missing essentials (pay, home time, equipment, hiring area, route, title) are named, and post strength shows readiness. Publishing stays blocked until the essentials are complete. A screenshot with job text in its caption works in the bot; a bare screenshot starts a draft and points you to Scan screenshot in the Mini App, where scanning runs on your device for your review. Missing essentials are asked one at a time in the bot. One published post appears in Find Work, in the Jobs Mini App, and on its public page.',
+          body: 'Tap Post Opportunity and paste or forward the job post you already have. An example and checklist show what complete looks like, missing essentials (pay, home time, equipment, hiring area, route, title) are named, and post strength shows readiness. Publishing stays blocked until the essentials are complete. A screenshot with job text in its caption works in the bot; a bare screenshot starts a draft and points you to Scan screenshot in the Mini App, where scanning runs on your device for your review. Missing essentials are asked one at a time in the bot. Tap Skip to move to the next missing essential, or send cancel to cancel the draft; nothing is created or published from a cancelled draft. One published post appears in Find Work, in the Jobs Mini App, and on its public page.',
         },
         {
           heading: 'Dispatch in Telegram',
-          body: 'Posting a job is separate from dispatching a load. With a company workspace, a bound Telegram group, and the bot as group admin with Pin Messages permission, the dispatcher drops the load in the group, reviews, and taps Confirm. The bot pins the Active Load card; the driver taps Accept or Reject and the status buttons through Delivered and Upload POD. Cancel Load calls a load off; there is no Undo button. Private driver money never posts to the group, and safety sees status, not pay. Recruiters can also ask the bot privately about a driver, and a Call button appears only when the driver released their phone number and consented to calls.',
+          body: 'Posting a job is separate from dispatching a load. With a company workspace, a bound Telegram group, and the bot as group admin with Pin Messages permission, the dispatcher drops the load in the group, reviews, and taps Confirm. The bot pins the Active Load card; the driver taps Accept or Reject and the status buttons through Delivered and Upload POD. Cancel Load calls a load off; there is no Undo button. Private driver money never posts to the group, and safety sees status, not pay. Send /status in the bound driver group to refresh the existing pinned Active Load card; the bot edits that card in place and updates its Checked time, does not post a duplicate, and may not send a new reply. Typing arrived records Arrived Pickup, not a refresh. Recruiters can ask the bot privately about a driver, message only after confirmation, or say call Tony; Call appears only when the driver released their phone number, consented to calls, and has not opted out, and the number is not printed in chat.',
+        },
+        {
+          heading: 'Company Connections and staff roles',
+          body: 'Invite a driver by HaulTrackerPro account email. The driver reviews the request in Company Connections and accepts or declines; no acceptance means no assigned loads. Authorized dispatchers see company loads, routes, mileage, and agreed pay, while personal loads, expenses, tax records, and private money stay private. Dispatcher, safety, and view-only staff are invite-only: safety sees status and alerts, not pay, and view-only staff cannot change loads. Disconnecting stops new access and keeps existing records.',
+        },
+        {
+          heading: 'Proof profiles, verified reviews, and Driver Report Card',
+          body: 'Reviews and scores are free for every verified driver. Recruiter Score and Company Score are separate and show only after at least 3 verified reviews with count and date range. Dispatcher and recruiter proof stays private until shared; a dated PDF snapshot carries a live QR only when a private share link or published public page exists. A company can respond and appeal a review but cannot edit, delete, or withdraw it. The Driver Report Card belongs to the driver, shows every rating and factual basis, supports disputes and sharing controls, and has no secret blacklist or ranking.',
+        },
+        {
+          heading: 'Creator referrals',
+          body: 'Creators share bonus-enabled jobs with a tracked link or QR, content kit, and paid-referral disclosure. Credit requires the driver to apply through the link and consent; self-referrals do not count. Bonus terms are company-set, locked when the credited referral is created, and paid externally. When the company marks a bonus paid, the creator/referrer confirms receipt or flags it not paid.',
         },
         {
           heading: 'Premium visibility and analytics',
-          body: 'Paid plans add premium visibility, referral analytics, and reports on top of standard posting. Growth adds recruiter reports, contract-management, and rule-based contract checks. Fleet adds top-placement eligibility and priority support; team seats, bulk tools, custom recruiter profile, and a company-level hiring dashboard are coming soon.',
+          body: 'Standard includes 1 active opportunity, Starter 5, Growth 15, and Fleet 25 for existing or included Fleet access; drafts are unlimited and new standalone Fleet checkout is unavailable. Growth/Fleet add recruiter reports (PDF + CSV), contract-management, and rule-based contract checks. Fleet adds top-placement eligibility and priority support; recruiter team seats, bulk tools, custom recruiter profile, and a company-level hiring dashboard are coming soon.',
         },
         {
           heading: 'Contract workflow tools',

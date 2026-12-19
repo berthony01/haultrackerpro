@@ -19,7 +19,7 @@ export const recruiterFeatureList: RecruiterFeatureCategory[] = [
   {
     category: 'Recruiter Profile & Trust',
     features: [
-      { icon: Building2, title: 'Recruiter Profile', description: 'Provide your company name, DOT and/or MC number, address, recruiter email, and contact info. A complete, active recruiter profile with current posting terms accepted unlocks standard posting — no admin approval or paid plan required.' },
+      { icon: Building2, title: 'Recruiter Profile', description: 'Provide recruiter name, company name, valid recruiter email, and company type. A DOT or MC number is required only for Carrier / Motor Carrier company type. A complete, active recruiter profile with current posting terms accepted unlocks standard posting — no admin approval or paid plan required.' },
       { icon: ShieldCheck, title: 'Verified Recruiter Badge Review', description: 'A separate trust-display process. HaulTrackerPro reviews eligible recruiter profiles for the Verified Recruiter badge on driver listings. Pending or rejected badge review does not by itself disable standard posting.' },
       { icon: AlertCircle, title: 'Status Visibility', description: 'See your profile eligibility state and badge review status at a glance — plus any reviewer notes.' },
     ],
@@ -63,6 +63,15 @@ export const recruiterFeatureList: RecruiterFeatureCategory[] = [
     ],
   },
   {
+    category: 'Proof, Reviews & Creator Referrals',
+    features: [
+      { icon: ShieldCheck, title: 'Verified Reviews & Separate Scores', description: 'Free for every verified driver. Recruiter Score and Company Score are separate and show only after at least 3 verified reviews with count and date range. Respond and appeal, never edit, delete, or withdraw a driver review.' },
+      { icon: FileText, title: 'Dispatcher & Recruiter Proof', description: 'Proof stays private until shared. A dated PDF snapshot carries a live QR only when a private share link or published public page exists. Revoking a private link does not unpublish a public page, and a downloaded PDF stays readable.' },
+      { icon: Users, title: 'Driver Report Card', description: 'Rate only drivers you actually worked with, across five categories with a factual basis. The driver sees the rating, can dispute factual errors, and controls sharing. No secret blacklist or ranking.' },
+      { icon: Share2, title: 'Creator Referral Marketplace', description: 'Creators share bonus-enabled jobs with tracked links or QR codes, content kits, and disclosure. Credit requires application through the link plus driver consent. Bonus terms lock at credited-referral creation, payment is external, and the creator/referrer confirms receipt.' },
+    ],
+  },
+  {
     category: 'Billing & Account',
     features: [
       { icon: CreditCard, title: 'Stripe-Powered Subscriptions', description: 'Starter and Growth standalone recruiter subscriptions are available through Stripe, billed monthly. Fleet remains preview-only for new standalone subscriptions. No card data ever touches HaulTrackerPro.' },
@@ -75,7 +84,7 @@ export const recruiterFeatureList: RecruiterFeatureCategory[] = [
     features: [
       { icon: Users, title: 'Connect Drivers with Consent', description: 'The company owner invites a driver by verified HaulTrackerPro account email. A driver must accept the company connection before assigned loads can be created. Recruiting applications are separate.' },
       { icon: Briefcase, title: 'Shared Company Dispatch Board', description: 'Authorized company owners and staff can view connected-driver loads in website Dispatch or the signed Telegram Mini App. Posting opportunities and assigning Dispatch loads are different workflows. Load creation and status changes require their own staff permissions.' },
-      { icon: ShieldCheck, title: 'Telegram Group Loads', description: 'Driver and dispatcher each need an account and role first; dispatcher and safety are invite-only. Bind the group to the driver, make the bot a group admin with Pin Messages permission, drop the load in the group (no command needed, /load optional), review, and tap Confirm. The bot pins the Active Load card; the driver taps Accept or Reject and the status buttons through Delivered and Upload POD. /status or "arrived" brings back the same pinned card and updates it in place. Cancel Load calls a load off; there is no Undo button. Private driver money never posts to the group; safety sees status, not pay. Lane history, deadhead, appointment risk, and a 7-day scorecard cover your own data. Ask the bot privately about a driver; Call appears only with driver phone release and consent.' },
+      { icon: ShieldCheck, title: 'Telegram Group Loads', description: 'Driver and dispatcher each need an account and role first; dispatcher and safety are invite-only. Bind the group to the driver, make the bot a group admin with Pin Messages permission, drop the load in the group (no command needed, /load optional), review, and tap Confirm. The bot pins the Active Load card; the driver taps Accept or Reject and the status buttons through Delivered and Upload POD. Send /status in the bound driver group to refresh the existing pinned Active Load card. The bot edits that same card in place and updates its Checked time; it does not post a duplicate card and may not send a new reply, so check the pinned card Checked time to confirm it worked. Typing "arrived" is not a refresh: it records Arrived Pickup. Typing "arrived delivery" records Arrived Delivery. Cancel Load calls a load off; there is no Undo button. Private driver money never posts to the group; safety sees status, not pay. Lane history, deadhead, appointment risk, and a 7-day scorecard cover your own data. Ask the bot privately about a driver; Call appears only with driver phone release and consent.' },
     ],
   },
   {

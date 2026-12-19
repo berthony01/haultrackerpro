@@ -12,7 +12,7 @@ const faqs = [
   },
   {
     q: 'Can I paste an existing job post instead of typing the form?',
-    a: 'Yes. Tap Post Opportunity and use Quick Post: paste or forward an existing job post, recruiter pitch, or rate sheet and the built-in extractor fills the structured fields. You review and edit every extracted field before publishing. If you send a screenshot with job text in its caption, the bot reads the caption. A bare screenshot starts a draft and points you to Scan screenshot in the Mini App, where scanning runs on your device and you review the text before extraction. Missing essentials are asked one at a time in the bot. You can also ask the bot privately, “where is Tony in process”, “did Tony sign”, “message Tony: call me”, or “call Tony”. Message asks you to confirm before sending. Call appears only when the driver released their number and allows calls, and the attempt is logged.',
+    a: 'Yes. Tap Post Opportunity and use Quick Post: paste or forward an existing job post, recruiter pitch, or rate sheet and the built-in extractor fills the structured fields. You review and edit every extracted field before publishing. If you send a screenshot with job text in its caption, the bot reads the caption. A bare screenshot starts a draft and points you to Scan screenshot in the Mini App, where scanning runs on your device and you review the text before extraction. Missing essentials are asked one at a time in the bot. Tap Skip to move to the next missing essential, or send cancel to cancel the draft; nothing is created or published from a cancelled draft. You can also ask the bot privately, “where is Tony in process”, “did Tony sign”, “message Tony: call me”, or “call Tony”. Message shows a confirmation card before sending, and Cancel sends nothing. Call appears only when the driver released their number, consented to calls, and has not opted out; the phone number is not printed in chat and the attempt is logged.',
   },
   {
     q: 'How does Quick Post work?',
@@ -20,7 +20,7 @@ const faqs = [
   },
   {
     q: 'Is there a preview or trial for paid plans?',
-    a: 'Yes. Paid doors offer a preview plus a 7-day trial with no card required. There is one trial per plan family, and the 7 days start when you activate the trial, not when you first look at the preview.',
+    a: 'Yes. Driver Pro, Recruiter Starter, and Agency Starter each offer a preview plus a 7-day trial with no card required. One trial per plan family, business trials cannot run at the same time, and the 7 days start when you activate the trial, not when you first look at the preview.',
   },
   {
     q: 'How does Verified Recruiter badge review work?',
@@ -57,11 +57,11 @@ const faqs = [
   },
   {
     q: 'How does a load run in the Telegram group?',
-    a: 'The dispatcher drops the load details in the bound group; no command is needed and /load is optional. The bot shows a review card, and nothing reaches the driver until an authorized dispatcher taps Confirm. The bot then posts and pins the Active Load card. The driver taps Accept or Reject, then uses the status buttons: En Route, Arrived Pickup, Loaded, Arrived Delivery, Delivered, and Upload POD. BOL and POD photos can be posted in the group. Send /status or type "arrived" to bring back the same pinned card; it updates in place instead of spamming new cards. Appointment reminders go out before pickup and delivery, and the dispatcher gets an ETA follow-up if the load goes quiet. To call a load off, the dispatcher uses Cancel Load; there is no Undo button. The driver\'s private money never posts to the group, and safety staff see status, not pay.',
+    a: 'The dispatcher drops the load details in the bound group; no command is needed and /load is optional. The bot shows a review card, and nothing reaches the driver until an authorized dispatcher taps Confirm. The bot then posts and pins the Active Load card. The driver taps Accept or Reject, then uses the status buttons: En Route, Arrived Pickup, Loaded, Arrived Delivery, Delivered, and Upload POD. BOL and POD photos can be posted in the group. Send /status in the bound driver group to refresh the existing pinned Active Load card. The bot edits that same card in place and updates its Checked time; it does not post a duplicate card and may not send a new reply, so check the pinned card Checked time to confirm it worked. Typing "arrived" is not a refresh: it records Arrived Pickup. Typing "arrived delivery" records Arrived Delivery. Appointment reminders go out before pickup and delivery, and the dispatcher gets an ETA follow-up if the load goes quiet. To call a load off, the dispatcher uses Cancel Load; there is no Undo button. The driver\'s private money never posts to the group, and safety staff see status, not pay.',
   },
   {
     q: 'Can I ask the bot about a driver, or call them?',
-    a: 'In a private chat with the bot, a recruiter can ask things like "where is Tony" or "did Tony sign", or say "message Tony: ..." to send the driver a message. A Call button appears only when the driver has released their phone number and consented to calls.',
+    a: 'In a private chat with the bot, a recruiter can ask things like "where is Tony" or "did Tony sign", say "message Tony: ...", or say "call Tony". Message shows a confirmation card first; Cancel sends nothing. A Call button appears only when the driver has released their phone number, consented to calls, and has not opted out. The phone number is not printed in chat and the attempt is logged. In a private chat, /status checks workspace access; in the bound driver group, /status refreshes the pinned Active Load card.',
   },
   {
     q: 'What dispatch numbers can I see?',
@@ -98,6 +98,22 @@ const faqs = [
   {
     q: 'Is the in-app signature legally binding?',
     a: 'It is a platform-generated record of consent — typed name, timestamp, IP, user agent, contract version ID, and audit metadata. It is not represented as a qualified or advanced electronic signature, and is not DocuSign-equivalent. Enforceability depends on jurisdiction and contract type; consult an attorney for high-stakes agreements.',
+  },
+  {
+    q: 'How do proof profiles, verified reviews, and scores work?',
+    a: 'Reviews and scores are free for every verified driver. Recruiter Score and Company Score are separate and show only after at least 3 verified reviews, with count and date range. Dispatcher and recruiter proof profiles stay private until shared. A dated PDF snapshot carries a live QR only when a private share link or published public page exists. Regenerating or revoking stops the old private link and QR codes encoding it; it does not unpublish a public page, and a downloaded PDF stays readable. You can respond and appeal a review, but cannot edit, delete, or withdraw it. Only the driver can update, mark resolved, or withdraw it; withdrawal is final and moderation can hide rule-breaking reviews.',
+  },
+  {
+    q: 'How do creator referrals work?',
+    a: 'A creator shares a bonus-enabled job with a tracked link or QR, a content kit, and paid-referral disclosure. Credit requires the driver to apply through the link and consent. Self-referrals do not count. Bonus terms are company-set, locked when the credited referral is created, and paid externally. The creator must never promise income, a hire, or a bonus. When you mark a bonus paid, the creator/referrer confirms receipt or flags it not paid; the referred driver does not confirm payout.',
+  },
+  {
+    q: 'What is the Driver Report Card?',
+    a: 'It belongs to the driver and is free. A company that actually worked with the driver can rate communication, safety, reliability, paperwork, and professionalism with a factual basis. The driver sees every rating and who gave it, can dispute factual errors, and controls sharing, dated PDF snapshot, and live QR when a share link or public page exists. Scores need at least 3 eligible verified ratings, ratings expire from scores after 12 months, bonus criteria are shown before the period and locked, and there is no secret blacklist or ranking.',
+  },
+  {
+    q: 'What can dispatcher, safety, and view-only staff do?',
+    a: 'Staff roles are invite-only and permission-based. Dispatcher staff assign and confirm loads for connected drivers only with granted permissions. Safety staff see status and alerts, not pay, and cannot dispatch or edit settlements. View-only staff can view loads and cannot change them. Recruiter team seats are coming soon and are separate from company Dispatch staff access.',
   },
   {
     q: 'What happens if I am suspended?',

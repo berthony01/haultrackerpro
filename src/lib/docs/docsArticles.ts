@@ -75,7 +75,7 @@ const ARTICLE_BILLING: DocsArticle = {
     {
       heading: 'Previews and 7-day trials',
       paragraphs: [
-        'Paid doors offer a preview so you can look before you commit, plus a 7-day trial with no card required. There is one trial per plan family, and the 7 days start when you activate the trial, not when you first open the preview.',
+        'Driver Pro, Recruiter Starter, and Agency Starter each offer a preview so you can look before you commit, plus a 7-day trial with no card required. There is one trial per plan family, business trials cannot run at the same time, and the 7 days start when you activate the trial, not when you first open the preview.',
         'A direct Driver Assistant pays no HaulTrackerPro fee and can help up to 3 Pro or trial drivers free. A 4th driver client needs a paid Agency Workspace: Starter ($29/month) up to 10 clients, Team ($79/month) up to 25, Growth ($149/month) up to 100, and Scale ($249/month) up to 250; more than 250 needs a custom plan.',
       ],
     },
@@ -362,7 +362,7 @@ const ARTICLE_AI: DocsArticle = {
     {
       heading: 'Guided Help uses built-in rules, not AI',
       paragraphs: [
-        'Guided Help is free and deterministic: it answers from your own numbers and the built-in help topics using fixed rules, with no model calls. Optional AI is a capped paid extra, off by default, and only runs when your plan and the server allow it. Money Health is also plain math on your own records: no rank, tiers, medals, or points.',
+        'Guided Help is free and deterministic: it searches built-in help topics using fixed rules, with no model calls, and its question box does not read your account numbers. Optional AI is a capped paid extra for eligible Driver Pro, paid Recruiter, and paid Agency workspaces, off by default, and only runs when your plan and the server allow it. Money Health is also plain math on your own records: no rank, tiers, medals, or points.',
       ],
     },
     {

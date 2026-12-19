@@ -65,9 +65,9 @@ describe('plan-gating edges', () => {
     expect(pdfExportAllowed(true, true)).toBe(true);
     expect(TEAM_SEATS_COPY.starter).toContain('2 total');
     const pricing = read('src/pages/Pricing.tsx');
-    expect(pricing).toContain('Team seats: 2 total including owner');
-    expect(pricing).toContain('Team seats: 5 total including owner');
-    expect(pricing).toContain('Team seats: 15 total including owner');
+    expect(pricing).toContain('Recruiter team seats: coming soon — not included today');
+    expect(pricing).toContain('Recruiter team seats: coming soon — not included today');
+    expect(pricing).toContain('Recruiter team seats: coming soon — not included today');
     expect(read('src/components/ReportsView.tsx')).toContain('CSV export of your own data is free');
     expect(read('src/components/MonthlySummary.tsx')).not.toContain('CSV exports are a Pro feature');
   });

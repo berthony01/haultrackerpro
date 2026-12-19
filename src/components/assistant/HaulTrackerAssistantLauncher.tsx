@@ -16,21 +16,21 @@ const DriverWorkConversation = lazy(() => import('@/components/home/DriverWorkCo
 
 export const ASSISTANT_NAME = 'Guided Help';
 export const GUIDED_LABEL = 'Guided Help · Free';
-export const AI_LABEL = 'Optional AI · Pro';
+export const AI_LABEL = 'Optional AI · Paid plans';
 export const AI_DISABLED_COPY = 'Optional AI is off and not available yet. Guided Help remains available and free.';
 const MODES: Mode[] = ['guided', 'ai'];
 const TAB_ID = (m: Mode) => `ht-assistant-tab-${m}`;
 const PANEL_ID = 'ht-assistant-tabpanel';
 
 /** Authenticated app areas only. /ai-assistant and /find-work host their own full chat, so no bubble there. */
-const APP_PREFIXES = ['/dashboard', '/conversations', '/assistant', '/agency', '/driver/', '/start', '/professional-profile', '/parking', '/updates'];
+const APP_PREFIXES = ['/dashboard', '/conversations', '/assistant', '/agency', '/dispatch', '/safety', '/driver/', '/start', '/professional-profile', '/parking', '/updates'];
 const EXCLUDED = [/^\/ai-assistant/, /^\/find-work/, /\/invite\//, /^\/agency\/request\//, /^\/recruiter\/(faq|features|guide|updates)/];
 export function isAssistantRoute(pathname: string): boolean {
   if (EXCLUDED.some((r) => r.test(pathname))) return false;
   return ['/recruiter', ...APP_PREFIXES].some((p) => p.endsWith('/') ? pathname.startsWith(p) : pathname === p || pathname.startsWith(`${p}/`));
 }
 
-export type GuideAudience = 'self_driver' | 'acting_assistant' | 'recruiter' | 'agency' | 'general';
+export type GuideAudience = 'self_driver' | 'acting_assistant' | 'recruiter' | 'agency' | 'general' | 'dispatcher' | 'safety' | 'view_only';
 export type { GuideLink } from '@/components/assistant/guidedTopics';
 
 type Mode = 'guided' | 'ai';
@@ -79,7 +79,9 @@ function AgencyProbe({ onResult }: { onResult: (r: 'pending' | 'active' | 'none'
 }
 
 /** Fail-closed audience resolution from authorized context only; URL alone never grants a role. */
-export function resolveAudience(i: { isActing: boolean; onAssistantRoute: boolean; managesDrivers: boolean; isAgency: boolean; role: string | null | undefined; driverAllowed: boolean | null | undefined; error: unknown }): GuideAudience {
+export function resolveAudience(i: { isActing: boolean; onAssistantRoute: boolean; managesDrivers: boolean; isAgency: boolean; role: string | null | undefined; driverAllowed: boolean | null | undefined; error: unknown; pathname?: string }): GuideAudience {
+  if (i.pathname === '/safety' || i.pathname?.startsWith('/safety/')) return 'safety';
+  if (i.pathname === '/dispatch' || i.pathname?.startsWith('/dispatch/')) return 'dispatcher';
   if (i.isActing) return 'acting_assistant';
   if (i.isAgency) return 'agency';
   if (i.onAssistantRoute && i.managesDrivers) return 'acting_assistant';
@@ -117,7 +119,7 @@ function LauncherBody({ pathname, navKey, isAgency, hidden }: { pathname: string
     isActing: isActingAsAssistant, isAgency,
     onAssistantRoute: pathname === '/assistant' || pathname.startsWith('/assistant/'),
     managesDrivers: (managedDrivers?.length ?? 0) > 0,
-    role: effectiveRole, driverAllowed: driverWorkspaceAllowed, error,
+    role: effectiveRole, driverAllowed: driverWorkspaceAllowed, error, pathname,
   });
   const path = guidePaths[audience] ?? [];
   const setPath = (p: string[]) => setGuidePaths((prev) => ({ ...prev, [audience]: p }));
@@ -193,7 +195,7 @@ function GuidedPanel({ audience, path, setPath }: { audience: GuideAudience; pat
         <div className="flex gap-2">
           <input id="guided-question" value={question} onChange={(e) => setQuestion(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && question.trim()) setAnswer(guidedAnswer(question, audience)); }}
-            placeholder="Ask: what did I make this week?"
+            placeholder="Search help: Company Connections, /status, Quick Post"
             className="min-h-[44px] flex-1 rounded-md border border-border/60 bg-transparent px-3 text-sm" />
           <Button size="sm" className="min-h-[44px]" disabled={!question.trim()}
             onClick={() => setAnswer(guidedAnswer(question, audience))}>Ask</Button>
@@ -202,10 +204,14 @@ function GuidedPanel({ audience, path, setPath }: { audience: GuideAudience; pat
           <div role="status" className="rounded-md border border-border/60 p-3 text-sm">
             <p>{answer.text}</p>
             {answer.hits.map((h) => (
-              <p key={h.label} className="mt-1.5 text-[13px] text-secondary-foreground">
-                {h.to ? <Link to={h.to} className="font-medium text-primary hover:underline">{h.label}</Link> : <span className="font-medium">{h.label}</span>}
-                {h.body ? ` — ${h.body}` : ''}
-              </p>
+              <div key={`${h.audience}-${h.id}`} className="mt-2 text-[13px] text-secondary-foreground">
+                <p><span className="font-medium text-foreground">{h.label}</span>{h.body ? ` — ${h.body}` : ''}</p>
+                {h.links.length > 0 && (
+                  <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                    {h.links.map((link) => <Link key={link.to} to={link.to} className="font-medium text-primary hover:underline">{link.label}</Link>)}
+                  </p>
+                )}
+              </div>
             ))}
           </div>
         )}

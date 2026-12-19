@@ -64,6 +64,10 @@ const features = [
   { title: 'Telegram Group Loads', icon: Bell, description: 'If your company dispatches through a Telegram group, your load card is pinned in the group. Tap Accept or Reject, then En Route, Arrived Pickup, Loaded, Arrived Delivery, Delivered, and Upload POD. Your private money never posts to the group.' },
   { title: 'Facility Memory', icon: ClipboardList, description: 'After a load is Delivered, you can optionally rate the facility, add tags and a note, or mark do not send me again. There is no time cutoff, and it stays private to your company.' },
   { title: 'Settlement Statements', icon: FileText, description: 'View finalized settlement statements issued to you by a carrier or agency you have an accepted relationship with, and reconcile the lines against your own loads. Basic reconciliation is on every driver plan; Driver Pro adds advanced reconciliation and manual records for settlements you received outside HaulTrackerPro. Recordkeeping only — HaulTrackerPro does not process payroll, send ACH or direct deposit, issue employer tax forms, or pay, hold, verify, or guarantee any settlement amount.' },
+  { title: 'Company Connections', icon: CheckCircle, description: 'Review company requests, accept or decline, see connected companies, assigned loads, and settlements, or disconnect while keeping your records. A company can assign loads only after you accept. Your personal loads, expenses, tax records, and private money stay yours.' },
+  { title: 'Driver Report Card', icon: Award, description: 'Free and owned by you. Companies that actually worked with you can rate five categories. You see every rating and factual basis, can dispute a factually wrong rating, and choose sharing controls, dated PDF snapshot, and live QR when a share link or public page exists. No secret blacklist and no ranking.' },
+  { title: 'Paste, Screenshot, and Voice', icon: ClipboardList, description: 'Driver Free includes Paste Load Parser 5 times per week. Driver Pro adds unlimited paste parsing, voice expense logging, receipt scanning, and rate-con screenshot scanning. Smart tools fill fields for your review; check every field before saving.' },
+  { title: 'Creator Referrals', icon: Bell, description: 'Share a bonus-enabled job with a tracked link or QR and the required paid-referral disclosure. Credit requires the driver to apply through your link and consent. Self-referrals do not count. Bonuses are company-set, locked when the credited referral is created, and paid externally; HaulTrackerPro does not guarantee income, a hire, or a bonus.' },
 ];
 
 const freePlan = [
@@ -79,6 +83,9 @@ const freePlan = [
   'Basic settlement reconciliation (confirm or clear a load match)',
   'One settlement-short flag preview on your first short statement',
   'Private parking spots only you can see (free on every plan)',
+  'Parking expense export as CSV or PDF (free on every plan)',
+  'Paste Load Parser (5 per week)',
+  'Company Connections, assigned loads, verified reviews, and Driver Report Card',
 ];
 
 const proPlan = [
@@ -106,20 +113,25 @@ const checklist = [
   'Add fuel entries',
   'Review your dashboard',
   'Review your week (Weekly Closeout finalize is Driver Pro)',
+  'Optional: review Company Connections and accept only companies you choose',
+  'Optional: check your Driver Report Card, sharing controls, and bonus criteria',
 ];
 
 const faqs = [
-  { q: 'Is HaulTrackerPro free to start?', a: 'Yes. You can create an account and start logging loads, expenses, and fuel at no cost. Free includes editing your loads and expenses, basic reports, CSV exports, and a full JSON export of your own data. Paid doors also offer a preview plus a 7-day trial with no card required; there is one trial per plan family and the 7 days start when you activate it.' },
-  { q: 'How do Telegram group loads work for drivers?', a: 'Your company binds a Telegram group to you, and you and your dispatcher each need a HaulTrackerPro account and role first. The dispatcher drops the load in the group and confirms it after review. The bot pins the Active Load card; you tap Accept or Reject, then En Route, Arrived Pickup, Loaded, Arrived Delivery, Delivered, and Upload POD. BOL and POD photos can go right in the group. Send /status or type "arrived" to bring back the same pinned card; it updates in place instead of spamming new cards. If the load is called off, the dispatcher uses Cancel Load; there is no Undo button. Your pay and private money never post to the group.' },
+  { q: 'Is HaulTrackerPro free to start?', a: 'Yes. You can create an account and start logging loads, expenses, and fuel at no cost. Free includes editing your loads and expenses, basic reports, CSV exports, and a full JSON export of your own data. Driver Pro, Recruiter Starter, and Agency Starter each offer a preview plus a 7-day trial with no card required; one trial per plan family, business trials cannot run at the same time, and the 7 days start when you activate it.' },
+  { q: 'How do Telegram group loads work for drivers?', a: 'Your company binds a Telegram group to you, and you and your dispatcher each need a HaulTrackerPro account and role first. The dispatcher drops the load in the group and confirms it after review. The bot pins the Active Load card; you tap Accept or Reject, then En Route, Arrived Pickup, Loaded, Arrived Delivery, Delivered, and Upload POD. BOL and POD photos can go right in the group. Send /status in the bound driver group to refresh the existing pinned Active Load card. The bot edits that same card in place and updates its Checked time; it does not post a duplicate card and may not send a new reply, so check the pinned card Checked time to confirm it worked. Typing "arrived" is not a refresh: it records Arrived Pickup. Typing "arrived delivery" records Arrived Delivery. If the load is called off, the dispatcher uses Cancel Load; there is no Undo button. Your pay and private money never post to the group.' },
   { q: 'Can I sign up inside Telegram?', a: 'Yes. Inside the Telegram Mini App you can create a new account, sign in to an existing one, or accept an invite. You only see the doors granted to your role. Dispatcher and safety roles are invite-only.' },
   { q: 'What is Facility Memory?', a: 'After a load is Delivered, you can optionally rate the facility, add tags and a note, or mark do not send me again. There is no time cutoff, and your notes stay private to your company.' },
-  { q: 'Are driver reviews and scores free?', a: 'Yes. Reviews and scores are free for every verified driver, with no paid plan needed to write, update, or read them. If you were hired through HaulTrackerPro you can review at 30, 60, and 90 days and after leaving; if you completed a dispatched load you can review the dispatcher. Reviews are anonymous by default. Recruiter Score and Company Score are separate, a score shows only after at least 3 verified reviews with the count and date range, and nobody can erase your review: the company can respond and appeal, and only you can update your review or mark it resolved.' },
-  { q: 'What is a proof profile with a PDF and live QR code?', a: 'Dispatcher and recruiter proof profiles show verified metrics and driver scores with sample sizes and date ranges. They stay private until the owner shares them. The PDF export carries a live QR code that opens the current live profile; Regenerating or revoking stops the old private share link, and any QR code that encodes that private link, from opening the live profile. It does not unpublish a public page; turn off Publish public page and save to close that. A PDF already downloaded stays readable; only its live QR/link stops working. Your name, pay, and private money never show on a proof profile.' },
-  { q: 'What is my Driver Report Card?', a: 'Your report card belongs to you and is free. Companies that actually worked with you can rate communication, safety, reliability, paperwork, and professionalism. You see every rating, who gave it, and the factual basis; there is no secret blacklist. Scores show only after at least 3 eligible verified ratings, you can dispute a factually wrong rating, and ratings expire from scores after 12 months. Bonus criteria are shown before the period starts and locked. Your card is private by default; you choose what your share link and PDF with live QR show.' },
+  { q: 'Are driver reviews and scores free?', a: 'Yes. Reviews and scores are free for every verified driver, with no paid plan needed to write, update, or read them. If you were hired through HaulTrackerPro you can review at 30, 60, and 90 days and after leaving; if you completed a dispatched load you can review the dispatcher. Reviews are anonymous by default. Recruiter Score and Company Score are separate, a score shows only after at least 3 verified reviews with the count and date range, and the company cannot edit, delete, or withdraw your review: it can respond and appeal, and only you can update your review, mark it resolved, or withdraw it. Withdrawal is free and final, and moderation can hide a review that breaks the rules.' },
+  { q: 'What is a proof profile with a PDF and live QR code?', a: 'Dispatcher and recruiter proof profiles show verified metrics and driver scores with sample sizes and date ranges. They stay private until the owner shares them. The dated PDF snapshot carries a live QR only when a private share link or published public page exists; that QR opens the current live profile. Regenerating or revoking stops the old private share link, and any QR code that encodes that private link, from opening the live profile. It does not unpublish a public page; turn off Publish public page and save to close that. A PDF already downloaded stays readable; only its live QR/link stops working. Your name, pay, and private money never show on a proof profile.' },
+  { q: 'What is my Driver Report Card?', a: 'Your report card belongs to you and is free. Companies that actually worked with you can rate communication, safety, reliability, paperwork, and professionalism. You see every rating, who gave it, and the factual basis; there is no secret blacklist. Scores show only after at least 3 eligible verified ratings, you can dispute a factually wrong rating, and ratings expire from scores after 12 months. Bonus criteria are shown before the period starts and locked. Your card is private by default; you choose what your share link shows. A dated PDF snapshot carries a live QR only when a private share link or published public page exists.' },
   { q: 'Can I track fuel and expenses?', a: 'Absolutely. HaulTrackerPro has dedicated fuel logging and categorized expense tracking built in. Both are available on the free plan.' },
   { q: 'Can I use it if I\'m a lease driver?', a: 'Yes. Lease operators can track truck payments, insurance, and all other expenses alongside load revenue to understand true profitability.' },
-  { q: 'How is profit calculated?', a: 'Net Profit = Gross Revenue − Total Expenses. Gross revenue uses actual pay received when available, and falls back to estimated pay (rate per mile × loaded miles + fees) for unpaid loads. Expenses include everything you\'ve logged: fuel, tolls, maintenance, insurance, repairs, permits, and other costs. Net $/Mile divides your net profit by total miles (loaded + deadhead) to show your true earning rate.' },
+  { q: 'How is profit calculated?', a: 'Net Profit = Gross Revenue − Total Expenses. Gross revenue uses actual pay received when available. For unpaid loads, estimated pay follows the pay model you chose: loaded miles, total miles, loaded plus deadhead at separate rates, flat rate, percentage, hourly, or manual, plus applicable fees. Expenses include everything you\'ve logged: fuel, tolls, maintenance, insurance, repairs, permits, and other costs. Net $/Mile divides your net profit by total miles (loaded + deadhead) to show your true earning rate.' },
   { q: 'How is the tax estimate calculated?', a: 'The Tax Set-Aside Planner uses the IRS method for self-employment tax: your tax base (gross or net income, depending on your setting) is first multiplied by 92.35%, then the SE tax rate (typically 15.3%) is applied. Half of the SE tax is then deducted from your income before calculating federal and state income tax. This is more accurate than applying a flat combined percentage. You can add a buffer percentage for safety. Pro users see a full breakdown of SE, federal, state, and buffer amounts. This is an estimate only — always verify with a tax professional.' },
+  { q: 'How do Company Connections work, step by step?', a: '1. Open Company Connections. 2. Review the company request and what acceptance allows. 3. Accept only if you choose that company, or decline. 4. After acceptance, the company can assign loads and share settlements; authorized dispatchers see company loads, routes, mileage, and agreed pay. 5. Your personal loads, expenses, tax records, account, and private money stay private. 6. Disconnect any time; disconnecting stops new company access and keeps your records. Your Driver Report Card, ratings, disputes, bonus criteria, sharing controls, dated PDF snapshot, and live QR are also managed from your driver-owned area.' },
+  { q: 'How do creator referrals work?', a: 'Share a bonus-enabled job with your tracked link or QR. Put the paid-referral disclosure in every post and never promise income, a hire, or a bonus. You are credited only when the driver applies through your link and consents to credit you. Self-referrals do not count. Bonus terms are set by the company, locked when the credited referral is created, and paid externally. When the company marks it paid, you as creator/referrer confirm receipt or flag it not paid; the referred driver does not confirm payout.' },
+  { q: 'What can each role do?', a: 'Driver: owns loads, money, reviews, and report card. Dispatcher: invite-only company staff who assigns and confirms loads for connected drivers. Safety: invite-only staff who sees status and alerts, not pay, and cannot dispatch or edit settlements. Recruiter: posts jobs and manages applicants. Assistant: only permissions a driver granted. Agency: manages many approved driver clients within plan limits. Creator: shares tracked job links or QR codes with disclosure. Admin: platform moderation and dispute review; admin access is not a customer plan.' },
   { q: 'Do I need accounting experience?', a: 'Not at all. HaulTrackerPro is designed for drivers, not accountants. Just log your loads and expenses — the app handles the math.' },
 ];
 
@@ -253,7 +265,7 @@ export default function HowToUseHaulTrackerPro() {
           <div className="grid gap-5 sm:grid-cols-2">
             {[
               { num: '01', title: 'Dispatcher drops the load', desc: 'The dispatcher posts the load in the group. No command is needed; /load is optional. They review the card and tap Confirm before it reaches you.' },
-              { num: '02', title: 'Active Load card is pinned', desc: 'The bot pins the Active Load card at the top of the group. Send /status or type "arrived" any time to bring back the same pinned card; it updates in place instead of spamming new cards.' },
+              { num: '02', title: 'Active Load card is pinned', desc: 'The bot pins the Active Load card at the top of the group. Send /status in the bound driver group to refresh the existing pinned Active Load card. The bot edits that same card in place and updates its Checked time; it does not post a duplicate card and may not send a new reply, so check the pinned card Checked time to confirm it worked. Typing "arrived" is not a refresh: it records Arrived Pickup. Typing "arrived delivery" records Arrived Delivery.' },
               { num: '03', title: 'Accept or Reject', desc: 'Tap Accept to take the load or Reject to pass. If the plan changes, the dispatcher uses Cancel Load. There is no Undo button.' },
               { num: '04', title: 'Tap your status as you roll', desc: 'En Route, Arrived Pickup, Loaded, Arrived Delivery, then Delivered. Post BOL and POD photos in the group, or use Upload POD on the card.' },
               { num: '05', title: 'Reminders, not nagging', desc: 'Appointment reminders come before pickup and delivery times. Your dispatcher gets an ETA follow-up if the load goes quiet.' },
@@ -279,6 +291,34 @@ export default function HowToUseHaulTrackerPro() {
         </div>
       </section>
 
+      {/* COMPANY CONNECTIONS AND REPORT CARD */}
+      <section id="company-connections" className="border-y border-border bg-muted/20">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+          <h2 className="text-2xl sm:text-3xl font-black font-heading text-center mb-3">Company Connections and Your Report Card</h2>
+          <p className="text-sm text-muted-foreground text-center mb-10 max-w-2xl mx-auto">You stay in control. A company cannot assign you loads until you accept its connection.</p>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {[
+              { num: '01', title: 'Review the request', desc: 'Open Company Connections and read which company is asking and what acceptance allows before you decide.' },
+              { num: '02', title: 'Accept or decline', desc: 'Accept only a company you choose. Declining does not create a connection and does not give the company access.' },
+              { num: '03', title: 'See assigned work', desc: 'After acceptance, see connected companies, assigned loads, and settlements issued to you in your own account.' },
+              { num: '04', title: 'Know the privacy line', desc: 'Authorized dispatchers see company loads, routes, mileage, and agreed pay. Personal loads, expenses, tax records, account details, and private money stay private.' },
+              { num: '05', title: 'Disconnect when you choose', desc: 'Disconnect stops new company access. Your records stay in your account; disconnecting does not erase load or settlement history.' },
+              { num: '06', title: 'Own your report card', desc: 'See ratings, who gave them, factual basis, disputes, bonus criteria, and sharing controls. Download a dated PDF snapshot; it carries a live QR only when a private share link or published public page exists.' },
+            ].map((s) => (
+              <div key={s.num} className="p-5 rounded-2xl border border-border bg-card shadow-card">
+                <span className="text-xs font-bold text-primary tracking-wider">STEP {s.num}</span>
+                <h3 className="text-base font-bold font-heading mt-1 mb-1.5">{s.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-8 rounded-2xl border border-border bg-card p-5 sm:p-6">
+            <h3 className="text-base font-bold font-heading mb-2">Creator referrals</h3>
+            <p className="text-sm text-muted-foreground leading-relaxed">Share a bonus-enabled job with your tracked link or QR and the required paid-referral disclosure. Credit requires the driver to apply through your link and consent. Self-referrals do not count, and you must never promise income, a hire, or a bonus. Bonus terms are company-set, locked when the credited referral is created, and paid externally. When the company marks it paid, you confirm receipt or flag it not paid.</p>
+          </div>
+        </div>
+      </section>
+
       {/* FREE VS PRO */}
       <section className="border-y border-border bg-muted/30">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
@@ -299,7 +339,7 @@ export default function HowToUseHaulTrackerPro() {
             <Card className="shadow-card border-primary/40 ring-1 ring-primary/20">
               <CardContent className="p-6 space-y-4">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-lg font-bold font-heading">Pro</h3>
+                  <h3 className="text-lg font-bold font-heading">Pro — $19.99/month or $179.88/year</h3>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded-full">Optional upgrade</span>
                 </div>
                 <ul className="space-y-2">

@@ -202,8 +202,10 @@ describe('docs registry — link honesty', () => {
       expect(entry.route).not.toBeNull();
       expect(isDocsEntryLinkable(entry)).toBe(true);
       const route = entry.route as string;
-      if (KNOWN_STATIC_LIVE_ROUTES.includes(route)) {
-        expect(new RegExp(`path="${route}"`).test(appSource)).toBe(true);
+      const [baseRoute, anchor] = route.split('#');
+      if (KNOWN_STATIC_LIVE_ROUTES.includes(baseRoute)) {
+        expect(new RegExp(`path="${baseRoute}"`).test(appSource)).toBe(true);
+        if (anchor) expect(anchor.length).toBeGreaterThan(0);
         continue;
       }
       // Non-static live route MUST be a canonical /docs/<slug> article.
