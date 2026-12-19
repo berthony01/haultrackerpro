@@ -107,6 +107,7 @@ export function clampPageIndex(currentPage: number, totalPages: number): number 
 const SETTINGS_HASH_SECTIONS: Record<string, string> = {
   'settings-profile': 'account',
   'settings-pay': 'defaults',
+  'settings-taxes': 'taxes',
   'settings-privacy': 'support',
   'settings-connections': 'assistants',
   'settings-notifications': 'notifications',

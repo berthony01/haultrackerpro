@@ -93,12 +93,12 @@ describe('Fix Batch 3 MCP surface', () => {
 describe('Fix Batch 3 settings order and honest claims', () => {
   it('settings sections render in locked order with real anchors', () => {
     const s = read('src/components/SettingsView.tsx');
-    const order = ['settings-profile', 'settings-pay', 'settings-privacy', 'settings-connections', 'settings-notifications', 'settings-billing', 'settings-data'];
+    const order = ['settings-profile', 'settings-pay', 'settings-taxes', 'settings-privacy', 'settings-connections', 'settings-notifications', 'settings-billing', 'settings-data'];
     const idx = order.map((id) => s.indexOf(`id="${id}"`));
     expect(idx.every((i) => i >= 0)).toBe(true);
     expect([...idx].sort((a, b) => a - b)).toEqual(idx);
     // Anchors are spread through the page, not stacked at the top.
-    expect(idx[6] - idx[0]).toBeGreaterThan(5000);
+    expect(idx[idx.length - 1] - idx[0]).toBeGreaterThan(5000);
   });
 
   it('status and contact make no uptime or response-time promise', () => {

@@ -51,7 +51,7 @@ export function SettingsSectionsNav() {
   return (
     <nav aria-label="Settings sections" className="flex flex-wrap gap-2">
       {SETTINGS_SECTIONS.map((s) => (
-        <a key={s} href={`#settings-${s.toLowerCase()}`} className={`${easeButtonClass} inline-flex items-center border`}>{s}</a>
+        <a key={s.hash} href={`#${s.hash}`} className={`${easeButtonClass} inline-flex items-center border min-h-[44px]`}>{s.label}</a>
       ))}
     </nav>
   );

@@ -358,6 +358,31 @@ export default function HowToUseHaulTrackerPro() {
         </div>
       </section>
 
+      {/* DRIVER SETTINGS */}
+      <section id="driver-settings" className="border-y border-border bg-muted/20">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+          <h2 className="text-2xl sm:text-3xl font-black font-heading text-center mb-3">Driver Settings: smart defaults are already on</h2>
+          <p className="text-sm text-muted-foreground text-center mb-8">You do not need to fill in every setting. Open Settings in your driver dashboard and change a group only when your pay, company, or preferences change. Every group starts closed.</p>
+          <div className="space-y-3">
+            {[
+              { title: 'Profile', desc: 'Your sign-in email. Your plan lives in Plan & billing, not here.' },
+              { title: 'Pay defaults', desc: 'Optional rate, fees, deadhead pay, pay model, week start, currency, company and pay type. They only pre-fill new loads and you can override per load. One Save pay defaults button saves pay and company together.' },
+              { title: 'Reports & taxes', desc: 'Optional tax set-aside estimate and quarterly reminders. Estimates only, not tax advice.' },
+              { title: 'Help, privacy & legal', desc: 'One help door for support, feedback, bug reports and guides, plus Terms, Privacy and the Legal Center. Your money stays private unless you grant access.' },
+              { title: 'Telegram & assistants', desc: 'Only people and tools you approve. Revoke access anytime.' },
+              { title: 'Notifications', desc: 'Choose what reaches you, including lifecycle reminder emails. Account-critical mail like password resets and receipts is always sent.' },
+              { title: 'Plan & billing', desc: 'Free or Pro, invoices and referral. Pro and admin drivers see no upgrade card. Free drivers get one upgrade button here.' },
+              { title: 'Your data', desc: 'Import, export or delete. Export All My Data is free on every plan: Settings, Your data, Export All My Data. Delete is Settings, Your data, Delete Account.' },
+            ].map((s) => (
+              <div key={s.title} className="p-4 rounded-xl border border-border bg-card shadow-card">
+                <h3 className="text-sm font-bold font-heading mb-1">{s.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* GETTING STARTED */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
         <h2 className="text-2xl sm:text-3xl font-black font-heading text-center mb-8">Getting Started Checklist</h2>
