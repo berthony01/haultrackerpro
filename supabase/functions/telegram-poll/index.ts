@@ -1946,9 +1946,16 @@ Deno.serve(async (req: Request) => {
         const chatId = Number(r.telegram_chat_id);
         const text = lifecycleCardText(card, heading);
         const buttons = lifecycleButtons(card, true);
-        const { data: existing } = await supabase.rpc("telegram_group_card_get", {
-          _telegram_chat_id: chatId,
-        }).catch(() => ({ data: null }));
+        // Task 2: supabase rpc builders are thenables without .catch;
+        // calling .catch threw and aborted the whole reminder loop with
+        // rows stuck claimed. Use try/catch around the await instead.
+        let existing: any = null;
+        try {
+          const cardRes = await supabase.rpc("telegram_group_card_get", {
+            _telegram_chat_id: chatId,
+          });
+          existing = cardRes?.data ?? null;
+        } catch { existing = null; }
         const sent = await gateway.sendMessage({ chatId, text, buttons });
         if (sent.ok) {
           const mid = sent.result?.message_id;
@@ -1986,10 +1993,12 @@ Deno.serve(async (req: Request) => {
         } else {
           // Task 2: record the failure so the reminder backs off and
           // stops after the attempt cap instead of retrying every poll.
-          await supabase.rpc("telegram_lifecycle_reminder_failed", {
-            _reminder_id: r.reminder_id,
-            _error_code: sent.errorCode ?? "telegram_gateway_error",
-          }).catch(() => null);
+          try {
+            await supabase.rpc("telegram_lifecycle_reminder_failed", {
+              _reminder_id: r.reminder_id,
+              _error_code: sent.errorCode ?? "telegram_gateway_error",
+            });
+          } catch { /* backoff recovery still applies via stale claim */ }
         }
       }
     } catch (error) {

@@ -143,12 +143,15 @@ describe('Task 2 migration contract', () => {
   it('claim returns real chat_kind and self status changes skip driver alert', () => {
     expect(migration).toContain('SELECT c.id, c.telegram_chat_id, c.chat_kind');
     expect(migration).toContain('_self_status');
+    expect(migration).toContain('#variable_conflict use_column');
     expect(migration).toContain('auth.uid() = NEW.user_id');
   });
   it('poller reclaims stale claims and records reminder failures', () => {
     expect(poll).toContain('telegram_reclaim_stale_notification_claims');
     expect(poll).toContain('telegram_lifecycle_reminder_failed');
     expect(poll).toContain('"safety_private" as const');
+    expect(poll).not.toContain('telegram_group_card_get", {\n          _telegram_chat_id: chatId,\n        }).catch');
+    expect(migration).toContain('retarget group alerts');
   });
 });
 
