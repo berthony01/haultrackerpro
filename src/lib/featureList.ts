@@ -54,8 +54,8 @@ export const featureList: FeatureCategory[] = [
     category: 'Smart tools and document reading (Pro)',
     features: [
       { icon: Mic, title: 'Voice Expense Logging (smart tools)', description: 'Dictate expenses hands-free and smart tools read the amount, category, and notes automatically.', pro: true },
-      { icon: Camera, title: 'Receipt & Screenshot OCR Scanning', description: 'Snap a photo of a receipt or screenshot and auto-extract expense details using OCR text extraction.', pro: true },
-      { icon: Camera, title: 'Rate Con Scanning (smart tools)', description: 'Upload a screenshot of your rate con and smart tools extract pickup, dropoff, miles, rate, and multi-stop details automatically.', pro: true },
+      { icon: Camera, title: 'Receipt & Screenshot OCR Scanning', description: 'Snap a photo of a receipt or screenshot; it is read on your device (never uploaded) and expense details are extracted for your review.', pro: true },
+      { icon: Camera, title: 'Rate Con Scanning (smart tools)', description: 'Scan a screenshot of your rate con on your device (never uploaded) and smart tools extract pickup, dropoff, miles, rate, and multi-stop details for your review.', pro: true },
       { icon: ClipboardPaste, title: 'Paste Load Parser (Unlimited)', description: 'Unlimited paste-to-form load parsing with no weekly cap.', pro: true },
       { icon: Sparkles, title: 'Smart Weekly Business Report', description: 'Smart-tool narrative summary of your week — highlights best/worst loads, deadhead issues, and actionable recommendations.', pro: true },
       { icon: Target, title: 'Smart Lane Advice', description: 'smart tools check your load history and recommends your most profitable lanes with optimization tips.', pro: true },

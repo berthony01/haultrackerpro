@@ -28,21 +28,25 @@ export function DispatchLoadForm({ drivers, enabled, save, close, initialRelatio
   // same deterministic parser as paste. Review before save, never auto-post.
   // Closing the form mid-scan cancels OCR; nothing is filled or saved.
   const scanRef = useRef(createOcrScan());
-  useEffect(() => () => scanRef.current.cancel(), []);
+  const scanRunRef = useRef(0);
+  const cancelScan = () => { scanRunRef.current += 1; scanRef.current.cancel(); };
+  useEffect(() => () => cancelScan(), []);
   async function scanScreenshot(file: File) {
     if (ocrBusy) return;
+    const runId = ++scanRunRef.current;
     setOcrBusy(true); setError(null);
     try {
       const text = (await scanRef.current.run(file)).trim();
+      if (runId !== scanRunRef.current) return; // closed/cancelled/superseded
       if (!text) { setError('No readable text in that screenshot. Paste the load details instead.'); return; }
       setSource(text);
       const result = parseDispatchForm(text, form);
       setForm(result.form); setWarnings(result.warnings); setReview(false);
     } catch (err) {
-      if (isOcrCancelled(err)) return;
+      if (runId !== scanRunRef.current || isOcrCancelled(err)) return;
       setError(err instanceof OcrUserError ? err.message : 'Screenshot scan failed. Paste the load details instead.');
     }
-    finally { setOcrBusy(false); }
+    finally { if (runId === scanRunRef.current) setOcrBusy(false); }
   }
   const [warnings, setWarnings] = useState<string[]>([]);
   const [review, setReview] = useState(false);
@@ -94,7 +98,7 @@ export function DispatchLoadForm({ drivers, enabled, save, close, initialRelatio
     <div className="space-y-2"><Label className="dispatch-label" htmlFor="dispatch-notes">Notes / requirements / stops</Label><Textarea className="dispatch-field min-h-24" id="dispatch-notes" rows={4} value={form.notes} onChange={e => set('notes', e.target.value)} disabled={busy} /><p className="dispatch-caption">Keep appointments, requirements and extra stops here. The original dispatch text is preserved for review.</p></div>
     {error && <p role="alert" className="dispatch-error flex items-start gap-2"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</p>}
     {review && <div aria-label="Load review" ref={reviewRef} tabIndex={-1} className="dispatch-load-review space-y-4"><div className="flex items-center gap-2"><FileCheck2 className="h-5 w-5 text-[hsl(var(--primary-glow))]" /><h3 className="text-lg font-bold">Review before saving</h3></div><div><p className="font-bold">{form.load_reference}</p><p className="mt-1 text-sm text-foreground">{drivers.find(d => d.relationship_id === form.relationship_id)?.display_name}</p></div><div className="space-y-2 text-sm"><p className="break-words"><span className="dispatch-caption">Pickup: </span>{form.pickup_location} · {form.load_date}</p><p className="break-words"><span className="dispatch-caption">Delivery: </span>{form.dropoff_location} · {form.dropoff_date || 'Not supplied'}</p></div><p className="text-lg font-bold text-[hsl(var(--primary-glow))]">{agreedPay}<span className="ml-2 text-sm font-normal text-foreground">· {pay.totalOperatingMiles.toLocaleString()} mi</span></p><p className="text-sm text-muted-foreground">This load will be saved as Pending. Delivery is confirmed separately.</p>{form.notes && <details className="text-sm"><summary className="cursor-pointer text-foreground">Notes and original dispatch text</summary><p className="mt-3 whitespace-pre-wrap break-words text-muted-foreground">{form.notes}</p></details>}<Button className="dispatch-primary w-full" disabled={!enabled || busy} onClick={() => void submit()}><CheckCircle2 className="h-4 w-4" />{busy ? 'Saving…' : 'Confirm & save pending load'}</Button></div>}
-    <div className="dispatch-form-footer"><Button className="dispatch-secondary" variant="outline" disabled={busy} onClick={() => { scanRef.current.cancel(); close(); }}><X className="h-4 w-4" />Close form</Button><Button className="dispatch-primary" disabled={!enabled || busy} onClick={() => { const issue = validateDispatchForm(form); setError(issue); setReview(!issue); }}><FileCheck2 className="h-4 w-4" />Review load</Button></div>
+    <div className="dispatch-form-footer"><Button className="dispatch-secondary" variant="outline" disabled={busy} onClick={() => { cancelScan(); close(); }}><X className="h-4 w-4" />Close form</Button><Button className="dispatch-primary" disabled={!enabled || busy} onClick={() => { const issue = validateDispatchForm(form); setError(issue); setReview(!issue); }}><FileCheck2 className="h-4 w-4" />Review load</Button></div>
     <p className="dispatch-caption" style={{ minHeight: 36 }} aria-live="polite">{busy ? 'Saving this load…' : !enabled ? 'Checking workspace access. Your entered details stay in this form.' : 'Review the details, then confirm to save this load as Pending.'}</p>
   </section>;
 }

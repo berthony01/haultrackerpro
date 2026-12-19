@@ -34,6 +34,10 @@ export function ScanLoadModal({ open, onOpenChange, onParsed }: ScanLoadModalPro
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [fieldCount, setFieldCount] = useState(0);
   const scanRef = useRef(createOcrScan());
+  // Run guard: a cancelled scan that settles after a restart must not
+  // touch scanning/parsed state belonging to the new scan.
+  const scanRunRef = useRef(0);
+  const cancelScan = () => { scanRunRef.current += 1; scanRef.current.cancel(); };
   const galleryRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
 
@@ -43,7 +47,7 @@ export function ScanLoadModal({ open, onOpenChange, onParsed }: ScanLoadModalPro
     if (!open) {
       // Close mid-scan cancels OCR: worker stops, nothing is filled or saved,
       // and no stale result or toast appears after the modal is gone.
-      scanRef.current.cancel();
+      cancelScan();
       if (previewRef.current) URL.revokeObjectURL(previewRef.current);
       setScanning(false);
       setParsed(null);
@@ -53,7 +57,7 @@ export function ScanLoadModal({ open, onOpenChange, onParsed }: ScanLoadModalPro
     }
   }, [open]);
   useEffect(() => () => {
-    scanRef.current.cancel();
+    cancelScan();
     if (previewRef.current) URL.revokeObjectURL(previewRef.current);
   }, []);
 
@@ -76,11 +80,13 @@ export function ScanLoadModal({ open, onOpenChange, onParsed }: ScanLoadModalPro
   /** Step 2: user confirms → run on-device OCR + deterministic parse. No paid AI. */
   const handleExtract = async () => {
     if (!pendingFile || scanning) return;
+    const runId = ++scanRunRef.current;
     setScanning(true);
     setParsed(null);
 
     try {
       const text = await scanRef.current.run(pendingFile);
+      if (runId !== scanRunRef.current) return; // cancelled/superseded
 
       if (!text || text.trim().length < 10) {
         toast.error('Could not read text from this image. Try a clearer photo.');
@@ -106,15 +112,15 @@ export function ScanLoadModal({ open, onOpenChange, onParsed }: ScanLoadModalPro
       setFieldCount(count);
       toast.success(`Extracted ${count} field${count > 1 ? 's' : ''} — review below`);
     } catch (err) {
-      if (isOcrCancelled(err)) return; // closed/cancelled: save nothing, stay silent
+      if (runId !== scanRunRef.current || isOcrCancelled(err)) return; // closed/cancelled: save nothing, stay silent
       toast.error(err instanceof OcrUserError ? err.message : 'Failed to scan image. Please try a clearer photo.');
     } finally {
-      setScanning(false);
+      if (runId === scanRunRef.current) setScanning(false);
     }
   };
 
   const handleCancelScan = () => {
-    scanRef.current.cancel();
+    cancelScan();
     setScanning(false);
   };
 
@@ -143,7 +149,7 @@ export function ScanLoadModal({ open, onOpenChange, onParsed }: ScanLoadModalPro
             Scan Rate Confirmation
           </DialogTitle>
           <DialogDescription className="text-xs">
-            Upload a screenshot or photo of your rate con to auto-fill the load form.
+            Choose a screenshot or photo of your rate con. It is read on your device, never uploaded, and fills the load form for your review.
           </DialogDescription>
         </DialogHeader>
 

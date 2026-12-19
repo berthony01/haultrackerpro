@@ -272,7 +272,7 @@ describe('Phase 1U-A-R2 — C. Privacy data truth', () => {
   });
 
   it('AI/OCR section lists the extraction inputs and the paste non-persistence rule', () => {
-    for (const s of ['pasted load text', 'pasted opportunity text', 'rate confirmations', 'receipt and screenshot scanning', 'clause and contract text']) {
+    for (const s of ['pasted load text', 'pasted opportunity text', 'rate confirmations', 'Screenshot and photo scanning', 'clause and contract text', 'does not upload it for scanning', 'deterministic extraction runs by default']) {
       expect(PRIVACY).toContain(s);
     }
     expect(PRIVACY).toContain('The opportunity paste extractor does not save the pasted text as an opportunity until you submit the form.');
