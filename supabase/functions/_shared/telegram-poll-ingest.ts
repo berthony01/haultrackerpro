@@ -54,6 +54,28 @@ import {
   type DropLoadResultCode,
   type ParsedDropLoad,
 } from "./telegram-drop-load.ts";
+import {
+  isLifecycleCallbackData, lifecycleTextIntent, parseLifecycleData,
+  type LifecycleAction,
+} from "./telegram-load-lifecycle.ts";
+
+export type LifecycleResultCode =
+  | "lifecycle_card" | "lifecycle_updated" | "lifecycle_denied"
+  | "lifecycle_unmapped" | "lifecycle_no_active_load" | "lifecycle_wrong_stage"
+  | "document_attached" | "document_needs_kind" | "document_duplicate"
+  | "document_already_handled";
+export const LIFECYCLE_ANSWERS: Record<LifecycleResultCode, string> = {
+  lifecycle_card: "Active load below.",
+  lifecycle_updated: "Load updated.",
+  lifecycle_denied: "That action is not available for your account in this group.",
+  lifecycle_unmapped: "This group is not connected to a driver yet.",
+  lifecycle_no_active_load: "No active load in this group right now.",
+  lifecycle_wrong_stage: "That step is not next for this load. Current card below.",
+  document_attached: "Document attached to the load.",
+  document_needs_kind: "What is this document?",
+  document_duplicate: "That document is already attached.",
+  document_already_handled: "That document was already handled.",
+};
 
 export type TelegramIgnoredResultCode =
   | "non_private_message"
@@ -240,7 +262,8 @@ export type TelegramResultCode =
   | TelegramQuickPostResultCode
   | DispatchIntakeResultCode
   | DispatchReviewActionResultCode
-  | DropLoadResultCode;
+  | DropLoadResultCode
+  | LifecycleResultCode;
 
 function isDispatchReviewActionResultCode(
   code: TelegramResultCode,
@@ -283,6 +306,11 @@ export interface TelegramTerminalResult {
    * warning, appended to the bind reply and the drop-load review card.
    * Null when the driver is confirmed in the group. */
   membershipWarning?: string | null;
+  /** Lifecycle card to post at the bottom of the group + pin. */
+  lifecycleCardText?: string | null;
+  lifecycleCardButtons?: TelegramInlineButton[][] | null;
+  lifecyclePin?: boolean;
+  lifecycleLoadId?: string | null;
 }
 
 /** Database side. Implemented by the Edge Function over the TG-2D RPCs, and
@@ -480,6 +508,14 @@ export interface TelegramPollLedger {
     action: DropLoadAction | null;
     proposalId: string | null;
   }): Promise<TelegramTerminalResult>;
+  processLifecycleUpdate?(input: {
+    leaseToken: string; updateId: number; payloadHash: string;
+    telegramUserId: number; telegramChatId: number; chatType: string;
+    action: LifecycleAction | "document" | "document_kind";
+    loadId?: string | null; documentId?: string | null; kind?: string | null;
+    messageId?: number | null; fileId?: string | null;
+    fileUniqueId?: string | null; caption?: string | null;
+  }): Promise<TelegramTerminalResult>;
 }
 
 /** RB-3A. The canonical extractor, reached through the ai-insight delegated
@@ -557,6 +593,10 @@ export interface TelegramGateway {
     chatId: number;
     userId: number;
   }): Promise<TelegramGatewayResponse<unknown>>;
+  pinMessage?(input: { chatId: number; messageId: number }):
+    Promise<TelegramGatewayResponse<unknown>>;
+  setChatMenuButton?(input: { chatId: number; text: string; url: string }):
+    Promise<TelegramGatewayResponse<unknown>>;
 }
 
 export type TelegramSha256 = (input: string) => Promise<string>;
@@ -822,6 +862,9 @@ interface ParsedIdentity {
   messageId?: number | null;
   botJoinedGroup?: boolean;
   anonymousSender?: boolean;
+  fileId?: string | null;
+  fileUniqueId?: string | null;
+  caption?: string | null;
 }
 
 function asFiniteInteger(value: unknown): number | null {
@@ -874,8 +917,17 @@ function parseIdentity(update: unknown, updateId: number): ParsedIdentity {
     ? asFiniteInteger(replyTo.message_id)
     : null;
 
+  const photos = Array.isArray(message?.photo) ? message.photo as Record<string, unknown>[] : [];
+  const doc = message?.document as Record<string, unknown> | undefined;
+  const biggest = photos.length ? photos[photos.length - 1] : null;
+  const fileId = typeof biggest?.file_id === "string" ? biggest.file_id
+    : typeof doc?.file_id === "string" ? doc.file_id : null;
+  const fileUniqueId = typeof biggest?.file_unique_id === "string" ? biggest.file_unique_id
+    : typeof doc?.file_unique_id === "string" ? doc.file_unique_id : null;
   return {
     updateId,
+    fileId, fileUniqueId,
+    caption: typeof message?.caption === "string" ? message.caption : null,
     telegramUserId: rawUserId !== null && rawUserId > 0 ? rawUserId : null,
     telegramChatId: rawChatId !== null && rawChatId !== 0 ? rawChatId : null,
     chatType: typeof chat?.type === "string" ? chat.type : null,
@@ -925,6 +977,8 @@ export type TelegramClassification =
       chatType: string;
     }
   | { kind: "drop_load_message"; text: string; chatType: string; explicitCommand: boolean }
+  | { kind: "lifecycle_action"; action: LifecycleAction | "document" | "document_kind";
+      loadId: string | null; documentId: string | null; kind2: string | null; chatType: string }
   | {
       kind: "drop_load_action";
       action: DropLoadAction | null;
@@ -1003,6 +1057,18 @@ export function classifyUpdate(
         chatType: identity.chatType ?? "",
       };
     }
+    if (isLifecycleCallbackData(identity.callbackData)) {
+      const lc = parseLifecycleData(identity.callbackData);
+      return { kind: "lifecycle_action", action: lc?.action ?? "status",
+        loadId: lc?.loadId ?? null, documentId: null, kind2: null,
+        chatType: identity.chatType ?? "" };
+    }
+    if (typeof identity.callbackData === "string" && identity.callbackData.startsWith("dk1:")) {
+      const m2 = /^dk1:(bol|pod|other):([0-9a-f-]{36})$/i.exec(identity.callbackData);
+      return { kind: "lifecycle_action", action: "document_kind",
+        loadId: null, documentId: m2?.[2] ?? null, kind2: m2?.[1] ?? null,
+        chatType: identity.chatType ?? "" };
+    }
     const parsed = parseConversationActionData(identity.callbackData);
     return {
       kind: "conversation_action",
@@ -1048,6 +1114,20 @@ export function classifyUpdate(
   ) {
     return { kind: "dispatch_group_message", text: identity.text, chatType: identity.chatType };
   }
+  // Group-first lifecycle: paperwork picture/document, or plain words
+  // (arrived / loaded / delivered / status) bring the active card back.
+  if (!identity.anonymousSender &&
+      (identity.chatType === "group" || identity.chatType === "supergroup")) {
+    if (identity.fileId) {
+      return { kind: "lifecycle_action", action: "document", loadId: null,
+        documentId: null, kind2: null, chatType: identity.chatType };
+    }
+    const intent = lifecycleTextIntent(identity.text);
+    if (intent) {
+      return { kind: "lifecycle_action", action: intent, loadId: null,
+        documentId: null, kind2: null, chatType: identity.chatType };
+    }
+  }
   // Drop-a-load-in-group. Explicit /load command (bare or addressed) in a
   // group, or a strongly-signalled dispatch format the bot can see. Normal
   // group chat never matches the detector. The database decides whether the
@@ -1067,6 +1147,12 @@ export function classifyUpdate(
   }
   if (identity.chatType !== "private") {
     return { kind: "ignored", resultCode: "non_private_message" };
+  }
+  // Recruiter screenshot/forward with a caption: the caption is the job text.
+  // A bare screenshot has no readable text here, so it is not guessed at;
+  // menu copy tells recruiters to paste/forward text or use the form.
+  if (identity.text === null && identity.fileId && identity.caption?.trim()) {
+    return { kind: "quick_post_source", text: identity.caption.trim() };
   }
   if (identity.text === null) {
     return { kind: "ignored", resultCode: "non_start_message" };
@@ -1435,6 +1521,28 @@ export async function runTelegramPoll(
                 proposalId: classification.proposalId,
               })
             : Promise.reject(new Error("telegram_drop_load_processor_unavailable")))
+        : classification.kind === "lifecycle_action"
+        ? await (ledger.processLifecycleUpdate
+            ? ledger.processLifecycleUpdate({
+                leaseToken: lease.leaseToken, updateId, payloadHash,
+                telegramUserId: identity.telegramUserId as number,
+                telegramChatId: identity.telegramChatId as number,
+                chatType: classification.chatType,
+                action: classification.action,
+                loadId: classification.loadId,
+                documentId: classification.documentId,
+                kind: classification.kind2,
+                messageId: identity.messageId ?? null,
+                fileId: identity.fileId ?? null,
+                fileUniqueId: identity.fileUniqueId ?? null,
+                caption: identity.caption ?? null,
+              })
+            : ledger.recordIgnoredUpdate({
+                leaseToken: lease.leaseToken, updateId, payloadHash,
+                telegramUserId: identity.telegramUserId,
+                telegramChatId: identity.telegramChatId,
+                resultCode: "non_private_message",
+              }))
         : await ledger.recordIgnoredUpdate({
             leaseToken: lease.leaseToken,
             updateId,
@@ -1575,6 +1683,8 @@ export async function runTelegramPoll(
               : classification.kind === "dispatch_review_action" &&
                   isDispatchReviewActionResultCode(terminal.resultCode)
               ? DISPATCH_REVIEW_ANSWERS[terminal.resultCode]
+              : classification.kind === "lifecycle_action"
+              ? (LIFECYCLE_ANSWERS[terminal.resultCode as LifecycleResultCode] ?? "Done.")
               : classification.kind === "drop_load_action" &&
                   terminal.resultCode.startsWith("drop_load_")
               ? DROP_LOAD_ANSWERS[terminal.resultCode as DropLoadResultCode]
@@ -1827,6 +1937,26 @@ export async function runTelegramPoll(
     // and strictly AFTER the committed transaction — a send failure can never
     // create, re-create or undo an opportunity. Every string here is composed
     // by the adapter from the approved field list only.
+    // Lifecycle card: repost at the bottom so nobody scrolls, then pin it
+    // as the group's Active Load card. Best-effort after commit.
+    if (terminal.isNew && terminal.lifecycleCardText &&
+        identity.telegramChatId !== null && identity.telegramChatId < 0) {
+      try {
+        const sent = await gateway.sendMessage({
+          chatId: identity.telegramChatId,
+          text: terminal.lifecycleCardText,
+          ...(terminal.lifecycleCardButtons?.length
+            ? { buttons: terminal.lifecycleCardButtons } : {}),
+        });
+        const mid = sent.result?.message_id;
+        if (sent.ok && terminal.lifecyclePin && gateway.pinMessage &&
+            typeof mid === "number") {
+          await gateway.pinMessage({ chatId: identity.telegramChatId, messageId: mid });
+        }
+      } catch (error) {
+        log("lifecycle_card_failed", { code: sanitizeErrorCode(error) });
+      }
+    }
     const quickPostMessages: Array<
       { text: string; buttons: TelegramInlineButton[][] | null }
     > = [];

@@ -1,8 +1,8 @@
 /** Locked Batch A (Dec 18): driver Mini App. Tabs Today / Loads / Money /
  * More. Own data only: every query is scoped to the signed-in driver by the
  * existing hooks and RLS. Group cards never carry private money. */
-import { useMemo, useState } from 'react';
-import { CalendarDays, DollarSign, Home, ListChecks, MessageSquare, MoreHorizontal, Plus, ShieldCheck, Truck } from 'lucide-react';
+import { lazy, Suspense, useMemo, useState } from 'react';
+import { BriefcaseBusiness, CalendarDays, DollarSign, Home, ListChecks, MessageSquare, MoreHorizontal, Plus, ShieldCheck, Truck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,7 +21,9 @@ import { DRIVER_INBOX_PRIVACY_COPY, unreadBadgeLabel } from '@/lib/lockedBatchD'
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { detentionAmount } from '@/lib/dispatchOps';
+import { LIFECYCLE_LABEL, LIFECYCLE_NEXT, stageOf } from '@/lib/loadLifecycle';
 
+const OpportunitiesPage = lazy(() => import('@/components/opportunities/OpportunitiesPage').then(m => ({ default: m.OpportunitiesPage })));
 const rpc = supabase.rpc.bind(supabase) as unknown as (
   name: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }>;
 
@@ -31,10 +33,11 @@ const todayLocal = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-function LoadCard({ load, onStatus, busy, onRespond, onCapture }: {
+function LoadCard({ load, onStatus, busy, onRespond, onCapture, onAdvance }: {
   load: Load; onStatus: (load: Load) => void; busy: boolean;
   onRespond?: (load: Load, accept: boolean) => void;
   onCapture?: (load: Load, minutes: number, amount: number) => void;
+  onAdvance?: (load: Load, action: string) => void;
 }) {
   const [detMinutes, setDetMinutes] = useState('');
   const awaiting = load.status === 'pending' && load.carrier_driver_relationship_id
@@ -51,7 +54,7 @@ function LoadCard({ load, onStatus, busy, onRespond, onCapture }: {
           {load.dispatch_company_name ? ` · ${load.dispatch_company_name}` : ''}
         </p>
       </div>
-      <span className="shrink-0 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">{driverStatusLabel(load.status)}</span>
+      <span className="shrink-0 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">{LIFECYCLE_LABEL[stageOf(load)]}</span>
     </div>
     <p className="mt-3 text-sm text-muted-foreground">
       Agreed pay <span className="font-semibold text-foreground">{money(loadAgreedPay(load))}</span>
@@ -65,9 +68,16 @@ function LoadCard({ load, onStatus, busy, onRespond, onCapture }: {
         <Button className="min-h-11" disabled={busy} onClick={() => onRespond(load, true)}>Accept load</Button>
       </div>
     </div>}
-    {!awaiting && !declined && next && <Button className="mt-3 min-h-11 w-full" disabled={busy} onClick={() => onStatus(load)}>
+    {!awaiting && !declined && LIFECYCLE_NEXT[stageOf(load)] && onAdvance && (
+      <Button className="mt-3 min-h-11 w-full" disabled={busy}
+        onClick={() => onAdvance(load, LIFECYCLE_NEXT[stageOf(load)]!.action)}>
+        {LIFECYCLE_NEXT[stageOf(load)]!.label}
+      </Button>)}
+    {!awaiting && !declined && !LIFECYCLE_NEXT[stageOf(load)] && next && <Button className="mt-3 min-h-11 w-full" disabled={busy} onClick={() => onStatus(load)}>
       {next === 'en_route' ? 'Start load' : 'Mark delivered'}
     </Button>}
+    {stageOf(load) === 'delivered' && <p className="mt-2 text-xs text-muted-foreground">
+      Or drop the POD picture in your driver Telegram group and the bot files it to this load.</p>}
     {load.carrier_driver_relationship_id && onCapture && load.status !== 'cancelled' && <div className="mt-3 flex items-end gap-2">
       <div className="min-w-0 flex-1"><Label htmlFor={`det-${load.id}`}>Detention minutes waited</Label>
         <Input id={`det-${load.id}`} inputMode="numeric" value={detMinutes}
@@ -153,6 +163,12 @@ export function DriverMiniAppWorkspace({ view, navigate, thread = null, onSelect
       ? 'That response was not confirmed. The load may have changed; reopen it and try again.'
       : accept ? 'Load accepted. Dispatch can see it on the board.' : 'Load declined. Dispatch sees it in the exceptions queue.');
   };
+  const advance = async (load: Load, action: string) => {
+    const result = await rpc('driver_advance_lifecycle', { _load_id: load.id, _action: action });
+    setFeedback(result.error
+      ? 'That step was not confirmed. The load may have changed; reopen it and try again.'
+      : 'Status updated. Dispatch and the group card see the same load.');
+  };
   const captureDetention = async (load: Load, minutes: number, amount: number) => {
     const result = await rpc('capture_load_accessorial', {
       _recruiter_id: null, _load_id: load.id, _kind: 'detention',
@@ -178,10 +194,15 @@ export function DriverMiniAppWorkspace({ view, navigate, thread = null, onSelect
       <p className="mt-1 text-sm text-muted-foreground">{DRIVER_INBOX_PRIVACY_COPY}</p></div>
     <DriverConversationInbox selectedThreadId={selectedThread} onSelectedThreadChange={selectThread} />
   </div>;
+  else if (view === 'jobs') content = <div className="space-y-4">
+    <div><h1 className="text-2xl font-bold">Find Work</h1>
+      <p className="mt-1 text-sm text-muted-foreground">The same published opportunities as the website. Review pay and terms before you apply.</p></div>
+    <Suspense fallback={<MiniAppNotice title="Loading jobs…" />}><OpportunitiesPage onUpgrade={() => openMiniAppWebsite('jobs')} /></Suspense>
+  </div>;
   else if (view === 'today') content = <div className="space-y-4">
     <div><h1 className="text-2xl font-bold">Today</h1>
       <p className="mt-1 text-sm text-muted-foreground">Your next load and one-tap status.</p></div>
-    {next ? <LoadCard load={next} busy={updateLoad.isPending} onStatus={setConfirm} onRespond={(l, a) => void respond(l, a)} onCapture={(l, m, amt) => void captureDetention(l, m, amt)} />
+    {next ? <LoadCard load={next} busy={updateLoad.isPending} onStatus={setConfirm} onRespond={(l, a) => void respond(l, a)} onCapture={(l, m, amt) => void captureDetention(l, m, amt)} onAdvance={(l, a) => void advance(l, a)} />
       : <MiniAppNotice title="No load assigned right now">When dispatch assigns a load, it appears here and on your board. No double entry.</MiniAppNotice>}
     <Button variant="outline" className="min-h-12 w-full justify-between" onClick={() => navigate('inbox')}>
       <span className="flex items-center gap-2"><MessageSquare className="h-4 w-4" aria-hidden="true" />Inbox</span>
@@ -196,7 +217,7 @@ export function DriverMiniAppWorkspace({ view, navigate, thread = null, onSelect
       <section key={label} className="space-y-3" aria-label={label}>
         <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">{label} ({list.length})</h2>
         {list.length === 0 ? <p className="text-sm text-muted-foreground">Nothing here yet.</p>
-          : list.map(load => <LoadCard key={load.id} load={load} busy={updateLoad.isPending} onStatus={setConfirm} onRespond={(l, a) => void respond(l, a)} onCapture={(l, m, amt) => void captureDetention(l, m, amt)} />)}
+          : list.map(load => <LoadCard key={load.id} load={load} busy={updateLoad.isPending} onStatus={setConfirm} onRespond={(l, a) => void respond(l, a)} onCapture={(l, m, amt) => void captureDetention(l, m, amt)} onAdvance={(l, a) => void advance(l, a)} />)}
       </section>)}
   </div>;
   else if (view === 'money') content = <div className="space-y-4">
@@ -224,6 +245,9 @@ export function DriverMiniAppWorkspace({ view, navigate, thread = null, onSelect
       <span className="flex items-center gap-2"><MessageSquare className="h-4 w-4" aria-hidden="true" />Inbox: recruiter conversations</span>
       {unreadBadgeLabel(inboxUnread) && <Badge data-testid="driver-miniapp-inbox-unread">{unreadBadgeLabel(inboxUnread)} unread</Badge>}
     </Button>
+    <Button variant="outline" className="min-h-12 w-full justify-between" onClick={() => navigate('jobs')}>
+      <span className="flex items-center gap-2"><BriefcaseBusiness className="h-4 w-4" aria-hidden="true" />Find Work: published jobs</span>
+    </Button>
     <Button variant="outline" className="min-h-11 w-full" onClick={() => openMiniAppWebsite('more')}>
       <Truck className="mr-2 h-4 w-4" />Open full HaulTrackerPro
     </Button>
@@ -244,7 +268,7 @@ export function DriverMiniAppWorkspace({ view, navigate, thread = null, onSelect
     <nav aria-label="Driver Mini App navigation" className="mini-app-navigation">
       <div className="mx-auto grid w-full max-w-4xl grid-cols-4 gap-1 px-2">
         {tabs.map(({ view: target, label, Icon }) => <button key={target} type="button"
-          aria-current={view === target || (view === 'inbox' && target === 'more') ? 'page' : undefined} onClick={() => navigate(target)}
+          aria-current={view === target || ((view === 'inbox' || view === 'jobs') && target === 'more') ? 'page' : undefined} onClick={() => navigate(target)}
           className="flex min-h-[60px] min-w-0 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-xl text-[11px] font-medium text-muted-foreground aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary">
           <Icon className="h-5 w-5" aria-hidden="true" />{label}{target === 'more' && unreadBadgeLabel(inboxUnread) ? ` (${unreadBadgeLabel(inboxUnread)})` : ''}
         </button>)}
