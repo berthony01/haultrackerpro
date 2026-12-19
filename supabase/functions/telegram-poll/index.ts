@@ -845,8 +845,10 @@ function buildLedger(supabase: RpcClient, gateway: TelegramGateway, pilotOnly = 
         draftId,
         actorUserId: typeof row?.actor_user_id === "string" ? row.actor_user_id : null,
       };
-      if (terminal.isNew && terminal.resultCode === "quick_post_essential_answered" && draftId) {
-        const follow = await essentialFollowUp(draftId, row?.payload, "Got it. ");
+      if (terminal.isNew && draftId && (terminal.resultCode === "quick_post_essential_answered"
+          || terminal.resultCode === "quick_post_essential_skipped")) {
+        const follow = await essentialFollowUp(draftId, row?.payload,
+          terminal.resultCode === "quick_post_essential_skipped" ? "Skipped. " : "Got it. ");
         terminal.followUpText = follow.followUpText;
         terminal.followUpButtons = follow.followUpButtons;
       }

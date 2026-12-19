@@ -1932,12 +1932,31 @@ export async function runTelegramPoll(
             text: TELEGRAM_RECRUITER_ASK_ANSWERS.recruiter_message_cancelled,
             buttons: null,
           });
-          if (edited.ok) terminal.followUpText = null;
+          if (edited.ok) {
+            terminal.followUpText = null;
+          } else if (gateway.deleteMessage) {
+            // Edit refused (live retest: ack arrived but the old card kept
+            // its Send/Cancel buttons). Delete the stale card so no live
+            // buttons remain; the follow-up ack still sends below.
+            const deleted = await gateway.deleteMessage({
+              chatId: identity.telegramChatId,
+              messageId: identity.messageId,
+            }).catch(() => ({ ok: false as const }));
+            if (!deleted.ok) {
+              log("message_cancel_delete_failed", { updateId });
+            }
+          }
         } catch (error) {
           log("message_cancel_edit_failed", {
             updateId,
             code: sanitizeErrorCode(error),
           });
+          if (gateway.deleteMessage) {
+            await gateway.deleteMessage({
+              chatId: identity.telegramChatId,
+              messageId: identity.messageId,
+            }).catch(() => null);
+          }
         }
       }
       // The QA RPC has committed and validated the exact load, proposal,
