@@ -227,7 +227,7 @@ const recruiterPaidPlans: Array<{
       
       'Applicant status history',
       'Basic referral tracking view',
-      'Recruiter team seats: coming soon — not included today',
+      'Team seats: 2 total including owner',
       'Carrier↔driver relationship invitations and carrier settlement issuance (recordkeeping only)',
     ],
   },
@@ -246,7 +246,7 @@ const recruiterPaidPlans: Array<{
       'Recruiter contract-management dashboard / contract upload-management interface',
       'smart-tool contract risk review',
       'Full referral progress tracking',
-      'Recruiter team seats: coming soon — not included today',
+      'Team seats: 5 total including owner',
       'Pipeline analytics',
       'Opportunity performance insights',
     ],
@@ -263,7 +263,7 @@ const recruiterPaidPlans: Array<{
       'New standalone Fleet subscriptions are not available yet',
       'Top-placement eligibility',
       'Priority support',
-      'Recruiter team seats: coming soon — not included today',
+      'Team seats: 15 total including owner',
     ],
     comingSoonBullets: [
       'Bulk opportunity tools',
