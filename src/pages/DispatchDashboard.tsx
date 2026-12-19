@@ -9,6 +9,7 @@ import { useRecruiterStaffPermissions } from '@/hooks/recruiter/useRecruiterStaf
 import { DispatchWorkspace } from '@/components/telegram/DispatchWorkspace';
 import { CompanyDriverConnectionsPanel } from '@/components/dispatch/CompanyDriverConnectionsPanel';
 import { DispatcherProofProfile } from '@/components/dispatch/DispatcherProofProfile';
+import { CompanyRateDriverPanel } from '@/components/dispatch/CompanyRateDriverPanel';
 import SEOHead from '@/components/SEOHead';
 import { AppShell } from '@/components/layout/AppShell';
 import { BrandedLoading } from '@/components/layout/BrandedLoading';
@@ -49,6 +50,7 @@ function ScopedDispatch({ recruiterId, companyName, owner, sharedText = '' }: { 
         <DispatchWorkspace recruiterId={recruiterId} sharedText={sharedText} />
       </div>
       <DispatcherProofProfile recruiterId={recruiterId} />
+      <CompanyRateDriverPanel recruiterId={recruiterId} />
     </div>
   );
 }

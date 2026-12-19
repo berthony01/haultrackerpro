@@ -18,6 +18,7 @@ import {
   useEndCarrierDriverRelationship,
 } from '@/hooks/settlements/useSettlementData';
 import SEOHead from '@/components/SEOHead';
+import { DriverReportCardPanel } from '@/components/proof/DriverReportCardPanel';
 
 function DriverConnections() {
   const query = useCompanyDriverConnections();
@@ -165,7 +166,7 @@ export default function DriverCompanyConnections() {
           </div>
         </div>
       </header>
-      {loading ? <p role="status" className="premium-card p-5 text-sm text-muted-foreground">Checking your driver access…</p> : allowed ? <DriverConnections /> : (
+      {loading ? <p role="status" className="premium-card p-5 text-sm text-muted-foreground">Checking your driver access…</p> : allowed ? (<><DriverConnections /><DriverReportCardPanel /></>) : (
         <div role="alert" className="premium-card space-y-3 p-5">
           <p>Open your own active driver workspace to review company requests.</p>
           <Button asChild className="min-h-12"><Link to="/start">Choose a workspace</Link></Button>
