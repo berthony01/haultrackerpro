@@ -47,13 +47,6 @@ const proFeatures = [
   { label: 'Scan Rate Confirmations', desc: 'Upload rate con screenshots to auto-fill load details with OCR' },
 ];
 
-const freePlanIncludes = [
-  'Unlimited loads',
-  'Unlimited expenses',
-  'Standard exports',
-  'Weekly summaries',
-];
-
 function AdminDashboardLink() {
   const { isAdmin } = useAdmin();
   const navigate = useNavigate();
@@ -88,7 +81,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
-  const [openSections, setOpenSections] = useState<string[]>(['account', 'defaults']);
+  const [openSections, setOpenSections] = useState<string[]>([]);
 
   // Settings anchors must open their section, not land on a closed
   // accordion. Runs on mount (deep link hash) and on hash change
@@ -230,22 +223,26 @@ export function SettingsView({ onBack }: SettingsViewProps) {
     <div className="space-y-6 animate-fade-in">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" className="rounded-xl h-10 w-10 shrink-0" onClick={onBack} aria-label="Go back">
+        <Button variant="ghost" size="icon" className="rounded-xl h-11 w-11 shrink-0" onClick={onBack} aria-label="Go back">
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div>
           <h1 className="text-2xl font-black font-heading">Settings</h1>
-          <p className="text-sm text-muted-foreground">Profile, Pay, Privacy, Connections, Notifications, Billing, Data. Money first, plain words.</p>
+          <p className="text-sm text-muted-foreground">Smart defaults are already on. Open only what you want to change.</p>
         </div>
       </div>
 
+      <div className="premium-card p-4 space-y-2" data-testid="settings-smart-defaults">
+        <p className="text-sm font-black flex items-center gap-2"><CheckCircle className="h-4 w-4 text-success" /> You are set up</p>
+        <p className="text-xs text-muted-foreground leading-relaxed">You do not need to fill in every setting. New loads use your pay defaults, money stays private by default, and assistants and Telegram only get access you grant. Change a group below only when your pay, company, or preferences change.</p>
+      </div>
       <SettingsSectionsNav />
       <Accordion type="multiple" value={openSections} onValueChange={setOpenSections} className="space-y-3">
 
       <div id="settings-profile" />
       <AccordionItem value="account" className="border-none">
-        <AccordionTrigger className="px-4 py-3 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
-          <span className="flex items-center gap-2 text-sm font-bold"><User className="h-4 w-4 text-primary" /> Profile</span>
+        <AccordionTrigger className="relative px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
+          <span className="flex items-center gap-2 text-sm font-bold"><User className="h-4 w-4 text-primary" /> Profile</span><span className="absolute left-10 bottom-1.5 text-[11px] font-normal text-muted-foreground">Email and plan</span>
         </AccordionTrigger>
         <AccordionContent className="pb-0 pt-3 space-y-3">
 
@@ -270,26 +267,6 @@ export function SettingsView({ onBack }: SettingsViewProps) {
               </span>
             )}
           </div>
-          {!isPro && !subscription.isLoading && (
-            <div className="pt-2 space-y-1">
-              <p className="text-label">Free Plan Includes:</p>
-              {freePlanIncludes.map((item, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <CheckCircle className="h-3 w-3 text-success" />
-                  <p className="text-xs text-muted-foreground">{item}</p>
-                </div>
-              ))}
-              <p className="text-[10px] text-muted-foreground/60 pt-1">
-                Pro will unlock advanced analytics, tax tools, and integrations.
-              </p>
-            </div>
-          )}
-          {isPro && !subscription.isLoading && (
-            <div className="pt-2 space-y-1">
-              <p className="text-label">Pro Plan Active</p>
-              <p className="text-xs text-muted-foreground">All features unlocked including advanced alerts, money health, exports, and unlimited parsing.</p>
-            </div>
-          )}
       </div>
 
 
@@ -298,8 +275,8 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
       <div id="settings-pay" />
       <AccordionItem value="defaults" className="border-none">
-        <AccordionTrigger className="px-4 py-3 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
-          <span className="flex items-center gap-2 text-sm font-bold"><DollarSign className="h-4 w-4 text-primary" /> Pay & Calculation Defaults</span>
+        <AccordionTrigger className="relative px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
+          <span className="flex items-center gap-2 text-sm font-bold"><DollarSign className="h-4 w-4 text-primary" /> Pay defaults</span><span className="absolute left-10 bottom-1.5 text-[11px] font-normal text-muted-foreground">Optional. Used to pre-fill new loads</span>
         </AccordionTrigger>
         <AccordionContent className="pb-0 pt-3 space-y-3">
 
@@ -312,7 +289,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
               <Label className="text-xs font-semibold">Default Rate/Mile</Label>
               <div className="relative">
                 <DollarSign className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-                <Input type="number" step="0.01" placeholder="0.00" value={ratePerMile} onChange={e => setRatePerMile(e.target.value)} className="h-10 pl-8 text-sm rounded-xl" />
+                <Input type="number" step="0.01" placeholder="0.00" value={ratePerMile} onChange={e => setRatePerMile(e.target.value)} className="h-11 pl-8 text-sm rounded-xl" />
               </div>
               <p className="text-[10px] text-muted-foreground leading-snug">
                 This is your default <span className="font-semibold text-foreground">contract rate</span>. Effective RPM may be lower when deadhead miles are included — your contract rate doesn't change.
@@ -322,7 +299,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
               <Label className="text-xs font-semibold">Default Other Fees</Label>
               <div className="relative">
                 <DollarSign className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-                <Input type="number" step="0.01" placeholder="0.00" value={otherFees} onChange={e => setOtherFees(e.target.value)} className="h-10 pl-8 text-sm rounded-xl" />
+                <Input type="number" step="0.01" placeholder="0.00" value={otherFees} onChange={e => setOtherFees(e.target.value)} className="h-11 pl-8 text-sm rounded-xl" />
               </div>
             </div>
           </div>
@@ -331,7 +308,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           <div className="space-y-2 rounded-xl border border-border/60 p-3 bg-muted/30">
             <Label className="text-xs font-semibold">Do you get paid for Deadhead miles?</Label>
             <Select value={defaultDhPayStatus} onValueChange={(v) => setDefaultDhPayStatus(v as 'unpaid' | 'same' | 'custom')}>
-              <SelectTrigger data-testid="settings-default-dh-pay-status" className="h-10 text-sm rounded-xl"><SelectValue /></SelectTrigger>
+              <SelectTrigger data-testid="settings-default-dh-pay-status" className="h-11 text-sm rounded-xl"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="unpaid" data-testid="settings-dh-status-unpaid">No — deadhead is unpaid</SelectItem>
                 <SelectItem value="same" data-testid="settings-dh-status-same">Yes — same rate as loaded miles</SelectItem>
@@ -349,7 +326,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
                   placeholder="e.g. 0.85"
                   value={defaultDhPayRate}
                   onChange={e => setDefaultDhPayRate(e.target.value)}
-                  className="h-10 pl-8 text-sm rounded-xl"
+                  className="h-11 pl-8 text-sm rounded-xl"
                 />
               </div>
             )}
@@ -362,7 +339,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           <div className="space-y-2 rounded-xl border border-border/60 p-3 bg-muted/30">
             <Label className="text-xs font-semibold">Default Pay Model</Label>
             <Select value={defaultPayModel} onValueChange={setDefaultPayModel}>
-              <SelectTrigger data-testid="settings-default-pay-model" className="h-10 text-sm rounded-xl"><SelectValue /></SelectTrigger>
+              <SelectTrigger data-testid="settings-default-pay-model" className="h-11 text-sm rounded-xl"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {PAY_MODEL_VALUES.map(m => (
                   <SelectItem key={m} value={m} data-testid={`settings-pay-model-option-${m}`}>{PAY_MODEL_LABELS[m]}</SelectItem>
@@ -379,7 +356,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold">Week Starts On</Label>
               <Select value={weekStart} onValueChange={setWeekStart}>
-                <SelectTrigger data-testid="settings-week-start" className="h-10 text-sm rounded-xl"><SelectValue /></SelectTrigger>
+                <SelectTrigger data-testid="settings-week-start" className="h-11 text-sm rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="sunday" data-testid="settings-week-start-sunday">Sunday</SelectItem>
                   <SelectItem value="monday" data-testid="settings-week-start-monday">Monday</SelectItem>
@@ -392,7 +369,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold">Currency</Label>
               <Select value={currency} onValueChange={setCurrency}>
-                <SelectTrigger className="h-10 text-sm rounded-xl"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-11 text-sm rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="USD">USD ($)</SelectItem>
                   <SelectItem value="CAD">CAD (C$)</SelectItem>
@@ -403,10 +380,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
             </div>
           </div>
 
-          <Button data-testid="settings-save-pay-defaults" className="w-full h-11 rounded-xl font-bold active:scale-[0.98] transition-transform" onClick={handleSave} disabled={updateSettings.isPending || isLoading}>
-
-            {updateSettings.isPending ? 'Saving...' : 'Save Settings'}
-          </Button>
+          <p className="text-xs text-muted-foreground">One Save button below saves pay and company together.</p>
         </div>
 
       {/* Company & Pay */}
@@ -417,14 +391,14 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold">Company Name</Label>
-            <Input placeholder="Example: ABC Logistics" value={companyName} onChange={e => setCompanyName(e.target.value)} className="h-10 text-sm rounded-xl" />
+            <Input placeholder="Example: ABC Logistics" value={companyName} onChange={e => setCompanyName(e.target.value)} className="h-11 text-sm rounded-xl" />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold">Pay Type</Label>
               <Select value={payType} onValueChange={setPayType}>
-                <SelectTrigger className="h-10 text-sm rounded-xl"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-11 text-sm rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="cpm">Rate per Mile (CPM)</SelectItem>
                   <SelectItem value="percentage">Percentage (%)</SelectItem>
@@ -436,7 +410,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
                 <Label className="text-xs font-semibold">Driver Pay Percentage (%)</Label>
                 <div className="relative">
                   <Percent className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-                  <Input type="number" step="1" min="0" max="100" placeholder="e.g. 30" value={payPercentage} onChange={e => setPayPercentage(e.target.value)} className="h-10 pl-8 text-sm rounded-xl" />
+                  <Input type="number" step="1" min="0" max="100" placeholder="e.g. 30" value={payPercentage} onChange={e => setPayPercentage(e.target.value)} className="h-11 pl-8 text-sm rounded-xl" />
                 </div>
                 <p className="text-[10px] text-muted-foreground">Example: 30 for 30%</p>
               </div>
@@ -447,7 +421,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
             <Label className="text-xs font-semibold">Company Start Date</Label>
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline" className={cn("w-full h-10 justify-start text-left font-normal rounded-xl text-sm", !companyStartDate && "text-muted-foreground")}>
+                <Button variant="outline" className={cn("w-full h-11 justify-start text-left font-normal rounded-xl text-sm", !companyStartDate && "text-muted-foreground")}>
                   <Calendar className="mr-2 h-4 w-4" />
                   {companyStartDate ? format(companyStartDate, 'PPP') : 'Optional'}
                 </Button>
@@ -459,7 +433,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           </div>
 
           <Button className="w-full h-11 rounded-xl font-bold active:scale-[0.98] transition-transform" onClick={handleSave} disabled={updateSettings.isPending || isLoading}>
-            {updateSettings.isPending ? 'Saving...' : 'Save Settings'}
+            {updateSettings.isPending ? 'Saving...' : 'Save pay defaults'}
           </Button>
         </div>
 
@@ -470,8 +444,8 @@ export function SettingsView({ onBack }: SettingsViewProps) {
       </AccordionItem>
 
       <AccordionItem value="taxes" className="border-none">
-        <AccordionTrigger className="px-4 py-3 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
-          <span className="flex items-center gap-2 text-sm font-bold"><Calculator className="h-4 w-4 text-primary" /> Reports & Taxes</span>
+        <AccordionTrigger className="relative px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
+          <span className="flex items-center gap-2 text-sm font-bold"><Calculator className="h-4 w-4 text-primary" /> Reports & taxes</span><span className="absolute left-10 bottom-1.5 text-[11px] font-normal text-muted-foreground">Optional tax set-aside and reminders</span>
         </AccordionTrigger>
         <AccordionContent className="pb-0 pt-3 space-y-3">
 
@@ -506,10 +480,11 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
       <div id="settings-privacy" />
       <AccordionItem value="support" className="border-none">
-        <AccordionTrigger className="px-4 py-3 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
-          <span className="flex items-center gap-2 text-sm font-bold"><LifeBuoy className="h-4 w-4 text-primary" /> Privacy, Support & Legal</span>
+        <AccordionTrigger className="relative px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
+          <span className="flex items-center gap-2 text-sm font-bold"><LifeBuoy className="h-4 w-4 text-primary" /> Help, privacy & legal</span><span className="absolute left-10 bottom-1.5 text-[11px] font-normal text-muted-foreground">Guide, support, terms and privacy</span>
         </AccordionTrigger>
         <AccordionContent className="pb-0 pt-3 space-y-3">
+        <div className="premium-card p-4 space-y-1"><p className="text-sm font-black">Your money stays private</p><p className="text-xs text-muted-foreground leading-relaxed">Pay, expenses and net are not shared with a company, dispatcher, assistant or Telegram group unless you grant that access. You can export or delete your data in Your data below.</p></div>
         <SupportDoor />
 
       {/* Support */}
@@ -547,15 +522,15 @@ export function SettingsView({ onBack }: SettingsViewProps) {
       {/* Legal */}
       <div className="premium-card p-4 space-y-3">
           <p className="text-label">Legal</p>
-          <Button variant="ghost" className="w-full h-10 rounded-xl font-semibold gap-2 justify-between text-sm" onClick={() => navigate('/terms')}>
+          <Button variant="ghost" className="w-full h-11 rounded-xl font-semibold gap-2 justify-between text-sm" onClick={() => navigate('/terms')}>
             <span className="flex items-center gap-2"><FileText className="h-4 w-4" /> Terms of Service</span>
             <ExternalLink className="h-3.5 w-3.5 text-muted-foreground/50" />
           </Button>
-          <Button variant="ghost" className="w-full h-10 rounded-xl font-semibold gap-2 justify-between text-sm" onClick={() => navigate('/privacy')}>
+          <Button variant="ghost" className="w-full h-11 rounded-xl font-semibold gap-2 justify-between text-sm" onClick={() => navigate('/privacy')}>
             <span className="flex items-center gap-2"><Shield className="h-4 w-4" /> Privacy Policy</span>
             <ExternalLink className="h-3.5 w-3.5 text-muted-foreground/50" />
           </Button>
-          <Button variant="ghost" className="w-full h-10 rounded-xl font-semibold gap-2 justify-between text-sm" onClick={() => navigate('/legal')}>
+          <Button variant="ghost" className="w-full h-11 rounded-xl font-semibold gap-2 justify-between text-sm" onClick={() => navigate('/legal')}>
             <span className="flex items-center gap-2"><FileText className="h-4 w-4" /> Legal Center</span>
             <ExternalLink className="h-3.5 w-3.5 text-muted-foreground/50" />
           </Button>
@@ -570,8 +545,8 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
       <div id="settings-connections" />
       <AccordionItem value="assistants" className="border-none">
-        <AccordionTrigger className="px-4 py-3 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
-          <span className="flex items-center gap-2 text-sm font-bold"><Users className="h-4 w-4 text-primary" /> Connections: Telegram & Assistants</span>
+        <AccordionTrigger className="relative px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
+          <span className="flex items-center gap-2 text-sm font-bold"><Users className="h-4 w-4 text-primary" /> Telegram & assistants</span><span className="absolute left-10 bottom-1.5 text-[11px] font-normal text-muted-foreground">Only people and tools you approve</span>
         </AccordionTrigger>
         <AccordionContent className="pb-0 pt-3 space-y-3">
         <TelegramConnectionSection />
@@ -595,8 +570,8 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
       <div id="settings-notifications" />
       <AccordionItem value="notifications" className="border-none">
-        <AccordionTrigger className="px-4 py-3 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
-          <span className="flex items-center gap-2 text-sm font-bold"><Bell className="h-4 w-4 text-primary" /> Notifications & Emails</span>
+        <AccordionTrigger className="relative px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
+          <span className="flex items-center gap-2 text-sm font-bold"><Bell className="h-4 w-4 text-primary" /> Notifications</span><span className="absolute left-10 bottom-1.5 text-[11px] font-normal text-muted-foreground">Choose what reaches you</span>
         </AccordionTrigger>
         <AccordionContent className="pb-0 pt-3 space-y-3">
 
@@ -651,8 +626,8 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
 <div id="settings-billing" />
       <AccordionItem value="billing" className="border-none">
-        <AccordionTrigger className="px-4 py-3 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
-          <span className="flex items-center gap-2 text-sm font-bold"><CreditCard className="h-4 w-4 text-primary" /> Billing</span>
+        <AccordionTrigger className="relative px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
+          <span className="flex items-center gap-2 text-sm font-bold"><CreditCard className="h-4 w-4 text-primary" /> Plan & billing</span><span className="absolute left-10 bottom-1.5 text-[11px] font-normal text-muted-foreground">Free or Pro, invoices and referral</span>
         </AccordionTrigger>
         <AccordionContent className="pb-0 pt-3 space-y-3">
       {/* Billing */}
@@ -712,14 +687,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           ) : null}
         </div>
 
-        </AccordionContent>
-      </AccordionItem>
-
-      <AccordionItem value="pro" className="border-none">
-        <AccordionTrigger className="px-4 py-3 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
-          <span className="flex items-center gap-2 text-sm font-bold"><Crown className="h-4 w-4 text-primary" /> Pro Plan Features</span>
-        </AccordionTrigger>
-        <AccordionContent className="pb-0 pt-3 space-y-3">
+      <PlatformReferralPanel />
 
       {/* Pro Plan Features */}
       <div className="premium-card overflow-hidden">
@@ -757,15 +725,14 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
       <div id="settings-data" />
       <AccordionItem value="data" className="border-none">
-        <AccordionTrigger className="px-4 py-3 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
-          <span className="flex items-center gap-2 text-sm font-bold"><Database className="h-4 w-4 text-primary" /> Data & Import</span>
+        <AccordionTrigger className="relative px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
+          <span className="flex items-center gap-2 text-sm font-bold"><Database className="h-4 w-4 text-primary" /> Your data</span><span className="absolute left-10 bottom-1.5 text-[11px] font-normal text-muted-foreground">Import, export or delete</span>
         </AccordionTrigger>
         <AccordionContent className="pb-0 pt-3 space-y-3">
 
       {/* CSV Import */}
       <CSVImport isPro={isPro ?? false} />
 
-      <PlatformReferralPanel />
       {/* Data Management */}
       <div className="premium-card p-4 space-y-3">
           <p className="text-label">Data</p>
