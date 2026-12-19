@@ -675,6 +675,16 @@ function ToolsGrid({
       <h3 className="text-base font-bold text-foreground mb-4">Your Recruiting Tools</h3>
       <div className="grid flex-1 auto-rows-fr gap-3 sm:grid-cols-2">
         <ToolCard
+          icon={PlusCircle}
+          title="Post Opportunity"
+          body="One tap to post a new opportunity. Manage existing posts below it."
+          cta="Post Opportunity"
+          onClick={onPost}
+          disabled={!canPost}
+          primary
+          wide
+        />
+        <ToolCard
           icon={Truck}
           title="Dispatch"
           body="Connect drivers, assign loads, and confirm deliveries from your company workspace."
@@ -748,6 +758,7 @@ function ToolCard({
   disabled,
   primary,
   badge,
+  wide,
 }: {
   icon: typeof Briefcase;
   title: string;
@@ -757,9 +768,10 @@ function ToolCard({
   disabled?: boolean;
   primary?: boolean;
   badge?: string;
+  wide?: boolean;
 }) {
   return (
-    <div className={`rounded-xl border p-4 flex flex-col ${primary ? 'border-primary/40 bg-primary/5' : 'border-border/60 bg-card'}`}>
+    <div className={`rounded-xl border p-4 flex flex-col ${wide ? 'sm:col-span-2' : ''} ${primary ? 'border-primary/40 bg-primary/5' : 'border-border/60 bg-card'}`}>
       <div className="flex items-start gap-3 mb-2">
         <div className={`rounded-lg p-2 shrink-0 ${primary ? 'bg-primary text-primary-foreground' : 'bg-primary/15 text-primary'}`}>
           <Icon className="h-4 w-4" />
