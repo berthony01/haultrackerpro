@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Camera, Loader2, Check, Image as ImageIcon, AlertCircle, Sparkles, ShieldCheck, Wand2 } from 'lucide-react';
+import { Camera, Loader2, Check, Image as ImageIcon, AlertCircle, ShieldCheck, Wand2 } from 'lucide-react';
 import { parseLoadText, ParsedLoadData } from '@/lib/parseLoadText';
 import { isValidISODate, isWithinSanityWindow } from '@/lib/sourceDate';
 import { toast } from 'sonner';
+import { createOcrScan, isOcrCancelled, OcrUserError, validateOcrFile } from '@/lib/ocrScan';
 
 /** Phase 29A: normalize AI-returned stop_type to the app's vocabulary. */
 function normalizeStopType(raw: unknown): string {
@@ -26,18 +27,13 @@ interface ScanLoadModalProps {
   onParsed: (data: ParsedLoadData) => void;
 }
 
-/** Deterministic rate-con parse of OCR text. No AI spend; review before save. */
-async function parseWithAI(ocrText: string): Promise<{ data: ParsedLoadData; usedAI: boolean }> {
-  return { data: parseLoadText(ocrText), usedAI: false };
-}
-
 export function ScanLoadModal({ open, onOpenChange, onParsed }: ScanLoadModalProps) {
   const [scanning, setScanning] = useState(false);
   const [parsed, setParsed] = useState<ParsedLoadData | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [fieldCount, setFieldCount] = useState(0);
-  const [usedAI, setUsedAI] = useState(false);
+  const scanRef = useRef(createOcrScan());
   const galleryRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
 
@@ -45,76 +41,81 @@ export function ScanLoadModal({ open, onOpenChange, onParsed }: ScanLoadModalPro
   previewRef.current = preview;
   useEffect(() => {
     if (!open) {
+      // Close mid-scan cancels OCR: worker stops, nothing is filled or saved,
+      // and no stale result or toast appears after the modal is gone.
+      scanRef.current.cancel();
       if (previewRef.current) URL.revokeObjectURL(previewRef.current);
       setScanning(false);
       setParsed(null);
       setPreview(null);
       setPendingFile(null);
       setFieldCount(0);
-      setUsedAI(false);
     }
   }, [open]);
   useEffect(() => () => {
+    scanRef.current.cancel();
     if (previewRef.current) URL.revokeObjectURL(previewRef.current);
   }, []);
 
   /** Step 1: user picks file → just preview, no OCR yet */
   const handleSelectFile = (file: File) => {
+    try {
+      validateOcrFile(file);
+    } catch (err) {
+      toast.error(err instanceof OcrUserError ? err.message : 'That image cannot be scanned.');
+      return;
+    }
     if (preview) URL.revokeObjectURL(preview);
     const url = URL.createObjectURL(file);
     setPreview(url);
     setPendingFile(file);
     setParsed(null);
-    setUsedAI(false);
     setFieldCount(0);
   };
 
-  /** Step 2: user confirms → run OCR + parse */
+  /** Step 2: user confirms → run on-device OCR + deterministic parse. No paid AI. */
   const handleExtract = async () => {
-    if (!pendingFile) return;
+    if (!pendingFile || scanning) return;
     setScanning(true);
     setParsed(null);
-    setUsedAI(false);
 
     try {
-      const { createWorker } = await import('tesseract.js');
-      const worker = await createWorker('eng');
-      let data;
-      try {
-        ({ data } = await worker.recognize(pendingFile));
-      } finally {
-        await worker.terminate().catch(() => undefined);
-      }
-
-      const text = data.text;
+      const text = await scanRef.current.run(pendingFile);
 
       if (!text || text.trim().length < 10) {
         toast.error('Could not read text from this image. Try a clearer photo.');
-        setScanning(false);
         return;
       }
 
-      const { data: result, usedAI: ai } = await parseWithAI(text);
-      setUsedAI(ai);
-
-      const count = Object.entries(result)
-        .filter(([key, val]) => val && key !== 'multiStopDetected' && key !== 'detectedStopsCount' && key !== 'stops')
-        .length;
+      const result = parseLoadText(text);
+      // Count only real load fields the review screen can show. Warnings and
+      // review flags are not extracted fields and must not inflate the count.
+      const count = ([
+        'pickup_location', 'dropoff_location', 'loaded_miles', 'deadhead_miles',
+        'total_miles', 'rate_per_mile', 'deadhead_rate_per_mile', 'flat_rate',
+        'gross_revenue', 'load_date', 'dropoff_date', 'wait_fee', 'detention_fee',
+        'load_reference',
+      ] as const).filter(key => result[key]).length;
 
       if (count === 0) {
         toast.error('Could not extract load details. Try a clearer photo or use the paste parser instead.');
-        setScanning(false);
         return;
       }
 
       setParsed(result);
       setFieldCount(count);
       toast.success(`Extracted ${count} field${count > 1 ? 's' : ''} — review below`);
-    } catch {
-      toast.error('Failed to scan image. Please try a clearer photo.');
+    } catch (err) {
+      if (isOcrCancelled(err)) return; // closed/cancelled: save nothing, stay silent
+      toast.error(err instanceof OcrUserError ? err.message : 'Failed to scan image. Please try a clearer photo.');
     } finally {
       setScanning(false);
     }
+  };
+
+  const handleCancelScan = () => {
+    scanRef.current.cancel();
+    setScanning(false);
   };
 
   const handleConfirm = () => {
@@ -131,7 +132,6 @@ export function ScanLoadModal({ open, onOpenChange, onParsed }: ScanLoadModalPro
     setPendingFile(null);
     setParsed(null);
     setFieldCount(0);
-    setUsedAI(false);
   };
 
   return (
@@ -198,7 +198,7 @@ export function ScanLoadModal({ open, onOpenChange, onParsed }: ScanLoadModalPro
               <div className="flex items-start gap-2 rounded-lg bg-muted/50 p-2.5">
                 <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  Your image is read on your device and the form is filled from the text found. Nothing is saved until you review and confirm.
+                  Your image is read on your device and is never uploaded. The first scan downloads the scanner files. Nothing is saved until you review and confirm.
                 </p>
               </div>
             </div>
@@ -234,7 +234,10 @@ export function ScanLoadModal({ open, onOpenChange, onParsed }: ScanLoadModalPro
               )}
               <Loader2 className="h-6 w-6 animate-spin text-primary" />
               <p className="text-sm font-bold text-foreground">Extracting load details…</p>
-              <p className="text-[11px] text-muted-foreground">Reading text and parsing</p>
+              <p className="text-[11px] text-muted-foreground">Reading text on this device. Closing or cancelling stops the scan and saves nothing.</p>
+              <Button variant="ghost" size="sm" onClick={handleCancelScan} className="min-h-[44px]">
+                Cancel scan
+              </Button>
             </div>
           )}
 
@@ -243,13 +246,6 @@ export function ScanLoadModal({ open, onOpenChange, onParsed }: ScanLoadModalPro
             <div className="space-y-3 animate-fade-in">
               {preview && (
                 <img src={preview} alt="Rate con" className="w-full max-h-32 object-contain rounded-xl border" />
-              )}
-
-              {usedAI && (
-                <div className="flex items-center gap-1.5 px-2">
-                  <Sparkles className="h-3 w-3 text-primary" />
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-primary">Auto-filled from scan</span>
-                </div>
               )}
 
               <div className="grid grid-cols-2 gap-2 text-sm">

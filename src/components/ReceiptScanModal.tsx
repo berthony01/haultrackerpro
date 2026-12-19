@@ -5,6 +5,7 @@ import { Camera, Loader2, Check, Upload } from 'lucide-react';
 import { parseReceiptText, ParsedExpense } from '@/lib/parseExpenseText';
 import { useExpenseAutomation } from '@/hooks/useExpenseAutomation';
 import { toast } from 'sonner';
+import { createOcrScan, isOcrCancelled, OcrUserError, validateOcrFile } from '@/lib/ocrScan';
 
 interface ReceiptScanModalProps {
   open: boolean;
@@ -19,15 +20,25 @@ export function ReceiptScanModal({ open, onOpenChange, onAutofill }: ReceiptScan
   const [parsed, setParsed] = useState<ParsedExpense | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const scanRef = useRef(createOcrScan());
+  const previewRef = useRef<string | null>(null);
+  previewRef.current = preview;
 
   useEffect(() => {
     if (!open) {
+      // Close mid-scan cancels OCR: nothing is filled, logged, or saved.
+      scanRef.current.cancel();
+      if (previewRef.current) URL.revokeObjectURL(previewRef.current);
       setScanning(false);
       setRawText('');
       setParsed(null);
       setPreview(null);
     }
   }, [open]);
+  useEffect(() => () => {
+    scanRef.current.cancel();
+    if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+  }, []);
 
   const handleFile = async (file: File) => {
     const { allowed } = checkLimit();
@@ -36,28 +47,53 @@ export function ReceiptScanModal({ open, onOpenChange, onAutofill }: ReceiptScan
       return;
     }
 
-    // Show preview
+    try {
+      validateOcrFile(file);
+    } catch (err) {
+      toast.error(err instanceof OcrUserError ? err.message : 'That image cannot be scanned.');
+      return;
+    }
+    if (preview) URL.revokeObjectURL(preview);
     const url = URL.createObjectURL(file);
     setPreview(url);
     setScanning(true);
     setParsed(null);
+    setRawText('');
 
     try {
-      const { createWorker } = await import('tesseract.js');
-      const worker = await createWorker('eng');
-      const { data } = await worker.recognize(file);
-      await worker.terminate();
-
-      const text = data.text;
-      setRawText(text);
-
+      const text = await scanRef.current.run(file);
+      if (!text || text.trim().length < 5) {
+        toast.error('Could not read text from this receipt. Try a clearer photo.');
+        setPreview(null);
+        URL.revokeObjectURL(url);
+        return;
+      }
       const result = parseReceiptText(text);
+      if (result.amount == null && !result.date && !result.category) {
+        toast.error('Could not extract expense details from this receipt. Try a clearer photo or enter it manually.');
+        setPreview(null);
+        URL.revokeObjectURL(url);
+        return;
+      }
+      setRawText(text);
       setParsed(result);
     } catch (err) {
-      toast.error('Failed to scan receipt. Please try a clearer image.');
+      if (isOcrCancelled(err)) return; // closed/cancelled: save nothing, stay silent
+      toast.error(err instanceof OcrUserError ? err.message : 'Failed to scan receipt. Please try a clearer image.');
+      setPreview(null);
+      URL.revokeObjectURL(url);
     } finally {
       setScanning(false);
     }
+  };
+
+  const handleCancelScan = () => {
+    scanRef.current.cancel();
+    setScanning(false);
+    if (preview) URL.revokeObjectURL(preview);
+    setPreview(null);
+    setParsed(null);
+    setRawText('');
   };
 
   const handleConfirm = () => {
@@ -81,7 +117,7 @@ export function ReceiptScanModal({ open, onOpenChange, onAutofill }: ReceiptScan
             Scan Receipt
           </DialogTitle>
           <DialogDescription className="text-xs">
-            Upload a photo of your receipt to auto-fill the expense form.
+            Upload a photo of your receipt to auto-fill the expense form. The image is read on your device and is never uploaded; the first scan downloads the scanner files.
           </DialogDescription>
         </DialogHeader>
 
@@ -117,7 +153,10 @@ export function ReceiptScanModal({ open, onOpenChange, onAutofill }: ReceiptScan
                 <img src={preview} alt="Receipt" className="w-24 h-24 object-cover rounded-xl border" />
               )}
               <Loader2 className="h-6 w-6 animate-spin text-primary" />
-              <p className="text-sm text-muted-foreground">Scanning receipt...</p>
+              <p className="text-sm text-muted-foreground">Scanning receipt on this device...</p>
+              <Button variant="ghost" size="sm" onClick={handleCancelScan} className="min-h-[44px]">
+                Cancel scan
+              </Button>
             </div>
           )}
 
@@ -145,10 +184,10 @@ export function ReceiptScanModal({ open, onOpenChange, onAutofill }: ReceiptScan
                 </div>
               </div>
               <p className="text-[11px] text-muted-foreground">
-                Only empty fields in the form will be filled. Your existing entries are preserved.
+                Only empty fields in the form will be filled. Your existing entries are preserved. When you tap Fill Form, the text read from the receipt is saved to your account scan history; the image itself is not uploaded or saved.
               </p>
               <div className="flex gap-2">
-                <Button variant="outline" className="flex-1" onClick={() => { setParsed(null); setPreview(null); setRawText(''); }}>
+                <Button variant="outline" className="flex-1" onClick={() => { if (preview) URL.revokeObjectURL(preview); setParsed(null); setPreview(null); setRawText(''); }}>
                   Retry
                 </Button>
                 <Button onClick={handleConfirm} className="flex-1 font-bold">

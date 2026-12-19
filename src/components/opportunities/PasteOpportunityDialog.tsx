@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Loader2, Sparkles, ClipboardPaste, X, ScanLine } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { createOcrScan, isOcrCancelled, OcrUserError } from '@/lib/ocrScan';
 
 export interface ExtractedOpportunity {
   title?: string;
@@ -81,26 +82,27 @@ export function PasteOpportunityDialog({ open, onOpenChange, onExtracted }: Prop
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [scanning, setScanning] = useState(false);
+  const scanRef = useRef(createOcrScan());
+  // Close mid-scan cancels OCR: no text lands in a closed dialog, nothing saves.
+  useEffect(() => {
+    if (!open) scanRef.current.cancel();
+  }, [open]);
+  useEffect(() => () => scanRef.current.cancel(), []);
 
   const handleScanScreenshot = async (file: File) => {
+    if (scanning) return;
     setScanning(true);
     try {
-      const { createWorker } = await import('tesseract.js');
-      const worker = await createWorker('eng');
-      try {
-        const { data } = await worker.recognize(file);
-        const scanned = (data.text ?? '').trim();
-        if (scanned.length < 30) {
-          toast.error('No readable job text in that screenshot. Paste the text instead.');
-          return;
-        }
-        setText(scanned.slice(0, 8000));
-        toast.success('Screenshot scanned on this device. Review the text, then extract fields.');
-      } finally {
-        await worker.terminate().catch(() => undefined);
+      const scanned = (await scanRef.current.run(file)).trim();
+      if (scanned.length < 30) {
+        toast.error('No readable job text in that screenshot. Paste the text instead.');
+        return;
       }
-    } catch {
-      toast.error('Screenshot scan failed. Paste the job text instead.');
+      setText(scanned.slice(0, 8000));
+      toast.success('Screenshot scanned on this device. Review the text, then extract fields.');
+    } catch (err) {
+      if (isOcrCancelled(err)) return;
+      toast.error(err instanceof OcrUserError ? err.message : 'Screenshot scan failed. Paste the job text instead.');
     } finally {
       setScanning(false);
     }
@@ -132,7 +134,7 @@ export function PasteOpportunityDialog({ open, onOpenChange, onExtracted }: Prop
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => !busy && onOpenChange(v)}>
+    <Dialog open={open} onOpenChange={(v) => { if (!v) scanRef.current.cancel(); if (!busy) onOpenChange(v); }}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -198,12 +200,12 @@ export function PasteOpportunityDialog({ open, onOpenChange, onExtracted }: Prop
           />
 
           <p className="text-[11px] text-muted-foreground">
-            Screenshot scanning runs on this device and fills the text box for your review. Fields are extracted only from the reviewed text. Nothing is saved until you click Submit on the form.
+            Screenshot scanning runs on this device (the image is never uploaded; the first scan downloads the scanner files) and fills the text box for your review. Extract Fields sends only the reviewed text for extraction. Nothing is saved or published until you click Submit on the form.
           </p>
         </div>
 
         <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>
+          <Button variant="ghost" onClick={() => { scanRef.current.cancel(); onOpenChange(false); }} disabled={busy}>
             Cancel
           </Button>
           <Button onClick={handleExtract} disabled={busy || text.trim().length < 30}>
