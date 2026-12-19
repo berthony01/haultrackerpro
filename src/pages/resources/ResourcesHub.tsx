@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BookOpen, TrendingUp, Calculator, Gauge, Receipt, FileSignature, Users, Briefcase, Truck, FileText } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, TrendingUp, Calculator, Gauge, Receipt, FileSignature, Users, Briefcase, Truck, FileText, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SEOHead from '@/components/SEOHead';
 import { buildBreadcrumbSchema } from '@/lib/breadcrumbSchema';
@@ -22,6 +22,10 @@ export const RESOURCE_GUIDES = [
   { to: '/resources/driver-referral-tracking', title: 'Driver Referral Tracking', desc: 'Track recruiter referrals and recruiter-stated terms.', icon: Users },
   { to: '/resources/trucking-recruiter-tools', title: 'Trucking Recruiter Tools', desc: 'Quick Post, applicants, Telegram dispatch, and premium visibility.', icon: Briefcase },
   { to: '/calculator', title: 'Load Profit Calculator', desc: 'Run the numbers before you accept the load.', icon: Calculator },
+  { to: '/recruiter/guide#proof-scores', title: 'Proof Profiles, PDF & Live QR', desc: 'Private-until-shared proof, dated PDF snapshots, and conditional live QR.', icon: ShieldCheck },
+  { to: '/how-to-use-haultrackerpro#company-connections', title: 'Driver Report Card & Reviews', desc: 'Driver-owned ratings, disputes, verified reviews, and no secret blacklist.', icon: FileText },
+  { to: '/recruiter/guide#dispatch', title: 'Telegram Dispatch & /status', desc: 'Pinned Active Load card, visible /status reply, Checked time, reminders, and privacy-mode caveat.', icon: Truck },
+  { to: '/faq', title: 'Facility Memory', desc: 'Company-private facility notes and do-not-send-again warnings.', icon: BookOpen },
 ];
 
 export default function ResourcesHub() {
@@ -125,7 +129,7 @@ export default function ResourcesHub() {
             <h3 className="font-black font-heading">For Recruiters</h3>
             <p className="text-sm text-white/70">Recruiter tools after profile completion, applicants, referral tracking, and premium tools. The Verified badge is a separate trust review.</p>
             <div className="flex flex-wrap justify-center gap-2">
-              <Button size="sm" className="rounded-xl" onClick={() => navigate('/recruiters')}>Apply for Recruiter Access</Button>
+              <Button size="sm" className="rounded-xl" onClick={() => navigate('/recruiters')}>Add Recruiter Workspace</Button>
               <Button size="sm" variant="outline" className="rounded-xl" onClick={() => navigate('/recruiter/features')}>Explore Recruiter Tools</Button>
             </div>
           </div>

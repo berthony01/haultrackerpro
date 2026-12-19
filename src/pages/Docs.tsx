@@ -17,6 +17,14 @@ import {
 
 const DocsEntryCard = ({ entry }: { entry: DocsEntry }) => {
   const linkable = isDocsEntryLinkable(entry);
+  const badgeLabel = entry.route === '/terms' || entry.route === '/privacy'
+    ? 'Legal'
+    : entry.route === '/pricing'
+      ? 'Pricing'
+      : entry.route === '/agency' || entry.route === '/dispatch' || entry.route === '/find-work'
+        ? 'Workspace'
+        : 'Guide';
+  const openLabel = badgeLabel === 'Guide' ? 'Open guide' : `Open ${badgeLabel.toLowerCase()}`;
   const inner = (
     <Card
       className={
@@ -28,7 +36,7 @@ const DocsEntryCard = ({ entry }: { entry: DocsEntry }) => {
         <div className="flex items-start justify-between gap-2">
           <CardTitle className="text-base leading-snug">{entry.title}</CardTitle>
           {linkable ? (
-            <Badge variant="secondary" className="shrink-0">Guide</Badge>
+            <Badge variant="secondary" className="shrink-0">{badgeLabel}</Badge>
           ) : (
             <Badge variant="outline" className="shrink-0">Coming soon</Badge>
           )}
@@ -40,7 +48,7 @@ const DocsEntryCard = ({ entry }: { entry: DocsEntry }) => {
       {linkable && (
         <CardContent className="pt-0">
           <span className="inline-flex items-center text-sm font-medium text-primary">
-            Open guide <ExternalLink className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
+            {openLabel} <ExternalLink className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
           </span>
         </CardContent>
       )}
@@ -77,7 +85,7 @@ const Docs = () => {
     <div className="min-h-dvh bg-background text-foreground">
       <SEOHead
         title="Documentation & Help Center | HaulTrackerPro"
-        description="Guides for drivers, recruiters, driver assistants and agencies using HaulTrackerPro. Search real product documentation and see what's still in preparation."
+        description="Guides for drivers, recruiters, dispatchers, safety and view-only staff, assistants, agencies, and creators using HaulTrackerPro."
         path="/docs"
       />
 
@@ -102,11 +110,12 @@ const Docs = () => {
           </div>
           <p className="max-w-3xl text-base sm:text-lg text-muted-foreground leading-relaxed">
             Guides are organized by workspace and audience — <strong>drivers</strong>,{' '}
-            <strong>recruiters</strong>, <strong>driver assistants</strong> and{' '}
-            <strong>agencies</strong> — plus billing, account, smart tools and OCR,{' '}
-            <strong>settlement statements and reconciliation</strong>, and opportunity topics.
-            Live guides link directly to the product. Items marked{' '}
-            <em>Coming soon</em> are being prepared and are not clickable yet.
+            <strong>recruiters</strong>, <strong>dispatchers</strong>, <strong>safety</strong>,{' '}
+            <strong>view-only staff</strong>, <strong>driver assistants</strong>,{' '}
+            <strong>agencies</strong>, and <strong>creators</strong> — plus billing, account,
+            smart tools and OCR, <strong>settlement statements and reconciliation</strong>,
+            and opportunity topics. Live entries open the matching guide, workspace, pricing,
+            or legal page. Items marked <em>Coming soon</em> are not clickable yet.
           </p>
         </section>
 
@@ -119,7 +128,7 @@ const Docs = () => {
             <Input
               id="docs-search"
               type="search"
-              placeholder="Search guides by title, topic or workspace…"
+              placeholder="Search guide titles and topics…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="pl-9"
@@ -195,7 +204,7 @@ const Docs = () => {
               <p className="text-sm text-muted-foreground leading-relaxed mb-3">
                 HaulTrackerPro is a productivity and record-keeping tool. Calculations,
                 Smart-tool and OCR output, extracted opportunities, contract check results,
-                parking reports and tax estimates are provided for convenience only and
+                private saved parking spots and tax estimates are provided for convenience only; parking spots are not a public list or live availability, and estimates
                 must be independently reviewed by you before you rely on them for
                 financial, legal, safety or tax decisions.
               </p>

@@ -78,23 +78,23 @@ const DOCS_ENTRIES: readonly DocsEntry[] = Object.freeze(
         id: 'driver-how-to-use',
         title: 'How to use HaulTrackerPro',
         description:
-          'End-to-end product walkthrough for drivers: recording loads, expenses, fuel and pay, Telegram group loads, Facility Memory, Mini App signup, previews and trials.',
+          'End-to-end driver walkthrough: loads, expenses, fuel, pay models, paste and screenshot limits, Company Connections, Driver Report Card, verified reviews, creator referrals, Telegram group loads and visible /status behavior, Facility Memory, Mini App signup, plans, previews and trials.',
         category: 'drivers',
         audiences: ['driver'],
         route: '/how-to-use-haultrackerpro',
         status: 'live',
-        keywords: ['guide', 'walkthrough', 'getting started', 'driver', 'onboarding', 'telegram', 'group load', 'facility memory', 'mini app', 'trial', 'money health'],
+        keywords: ['guide', 'walkthrough', 'getting started', 'driver', 'onboarding', 'telegram', 'group load', 'status', 'checked time', 'arrived pickup', 'company connections', 'accept decline disconnect', 'driver report card', 'verified reviews', 'withdraw review', 'proof profile', 'pdf qr', 'creator referral', 'quick post', 'screenshot ocr', 'paste parser', 'facility memory', 'mini app', 'trial', 'money health', 'plans limits'],
       },
       {
         id: 'driver-faq',
         title: 'Driver FAQ & CSV reference',
         description:
-          'Answers to common driver questions: Telegram group loads, Mini App signup, Facility Memory, Money Health, previews and trials, plus the canonical CSV export column reference.',
+          'Answers for drivers: Company Connections, report card, proof and reviews, creator referrals, Telegram /status, screenshot and paste limits, Mini App signup, Facility Memory, Money Health, plans and trials, plus the CSV export column reference.',
         category: 'drivers',
         audiences: ['driver'],
         route: '/faq',
         status: 'live',
-        keywords: ['faq', 'questions', 'csv', 'export', 'columns', 'help', 'telegram', 'trial', 'facility', 'money health', 'guided help'],
+        keywords: ['faq', 'questions', 'csv', 'export', 'columns', 'help', 'telegram', 'status checked', 'company connections', 'report card', 'proof pdf qr', 'verified review withdraw', 'creator referral', 'screenshot ocr', 'paste parser', 'trial', 'facility', 'money health', 'guided help', 'dispatcher safety view only'],
       },
       {
         id: 'settlement-statements-reconciliation',
@@ -114,34 +114,34 @@ const DOCS_ENTRIES: readonly DocsEntry[] = Object.freeze(
         id: 'recruiter-guide',
         title: 'Recruiter, Dispatch & Telegram Mini App guide',
         description:
-          'Quick Post and posting opportunities, company Dispatch, the Telegram group load lifecycle, driver connections, authorized staff access, ask-the-bot and Call, dispatcher data views, and the Mini App.',
+          'Quick Post with Skip and cancel, screenshot intake, posting limits, Company Connections, dispatcher safety and view-only staff, Telegram lifecycle and visible /status behavior, ask-the-bot message and Call consent, proof profiles, verified reviews, Driver Report Card, creator referrals, reports, and the Mini App.',
         category: 'recruiters',
-        audiences: ['recruiter'],
+        audiences: ['recruiter', 'driver', 'agency'],
         route: '/recruiter/guide',
         status: 'live',
-        keywords: ['recruiter', 'guide', 'opportunities', 'hiring', 'workflow', 'dispatch', 'telegram', 'bot', 'mini app', 'driver connection', 'group', 'quick post', 'active load card', 'cancel load', 'call', 'trial'],
+        keywords: ['recruiter', 'guide', 'opportunities', 'hiring', 'workflow', 'dispatch', 'dispatcher safety view only', 'telegram', 'bot', 'mini app', 'company connections', 'driver connection disconnect', 'group', 'quick post skip cancel', 'screenshot ocr', 'active load card', 'status checked time', 'arrived pickup', 'cancel load', 'ask bot message call consent', 'proof profile pdf qr', 'verified reviews withdraw', 'driver report card dispute bonus', 'creator referral disclosure payout', 'reports limits', 'trial'],
       },
       {
         id: 'recruiter-faq',
         title: 'Recruiter FAQ',
         description:
-          'Answers to common recruiter and carrier questions about Quick Post, posting, Telegram group loads, plans, trials and driver review.',
+          'Answers for recruiters and carriers: Quick Post Skip and cancel, screenshots, Company Connections, staff roles, Telegram /status, ask-the-bot and Call, proof, reviews, report card, creator referrals, plans, limits, and trials.',
         category: 'recruiters',
         audiences: ['recruiter'],
         route: '/recruiter/faq',
         status: 'live',
-        keywords: ['recruiter', 'faq', 'questions', 'hiring', 'quick post', 'telegram', 'dispatch', 'trial'],
+        keywords: ['recruiter', 'faq', 'questions', 'hiring', 'quick post skip cancel', 'screenshot', 'company connections', 'dispatcher safety view only', 'telegram status checked', 'dispatch', 'ask bot call', 'proof pdf qr', 'verified review withdraw', 'driver report card', 'creator referral', 'plans limits reports', 'trial'],
       },
       {
         id: 'recruiter-features',
         title: 'Recruiter features overview',
         description:
-          'Feature-by-feature summary of the recruiter workspace and supported workflows.',
+          'Feature-by-feature recruiter summary: posting limits, Quick Post, Company Connections, Dispatch and Telegram, proof, reviews, report card, creator referrals, contracts, settlements, and billing.',
         category: 'recruiters',
         audiences: ['recruiter'],
         route: '/recruiter/features',
         status: 'live',
-        keywords: ['recruiter', 'features', 'workspace'],
+        keywords: ['recruiter', 'features', 'workspace', 'quick post', 'company connections', 'dispatch telegram status', 'proof reviews report card creator', 'plans limits'],
       },
       {
         id: 'recruiter-profile-closure',
@@ -160,12 +160,12 @@ const DOCS_ENTRIES: readonly DocsEntry[] = Object.freeze(
         id: 'assistants-agencies-overview',
         title: 'Driver assistants & agencies overview',
         description:
-          'How assistants (free for up to 3 Pro or trial drivers) and agencies (Starter to Scale, custom beyond 250 clients) work alongside drivers and how delegation is scoped.',
+          'How assistants (free for up to 3 Pro or trial drivers) and agencies (Starter to Scale with member, active-client, and package limits; custom beyond 250 active clients) work with driver-approved permissions, packages, requests, work items, settlements, and reports.',
         category: 'driver_assistants',
         audiences: ['driver_assistant', 'agency', 'driver'],
         route: '/assistants-agencies',
         status: 'live',
-        keywords: ['assistant', 'agency', 'delegation', 'permissions'],
+        keywords: ['assistant', 'agency', 'delegation', 'permissions', 'members active clients packages limits', 'trial', 'settlements reports export', 'revoke'],
       },
       {
         id: 'assistant-self-leave',
@@ -182,14 +182,104 @@ const DOCS_ENTRIES: readonly DocsEntry[] = Object.freeze(
       // Agencies
       {
         id: 'agency-transfer-closure',
-        title: 'Transferring or closing an agency',
+        title: 'Leave, transfer, or archive an agency',
         description:
-          'Guide to transferring agency ownership or closing an agency account. In preparation — the current product does not yet offer self-service agency transfer or closure.',
+          'Non-owner members can leave, the owner can transfer ownership to an active member, and the owner can archive. Archive does not cancel billing, change owner, or unblock personal deletion.',
         category: 'agencies',
         audiences: ['agency'],
-        route: null,
-        status: 'planned',
-        keywords: ['agency', 'transfer', 'ownership', 'close', 'exit'],
+        route: '/agency',
+        status: 'live',
+        keywords: ['agency', 'leave', 'transfer', 'ownership', 'archive', 'billing', 'deletion'],
+      },
+
+      {
+        id: 'company-connections-report-card',
+        title: 'Company Connections & Driver Report Card',
+        description:
+          'Accept or decline a company, see assigned loads and settlements, disconnect while keeping records, and manage ratings, disputes, bonus criteria, sharing, dated PDF, and live QR.',
+        category: 'drivers',
+        audiences: ['driver', 'recruiter', 'agency'],
+        route: '/how-to-use-haultrackerpro#company-connections',
+        status: 'live',
+        keywords: ['company connections', 'accept decline disconnect', 'assigned loads', 'driver report card', 'ratings dispute bonus criteria', 'sharing pdf live qr', 'no secret blacklist'],
+      },
+      {
+        id: 'proof-reviews-creator-referrals',
+        title: 'Proof profiles, verified reviews & creator referrals',
+        description:
+          'Separate Recruiter and Company Scores, dispatcher and recruiter proof, dated PDF and conditional live QR, review withdraw, and creator tracked link or QR with disclosure, consent, locked bonus terms, and external payout confirmation.',
+        category: 'opportunities_contracts_safety',
+        audiences: ['driver', 'recruiter', 'all'],
+        route: '/recruiter/guide#proof-scores',
+        status: 'live',
+        keywords: ['proof profile', 'pdf qr rotate revoke public page', 'verified reviews', 'withdraw review', 'recruiter score company score', 'creator referral tracked link qr disclosure consent bonus payout'],
+      },
+      {
+        id: 'quick-post-screenshot-status',
+        title: 'Quick Post, screenshots & Telegram /status',
+        description:
+          'Paste, forward, caption screenshot, or bare screenshot intake; missing essentials one at a time with Skip and cancel; and the visible /status reply and pinned-card Checked-time behavior versus arrived status transitions.',
+        category: 'recruiters',
+        audiences: ['recruiter', 'driver', 'agency'],
+        route: '/recruiter/guide#quick-post',
+        status: 'live',
+        keywords: ['quick post', 'skip cancel draft', 'screenshot ocr caption bare screenshot', 'telegram status checked time pinned card', 'arrived pickup arrived delivery', 'ask bot message call'],
+      },
+
+      {
+        id: 'telegram-lifecycle-facility-memory',
+        title: 'Telegram lifecycle & Facility Memory',
+        description:
+          'Bound group load lifecycle, pinned Active Load card, reminders, visible /status reply and Checked time, privacy-mode caveat, and company-private Facility Memory warnings.',
+        category: 'recruiters',
+        audiences: ['driver', 'recruiter', 'agency'],
+        route: '/recruiter/guide#dispatch',
+        status: 'live',
+        keywords: ['telegram lifecycle', 'pinned active load', 'status checked', 'reminders accept pickup overdue pod', 'privacy mode', 'facility memory do not send again warning'],
+      },
+      {
+        id: 'find-work-applications',
+        title: 'Find Work & applications',
+        description:
+          'How drivers find opportunities, apply, consent to referral credit, and control separate phone and email contact release.',
+        category: 'drivers',
+        audiences: ['driver', 'recruiter'],
+        route: '/find-work',
+        status: 'live',
+        keywords: ['find work', 'applications', 'apply', 'contact release phone email', 'referral consent'],
+      },
+      {
+        id: 'assistant-agency-permissions',
+        title: 'Assistant & agency permission setup',
+        description:
+          'Granted permission scopes, Driver Control Center, revoke, service packages, private request link, work queue, and audit log.',
+        category: 'driver_assistants',
+        audiences: ['driver', 'driver_assistant', 'agency'],
+        route: '/assistants-agencies',
+        status: 'live',
+        keywords: ['assistant permissions scopes revoke', 'driver control center', 'agency packages request link work queue audit log'],
+      },
+      {
+        id: 'data-export-scope',
+        title: 'Data export scope',
+        description:
+          'Driver CSV and full JSON export, Settings Data Export All My Data, document metadata limits, and saving original rate confirmations and contracts separately.',
+        category: 'accounts_roles_data',
+        audiences: ['driver', 'all'],
+        route: '/faq',
+        status: 'live',
+        keywords: ['data export', 'export all my data', 'csv json columns', 'document metadata', 'rate confirmation contract files'],
+      },
+      {
+        id: 'dispatcher-safety-data-views',
+        title: 'Dispatcher, safety & view-only data views',
+        description:
+          'What dispatcher, safety, and view-only staff can see and change, including safety delivery confirmation, load cancellation, fleet records, alerts, and no-pay limits.',
+        category: 'recruiters',
+        audiences: ['recruiter', 'agency'],
+        route: '/dispatch',
+        status: 'live',
+        keywords: ['dispatcher data view', 'safety confirm delivery cancel load fleet records alerts', 'view only cannot change', 'no pay settlements reports team'],
       },
 
       // Billing & Subscriptions
@@ -197,12 +287,12 @@ const DOCS_ENTRIES: readonly DocsEntry[] = Object.freeze(
         id: 'pricing-plans',
         title: 'Pricing & plans',
         description:
-          'What each plan includes for drivers, recruiters and agencies.',
+          'Exact prices and limits for Driver Free and Pro, Recruiter Standard through Fleet, Agency Starter through Scale, previews, and the three 7-day trial doors.',
         category: 'billing_subscriptions',
         audiences: ['all'],
         route: '/pricing',
         status: 'live',
-        keywords: ['pricing', 'plans', 'billing', 'subscription', 'upgrade'],
+        keywords: ['pricing', 'plans', 'limits', 'billing', 'subscription', 'upgrade', 'driver pro 19.99 179.88', 'recruiter standard starter growth fleet', 'agency starter team growth scale members packages', 'trial preview', 'paste parser 5 per week'],
       },
       {
         id: 'billing-cancellation-refunds',
@@ -254,12 +344,12 @@ const DOCS_ENTRIES: readonly DocsEntry[] = Object.freeze(
         id: 'roles-access-relationships',
         title: 'Account roles, delegated access & ending relationships',
         description:
-          'How driver, recruiter, agency, and assistant roles are scoped today, and which self-service exit controls are not yet available.',
+          'How driver, dispatcher, safety, view-only, recruiter, creator, agency, assistant, and admin roles are scoped today, plus Company Connections, agency leave, transfer, and archive.',
         category: 'accounts_roles_data',
         audiences: ['all'],
         route: '/docs/roles-access-relationships',
         status: 'live',
-        keywords: ['roles', 'assistant', 'agency', 'recruiter', 'leave', 'transfer', 'access'],
+        keywords: ['roles', 'driver', 'dispatcher', 'safety', 'view only', 'creator', 'admin', 'assistant', 'agency', 'recruiter', 'company connections', 'leave', 'transfer', 'access', 'permissions'],
       },
       {
         id: 'universal-consent-controls',
@@ -337,22 +427,34 @@ export function isDocsEntryLinkable(entry: DocsEntry): boolean {
  * whitespace-only queries. Never mutates the underlying registry. Empty /
  * whitespace query returns the full list in canonical order.
  */
+const DOCS_SEARCH_SYNONYMS: Readonly<Record<string, readonly string[]>> = Object.freeze({
+  photo: ['screenshot', 'ocr'],
+  paycheck: ['settlement'],
+  invite: ['company connections', 'accept'],
+  qr: ['qr', 'proof'],
+  ai: ['ai', 'guided help'],
+});
+
 export function searchDocs(query: string): readonly DocsEntry[] {
   const normalized = query.trim().toLowerCase();
   if (normalized.length === 0) return Object.freeze([...DOCS_ENTRIES]);
-  return Object.freeze(
-    DOCS_ENTRIES.filter((entry) => {
-      const haystack = [
-        entry.title,
-        entry.description,
-        DOCS_CATEGORY_LABELS[entry.category],
-        entry.category,
-        ...entry.audiences,
-        ...entry.keywords,
-      ]
-        .join(' ')
-        .toLowerCase();
-      return haystack.includes(normalized);
-    }),
-  );
+  const terms = normalized.split(/[^a-z0-9/]+/).filter(Boolean);
+  const expanded = terms.flatMap((term) => [term, ...(DOCS_SEARCH_SYNONYMS[term] ?? [])]);
+  const scored = DOCS_ENTRIES.map((entry, index) => {
+    const haystack = [
+      entry.title,
+      entry.description,
+      DOCS_CATEGORY_LABELS[entry.category],
+      entry.category,
+      ...entry.audiences,
+      ...entry.keywords,
+    ]
+      .join(' ')
+      .toLowerCase();
+    const phraseScore = haystack.includes(normalized) ? 10 : 0;
+    const termScore = expanded.reduce((score, term) => score + (haystack.includes(term) ? 1 : 0), 0);
+    return { entry, index, score: phraseScore + termScore };
+  }).filter(({ score }) => score > 0);
+  scored.sort((a, b) => b.score - a.score || a.index - b.index);
+  return Object.freeze(scored.map(({ entry }) => entry));
 }

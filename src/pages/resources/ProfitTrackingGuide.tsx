@@ -29,7 +29,7 @@ export default function ProfitTrackingGuide() {
         },
         {
           heading: 'How HaulTrackerPro helps',
-          body: 'HaulTrackerPro lets you log each load with rate, miles, deadhead, and expenses, then shows estimated net profit and real RPM. You can review weekly summaries, watch lane trends, and keep clean records — all from your phone.',
+          body: 'HaulTrackerPro lets you log each load with rate, miles, deadhead, and expenses, then shows estimated net profit and real RPM. Basic reports are free. Weekly Closeout summaries and lane or broker trend insights are Driver Pro.',
         },
       ]}
       ctaTitle="Start tracking your real profit"
