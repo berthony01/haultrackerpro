@@ -2304,6 +2304,7 @@ export type Database = {
           responded_at: string | null
           responded_by_user_id: string | null
           updated_at: string
+          withdrawn_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -2326,6 +2327,7 @@ export type Database = {
           responded_at?: string | null
           responded_by_user_id?: string | null
           updated_at?: string
+          withdrawn_at?: string | null
         }
         Update: {
           body?: string
@@ -2347,6 +2349,7 @@ export type Database = {
           responded_at?: string | null
           responded_by_user_id?: string | null
           updated_at?: string
+          withdrawn_at?: string | null
         }
         Relationships: [
           {
@@ -2430,6 +2433,70 @@ export type Database = {
             columns: ["agency_delegation_id"]
             isOneToOne: false
             referencedRelation: "agency_delegation_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      driver_bonus_criteria: {
+        Row: {
+          amount: number
+          category: string
+          company_name_snapshot: string
+          created_at: string
+          created_by_user_id: string
+          currency: string
+          driver_user_id: string
+          id: string
+          period_end: string
+          period_start: string
+          plain_terms: string
+          recruiter_id: string
+          snapshot: NonNullable<Json>
+          status: string
+          threshold_score: number
+          driver_bonus_criteria_json: Json | null
+        }
+        ComputedFields: "driver_bonus_criteria_json"
+        Insert: {
+          amount: number
+          category: string
+          company_name_snapshot: string
+          created_at?: string
+          created_by_user_id: string
+          currency?: string
+          driver_user_id: string
+          id?: string
+          period_end: string
+          period_start: string
+          plain_terms: string
+          recruiter_id: string
+          snapshot: NonNullable<Json>
+          status?: string
+          threshold_score: number
+        }
+        Update: {
+          amount?: number
+          category?: string
+          company_name_snapshot?: string
+          created_at?: string
+          created_by_user_id?: string
+          currency?: string
+          driver_user_id?: string
+          id?: string
+          period_end?: string
+          period_start?: string
+          plain_terms?: string
+          recruiter_id?: string
+          snapshot?: NonNullable<Json>
+          status?: string
+          threshold_score?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_bonus_criteria_recruiter_id_fkey"
+            columns: ["recruiter_id"]
+            isOneToOne: false
+            referencedRelation: "recruiter_profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -2714,6 +2781,161 @@ export type Database = {
             columns: ["recruiter_id"]
             isOneToOne: false
             referencedRelation: "recruiter_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      driver_report_card_profiles: {
+        Row: {
+          created_at: string
+          driver_user_id: string
+          headline: string | null
+          is_public: boolean
+          sections: NonNullable<Json>
+          share_enabled: boolean
+          share_slug: string | null
+          share_token_hash: string | null
+          show_name: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          driver_user_id: string
+          headline?: string | null
+          is_public?: boolean
+          sections?: NonNullable<Json>
+          share_enabled?: boolean
+          share_slug?: string | null
+          share_token_hash?: string | null
+          show_name?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          driver_user_id?: string
+          headline?: string | null
+          is_public?: boolean
+          sections?: NonNullable<Json>
+          share_enabled?: boolean
+          share_slug?: string | null
+          share_token_hash?: string | null
+          show_name?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      driver_report_ratings: {
+        Row: {
+          application_id: string | null
+          basis_type: string
+          category: string
+          company_name_snapshot: string
+          company_responded_at: string | null
+          company_responded_by_user_id: string | null
+          company_response: string | null
+          created_at: string
+          dispute_note: string | null
+          dispute_status: string
+          disputed_at: string | null
+          driver_user_id: string
+          expires_at: string
+          factual_basis: string
+          id: string
+          load_id: string | null
+          moderated_at: string | null
+          moderation_note: string | null
+          moderation_outcome: string | null
+          moderation_status: string
+          rated_by_user_id: string
+          recruiter_id: string
+          relationship_id: string | null
+          score: number
+          updated_at: string
+          driver_report_rating_json: Json | null
+        }
+        ComputedFields: "driver_report_rating_json"
+        Insert: {
+          application_id?: string | null
+          basis_type: string
+          category: string
+          company_name_snapshot: string
+          company_responded_at?: string | null
+          company_responded_by_user_id?: string | null
+          company_response?: string | null
+          created_at?: string
+          dispute_note?: string | null
+          dispute_status?: string
+          disputed_at?: string | null
+          driver_user_id: string
+          expires_at?: string
+          factual_basis: string
+          id?: string
+          load_id?: string | null
+          moderated_at?: string | null
+          moderation_note?: string | null
+          moderation_outcome?: string | null
+          moderation_status?: string
+          rated_by_user_id: string
+          recruiter_id: string
+          relationship_id?: string | null
+          score: number
+          updated_at?: string
+        }
+        Update: {
+          application_id?: string | null
+          basis_type?: string
+          category?: string
+          company_name_snapshot?: string
+          company_responded_at?: string | null
+          company_responded_by_user_id?: string | null
+          company_response?: string | null
+          created_at?: string
+          dispute_note?: string | null
+          dispute_status?: string
+          disputed_at?: string | null
+          driver_user_id?: string
+          expires_at?: string
+          factual_basis?: string
+          id?: string
+          load_id?: string | null
+          moderated_at?: string | null
+          moderation_note?: string | null
+          moderation_outcome?: string | null
+          moderation_status?: string
+          rated_by_user_id?: string
+          recruiter_id?: string
+          relationship_id?: string | null
+          score?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_report_ratings_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "opportunity_applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "driver_report_ratings_load_id_fkey"
+            columns: ["load_id"]
+            isOneToOne: false
+            referencedRelation: "loads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "driver_report_ratings_recruiter_id_fkey"
+            columns: ["recruiter_id"]
+            isOneToOne: false
+            referencedRelation: "recruiter_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "driver_report_ratings_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: false
+            referencedRelation: "carrier_driver_relationships"
             referencedColumns: ["id"]
           },
         ]
@@ -5923,6 +6145,7 @@ export type Database = {
           resolution_status: string
           resolved_at: string | null
           updated_at: string
+          withdrawn_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -5961,6 +6184,7 @@ export type Database = {
           resolution_status?: string
           resolved_at?: string | null
           updated_at?: string
+          withdrawn_at?: string | null
         }
         Update: {
           anonymous?: boolean
@@ -5998,6 +6222,7 @@ export type Database = {
           resolution_status?: string
           resolved_at?: string | null
           updated_at?: string
+          withdrawn_at?: string | null
         }
         Relationships: [
           {
@@ -7883,6 +8108,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      admin_moderate_driver_report_dispute: {
+        Args: { _note?: string; _outcome: string; _rating_id: string }
+        Returns: Json
+      }
       admin_moderate_recruiter_review: {
         Args: {
           _action: string
@@ -8544,6 +8773,19 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      create_driver_bonus_criteria: {
+        Args: {
+          _amount: number
+          _category: string
+          _driver_user_id: string
+          _period_end: string
+          _period_start: string
+          _plain_terms: string
+          _recruiter_id: string
+          _threshold_score: number
+        }
+        Returns: Json
+      }
       create_driver_referral_safe: {
         Args: {
           _consent_confirmed?: boolean
@@ -8950,8 +9192,21 @@ export type Database = {
         Args: { _slug: string; _token: string }
         Returns: string
       }
+      dispute_driver_report_rating: {
+        Args: { _note: string; _rating_id: string }
+        Returns: Json
+      }
       driver_advance_lifecycle: {
         Args: { _action: string; _load_id: string }
+        Returns: Json
+      }
+      driver_bonus_criteria_json: {
+        Args: {
+          b: Omit<
+            Database["public"]["Tables"]["driver_bonus_criteria"]["Row"],
+            Database["public"]["Tables"]["driver_bonus_criteria"]["ComputedFields"]
+          >
+        }
         Returns: Json
       }
       driver_can_access_opportunity: {
@@ -8989,6 +9244,23 @@ export type Database = {
           _limit?: number
           _offset?: number
           _to?: string
+        }
+        Returns: Json
+      }
+      driver_report_card_categories: {
+        Args: { _driver_user_id: string }
+        Returns: Json
+      }
+      driver_report_card_resolve: {
+        Args: { _slug: string; _token: string }
+        Returns: string
+      }
+      driver_report_rating_json: {
+        Args: {
+          r: Omit<
+            Database["public"]["Tables"]["driver_report_ratings"]["Row"],
+            Database["public"]["Tables"]["driver_report_ratings"]["ComputedFields"]
+          >
         }
         Returns: Json
       }
@@ -9134,6 +9406,10 @@ export type Database = {
         Args: { _slug?: string; _token?: string }
         Returns: Json
       }
+      get_driver_report_card_public: {
+        Args: { _slug?: string; _token?: string }
+        Returns: Json
+      }
       get_driver_report_settings: {
         Args: { _driver_user_id: string }
         Returns: {
@@ -9176,6 +9452,10 @@ export type Database = {
         }[]
       }
       get_my_agency_permissions: { Args: { _agency_id: string }; Returns: Json }
+      get_my_driver_report_card: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_my_managed_drivers: {
         Args: Record<PropertyKey, never>
         Returns: Json[]
@@ -9652,6 +9932,10 @@ export type Database = {
           metadata: Json
         }[]
       }
+      list_driver_report_card_eligible_drivers: {
+        Args: { _recruiter_id: string }
+        Returns: Json
+      }
       list_driver_visible_opportunities: {
         Args: { _driver_type?: string; _route_type?: string; _state?: string }
         Returns: {
@@ -9789,6 +10073,14 @@ export type Database = {
       list_my_assistants_with_source: {
         Args: Record<PropertyKey, never>
         Returns: Json[]
+      }
+      list_my_company_driver_bonus_criteria: {
+        Args: { _recruiter_id: string }
+        Returns: Json
+      }
+      list_my_company_driver_report_ratings: {
+        Args: { _recruiter_id: string }
+        Returns: Json
       }
       list_my_driver_agency_audit_log: {
         Args: { _limit?: number }
@@ -10298,6 +10590,10 @@ export type Database = {
         Args: { _response: string; _review_id: string }
         Returns: Json
       }
+      respond_to_driver_report_dispute: {
+        Args: { _rating_id: string; _response: string }
+        Returns: Json
+      }
       respond_to_recruiter_review: {
         Args: {
           _claims_resolution?: boolean
@@ -10343,6 +10639,10 @@ export type Database = {
         Args: { _recruiter_id: string }
         Returns: Json
       }
+      revoke_my_driver_report_card_share_link: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       revoke_my_telegram_link: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -10362,6 +10662,10 @@ export type Database = {
       }
       rotate_dispatcher_proof_share_link: {
         Args: { _recruiter_id: string }
+        Returns: Json
+      }
+      rotate_my_driver_report_card_share_link: {
+        Args: Record<PropertyKey, never>
         Returns: Json
       }
       rotate_recruiter_proof_share_link: {
@@ -11130,6 +11434,17 @@ export type Database = {
         }
         Returns: Json
       }
+      submit_driver_report_card_rating: {
+        Args: {
+          _application_id?: string
+          _driver_user_id: string
+          _factual_basis: string
+          _load_id?: string
+          _ratings: Json
+          _recruiter_id: string
+        }
+        Returns: Json
+      }
       submit_lead_magnet_signup: {
         Args: {
           _bundle_name?: string
@@ -11818,6 +12133,25 @@ export type Database = {
           result_code: string
         }[]
       }
+      telegram_process_lifecycle_update: {
+        Args: {
+          _action: string
+          _caption?: string
+          _document_id?: string
+          _file_id?: string
+          _file_unique_id?: string
+          _kind?: string
+          _lease_token: string
+          _load_id?: string
+          _message_id?: number
+          _payload_hash: string
+          _telegram_chat_id: number
+          _telegram_user_id: number
+          _update_id: number
+          _update_type: string
+        }
+        Returns: Json
+      }
       telegram_process_menu_update: {
         Args: {
           _chat_type: string
@@ -12158,6 +12492,16 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      update_my_driver_report_card_settings: {
+        Args: {
+          _headline: string
+          _is_public: boolean
+          _sections: Json
+          _share_slug: string
+          _show_name: boolean
+        }
+        Returns: Json
+      }
       update_my_review_resolution: {
         Args: {
           _body: string
@@ -12297,6 +12641,14 @@ export type Database = {
       verified_hire_started_at: {
         Args: { _application_id: string }
         Returns: string
+      }
+      withdraw_my_dispatcher_review: {
+        Args: { _review_id: string }
+        Returns: Json
+      }
+      withdraw_my_recruiter_review: {
+        Args: { _review_id: string }
+        Returns: Json
       }
       withdraw_opportunity_application: {
         Args: { application_id: string }
