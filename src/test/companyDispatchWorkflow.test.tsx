@@ -70,7 +70,9 @@ describe('Website Dispatch and company connections', () => {
     }));
     render(<DispatchDashboard />, { wrapper: providers() });
     expect(screen.getByRole('region', { name: 'Dispatch workspace' })).toHaveTextContent('company-a');
-    expect(h.rpc).not.toHaveBeenCalled();
+    // Proof/report-card panels may read their own data on mount; no
+    // connection request may be created before the owner submits it.
+    expect(h.rpc.mock.calls.every(([fn]) => fn !== 'company_driver_invite')).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Connect drivers' }));
     const email = await screen.findByLabelText('Driver’s account email');
     fireEvent.change(email, { target: { value: 'driver@example.test' } });
@@ -126,7 +128,7 @@ describe('Website Dispatch and company connections', () => {
     render(<DriverCompanyConnections />, { wrapper: providers() });
     const accept = await screen.findByRole('button', { name: 'Accept connection' });
     expect(screen.getByText(/Accepting lets this company assign loads/)).toHaveTextContent('personal expenses, tax settings');
-    expect(h.rpc.mock.calls.every(([fn]) => fn === 'company_driver_connections')).toBe(true);
+    expect(h.rpc.mock.calls.every(([fn]) => ['company_driver_connections', 'get_my_driver_report_card'].includes(fn as string))).toBe(true);
     fireEvent.click(accept);
     await screen.findByRole('button', { name: 'Disconnect' });
     expect(h.rpc).toHaveBeenCalledWith('company_driver_respond', { _invite_id: 'invite', _accept: true });

@@ -705,6 +705,12 @@ const faqs: Faq[] = [
     keywords: 'creator referral tracked link qr content kit disclosure bonus snapshot payout',
   },
   {
+    id: 'driver-report-card',
+    question: 'What is the Driver Report Card?',
+    answer: 'The Driver Report Card belongs to the driver and is free for every verified driver. A company that actually worked with the driver can rate communication, safety, reliability, paperwork, and professionalism. The driver sees every rating, who gave it, when, and the factual basis. There is no secret blacklist, no hidden company-to-company notes, and no ranking. A category score shows only after at least 3 eligible verified ratings, with count and date range. The driver can dispute a factually wrong rating; disputed ratings are excluded from scores while under review, and ratings expire from scores after 12 months. Bonus criteria are shown in plain words before the period starts and locked; HaulTrackerPro tracks progress and any bonus is paid externally. The card is private by default and the driver chooses what the share link and PDF with live QR show.',
+    keywords: 'driver report card proof communication safety reliability paperwork professionalism dispute expiry blacklist bonus criteria',
+  },
+  {
     id: 'request-info-contact',
     question: 'What happens when a driver requests info?',
     answer: 'The application and the driver\'s submitted profile details go to the recruiter connected to that opportunity. Private phone and email details are disclosed to that recruiter only after the driver approves a separate contact request.',

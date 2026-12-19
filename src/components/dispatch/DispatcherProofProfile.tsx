@@ -142,8 +142,9 @@ export function DispatcherProofProfile({ recruiterId }: { recruiterId: string })
 
   const load = useCallback(async () => {
     const result = await rpc('get_dispatcher_proof_owner', { _recruiter_id: recruiterId });
-    if (result.error || !result.data) { setFailed(true); return; }
-    const proof = result.data as OwnerProof;
+    const raw = result?.data as OwnerProof | null;
+    if (!result || result.error || !raw?.settings || !raw.metrics) { setFailed(true); return; }
+    const proof = raw;
     setData(proof);
     setSlug(proof.settings.share_slug ?? '');
     setHeadline(proof.settings.headline ?? '');
