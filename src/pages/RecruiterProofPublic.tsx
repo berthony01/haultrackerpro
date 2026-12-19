@@ -75,7 +75,8 @@ export default function RecruiterProofPublic() {
   }
 
   const scores = proof.scores ?? {};
-  const reviews: Array<Record<string, any>> = Array.isArray(scores.reviews) ? scores.reviews : [];
+  const reviews: Array<Record<string, any>> = (Array.isArray(scores.reviews) ? scores.reviews : [])
+    .filter((r: Record<string, any>) => !r.withdrawn && !r.withdrawn_at);
   return (
     <AppShell>
       <main className="mx-auto w-full max-w-4xl px-4 py-8" data-testid="recruiter-proof-public">

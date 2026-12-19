@@ -17,6 +17,7 @@ import {
 } from '@/lib/dispatcherProof';
 import { LiveProofQr, liveProofQrPngDataUrl } from '@/components/proof/LiveProofQr';
 import { dispatcherProofPdfSections } from '@/lib/dispatcherProofPdf';
+import { isWithdrawnReview, withdrawnByDriverLabel } from '@/lib/reviewWithdraw';
 
 const rpc = supabase.rpc.bind(supabase) as unknown as (
   name: string, args: Record<string, unknown>) =>
@@ -43,7 +44,14 @@ export function ProofReviewList({ reviews, onReport }: {
   }
   return (
     <ul className="space-y-3">
-      {reviews.map(r => (
+      {reviews.map(r => isWithdrawnReview(r) ? (
+        <li key={r.id} className="rounded-xl border border-border/60 p-4">
+          <p className="text-sm font-semibold">{withdrawnByDriverLabel(r.withdrawn_at)}</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            The driver withdrew this review. It does not count in the driver score.
+          </p>
+        </li>
+      ) : (
         <li key={r.id} className="rounded-xl border border-border/60 p-4">
           <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
             <span className="inline-flex items-center gap-1"><Star className="h-4 w-4 text-primary" aria-hidden />{r.rating}/5</span>
@@ -384,10 +392,20 @@ export function DispatcherProofProfile({ recruiterId }: { recruiterId: string })
         <p className="text-sm text-muted-foreground">
           Reviews come only from drivers who completed a dispatched load, and they are free for every verified driver. No paid plan gates writing, updating, or viewing reviews and scores. Anonymous reviews stay anonymous, even here.
           You can respond to any review. Reviews cannot be deleted; reported reviews are flagged for moderation.
+          Only the driver who wrote a review can withdraw it. A withdrawn review shows here
+          only as "Withdrawn by driver" with the date and no longer counts in the driver score.
         </p>
         {data.moderation_reviews.length === 0
           ? <p className="text-sm text-muted-foreground">No verified driver reviews yet.</p>
-          : data.moderation_reviews.map(review => (
+          : data.moderation_reviews.map(review => isWithdrawnReview(review) ? (
+            <div key={review.id} className="rounded-xl border border-border/60 p-4">
+              <p className="text-sm font-semibold">{withdrawnByDriverLabel(review.withdrawn_at)}</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                The driver withdrew this review. It does not count in the driver score,
+                and its text and rating are no longer shown.
+              </p>
+            </div>
+          ) : (
             <div key={review.id} className="rounded-xl border border-border/60 p-4">
               <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                 <span className="inline-flex items-center gap-1"><Star className="h-4 w-4 text-primary" aria-hidden />{review.rating}/5</span>

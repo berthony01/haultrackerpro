@@ -695,7 +695,7 @@ const faqs: Faq[] = [
   {
     id: 'review-resolution-updates',
     question: 'Can a company delete or change a driver review?',
-    answer: 'No. The recruiter, company, or dispatcher can respond and appeal to moderation, but can never edit, delete, or change a rating. After a response or a claimed resolution, only the driver who wrote the review can update it or mark it resolved, and only if the driver chooses to. The original review stays visible with an updated-by-driver note and date, and scores recompute from the rating the driver set.',
+    answer: 'No. The recruiter, company, or dispatcher can respond and appeal to moderation, but can never edit, delete, or change a rating. After a response or a claimed resolution, only the driver who wrote the review can update it or mark it resolved, and only if the driver chooses to. The original review stays visible with an updated-by-driver note and date, and scores recompute from the rating the driver set. The driver can also withdraw their own review; a withdrawn review leaves every score and its words stop showing, and the company sees only a withdrawn-by-driver marker with the date.',
     keywords: 'delete review respond appeal resolution update driver only moderation',
   },
   {

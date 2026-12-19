@@ -54,6 +54,13 @@ import {
   type ReviewMilestone,
 } from '@/lib/opportunities/verifiedHireReviews';
 import {
+  REVIEW_WITHDRAW_BUTTON,
+  REVIEW_WITHDRAW_CONFIRM_BODY,
+  REVIEW_WITHDRAW_CONFIRM_TITLE,
+  REVIEW_WITHDRAWN_OWN_NOTE,
+  withdrawnByDriverLabel,
+} from '@/lib/reviewWithdraw';
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -418,7 +425,9 @@ function PostHireReviewForm({ applicationId }: { applicationId: string }) {
   const [busy, setBusy] = useState(false);
   const [milestoneState, setMilestoneState] = useState<Record<string, {
     eligible: boolean; unlock_at: string | null; submitted: boolean;
+    review_id: string | null; withdrawn_at: string | null;
   }> | null>(null);
+  const [confirmWithdraw, setConfirmWithdraw] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -429,12 +438,17 @@ function PostHireReviewForm({ applicationId }: { applicationId: string }) {
       .then((result) => {
         if (cancelled || result.error || !result.data) return;
         const rows = (result.data as { milestones?: Array<Record<string, any>> }).milestones ?? [];
-        const map: Record<string, { eligible: boolean; unlock_at: string | null; submitted: boolean }> = {};
+        const map: Record<string, {
+          eligible: boolean; unlock_at: string | null; submitted: boolean;
+          review_id: string | null; withdrawn_at: string | null;
+        }> = {};
         rows.forEach((row) => {
           map[row.milestone] = {
             eligible: row.eligible === true,
             unlock_at: row.unlock_at ?? null,
             submitted: row.submitted === true,
+            review_id: row.review_id ?? null,
+            withdrawn_at: row.withdrawn_at ?? null,
           };
         });
         setMilestoneState(map);
@@ -469,7 +483,9 @@ function PostHireReviewForm({ applicationId }: { applicationId: string }) {
     setBusy(false);
     if (result.error) {
       const message = String(result.error.message ?? '');
-      setFeedback(message.includes('review_milestone_not_reached')
+      setFeedback(message.includes('review_withdrawn')
+        ? 'You withdrew this review. Withdrawing is final, so it cannot be saved again.'
+        : message.includes('review_milestone_not_reached')
         ? 'That milestone has not been reached yet based on your recorded hire date.'
         : message.includes('review_exit_attestation_required')
           ? 'Confirm you left the company for an exit review.'
@@ -479,10 +495,41 @@ function PostHireReviewForm({ applicationId }: { applicationId: string }) {
     setFeedback(anonymous
       ? 'Review saved anonymously as a verified hire review. The company can respond but cannot edit or delete it.'
       : 'Review saved with your name as a verified hire review. The company can respond but cannot edit or delete it.');
+    const saved = result.data as { id?: string } | null;
     setMilestoneState((prev) => prev ? {
       ...prev,
-      [milestone]: { eligible: true, unlock_at: prev[milestone]?.unlock_at ?? null, submitted: true },
+      [milestone]: {
+        eligible: true,
+        unlock_at: prev[milestone]?.unlock_at ?? null,
+        submitted: true,
+        review_id: saved?.id ?? prev[milestone]?.review_id ?? null,
+        withdrawn_at: null,
+      },
     } : prev);
+  };
+
+  const selectedWithdrawn = !!selectedState?.withdrawn_at;
+  const withdraw = async () => {
+    const reviewId = selectedState?.review_id;
+    if (!reviewId) return;
+    setConfirmWithdraw(false);
+    setBusy(true);
+    const rpc = supabase.rpc.bind(supabase) as unknown as (
+      name: string, args: Record<string, unknown>) =>
+      PromiseLike<{ data: unknown; error: { message?: string } | null }>;
+    const result = await rpc('withdraw_my_recruiter_review', { _review_id: reviewId });
+    setBusy(false);
+    if (result.error) {
+      setFeedback('Your review was not withdrawn. Only you, the driver who wrote it, can withdraw it.');
+      return;
+    }
+    const withdrawnAt = (result.data as { withdrawn_at?: string } | null)?.withdrawn_at
+      ?? new Date().toISOString();
+    setMilestoneState((prev) => prev ? {
+      ...prev,
+      [milestone]: { ...prev[milestone], withdrawn_at: withdrawnAt },
+    } : prev);
+    setFeedback(REVIEW_WITHDRAWN_OWN_NOTE);
   };
 
   return <div className="mb-3 rounded-lg border border-border/60 bg-muted/20 p-3">
@@ -490,7 +537,7 @@ function PostHireReviewForm({ applicationId }: { applicationId: string }) {
     <p className="mt-1 text-xs text-muted-foreground">
       You were hired through this application. Reviews and scores are free for every verified driver, no Pro needed. Review at 30, 60 and 90 days and after leaving.
       One review per milestone. Anonymous is the default, and the company can respond but
-      never edit or delete your review.
+      never edit or delete your review. Only you can withdraw your review, free, at any time.
     </p>
     <div className="mt-2">
       <Label htmlFor={`review-milestone-${applicationId}`}>Milestone</Label>
@@ -506,7 +553,8 @@ function PostHireReviewForm({ applicationId }: { applicationId: string }) {
           return (
             <option key={m.value} value={m.value} disabled={locked}>
               {m.label}
-              {state?.submitted ? ' (saved, you can update it)' : ''}
+              {state?.withdrawn_at ? ' (withdrawn by you)'
+                : state?.submitted ? ' (saved, you can update it)' : ''}
               {locked && state?.unlock_at
                 ? ` (unlocks ${new Date(state.unlock_at).toLocaleDateString()})` : ''}
             </option>
@@ -519,6 +567,14 @@ function PostHireReviewForm({ applicationId }: { applicationId: string }) {
           ? ` Unlocks ${new Date(selectedState.unlock_at).toLocaleDateString()}.` : ''}
       </p>
     </div>
+    {selectedWithdrawn ? (
+      <div className="mt-3 rounded-md bg-muted/40 p-3">
+        <p className="text-sm font-semibold">
+          {withdrawnByDriverLabel(selectedState?.withdrawn_at, true)}
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">{REVIEW_WITHDRAWN_OWN_NOTE}</p>
+      </div>
+    ) : (<>
     <div className="mt-3 space-y-3">
       <div>
         <p className="text-sm font-semibold">Recruiter rating</p>
@@ -560,10 +616,36 @@ function PostHireReviewForm({ applicationId }: { applicationId: string }) {
         </Label>
       </div>
     )}
+    <div className="mt-2 flex flex-wrap gap-2">
+      <Button size="sm" className="min-h-11" disabled={busy} onClick={() => void submit()}>
+        {busy ? 'Saving…' : selectedState?.submitted ? 'Update milestone review' : 'Save milestone review'}
+      </Button>
+      {selectedState?.submitted && selectedState.review_id && (
+        <Button size="sm" variant="outline" className="min-h-11" disabled={busy}
+          onClick={() => setConfirmWithdraw(true)}>
+          {REVIEW_WITHDRAW_BUTTON}
+        </Button>
+      )}
+    </div>
+    </>)}
     {feedback && <p role="status" className="mt-2 text-sm">{feedback}</p>}
-    <Button size="sm" className="mt-2 min-h-11" disabled={busy} onClick={() => void submit()}>
-      {busy ? 'Saving…' : selectedState?.submitted ? 'Update milestone review' : 'Save milestone review'}
-    </Button>
+    <Dialog open={confirmWithdraw} onOpenChange={setConfirmWithdraw}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{REVIEW_WITHDRAW_CONFIRM_TITLE}</DialogTitle>
+          <DialogDescription>{REVIEW_WITHDRAW_CONFIRM_BODY}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="ghost" className="min-h-11" onClick={() => setConfirmWithdraw(false)}>
+            Keep my review
+          </Button>
+          <Button variant="destructive" className="min-h-11" disabled={busy}
+            onClick={() => void withdraw()}>
+            Withdraw review
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>;
 }
 

@@ -137,11 +137,14 @@ export function computeSeparateScores(
     company_rating: number | null;
     created_at: string;
     moderation_status?: string | null;
+    withdrawn?: boolean | null;
+    withdrawn_at?: string | null;
   }>,
 ): { recruiter_score: DriverScore; company_score: DriverScore } {
   const scored = reviews.filter((r) =>
     ['30_day', '60_day', '90_day', 'exit'].includes(r.milestone)
-    && r.moderation_status !== 'hidden');
+    && r.moderation_status !== 'hidden'
+    && r.withdrawn !== true && !r.withdrawn_at);
   const build = (pick: (r: typeof scored[number]) => number | null): DriverScore => {
     const rows = scored.filter((r) => pick(r) != null);
     const count = rows.length;
