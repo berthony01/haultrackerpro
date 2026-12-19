@@ -287,6 +287,15 @@ const ARTICLE_ROLES: DocsArticle = {
       ],
     },
     {
+      heading: 'Assistant control, step by step',
+      paragraphs: [
+        'Open Driver workspace → Assistant control. The top verdict tells you who has access or what is waiting. Active assistants, pending invites, agency approvals, direct assistant activity, and agency activity are separate so a waiting invite is never confused with live access.',
+        'To invite your own assistant, you need Driver Pro or an active Pro trial. Enter the exact email for the assistant, start with Paperwork, Bookkeeper, or Full Office, fine-tune the individual permissions, choose 30, 90, or 180 days or access until you revoke it, then create the invitation. The assistant has no access until they sign in with that exact email and accept. Billing, plan, and account settings stay private, and pay edits still wait for driver approval.',
+        'A direct assistant pays no HaulTrackerPro fee and can help up to 3 Pro or trial drivers free. Helping a 4th driver needs an Agency Workspace: Agency Starter is $29/month after a 7-day trial and covers up to 10 driver clients. A driver managed by a paid agency can stay on Driver Free.',
+        'Cancel a pending invite before acceptance, or revoke active direct or agency access at any time from the person card. Access ends immediately after a confirmed revoke. Review direct and agency activity on the same page before deciding whether access should continue.',
+      ],
+    },
+    {
       heading: 'Ending a relationship — what works today',
       bullets: [
         'Drivers can revoke assistant relationships they have granted, from the driver-side controls.',
