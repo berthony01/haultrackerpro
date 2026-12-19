@@ -2063,6 +2063,40 @@ export type Database = {
         }
         Relationships: []
       }
+      creator_referral_profiles: {
+        Row: {
+          bio: string | null
+          created_at: string
+          disclosure_accepted_at: string | null
+          display_name: string
+          handle: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bio?: string | null
+          created_at?: string
+          disclosure_accepted_at?: string | null
+          display_name: string
+          handle: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          bio?: string | null
+          created_at?: string
+          disclosure_accepted_at?: string | null
+          display_name?: string
+          handle?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       dispatch_command_receipts: {
         Row: {
           action: string
@@ -2195,6 +2229,142 @@ export type Database = {
         }
         Relationships: []
       }
+      dispatcher_proof_profiles: {
+        Row: {
+          created_at: string
+          headline: string | null
+          is_public: boolean
+          recruiter_id: string
+          sections: NonNullable<Json>
+          share_enabled: boolean
+          share_slug: string | null
+          share_token_hash: string | null
+          show_dot_mc: boolean
+          show_location: boolean
+          updated_at: string
+          updated_by_user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          headline?: string | null
+          is_public?: boolean
+          recruiter_id: string
+          sections?: NonNullable<Json>
+          share_enabled?: boolean
+          share_slug?: string | null
+          share_token_hash?: string | null
+          show_dot_mc?: boolean
+          show_location?: boolean
+          updated_at?: string
+          updated_by_user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          headline?: string | null
+          is_public?: boolean
+          recruiter_id?: string
+          sections?: NonNullable<Json>
+          share_enabled?: boolean
+          share_slug?: string | null
+          share_token_hash?: string | null
+          show_dot_mc?: boolean
+          show_location?: boolean
+          updated_at?: string
+          updated_by_user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dispatcher_proof_profiles_recruiter_id_fkey"
+            columns: ["recruiter_id"]
+            isOneToOne: true
+            referencedRelation: "recruiter_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dispatcher_reviews: {
+        Row: {
+          body: string
+          created_at: string
+          dispatcher_response: string | null
+          display_name_snapshot: string | null
+          driver_updated_at: string | null
+          driver_user_id: string
+          id: string
+          is_anonymous: boolean
+          moderation_status: string
+          original_body: string | null
+          original_rating: number | null
+          rating: number
+          recruiter_id: string
+          relationship_id: string
+          report_count: number
+          resolved_at: string | null
+          responded_at: string | null
+          responded_by_user_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          dispatcher_response?: string | null
+          display_name_snapshot?: string | null
+          driver_updated_at?: string | null
+          driver_user_id: string
+          id?: string
+          is_anonymous?: boolean
+          moderation_status?: string
+          original_body?: string | null
+          original_rating?: number | null
+          rating: number
+          recruiter_id: string
+          relationship_id: string
+          report_count?: number
+          resolved_at?: string | null
+          responded_at?: string | null
+          responded_by_user_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          dispatcher_response?: string | null
+          display_name_snapshot?: string | null
+          driver_updated_at?: string | null
+          driver_user_id?: string
+          id?: string
+          is_anonymous?: boolean
+          moderation_status?: string
+          original_body?: string | null
+          original_rating?: number | null
+          rating?: number
+          recruiter_id?: string
+          relationship_id?: string
+          report_count?: number
+          resolved_at?: string | null
+          responded_at?: string | null
+          responded_by_user_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dispatcher_reviews_recruiter_id_fkey"
+            columns: ["recruiter_id"]
+            isOneToOne: false
+            referencedRelation: "recruiter_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dispatcher_reviews_relationship_id_fkey"
+            columns: ["relationship_id"]
+            isOneToOne: true
+            referencedRelation: "carrier_driver_relationships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       driver_assistants: {
         Row: {
           accepted_at: string | null
@@ -2263,6 +2433,28 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      driver_contact_preferences: {
+        Row: {
+          allow_calls: boolean
+          preferred_call_times: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          allow_calls?: boolean
+          preferred_call_times?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          allow_calls?: boolean
+          preferred_call_times?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       driver_opportunity_profiles: {
         Row: {
@@ -2433,6 +2625,7 @@ export type Database = {
           bonus_terms_snapshot: string | null
           consent_confirmed: boolean
           created_at: string
+          creator_handle_snapshot: string | null
           hired_at: string | null
           id: string
           last_status_at: string
@@ -2448,6 +2641,7 @@ export type Database = {
           referrer_receipt_at: string | null
           referrer_receipt_status: string
           referring_driver_id: string
+          source_kind: string
           status: string
           updated_at: string
           waiting_period_days_snapshot: number | null
@@ -2459,6 +2653,7 @@ export type Database = {
           bonus_terms_snapshot?: string | null
           consent_confirmed?: boolean
           created_at?: string
+          creator_handle_snapshot?: string | null
           hired_at?: string | null
           id?: string
           last_status_at?: string
@@ -2474,6 +2669,7 @@ export type Database = {
           referrer_receipt_at?: string | null
           referrer_receipt_status?: string
           referring_driver_id: string
+          source_kind?: string
           status?: string
           updated_at?: string
           waiting_period_days_snapshot?: number | null
@@ -2484,6 +2680,7 @@ export type Database = {
           bonus_terms_snapshot?: string | null
           consent_confirmed?: boolean
           created_at?: string
+          creator_handle_snapshot?: string | null
           hired_at?: string | null
           id?: string
           last_status_at?: string
@@ -2499,6 +2696,7 @@ export type Database = {
           referrer_receipt_at?: string | null
           referrer_receipt_status?: string
           referring_driver_id?: string
+          source_kind?: string
           status?: string
           updated_at?: string
           waiting_period_days_snapshot?: number | null
@@ -4237,10 +4435,12 @@ export type Database = {
           contact_sharing_consent: boolean
           contact_sharing_consent_at: string | null
           created_at: string
+          decline_reason: string | null
           driver_email_snapshot: string | null
           driver_phone_snapshot: string | null
           driver_profile_id: string | null
           driver_user_id: string
+          follow_up_at: string | null
           id: string
           idempotency_key: string | null
           is_legacy: boolean
@@ -4265,10 +4465,12 @@ export type Database = {
           contact_sharing_consent?: boolean
           contact_sharing_consent_at?: string | null
           created_at?: string
+          decline_reason?: string | null
           driver_email_snapshot?: string | null
           driver_phone_snapshot?: string | null
           driver_profile_id?: string | null
           driver_user_id: string
+          follow_up_at?: string | null
           id?: string
           idempotency_key?: string | null
           is_legacy?: boolean
@@ -4292,10 +4494,12 @@ export type Database = {
           contact_sharing_consent?: boolean
           contact_sharing_consent_at?: string | null
           created_at?: string
+          decline_reason?: string | null
           driver_email_snapshot?: string | null
           driver_phone_snapshot?: string | null
           driver_profile_id?: string | null
           driver_user_id?: string
+          follow_up_at?: string | null
           id?: string
           idempotency_key?: string | null
           is_legacy?: boolean
@@ -5151,6 +5355,55 @@ export type Database = {
           },
         ]
       }
+      recruiter_contact_attempts: {
+        Row: {
+          actor_user_id: string
+          application_id: string | null
+          channel: string
+          created_at: string
+          driver_user_id: string
+          id: string
+          kind: string
+          recruiter_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_user_id: string
+          application_id?: string | null
+          channel?: string
+          created_at?: string
+          driver_user_id: string
+          id?: string
+          kind: string
+          recruiter_id: string
+        }
+        Update: {
+          actor_user_id?: string
+          application_id?: string | null
+          channel?: string
+          created_at?: string
+          driver_user_id?: string
+          id?: string
+          kind?: string
+          recruiter_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recruiter_contact_attempts_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "opportunity_applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recruiter_contact_attempts_recruiter_id_fkey"
+            columns: ["recruiter_id"]
+            isOneToOne: false
+            referencedRelation: "recruiter_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       recruiter_contact_requests: {
         Row: {
           application_id: string
@@ -5495,6 +5748,60 @@ export type Database = {
         }
         Relationships: []
       }
+      recruiter_proof_profiles: {
+        Row: {
+          created_at: string
+          headline: string | null
+          is_public: boolean
+          recruiter_id: string
+          sections: NonNullable<Json>
+          share_enabled: boolean
+          share_slug: string | null
+          share_token_hash: string | null
+          show_dot_mc: boolean
+          show_location: boolean
+          updated_at: string
+          updated_by_user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          headline?: string | null
+          is_public?: boolean
+          recruiter_id: string
+          sections?: NonNullable<Json>
+          share_enabled?: boolean
+          share_slug?: string | null
+          share_token_hash?: string | null
+          show_dot_mc?: boolean
+          show_location?: boolean
+          updated_at?: string
+          updated_by_user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          headline?: string | null
+          is_public?: boolean
+          recruiter_id?: string
+          sections?: NonNullable<Json>
+          share_enabled?: boolean
+          share_slug?: string | null
+          share_token_hash?: string | null
+          show_dot_mc?: boolean
+          show_location?: boolean
+          updated_at?: string
+          updated_by_user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recruiter_proof_profiles_recruiter_id_fkey"
+            columns: ["recruiter_id"]
+            isOneToOne: true
+            referencedRelation: "recruiter_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       recruiter_referral_settings: {
         Row: {
           bonus_amount: number | null
@@ -5543,40 +5850,160 @@ export type Database = {
           },
         ]
       }
-      recruiter_reviews: {
+      recruiter_review_reports: {
         Row: {
-          application_id: string
-          body: string
           created_at: string
-          driver_user_id: string
+          details: string | null
           id: string
-          rating: number
-          recruiter_id: string
+          reason: string
+          reporter_user_id: string
+          review_id: string
         }
         ComputedFields: never
         Insert: {
-          application_id: string
-          body: string
           created_at?: string
-          driver_user_id: string
+          details?: string | null
           id?: string
-          rating: number
-          recruiter_id: string
+          reason: string
+          reporter_user_id: string
+          review_id: string
         }
         Update: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          reason?: string
+          reporter_user_id?: string
+          review_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recruiter_review_reports_review_id_fkey"
+            columns: ["review_id"]
+            isOneToOne: false
+            referencedRelation: "recruiter_reviews"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recruiter_reviews: {
+        Row: {
+          anonymous: boolean
+          application_id: string
+          body: string
+          company_rating: number | null
+          company_resolution_claimed_at: string | null
+          company_resolution_claimed_by: string | null
+          company_responded_at: string | null
+          company_responded_by: string | null
+          company_response: string | null
+          created_at: string
+          display_name_snapshot: string | null
+          driver_updated_at: string | null
+          driver_user_id: string
+          exit_attested_at: string | null
+          hire_started_at: string | null
+          id: string
+          last_reported_at: string | null
+          milestone: string
+          moderated_at: string | null
+          moderated_by: string | null
+          moderation_note: string | null
+          moderation_outcome: string | null
+          moderation_reason_category: string | null
+          moderation_status: string
+          original_body: string | null
+          original_company_rating: number | null
+          original_rating: number | null
+          original_recruiter_rating: number | null
+          rating: number
+          recruiter_id: string
+          recruiter_rating: number | null
+          report_count: number
+          resolution_status: string
+          resolved_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          anonymous?: boolean
+          application_id: string
+          body: string
+          company_rating?: number | null
+          company_resolution_claimed_at?: string | null
+          company_resolution_claimed_by?: string | null
+          company_responded_at?: string | null
+          company_responded_by?: string | null
+          company_response?: string | null
+          created_at?: string
+          display_name_snapshot?: string | null
+          driver_updated_at?: string | null
+          driver_user_id: string
+          exit_attested_at?: string | null
+          hire_started_at?: string | null
+          id?: string
+          last_reported_at?: string | null
+          milestone?: string
+          moderated_at?: string | null
+          moderated_by?: string | null
+          moderation_note?: string | null
+          moderation_outcome?: string | null
+          moderation_reason_category?: string | null
+          moderation_status?: string
+          original_body?: string | null
+          original_company_rating?: number | null
+          original_rating?: number | null
+          original_recruiter_rating?: number | null
+          rating: number
+          recruiter_id: string
+          recruiter_rating?: number | null
+          report_count?: number
+          resolution_status?: string
+          resolved_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          anonymous?: boolean
           application_id?: string
           body?: string
+          company_rating?: number | null
+          company_resolution_claimed_at?: string | null
+          company_resolution_claimed_by?: string | null
+          company_responded_at?: string | null
+          company_responded_by?: string | null
+          company_response?: string | null
           created_at?: string
+          display_name_snapshot?: string | null
+          driver_updated_at?: string | null
           driver_user_id?: string
+          exit_attested_at?: string | null
+          hire_started_at?: string | null
           id?: string
+          last_reported_at?: string | null
+          milestone?: string
+          moderated_at?: string | null
+          moderated_by?: string | null
+          moderation_note?: string | null
+          moderation_outcome?: string | null
+          moderation_reason_category?: string | null
+          moderation_status?: string
+          original_body?: string | null
+          original_company_rating?: number | null
+          original_rating?: number | null
+          original_recruiter_rating?: number | null
           rating?: number
           recruiter_id?: string
+          recruiter_rating?: number | null
+          report_count?: number
+          resolution_status?: string
+          resolved_at?: string | null
+          updated_at?: string
         }
         Relationships: [
           {
             foreignKeyName: "recruiter_reviews_application_id_fkey"
             columns: ["application_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "opportunity_applications"
             referencedColumns: ["id"]
           },
@@ -6457,23 +6884,32 @@ export type Database = {
       }
       telegram_group_load_cards: {
         Row: {
+          card_text_hash: string | null
+          last_card_at: string | null
           last_card_message_id: number | null
           load_id: string
+          pin_warning_at: string | null
           pinned_message_id: number | null
           telegram_chat_id: number
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          card_text_hash?: string | null
+          last_card_at?: string | null
           last_card_message_id?: number | null
           load_id: string
+          pin_warning_at?: string | null
           pinned_message_id?: number | null
           telegram_chat_id: number
           updated_at?: string
         }
         Update: {
+          card_text_hash?: string | null
+          last_card_at?: string | null
           last_card_message_id?: number | null
           load_id?: string
+          pin_warning_at?: string | null
           pinned_message_id?: number | null
           telegram_chat_id?: number
           updated_at?: string
@@ -6699,8 +7135,10 @@ export type Database = {
           extracted_payload: Json | null
           id: string
           last_error_code: string | null
+          pending_field: string | null
           raw_source_text: string | null
           recruiter_id: string
+          source_file_id: string | null
           source_update_id: number | null
           state: string
           telegram_chat_id: number
@@ -6716,8 +7154,10 @@ export type Database = {
           extracted_payload?: Json | null
           id?: string
           last_error_code?: string | null
+          pending_field?: string | null
           raw_source_text?: string | null
           recruiter_id: string
+          source_file_id?: string | null
           source_update_id?: number | null
           state?: string
           telegram_chat_id: number
@@ -6732,8 +7172,10 @@ export type Database = {
           extracted_payload?: Json | null
           id?: string
           last_error_code?: string | null
+          pending_field?: string | null
           raw_source_text?: string | null
           recruiter_id?: string
+          source_file_id?: string | null
           source_update_id?: number | null
           state?: string
           telegram_chat_id?: number
@@ -6750,6 +7192,64 @@ export type Database = {
           },
           {
             foreignKeyName: "telegram_opportunity_drafts_recruiter_id_fkey"
+            columns: ["recruiter_id"]
+            isOneToOne: false
+            referencedRelation: "recruiter_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      telegram_pending_actions: {
+        Row: {
+          actor_user_id: string
+          application_id: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          kind: string
+          payload: NonNullable<Json>
+          recruiter_id: string
+          state: string
+          telegram_chat_id: number
+          telegram_user_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          actor_user_id: string
+          application_id?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          kind: string
+          payload?: NonNullable<Json>
+          recruiter_id: string
+          state?: string
+          telegram_chat_id: number
+          telegram_user_id: number
+        }
+        Update: {
+          actor_user_id?: string
+          application_id?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          kind?: string
+          payload?: NonNullable<Json>
+          recruiter_id?: string
+          state?: string
+          telegram_chat_id?: number
+          telegram_user_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "telegram_pending_actions_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "opportunity_applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "telegram_pending_actions_recruiter_id_fkey"
             columns: ["recruiter_id"]
             isOneToOne: false
             referencedRelation: "recruiter_profiles"
@@ -7251,9 +7751,17 @@ export type Database = {
         Args: { _opportunity_id: string }
         Returns: boolean
       }
+      _recruiter_driver_card: {
+        Args: { _application_id: string; _recruiter_id: string }
+        Returns: Json
+      }
       _sync_recruiter_capability: {
         Args: { _user_id: string }
         Returns: undefined
+      }
+      _telegram_essential_answer_patch: {
+        Args: { _answer: string; _field: string }
+        Returns: Json
       }
       _telegram_genqa_dispatch_active: {
         Args: Record<PropertyKey, never>
@@ -7371,6 +7879,19 @@ export type Database = {
       }
       admin_can: { Args: { _cap: string }; Returns: boolean }
       admin_has_scope: { Args: { _scope: string }; Returns: boolean }
+      admin_list_reported_recruiter_reviews: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      admin_moderate_recruiter_review: {
+        Args: {
+          _action: string
+          _note?: string
+          _reason_category?: string
+          _review_id: string
+        }
+        Returns: string
+      }
       admin_set_dot_mc_verification: {
         Args: { _note?: string; _recruiter_id: string; _status: string }
         Returns: Json
@@ -8421,6 +8942,14 @@ export type Database = {
         Args: { _recruiter_id: string }
         Returns: Json
       }
+      dispatcher_proof_metrics: {
+        Args: { _recruiter_id: string }
+        Returns: Json
+      }
+      dispatcher_proof_resolve: {
+        Args: { _slug: string; _token: string }
+        Returns: string
+      }
       driver_advance_lifecycle: {
         Args: { _action: string; _load_id: string }
         Returns: Json
@@ -8597,6 +9126,14 @@ export type Database = {
         }
         Returns: Json
       }
+      get_dispatcher_proof_owner: {
+        Args: { _recruiter_id: string }
+        Returns: Json
+      }
+      get_dispatcher_proof_public: {
+        Args: { _slug?: string; _token?: string }
+        Returns: Json
+      }
       get_driver_report_settings: {
         Args: { _driver_user_id: string }
         Returns: {
@@ -8770,6 +9307,14 @@ export type Database = {
           topic_cluster: string
           updated_at: string
         }[]
+      }
+      get_recruiter_proof_owner: {
+        Args: { _recruiter_id: string }
+        Returns: Json
+      }
+      get_recruiter_proof_public: {
+        Args: { _slug?: string; _token?: string }
+        Returns: Json
       }
       get_recruiter_qa_publication_context: {
         Args: { _recruiter_id: string }
@@ -9085,6 +9630,14 @@ export type Database = {
           visibility: string
           years_experience: number
         }[]
+      }
+      list_creator_referral_creators: {
+        Args: { _limit?: number }
+        Returns: Json
+      }
+      list_creator_referral_opportunities: {
+        Args: { _limit?: number }
+        Returns: Json
       }
       list_driver_assistant_audit: {
         Args: { _limit?: number }
@@ -9471,6 +10024,15 @@ export type Database = {
         }
         Returns: string
       }
+      log_recruiter_contact_attempt: {
+        Args: {
+          _application_id: string
+          _channel?: string
+          _kind: string
+          _recruiter_id: string
+        }
+        Returns: boolean
+      }
       manage_my_job_search_card: {
         Args: {
           _action: string
@@ -9498,7 +10060,19 @@ export type Database = {
         }
         Returns: number
       }
+      my_creator_referral_dashboard: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      my_dispatcher_review_state: {
+        Args: { _slug?: string; _token?: string }
+        Returns: Json
+      }
       my_referral_bonus_terms: { Args: { _referral_id: string }; Returns: Json }
+      my_verified_hire_review_status: {
+        Args: { _application_id: string }
+        Returns: Json
+      }
       notification_category: { Args: { _type: string }; Returns: string }
       opportunity_publication_blockers: {
         Args: {
@@ -9620,6 +10194,10 @@ export type Database = {
           recruiter_id: string
         }[]
       }
+      recruiter_driver_timeline: {
+        Args: { _driver_user_id: string; _recruiter_id: string }
+        Returns: Json
+      }
       recruiter_has_priority_plan: {
         Args: { _recruiter_id: string }
         Returns: boolean
@@ -9629,6 +10207,11 @@ export type Database = {
         Args: { _recruiter_id: string }
         Returns: boolean
       }
+      recruiter_proof_resolve: {
+        Args: { _slug: string; _token: string }
+        Returns: string
+      }
+      recruiter_proof_scores: { Args: { _recruiter_id: string }; Returns: Json }
       recruiter_referral_authorized_context: {
         Args: {
           _permission: Database["public"]["Enums"]["recruiter_workspace_permission"]
@@ -9672,6 +10255,11 @@ export type Database = {
         Args: { _opportunity_id: string }
         Returns: Json
       }
+      report_dispatcher_review: { Args: { _review_id: string }; Returns: Json }
+      report_recruiter_review: {
+        Args: { _details?: string; _reason: string; _review_id: string }
+        Returns: string
+      }
       request_assistant_pay_edit: {
         Args: {
           _driver: string
@@ -9706,6 +10294,18 @@ export type Database = {
         Args: { decision: string; driver_note?: string; request_id: string }
         Returns: undefined
       }
+      respond_to_dispatcher_review: {
+        Args: { _response: string; _review_id: string }
+        Returns: Json
+      }
+      respond_to_recruiter_review: {
+        Args: {
+          _claims_resolution?: boolean
+          _response: string
+          _review_id: string
+        }
+        Returns: Json
+      }
       resubmit_recruiter_profile: {
         Args: { profile_id: string }
         Returns: undefined
@@ -9739,6 +10339,10 @@ export type Database = {
         Args: { _driver_user_id: string }
         Returns: number
       }
+      revoke_dispatcher_proof_share_link: {
+        Args: { _recruiter_id: string }
+        Returns: Json
+      }
       revoke_my_telegram_link: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -9748,9 +10352,21 @@ export type Database = {
         Returns: boolean
       }
       revoke_recruiter_member: { Args: { _member_id: string }; Returns: Json }
+      revoke_recruiter_proof_share_link: {
+        Args: { _recruiter_id: string }
+        Returns: Json
+      }
       revoke_telegram_dispatch_group: {
         Args: { _binding_id: string; _recruiter_id: string }
         Returns: boolean
+      }
+      rotate_dispatcher_proof_share_link: {
+        Args: { _recruiter_id: string }
+        Returns: Json
+      }
+      rotate_recruiter_proof_share_link: {
+        Args: { _recruiter_id: string }
+        Returns: Json
       }
       save_telegram_opportunity_draft_payload: {
         Args: { _draft_id: string; _payload: Json }
@@ -10505,6 +11121,15 @@ export type Database = {
         Args: { _agency_id: string; _body: string; _rating: number }
         Returns: string
       }
+      submit_dispatcher_review: {
+        Args: {
+          _body: string
+          _is_anonymous?: boolean
+          _rating: number
+          _relationship_id: string
+        }
+        Returns: Json
+      }
       submit_lead_magnet_signup: {
         Args: {
           _bundle_name?: string
@@ -10558,6 +11183,19 @@ export type Database = {
           application_status: string
           result_code: string
         }[]
+      }
+      submit_verified_hire_review: {
+        Args: {
+          _anonymous?: boolean
+          _application_id: string
+          _body: string
+          _company_rating?: number
+          _left_company?: boolean
+          _milestone: string
+          _rating: number
+          _recruiter_rating?: number
+        }
+        Returns: Json
       }
       telegram_ack_dispatch_review_delivery: {
         Args: { _claim_token: string; _message_id: number; _outbox_id: string }
@@ -10619,6 +11257,10 @@ export type Database = {
               isSetofReturn: false
             }
           }
+      telegram_chat_migrate: {
+        Args: { _new_chat_id: number; _old_chat_id: number }
+        Returns: Json
+      }
       telegram_claim_conversation_alerts: {
         Args: { _limit?: number }
         Returns: {
@@ -10926,15 +11568,31 @@ export type Database = {
         Args: { _telegram_user_id: number }
         Returns: Json
       }
-      telegram_group_card_record: {
-        Args: {
-          _last_card_message_id: number
-          _load_id: string
-          _pinned_message_id: number
-          _telegram_chat_id: number
-        }
-        Returns: undefined
+      telegram_group_card_get: {
+        Args: { _telegram_chat_id: number }
+        Returns: Json
       }
+      telegram_group_card_record:
+        | {
+            Args: {
+              _last_card_message_id: number
+              _load_id: string
+              _pinned_message_id: number
+              _telegram_chat_id: number
+            }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              _card_text_hash?: string
+              _last_card_message_id: number
+              _load_id: string
+              _pin_warned?: boolean
+              _pinned_message_id: number
+              _telegram_chat_id: number
+            }
+            Returns: undefined
+          }
       telegram_lifecycle_action: {
         Args: {
           _action: string
@@ -11043,6 +11701,17 @@ export type Database = {
           is_new: boolean
           result_code: string
         }[]
+      }
+      telegram_process_chat_migration_update: {
+        Args: {
+          _lease_token: string
+          _new_chat_id: number
+          _old_chat_id: number
+          _payload_hash: string
+          _telegram_user_id: number
+          _update_id: number
+        }
+        Returns: Json
       }
       telegram_process_conversation_action_update: {
         Args: {
@@ -11196,6 +11865,18 @@ export type Database = {
           result_code: string
         }[]
       }
+      telegram_process_quick_post_photo_update: {
+        Args: {
+          _chat_type: string
+          _file_id: string
+          _lease_token: string
+          _payload_hash: string
+          _telegram_chat_id: number
+          _telegram_user_id: number
+          _update_id: number
+        }
+        Returns: Json
+      }
       telegram_process_quick_post_source_update: {
         Args: {
           _chat_type: string
@@ -11210,8 +11891,37 @@ export type Database = {
           actor_user_id: string
           draft_id: string
           is_new: boolean
+          payload: Json
+          pending_field: string
           result_code: string
         }[]
+      }
+      telegram_process_recruiter_action_update: {
+        Args: {
+          _action: string
+          _chat_type: string
+          _lease_token: string
+          _payload_hash: string
+          _target_id: string
+          _telegram_chat_id: number
+          _telegram_user_id: number
+          _update_id: number
+        }
+        Returns: Json
+      }
+      telegram_process_recruiter_query_update: {
+        Args: {
+          _chat_type: string
+          _intent: string
+          _lease_token: string
+          _message_body: string
+          _name_query: string
+          _payload_hash: string
+          _telegram_chat_id: number
+          _telegram_user_id: number
+          _update_id: number
+        }
+        Returns: Json
       }
       telegram_process_start_update: {
         Args: {
@@ -11273,6 +11983,10 @@ export type Database = {
           is_new: boolean
           result_code: string
         }[]
+      }
+      telegram_quick_post_begin_essentials: {
+        Args: { _draft_id: string; _field: string }
+        Returns: Json
       }
       telegram_quick_post_review_snapshot: {
         Args: {
@@ -11395,6 +12109,28 @@ export type Database = {
         Args: { _id: string; _permissions: Json }
         Returns: undefined
       }
+      update_dispatcher_proof_settings: {
+        Args: {
+          _headline: string
+          _is_public: boolean
+          _recruiter_id: string
+          _sections: Json
+          _share_slug: string
+          _show_dot_mc: boolean
+          _show_location: boolean
+        }
+        Returns: Json
+      }
+      update_dispatcher_review_resolution: {
+        Args: {
+          _body?: string
+          _is_anonymous?: boolean
+          _mark_resolved?: boolean
+          _rating?: number
+          _review_id: string
+        }
+        Returns: Json
+      }
       update_my_agency: {
         Args: {
           _contact_email: string
@@ -11422,6 +12158,17 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      update_my_review_resolution: {
+        Args: {
+          _body: string
+          _company_rating?: number
+          _mark_resolved?: boolean
+          _rating: number
+          _recruiter_rating?: number
+          _review_id: string
+        }
+        Returns: Json
+      }
       update_recruiter_application_status: {
         Args: {
           _application_id: string
@@ -11429,6 +12176,18 @@ export type Database = {
           _status: string
         }
         Returns: boolean
+      }
+      update_recruiter_proof_settings: {
+        Args: {
+          _headline: string
+          _is_public: boolean
+          _recruiter_id: string
+          _sections: Json
+          _share_slug: string
+          _show_dot_mc: boolean
+          _show_location: boolean
+        }
+        Returns: Json
       }
       update_recruiter_referral_status: {
         Args: { _recruiter_id: string; _referral_id: string; _status: string }
@@ -11468,6 +12227,16 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      upsert_my_creator_referral_profile: {
+        Args: {
+          _bio?: string
+          _disclosure_accepted?: boolean
+          _display_name: string
+          _handle: string
+          _status?: string
+        }
+        Returns: Json
       }
       upsert_my_professional_profile: {
         Args: {
@@ -11524,6 +12293,10 @@ export type Database = {
       user_is_marketplace_blocked: {
         Args: { _scope: string; _user_id: string }
         Returns: boolean
+      }
+      verified_hire_started_at: {
+        Args: { _application_id: string }
+        Returns: string
       }
       withdraw_opportunity_application: {
         Args: { application_id: string }
