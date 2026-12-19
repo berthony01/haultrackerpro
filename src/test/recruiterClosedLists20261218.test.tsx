@@ -172,7 +172,7 @@ describe('safety load and return navigation', () => {
 describe('deterministic workspace back', () => {
   it('launcher and PageNav never use history back', () => {
     expect(read('src/pages/CapabilityLauncher.tsx')).toContain("navigate('/dashboard')");
-    expect(read('src/pages/CapabilityLauncher.tsx')).toContain('Back to Dashboard');
+    expect(read('src/pages/CapabilityLauncher.tsx')).toContain('> Back');
     expect(read('src/pages/CapabilityLauncher.tsx')).not.toContain('navigate(-1)');
     expect(read('src/components/layout/PageNav.tsx')).not.toContain('navigate(-1)');
     expect(read('src/components/layout/PageNav.tsx')).toContain('Back to {resolvedHomeLabel}');

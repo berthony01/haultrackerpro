@@ -16,8 +16,14 @@ import path from 'node:path';
 vi.mock('@/hooks/useUserCapabilities', () => ({
   useUserCapabilities: () => ({ isLoading: false, error: null, driverCapabilityStatus: 'active', activateDriverWorkspace: vi.fn(), activateDriverWorkspacePending: false }),
 }));
-vi.mock('@/hooks/useAgency', () => ({ useMyAgency: () => ({ data: null }) }));
-vi.mock('@/components/billing/TrialOfferCard', () => ({ TrialOfferCard: () => null }));
+vi.mock('@/hooks/useAgency', () => ({ useMyAgency: () => ({ data: null, isLoading: false }) }));
+vi.mock('@/hooks/useAgencyEntitlement', () => ({
+  useAgencyEntitlement: () => ({
+    isLoading: false,
+    entitlement: { planKey: 'agency_starter', status: 'cancelled', stripeSubscriptionId: null },
+  }),
+}));
+vi.mock('@/components/billing/TrialOfferCard', () => ({ TrialOfferCard: () => null, PlanTrialsSection: () => null }));
 import CapabilityLauncher from '@/pages/CapabilityLauncher';
 
 const INTENT_KEY = 'htp_workspace_intent';

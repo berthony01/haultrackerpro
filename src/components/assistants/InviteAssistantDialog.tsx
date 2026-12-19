@@ -18,7 +18,7 @@ import { UserPlus, Copy, Check } from 'lucide-react';
 import { ASSISTANT_PRESETS, presetPermissions, expiryFromDays, type AssistantPreset } from '@/lib/lockedBatchB2';
 import { supabase } from '@/integrations/supabase/client';
 
-export function InviteAssistantDialog({ trigger }: { trigger?: React.ReactNode }) {
+export function InviteAssistantDialog({ trigger, disabled }: { trigger?: React.ReactNode; disabled?: boolean }) {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [perms, setPerms] = useState<AssistantPermissions>(PERMISSION_DEFAULTS);
@@ -76,7 +76,7 @@ export function InviteAssistantDialog({ trigger }: { trigger?: React.ReactNode }
     <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) reset(); }}>
       <DialogTrigger asChild>
         {trigger ?? (
-          <Button>
+          <Button disabled={disabled}>
             <UserPlus className="mr-2 h-4 w-4" />
             Invite assistant
           </Button>

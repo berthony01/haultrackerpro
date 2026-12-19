@@ -179,8 +179,8 @@ export function AssistantsPanel() {
           </h2>
           <p className="text-xs text-muted-foreground mt-1">
             {isPro
-              ? `Pro plan: up to ${allowedDirectSlots} direct assistant. Agency-delegated helpers don't count.`
-              : 'Inviting assistants requires Pro.'}
+              ? `Pro plan: up to ${allowedDirectSlots} direct assistant. Agency-delegated helpers don't count. Your assistant pays nothing.`
+              : 'Inviting your own assistant requires Driver Pro ($19.99/month, 7-day free trial, no card upfront). Your assistant pays nothing. If an agency manages your account, you can stay on Free.'}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -192,7 +192,7 @@ export function AssistantsPanel() {
             Open control center
           </Button>
           {isPro ? (
-            <InviteAssistantDialog />
+            <InviteAssistantDialog disabled={atLimit} />
           ) : (
             <Button variant="outline" onClick={() => (window.location.href = '/pricing')}>
               Upgrade to invite

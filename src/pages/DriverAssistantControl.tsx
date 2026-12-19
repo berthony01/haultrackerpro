@@ -33,6 +33,9 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { PayEditApprovalPanel } from '@/components/assistant/PayEditApprovalPanel';
+import { InviteAssistantDialog } from '@/components/assistants/InviteAssistantDialog';
+import { useSubscription } from '@/hooks/useSubscription';
+import { driverProState } from '@/lib/planTrials';
 import { useAuth } from '@/hooks/useAuth';
 import { useAssistants } from '@/hooks/useAssistants';
 import { useAssistantsWithSource, type AssistantWithSourceRow } from '@/hooks/useAssistantsWithSource';
@@ -68,6 +71,9 @@ export default function DriverAssistantControl() {
   const { data: pending, isLoading: pendingLoading } = useMyPendingDelegations();
   const { data: myRequests, isLoading: requestsLoading } = useMyAgencyRequests();
   const { data: audit, isLoading: auditLoading } = useMyDriverAgencyAudit(50);
+  const sub = useSubscription();
+  const pro = driverProState(sub.planKey, sub.status, sub.currentPeriodEnd);
+  const hasProAccess = pro.paidPro || pro.trialActive;
 
   if (loading) return null;
   if (!user) {
@@ -131,6 +137,41 @@ export default function DriverAssistantControl() {
 
       {/* Fix Batch 2: pay edits wait for the driver here, before anything else. */}
       <PayEditApprovalPanel />
+
+      {/* Invite your own assistant, with the price stated before any form. */}
+      <Card data-testid="invite-assistant-card">
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Users className="h-4 w-4 text-primary" />
+            Invite assistant
+          </CardTitle>
+          <CardDescription>
+            {hasProAccess
+              ? pro.trialActive
+                ? 'Your Driver Pro trial is active, so you can invite one direct assistant now. Your assistant pays nothing.'
+                : 'Driver Pro includes one direct assistant. Your assistant pays nothing.'
+              : 'Inviting your own assistant requires Driver Pro: $19.99/month after a 7-day free trial, no card upfront. Your assistant pays nothing. If an agency manages your account, you can stay on Free; the agency plan covers their access.'}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap gap-2">
+          {hasProAccess ? (
+            <InviteAssistantDialog />
+          ) : (
+            <>
+              <Button className="min-h-11" onClick={() => navigate('/pricing')}>
+                See Driver Pro and 7-day trial
+              </Button>
+              <Button
+                variant="outline"
+                className="min-h-11"
+                onClick={() => navigate('/dashboard?page=settings#settings-connections')}
+              >
+                Assistant settings
+              </Button>
+            </>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Pending delegation approvals — priority surface */}
       <Card>

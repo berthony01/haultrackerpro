@@ -143,10 +143,14 @@ serve(async (req) => {
     if (!isAdmin) {
       const { data: sub } = await admin
         .from("subscriptions")
-        .select("status")
+        .select("plan_key, status, trial_end")
         .eq("user_id", userId)
         .maybeSingle();
-      const isPro = sub?.status === "active";
+      // Driver Pro: pro plan active, or trialing before trial_end. // trial-allowlist: subscription status literal
+      const isPro = !!sub &&
+        (sub.plan_key === "pro_monthly" || sub.plan_key === "pro_yearly") &&
+        (sub.status === "active" ||
+          (sub.status === "trialing" && !!sub.trial_end && Date.parse(sub.trial_end) > Date.now())); // trial-allowlist: subscription status literal
       if (!isPro) {
         return json(
           {

@@ -122,7 +122,7 @@ export function AgencyPlanLimitsCard({ agencyId }: Props) {
   const selectedPlan = selectedPlanOverride ??
     (isGrandfatheredBeta && (ALL_AGENCY_PLAN_KEYS as readonly string[]).includes(entitlement.planKey)
       ? entitlement.planKey
-      : 'agency_team');
+      : 'agency_starter');
 
   const statusBadge: Record<typeof entitlement.status, { label: string; tone: string }> = {
     manual_beta: { label: 'Beta', tone: 'bg-amber-500/15 text-amber-600 border-amber-500/30' },
