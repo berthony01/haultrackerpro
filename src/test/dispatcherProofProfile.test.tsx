@@ -173,7 +173,8 @@ describe('proof PDF and live QR', () => {
     expect(raw).toContain('Acme Dispatch');
     expect(raw).toContain('Generated');
     expect(PROOF_PDF_LIVE_NOTE).toContain('live profile is the current source of truth');
-    expect(PROOF_PDF_LIVE_NOTE).toContain('rotated or revoked');
+    expect(PROOF_PDF_LIVE_NOTE).toContain('regenerated or revoked');
+    expect(PROOF_PDF_LIVE_NOTE).toContain('public page stays live until unpublished');
   });
 
   it('QR is generated client-side as inline SVG, never an external QR service', () => {

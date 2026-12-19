@@ -280,7 +280,8 @@ describe('separate Recruiter Score and Company Score', () => {
     expect(lines).toContain('Company Score: not enough verified driver reviews yet');
     expect(lines).toContain('separate and never blended');
     expect(lines).toContain('live profile is the source of truth');
-    expect(lines).toContain('rotated or revoked');
+    expect(lines).toContain('regenerated or revoked');
+    expect(lines).toContain('public page stays live until unpublished');
     expect(lines).not.toMatch(/driver name:|\$\d+\/week/i);
   });
 });
@@ -341,7 +342,7 @@ describe('resolution updates, cannot erase, free for verified drivers', () => {
       'src/components/opportunities/RecruiterProofPanel.tsx',
     ]) {
       const source = read(file);
-      expect(source).toContain("from 'react-qr-code'");
+      expect(source).toMatch(/from 'react-qr-code'|LiveProofQr/);
       expect(source).not.toMatch(/qrserver|api\.qr|quickchart|chart\.googleapis/);
     }
     expect(read('package.json')).toContain('"react-qr-code"');
