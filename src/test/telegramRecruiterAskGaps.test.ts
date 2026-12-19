@@ -1425,3 +1425,59 @@ describe("retest fixes Dec 19", () => {
     expect(sql).toContain("Drop-anywhere Quick Post");
   });
 });
+
+describe("message-confirm Cancel clearing", () => {
+  const SQL_70000 = readMigration("20261219070000_message_cancel_state_clearing.sql");
+  const cancelTerminal = (): Terminal => ({
+    isNew: true,
+    resultCode: "recruiter_message_cancelled",
+    followUpText: "✖️ Message cancelled. Nothing was sent. You can paste a job post or ask about a driver.",
+    followUpButtons: [],
+  });
+
+  it("Cancel edits the confirm card, removes buttons, and sends no duplicate", async () => {
+    const h = harness({ recruiterActionTerminal: cancelTerminal });
+    const result = await h.run([
+      h.callback(1, composeRecruiterActionData("message_cancel", APP_ID)),
+    ]);
+    expect(result).toMatchObject({ kind: "ok", processed: 1 });
+    expect(h.ledger.processRecruiterActionUpdate.mock.calls[0][0])
+      .toMatchObject({ action: "message_cancel", targetId: APP_ID });
+    expect(h.gateway.answerCallbackQuery.mock.calls[0][0].text)
+      .toContain("Message cancelled. Nothing was sent.");
+    expect(h.gateway.editMessageText.mock.calls).toEqual([[
+      expect.objectContaining({
+        chatId: USER, messageId: 99, buttons: null,
+        text: expect.stringContaining("paste a job post"),
+      }),
+    ]]);
+    expect(h.gateway.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it("Cancel edit failure still sends visible cancel text", async () => {
+    const h = harness({ recruiterActionTerminal: cancelTerminal, editOk: false });
+    await h.run([h.callback(1, composeRecruiterActionData("message_cancel", APP_ID))]);
+    expect(sentTexts(h)).toEqual([
+      "✖️ Message cancelled. Nothing was sent. You can paste a job post or ask about a driver.",
+    ]);
+  });
+
+  it("short job-like paste as a reply routes to Quick Post, not conversation", () => {
+    const job = "CDL driver hiring Dallas dry van home weekly";
+    expect(job.length).toBeGreaterThanOrEqual(30);
+    expect(classifyUpdate(identity({ text: job, replyToMessageId: 99 })))
+      .toEqual({ kind: "quick_post_source", text: job });
+  });
+
+  it("migration clears all pending on cancel and on Quick Post draft progress", () => {
+    expect(SQL_70000).toMatch(
+      /ELSIF _action = 'message_cancel' THEN[\s\S]*?UPDATE public\.telegram_pending_actions\s+SET state = 'cancelled'[\s\S]*?actor_user_id = _actor[\s\S]*?telegram_chat_id = _telegram_chat_id[\s\S]*?kind = 'message_driver'[\s\S]*?state = 'pending';\s+_outcome := 'recruiter_message_cancelled';/);
+    expect(SQL_70000).toContain("telegram_pending_actions_clear_older");
+    expect(SQL_70000).toContain("telegram_quick_post_clears_pending_message");
+    expect(SQL_70000).toMatch(
+      /NEW\.state IN \('awaiting_input','extracting','awaiting_essential','review'\)/);
+    // Unavailable confirm also clears instead of leaving a stale pending row.
+    expect(SQL_70000).toMatch(
+      /IF NOT FOUND THEN\s+UPDATE public\.telegram_pending_actions SET state = 'cancelled'/);
+  });
+});
