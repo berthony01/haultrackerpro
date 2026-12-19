@@ -25,6 +25,7 @@ import {
   isRecruiterCallbackData,
   parseRecruiterActionData,
   runTelegramPoll,
+  TELEGRAM_STATUS_ACK,
   type TelegramGateway,
   type TelegramPollLedger,
   type TelegramTerminalResult,
@@ -628,8 +629,12 @@ describe("runTelegramPoll — Active Load card dedupe", () => {
     expect(h.ledger.processLifecycleUpdate).toHaveBeenCalledTimes(2);
     expect(h.ledger.processLifecycleUpdate.mock.calls[0][0])
       .toMatchObject({ action: "status", chatType: "supergroup" });
-    // Visible refresh: edit in place, never a repeat card.
-    expect(h.gateway.sendMessage).not.toHaveBeenCalled();
+    // Visible refresh: edit in place, never a repeat card. Each explicit
+    // /status gets exactly one plain acknowledgement.
+    expect(sentTexts(h)).toEqual([
+      TELEGRAM_STATUS_ACK.pinnedRefreshed,
+      TELEGRAM_STATUS_ACK.pinnedRefreshed,
+    ]);
     expect(h.gateway.editMessageText).toHaveBeenCalledTimes(2);
     expect(h.gateway.editMessageText.mock.calls[0][0].text).toContain("Checked");
     expect(h.gateway.pinMessage).not.toHaveBeenCalled();
@@ -657,7 +662,7 @@ describe("runTelegramPoll — Active Load card dedupe", () => {
       chatId: GROUP_CHAT, messageId: 50, buttons: CARD_BUTTONS,
     });
     expect(h.gateway.editMessageText.mock.calls[0][0].text).toContain("Checked");
-    expect(h.gateway.sendMessage).not.toHaveBeenCalled();
+    expect(sentTexts(h)).toEqual([TELEGRAM_STATUS_ACK.pinnedRefreshed]);
     expect(h.gateway.pinMessage).not.toHaveBeenCalled();
     expect(h.ledger.recordGroupCard.mock.calls[0][0])
       .toMatchObject({ pinnedMessageId: 50, lastCardMessageId: 50 });
@@ -674,8 +679,9 @@ describe("runTelegramPoll — Active Load card dedupe", () => {
     });
     await h.run([h.groupMsg(1, "/status")]);
     expect(h.gateway.editMessageText).toHaveBeenCalledTimes(1);
-    expect(h.gateway.sendMessage).toHaveBeenCalledTimes(1);
+    expect(h.gateway.sendMessage).toHaveBeenCalledTimes(2);
     expect(sentTexts(h)[0]).toContain("Checked");
+    expect(sentTexts(h)[1]).toBe(TELEGRAM_STATUS_ACK.pinnedRefreshed);
     expect(h.gateway.deleteMessage).toHaveBeenCalledTimes(1);
   });
 
@@ -693,7 +699,7 @@ describe("runTelegramPoll — Active Load card dedupe", () => {
     expect(h.gateway.editMessageText).toHaveBeenCalledTimes(1);
     expect(h.gateway.editMessageText.mock.calls[0][0])
       .toMatchObject({ messageId: 50 });
-    expect(h.gateway.sendMessage).not.toHaveBeenCalled();
+    expect(sentTexts(h)).toEqual([TELEGRAM_STATUS_ACK.pinnedRefreshed]);
     expect(h.gateway.pinMessage).not.toHaveBeenCalled();
     expect(h.ledger.recordGroupCard.mock.calls[0][0]).toMatchObject({
       telegramChatId: GROUP_CHAT, loadId: LOAD_ID,
@@ -788,7 +794,7 @@ describe("runTelegramPoll — Active Load card dedupe", () => {
   it("fresh card with no existing state posts, pins, and records", async () => {
     const h = harness({ lifecycleTerminal: lifecycleTerminal() });
     await h.run([h.groupMsg(1, "/status")]);
-    expect(sentTexts(h)).toEqual([CARD_TEXT]);
+    expect(sentTexts(h)).toEqual([CARD_TEXT, TELEGRAM_STATUS_ACK.pinnedRefreshed]);
     expect(h.gateway.sendMessage.mock.calls[0][0])
       .toMatchObject({ chatId: GROUP_CHAT, buttons: CARD_BUTTONS });
     expect(h.gateway.editMessageText).not.toHaveBeenCalled();
@@ -812,7 +818,7 @@ describe("runTelegramPoll — Active Load card dedupe", () => {
     });
     await h.run([h.groupMsg(1, "/status")]);
     expect(h.gateway.editMessageText).not.toHaveBeenCalled();
-    expect(sentTexts(h)).toEqual([CARD_TEXT]);
+    expect(sentTexts(h)).toEqual([CARD_TEXT, TELEGRAM_STATUS_ACK.pinnedRefreshed]);
     // Previous load's card AND pin are removed (distinct ids, once each)
     // so only the new Active Load card lives; then the new card pins.
     expect(h.gateway.unpinMessage.mock.calls.map((c) => c[0]))
@@ -879,6 +885,78 @@ describe("runTelegramPoll — Active Load card dedupe", () => {
   });
 });
 
+describe("runTelegramPoll — explicit /status visible acknowledgement", () => {
+  it("no active load replies plainly once, with no card", async () => {
+    const h = harness({
+      lifecycleTerminal: {
+        isNew: true,
+        resultCode: "lifecycle_no_active_load",
+        lifecycleCardText: null,
+      },
+    });
+    const result = await h.run([h.groupMsg(1, "/status")]);
+    expect(result).toMatchObject({
+      kind: "ok", resultCodes: ["lifecycle_no_active_load"],
+    });
+    expect(sentTexts(h)).toEqual([TELEGRAM_STATUS_ACK.noActiveLoad]);
+    expect(h.gateway.editMessageText).not.toHaveBeenCalled();
+    expect(h.gateway.pinMessage).not.toHaveBeenCalled();
+    expect(h.ledger.recordGroupCard).not.toHaveBeenCalled();
+  });
+
+  it("unmapped and denied status replies are plain and visible", async () => {
+    for (const [resultCode, expected] of [
+      ["lifecycle_unmapped",
+        "Status checked. This group is not connected to a driver yet."],
+      ["lifecycle_denied",
+        "Status checked. That action is not available for your account in this group."],
+    ] as const) {
+      const h = harness({
+        lifecycleTerminal: {
+          isNew: true, resultCode, lifecycleCardText: null,
+        },
+      });
+      await h.run([h.groupMsg(1, "/status")]);
+      expect(sentTexts(h)).toEqual([expected]);
+    }
+  });
+
+  it("non-status lifecycle text does not add an acknowledgement", async () => {
+    const h = harness({
+      lifecycleTerminal: lifecycleTerminal({
+        lifecycleExistingCard: existingCard(),
+      }),
+    });
+    await h.run([h.groupMsg(1, "arrived")]);
+    expect(h.ledger.processLifecycleUpdate.mock.calls[0][0])
+      .toMatchObject({ action: "arrived_pickup" });
+    expect(h.gateway.editMessageText).toHaveBeenCalledTimes(1);
+    expect(h.gateway.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it("status callback gets callback feedback, not a group ack", async () => {
+    const h = harness({
+      lifecycleTerminal: lifecycleTerminal({
+        lifecycleExistingCard: existingCard(),
+      }),
+    });
+    await h.run([{
+      update_id: 1,
+      callback_query: {
+        id: "cb-status", from: { id: USER },
+        message: {
+          message_id: 50,
+          chat: { id: GROUP_CHAT, type: "supergroup" },
+        },
+        data: `lc1:s:${LOAD_ID}`,
+      },
+    }]);
+    expect(h.gateway.answerCallbackQuery).toHaveBeenCalledTimes(1);
+    expect(h.gateway.editMessageText).toHaveBeenCalledTimes(1);
+    expect(h.gateway.sendMessage).not.toHaveBeenCalled();
+  });
+});
+
 describe("runTelegramPoll — pin warning at most once a day", () => {
   // Existing unpinned card, changed text, edit succeeds: pin is attempted
   // against message 50 and fails; only the warning cadence varies.
@@ -895,7 +973,8 @@ describe("runTelegramPoll — pin warning at most once a day", () => {
     });
     await h.run([h.groupMsg(1, "/status")]);
     expect(h.gateway.pinMessage).toHaveBeenCalledTimes(1);
-    expect(h.gateway.sendMessage).not.toHaveBeenCalled();
+    // Pin warning stays suppressed, but /status still gets its one ack.
+    expect(sentTexts(h)).toEqual([TELEGRAM_STATUS_ACK.refreshedNotPinned]);
     expect(h.ledger.recordGroupCard.mock.calls[0][0]).toMatchObject({
       pinnedMessageId: null, lastCardMessageId: 50, pinWarned: false,
     });
@@ -909,9 +988,10 @@ describe("runTelegramPoll — pin warning at most once a day", () => {
     });
     await h.run([h.groupMsg(1, "/status")]);
     expect(h.gateway.pinMessage).toHaveBeenCalledTimes(1);
-    expect(sentTexts(h)).toHaveLength(1);
+    expect(sentTexts(h)).toHaveLength(2);
     expect(sentTexts(h)[0]).toContain("could not pin the Active Load card");
     expect(sentTexts(h)[0]).toContain("Pin Messages permission");
+    expect(sentTexts(h)[1]).toBe(TELEGRAM_STATUS_ACK.refreshedNotPinned);
     expect(h.ledger.recordGroupCard.mock.calls[0][0]).toMatchObject({
       pinnedMessageId: null, lastCardMessageId: 50, pinWarned: true,
     });
@@ -923,8 +1003,9 @@ describe("runTelegramPoll — pin warning at most once a day", () => {
     });
     await h.run([h.groupMsg(1, "/status")]);
     expect(sentTexts(h)[0]).toBe(CARD_TEXT);
-    expect(sentTexts(h)).toHaveLength(2);
+    expect(sentTexts(h)).toHaveLength(3);
     expect(sentTexts(h)[1]).toContain("could not pin");
+    expect(sentTexts(h)[2]).toBe(TELEGRAM_STATUS_ACK.refreshedNotPinned);
     expect(h.ledger.recordGroupCard.mock.calls[0][0]).toMatchObject({
       pinnedMessageId: null, lastCardMessageId: 900, pinWarned: true,
     });
@@ -933,7 +1014,7 @@ describe("runTelegramPoll — pin warning at most once a day", () => {
   it("pin success and lifecyclePin=false never warn", async () => {
     const ok = harness({ lifecycleTerminal: lifecycleTerminal() });
     await ok.run([ok.groupMsg(1, "/status")]);
-    expect(sentTexts(ok)).toEqual([CARD_TEXT]);
+    expect(sentTexts(ok)).toEqual([CARD_TEXT, TELEGRAM_STATUS_ACK.pinnedRefreshed]);
 
     const noPin = harness({
       pinOk: false,
@@ -941,7 +1022,7 @@ describe("runTelegramPoll — pin warning at most once a day", () => {
     });
     await noPin.run([noPin.groupMsg(1, "/status")]);
     expect(noPin.gateway.pinMessage).not.toHaveBeenCalled();
-    expect(sentTexts(noPin)).toEqual([CARD_TEXT]);
+    expect(sentTexts(noPin)).toEqual([CARD_TEXT, TELEGRAM_STATUS_ACK.refreshed]);
     expect(noPin.ledger.recordGroupCard.mock.calls[0][0])
       .toMatchObject({ pinnedMessageId: null, pinWarned: false });
   });
