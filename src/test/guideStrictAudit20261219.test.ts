@@ -80,7 +80,7 @@ describe('Dec 19 guide strict audit', () => {
       'Starter includes 5 active, Growth 15, and Fleet 25',
       '2 members, 10 active driver clients, and 3 active packages',
       'confirm delivery, cancel a load, get alerts, and write fleet records',
-      'View-only staff can view loads and cannot change them',
+      'View-only staff can view loads, status, and fleet records, cannot change loads or write fleet records, and do not see agreed pay; other recruiter permissions are separate grants not added by the view-only preset',
       'no secret blacklist',
     ]) expect(combined).toContain(phrase);
   });
@@ -143,7 +143,14 @@ describe('Dec 19 guide strict audit', () => {
       'private saved parking spots',
       'Proof Profiles, PDF & Live QR',
       'Facility Memory',
+      'Reports and team access are separate permissions not added by the Safety preset',
+      'In Telegram, Safety can advance status and attach documents but cannot accept, reject, or cancel',
+      'database-managed, not stored in the code repository',
     ]) expect(combined).toContain(phrase);
+    const pricingStory = read('src/lib/lockedBatchB2.ts');
+    expect(pricingStory).toContain('There is no free one-driver Dispatch proof');
+    expect(pricingStory).not.toContain('connect 1 driver free');
+    expect(combined).not.toContain('reports, or team permissions');
     for (const falseClaim of [
       'ETA follow-up if the load goes quiet',
       'Recruiter team seats are coming soon',
