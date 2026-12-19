@@ -114,6 +114,7 @@ export function MultiStopEditor({ stops, onChange, errors = {} }: MultiStopEdito
                 <Input
                   id={`stop-${i}-detention`}
                   aria-label={`Stop ${i + 1} detention minutes`}
+                  aria-invalid={!!errors[i] && stop.detention_minutes != null && stop.detention_minutes < 0 || undefined}
                   type="number"
                   min="0"
                   placeholder="0"

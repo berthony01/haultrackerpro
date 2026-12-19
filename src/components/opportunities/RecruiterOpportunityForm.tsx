@@ -485,6 +485,49 @@ export function mergePasteIntoState(current: State, data: ExtractedOpportunity):
   return next;
 }
 
+/* ---------------- optional-details blockers ---------------- */
+
+export type OptionalBlockerGroup = 'mileage' | 'bonuses' | 'costs';
+export interface OptionalDetailsBlocker { group: OptionalBlockerGroup; message: string }
+
+/**
+ * Publish blockers whose only fix lives in Optional Details. These do NOT
+ * only arise from entries the recruiter started there: the extractor fills
+ * insurance/maintenance/other/lease amounts, escrow, loaded miles and the
+ * recruiter-provided gross, and an amount without its frequency (or a gross
+ * that conflicts with derived pay) then blocks publishing. The form uses
+ * this to auto-open the exact accordion group and to warn on Essentials and
+ * Review, so "you can skip Optional" never hides a blocker.
+ */
+export function optionalDetailsBlockers(
+  state: State,
+  blockingReasons: string[],
+): OptionalDetailsBlocker[] {
+  const out: OptionalDetailsBlocker[] = [];
+  const add = (group: OptionalBlockerGroup, message: string) => {
+    if (!out.some((b) => b.group === group && b.message === message)) out.push({ group, message });
+  };
+  for (const reason of blockingReasons) {
+    if (reason.includes('Loaded miles cannot be zero')
+      || reason.includes('Recruiter-provided weekly gross differs')) add('mileage', reason);
+    else if (/^(Insurance|Maintenance|Other recurring cost|Lease payment|Escrow) /.test(reason)
+      || reason.includes('stale escrow amount')) add('costs', reason);
+  }
+  // The generic invalid-numeric blocker names no field; map it to the
+  // Optional group that actually holds an invalid value, if any.
+  if (blockingReasons.some((r) => r.includes('Fix invalid numeric values'))) {
+    const invalid = (v: string) => v.trim() !== '' && (!Number.isFinite(Number(v)) || Number(v) < 0);
+    const msg = 'Fix invalid numeric values (must be zero or greater).';
+    if ([state.estimated_loaded_miles, state.estimated_deadhead_miles,
+      state.recruiter_provided_weekly_gross,
+      ...(state.pay_model === 'cpm' ? [] : [state.estimated_weekly_miles])].some(invalid)) add('mileage', msg);
+    if (invalid(state.sign_on_bonus)) add('bonuses', msg);
+    if ([state.insurance_amount, state.maintenance_amount, state.other_cost_amount,
+      state.lease_amount, state.escrow_amount].some(invalid)) add('costs', msg);
+  }
+  return out;
+}
+
 /* ---------------- form ---------------- */
 
 /**
@@ -666,6 +709,36 @@ function RecruiterOpportunityFormCore({
     return { ...base, blockingReasons, canPublish: base.canPublish && transparency.length === 0 };
   }, [state]);
   const pending = controller.isPending;
+
+  // Optional Details accordions are controlled so a group holding a publish
+  // blocker (often extractor-filled) opens itself instead of staying
+  // collapsed while Review only names the blocker.
+  const [openOptionalGroups, setOpenOptionalGroups] = useState<string[]>([]);
+  const optionalBlockers = useMemo(
+    () => optionalDetailsBlockers(state, readiness.blockingReasons),
+    [state, readiness.blockingReasons],
+  );
+  const optionalBlockerGroupKey = Array.from(new Set(optionalBlockers.map((b) => b.group))).sort().join(',');
+  useEffect(() => {
+    if (!optionalBlockerGroupKey) return;
+    const groups = optionalBlockerGroupKey.split(',');
+    setOpenOptionalGroups((cur) => Array.from(new Set([...cur, ...groups])));
+  }, [optionalBlockerGroupKey]);
+  const optionalBlockerNotice = optionalBlockers.length > 0 && (
+    <div className="rounded-lg border border-warning/40 bg-warning/10 p-3 space-y-2" role="alert" data-testid="optional-blockers-notice">
+      <p className="text-xs font-bold text-foreground">
+        Optional Details has {optionalBlockers.length === 1 ? 'an entry' : 'entries'} that must be completed or cleared before publishing:
+      </p>
+      <ul className="list-disc pl-5 text-xs text-foreground/90 space-y-1">
+        {optionalBlockers.map((b) => <li key={`${b.group}-${b.message}`}>{b.message}</li>)}
+      </ul>
+      {stage !== 'optional' && (
+        <Button type="button" size="sm" variant="outline" onClick={() => setStage('optional')} data-testid="open-optional-blockers">
+          Open Optional Details to fix
+        </Button>
+      )}
+    </div>
+  );
 
   // Phase RC-1D — staff permission matrix for each save target.
   const staffPerms = controller.staffPermissions ?? null;
@@ -900,6 +973,7 @@ function RecruiterOpportunityFormCore({
             title="Essentials"
             subtitle="Confirm the fields drivers must see. Optional details come next."
           />
+          {optionalBlockerNotice}
 
           <Field label="Opportunity Title" required>
             <Input value={state.title} onChange={(e) => set('title', e.target.value.slice(0, 100))}
@@ -1083,9 +1157,10 @@ function RecruiterOpportunityFormCore({
           <StageHeader
             step={3}
             title="Optional Details"
-            subtitle="You can skip this step: required publish fields are in Essentials, plus the accuracy confirmation on Review. If you add costs or escrow here, complete or clear that entry."
+            subtitle="You can skip this step unless an entry here is incomplete: required publish fields are in Essentials, plus the accuracy confirmation on Review. If the extractor or you filled costs, escrow, loaded miles or a weekly gross here, complete or clear that entry before publishing; entries that block publishing are opened below."
           />
-          <Accordion type="multiple" className="w-full">
+          {optionalBlockerNotice}
+          <Accordion type="multiple" className="w-full" value={openOptionalGroups} onValueChange={setOpenOptionalGroups}>
             {/* Mileage & Runs */}
             <AccordionItem value="mileage" data-testid="group-mileage">
               <AccordionTrigger>Mileage & Runs</AccordionTrigger>
@@ -1150,7 +1225,10 @@ function RecruiterOpportunityFormCore({
                     </Field>
                   )}
 
-                  {isCostBearing && (
+                  {(isCostBearing || [state.insurance_amount, state.maintenance_amount, state.other_cost_amount, state.lease_amount, state.escrow_amount].some((v) => v.trim() !== '')
+                    || state.insurance_frequency != null || state.maintenance_frequency != null
+                    || state.other_cost_frequency != null || state.lease_frequency != null
+                    || state.escrow_frequency != null) && (
                     <div className="space-y-4" data-testid="cost-fields">
                       <CostRow label="Insurance" amount={state.insurance_amount} frequency={state.insurance_frequency}
                         onAmount={(v) => set('insurance_amount', v)} onFrequency={(v) => set('insurance_frequency', v)} />
@@ -1158,7 +1236,7 @@ function RecruiterOpportunityFormCore({
                         onAmount={(v) => set('maintenance_amount', v)} onFrequency={(v) => set('maintenance_frequency', v)} />
                       <CostRow label="Other recurring cost" amount={state.other_cost_amount} frequency={state.other_cost_frequency}
                         onAmount={(v) => set('other_cost_amount', v)} onFrequency={(v) => set('other_cost_frequency', v)} />
-                      {leaseRelevant && (
+                      {(leaseRelevant || state.lease_amount.trim() !== '' || state.lease_frequency != null) && (
                         <CostRow label="Lease payment" amount={state.lease_amount} frequency={state.lease_frequency}
                           onAmount={(v) => set('lease_amount', v)} onFrequency={(v) => set('lease_frequency', v)} />
                       )}
@@ -1178,7 +1256,7 @@ function RecruiterOpportunityFormCore({
                             </SelectContent>
                           </Select>
                         </Field>
-                        {state.escrow_required_state === 'required' && (
+                        {(state.escrow_required_state === 'required' || state.escrow_amount.trim() !== '' || state.escrow_frequency != null) && (
                           <>
                             <NumField label="Escrow Deduction Amount ($ per period)" value={state.escrow_amount}
                               onChange={(v) => set('escrow_amount', v)} />
@@ -1192,6 +1270,11 @@ function RecruiterOpportunityFormCore({
                       {state.escrow_required_state === 'required' && (
                         <p className="text-xs text-muted-foreground">
                           Enter the amount deducted each selected period, not the total escrow target.
+                        </p>
+                      )}
+                      {state.escrow_required_state !== 'required' && (state.escrow_amount.trim() !== '' || state.escrow_frequency != null) && (
+                        <p className="text-xs text-muted-foreground">
+                          Escrow is not marked required, so clear this stale escrow amount and frequency before publishing.
                         </p>
                       )}
                     </div>
@@ -1269,6 +1352,7 @@ function RecruiterOpportunityFormCore({
             subtitle="Confirm the checklist and preview drivers will see. Publish when you're ready."
           />
 
+          {optionalBlockerNotice}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <PublicationChecklist readiness={readiness} />
             <DriverPreview state={state} readiness={readiness} coverageMode={coverageMode} />

@@ -75,12 +75,25 @@ export function dispatchAgreedCents(form: DispatchForm): number {
   for (const fee of [form.wait_fee, form.detention_fee, form.other_fees]) pay = addDecimal(pay, decimal(fee));
   return toCents(`${pay.units}e-${pay.scale}`);
 }
+// Only the pay fields for the selected pay model are rendered. A stale value
+// left in another model's field (typed, then the model switched) must not
+// block saving or be focused: the dispatcher cannot see or fix a hidden
+// field. Miles and agreed fees are always rendered (fees in a details panel
+// the form opens on error), so they always validate.
+const relevantNumeric = (form: DispatchForm) => [
+  'loaded_miles', 'deadhead_miles', 'total_miles',
+  ...(['loaded_miles_only', 'total_miles', 'loaded_plus_deadhead'].includes(form.pay_model) ? ['rate_per_mile'] as const : []),
+  ...(form.pay_model === 'loaded_plus_deadhead' ? ['deadhead_rate_per_mile'] as const : []),
+  ...(form.pay_model === 'flat_rate' ? ['flat_rate_amount'] as const : []),
+  ...(form.pay_model === 'manual' ? ['manual_amount'] as const : []),
+  'wait_fee', 'detention_fee', 'other_fees',
+] as const;
 export function validateDispatchForm(form: DispatchForm): string | null {
   if (!form.relationship_id) return 'Select an active connected driver.';
   if (!validDispatchReference(form.load_reference)) return 'Use a 4–24 character reference with a digit, letters or hyphens, starting and ending with a letter or digit.';
   if (!form.pickup_location.trim() || !form.dropoff_location.trim()) return 'Enter pickup and delivery locations.';
   if (!validDate(form.load_date) || (form.dropoff_date && (!validDate(form.dropoff_date) || form.dropoff_date < form.load_date))) return 'Check pickup and scheduled delivery dates.';
-  const numeric = ['loaded_miles', 'deadhead_miles', 'total_miles', 'rate_per_mile', 'deadhead_rate_per_mile', 'flat_rate_amount', 'manual_amount', 'wait_fee', 'detention_fee', 'other_fees'] as const;
+  const numeric = relevantNumeric(form);
   if (numeric.some(k => form[k] !== '' && (!Number.isFinite(Number(form[k])) || Number(form[k]) < 0))) return 'Miles, rates and agreed fees must be nonnegative numbers.';
   if (numeric.some(k => Number(form[k]) > (k.endsWith('_miles') ? 100000 : k.includes('rate_per_mile') ? 1000 : 1000000))) return 'Check the miles, rates and agreed amounts; a value exceeds the supported limit.';
   if (hasMileageContradiction({ loadedMiles: number(form.loaded_miles), deadheadMiles: number(form.deadhead_miles), totalMiles: form.total_miles === '' ? null : number(form.total_miles) })) return 'Correct total miles to agree with loaded plus deadhead within 2 miles.';
@@ -102,7 +115,7 @@ export function dispatchFormErrorFieldId(form: DispatchForm): string | null {
   if (!form.dropoff_location.trim()) return 'dispatch-dropoff_location';
   if (!validDate(form.load_date)) return 'dispatch-load_date';
   if (form.dropoff_date && (!validDate(form.dropoff_date) || form.dropoff_date < form.load_date)) return 'dispatch-dropoff_date';
-  const numeric = ['loaded_miles', 'deadhead_miles', 'total_miles', 'rate_per_mile', 'deadhead_rate_per_mile', 'flat_rate_amount', 'manual_amount', 'wait_fee', 'detention_fee', 'other_fees'] as const;
+  const numeric = relevantNumeric(form);
   const badNumeric = numeric.find(k => form[k] !== '' && (!Number.isFinite(Number(form[k])) || Number(form[k]) < 0));
   if (badNumeric) return `dispatch-${badNumeric}`;
   const overLimit = numeric.find(k => Number(form[k]) > (k.endsWith('_miles') ? 100000 : k.includes('rate_per_mile') ? 1000 : 1000000));
@@ -111,7 +124,16 @@ export function dispatchFormErrorFieldId(form: DispatchForm): string | null {
   const requiredKey = form.pay_model === 'manual' ? 'manual_amount' : form.pay_model === 'flat_rate' ? 'flat_rate_amount' : 'rate_per_mile';
   if (form[requiredKey] === '') return `dispatch-${requiredKey}`;
   if (form.pay_model === 'loaded_plus_deadhead' && form.deadhead_rate_per_mile === '') return 'dispatch-deadhead_rate_per_mile';
-  if (dispatchAgreedCents(form) > 100000000) return `dispatch-${requiredKey}`;
+  if (dispatchAgreedCents(form) > 100000000) {
+    // Total over the limit: focus the biggest contributor the dispatcher can
+    // actually change. Fees can exceed the limit on their own, and focusing
+    // the rate then sends them to the wrong field.
+    const fees = (['wait_fee', 'detention_fee', 'other_fees'] as const)
+      .map(k => ({ k, v: number(form[k]) })).sort((a, b) => b.v - a.v);
+    const feeTotal = fees.reduce((sum, f) => sum + f.v, 0);
+    const basePay = dispatchAgreedCents(form) / 100 - feeTotal;
+    return feeTotal > basePay && fees[0].v > 0 ? `dispatch-${fees[0].k}` : `dispatch-${requiredKey}`;
+  }
   if (form.pickup_location.length > 200) return 'dispatch-pickup_location';
   if (form.dropoff_location.length > 200) return 'dispatch-dropoff_location';
   if (form.notes.length > 5000) return 'dispatch-notes';
@@ -121,8 +143,16 @@ export function validDate(s: string) { return /^\d{4}-\d{2}-\d{2}$/.test(s) && !
 export function validDeliveryDate(date: string, pickup: string, today = localDispatchDate()) { return validDate(date) && date >= pickup && date <= today; }
 export function dispatchPayload(form: DispatchForm) {
   const payload: Record<string, unknown> = { ...form, load_reference: form.load_reference.trim().toUpperCase(), pickup_location: form.pickup_location.trim(), dropoff_location: form.dropoff_location.trim(), dropoff_date: form.dropoff_date || null, notes: form.notes.trim() || null };
-  for (const key of ['loaded_miles', 'deadhead_miles', 'rate_per_mile', 'wait_fee', 'detention_fee', 'other_fees'] as const) payload[key] = number(form[key]);
-  for (const key of ['total_miles', 'flat_rate_amount', 'deadhead_rate_per_mile', 'manual_amount'] as const) payload[key] = form[key] === '' ? null : Number(form[key]);
+  for (const key of ['loaded_miles', 'deadhead_miles', 'wait_fee', 'detention_fee', 'other_fees'] as const) payload[key] = number(form[key]);
+  payload.total_miles = form.total_miles === '' ? null : Number(form.total_miles);
+  // Stale pay for another model is not sent: the server rejects negative
+  // rates regardless of model, and a stored rate on a flat/manual load
+  // misstates how the driver is paid.
+  const rpmModel = ['loaded_miles_only', 'total_miles', 'loaded_plus_deadhead'].includes(form.pay_model);
+  payload.rate_per_mile = rpmModel ? number(form.rate_per_mile) : 0;
+  payload.deadhead_rate_per_mile = form.pay_model === 'loaded_plus_deadhead' && form.deadhead_rate_per_mile !== '' ? Number(form.deadhead_rate_per_mile) : null;
+  payload.flat_rate_amount = form.pay_model === 'flat_rate' && form.flat_rate_amount !== '' ? Number(form.flat_rate_amount) : null;
+  payload.manual_amount = form.pay_model === 'manual' && form.manual_amount !== '' ? Number(form.manual_amount) : null;
   payload.estimated_pay = dispatchAgreedCents(form) / 100;
   return payload;
 }

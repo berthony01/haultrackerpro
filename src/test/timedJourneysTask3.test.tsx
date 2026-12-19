@@ -201,10 +201,12 @@ describe('Task 3 timed two-minute journeys', () => {
     expect(validateOpportunityReadiness(unconfirmed).blockingReasons
       .some(b => b.includes('Confirm the opportunity is accurate'))).toBe(true);
     expect(review).toContain('aria-label="Transparency confirmation"');
-    // Remaining Optional blockers only arise from entries the recruiter
-    // started there (cost pair, escrow, loaded-miles zero, provided gross);
-    // the subtitle tells them to complete or clear that entry.
+    // Remaining Optional blockers can be extractor-filled (cost pair, escrow,
+    // loaded-miles zero, provided gross), so the exact group auto-opens and
+    // a visible notice names them; see task3ReauditDefects.test.tsx.
     expect(form).toContain('complete or clear that entry');
+    expect(form).toContain('value={openOptionalGroups}');
+    expect(form).toContain('optional-blockers-notice');
   });
 
   it('dispatcher: every validation error maps to a focusable field', () => {
