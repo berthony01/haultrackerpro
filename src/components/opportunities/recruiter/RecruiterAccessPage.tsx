@@ -37,6 +37,7 @@ import { useRecruiterOpportunities } from '@/hooks/opportunities/useRecruiterOpp
 import { useOpportunityApplications } from '@/hooks/opportunities/useOpportunityApplications';
 import { useUserRole } from '@/hooks/useUserRole';
 import { RecruiterBillingPanel } from '../RecruiterBillingPanel';
+import { TrialOfferCard } from '@/components/billing/TrialOfferCard';
 import {
   describeRecruiterEligibility,
   getRecruiterTrustView,
@@ -264,6 +265,21 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
         </p>
       </div>
 
+      {(state === 'none' || state === 'incomplete') && (
+        <div ref={onboardingRef} data-testid="recruiter-step1-profile">
+          <Card className="p-5 border-primary/40 bg-gradient-to-br from-primary/10 via-card to-card">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary">Step 1 of 3</p>
+            <h2 className="mt-1 text-xl font-black text-foreground">{state === 'none' ? 'Start your recruiter profile' : 'Finish your recruiter profile'}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{readiness.messages[0] ?? 'Complete your profile to unlock standard posting.'} Standard posting is free once your profile is complete. No card required.</p>
+            <div className="mt-4" aria-label={`Profile progress ${Math.max(0, 5 - readiness.missing.length)} of 5`}>
+              <div className="flex justify-between text-xs font-semibold text-muted-foreground"><span>Profile progress</span><span>{Math.max(0, 5 - readiness.missing.length)} of 5 done</span></div>
+              <div className="mt-1 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${Math.max(0, Math.min(100, ((5 - readiness.missing.length) / 5) * 100))}%` }} /></div>
+            </div>
+            <Button className="mt-4 min-h-11" onClick={onOpenOnboarding} data-testid="finish-recruiter-setup-cta">{state === 'none' ? 'Start profile' : 'Finish profile'} <ArrowRight className="h-4 w-4" /></Button>
+          </Card>
+        </div>
+      )}
+
       {/* Fix Batch 2: task-first recruiter home. Drivers waiting on a
           response and the hiring pipeline come before tools, billing, and
           any marketing copy. No hero stands between a recruiter and work. */}
@@ -357,43 +373,6 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
         onOpenOnboarding={() => { onboardingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); onOpenOnboarding(); }}
         onChoosePlan={openBilling}
       />
-
-      {/* Onboarding entry (only when missing or rejected) */}
-      {(state === 'none' || state === 'incomplete') && (
-        <div ref={onboardingRef}>
-          <Card className="p-5 border-primary/30 bg-gradient-to-br from-primary/5 via-card to-card">
-            <div className="flex items-start gap-4">
-              <div className="rounded-2xl bg-primary/15 p-3 shrink-0">
-                <Building2 className="h-5 w-5 text-primary" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <h3 className="text-base font-bold text-foreground mb-1">
-                  {state === 'incomplete'
-                    ? 'Finish your recruiter profile'
-                    : intentRecruiter
-                    ? 'Finish Your Recruiter Setup'
-                    : 'Add Recruiter Workspace'}
-                </h3>
-                <p className="text-sm text-muted-foreground mb-3">
-                  {state === 'incomplete'
-                    ? 'Add your recruiter name, company name, a valid recruiter email, and your company type, then accept the posting terms. Only Carrier / Motor Carrier accounts need a DOT or MC number for standard posting.'
-                    : intentRecruiter
-                    ? 'You signed up as a recruiter, but your recruiter profile is not complete yet. Complete the short recruiter profile to start posting.'
-                    : 'Add the recruiter workspace to your account. Standard posting unlocks as soon as your profile is complete — no admin approval or paid plan is required.'}
-                </p>
-                <Button onClick={onOpenOnboarding} data-testid="finish-recruiter-setup-cta">
-                  {state === 'incomplete'
-                    ? 'Complete Profile'
-                    : intentRecruiter
-                    ? 'Finish Recruiter Setup'
-                    : 'Set Up Recruiter Profile'}{' '}
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          </Card>
-        </div>
-      )}
 
       {/* Approved layout: equal columns, even bottom (Bert Dec 18 2026).
           Left Tools matches right Billing + Next Steps stack height;
@@ -499,7 +478,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
               <ArrowLeft className="h-4 w-4" /> Back to recruiter home
             </Button>
           </div>
-          <RecruiterBillingPanel />
+          <div className="space-y-4"><TrialOfferCard family="recruiter" /><RecruiterBillingPanel /></div>
         </div>
       )}
 
@@ -537,7 +516,7 @@ function StateCard({
   onOpenOnboarding: () => void;
   onChoosePlan: () => void;
 }) {
-  if (state === 'active_billing') return null;
+  if (state === 'active_billing' || state === 'incomplete' || state === 'none') return null;
 
   const cfg =
     state === 'incomplete'

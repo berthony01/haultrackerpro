@@ -45,6 +45,7 @@ import { AgencyClientSwitcher } from '@/components/agency/AgencyClientSwitcher';
 import { AgencySettlementsPanel } from '@/components/settlements/AgencySettlementsPanel';
 import { AgencySlugCard } from '@/components/agency/AgencySlugCard';
 import { AgencyPlanLimitsCard } from '@/components/agency/AgencyPlanLimitsCard';
+import { TrialOfferCard } from '@/components/billing/TrialOfferCard';
 import {
   MyProfessionalProfileCard,
   ProfessionalProfileSummaryCard,
@@ -138,7 +139,7 @@ export default function AgencyDashboard() {
       </div>
 
       {!agency ? (
-        <><CreateAgencyCard /><AgencyLifecycleNote /></>
+        <><TrialOfferCard family="agency" /><CreateAgencyCard /><AgencyLifecycleNote /></>
       ) : (
         (() => {
           const role = agency.my_role;
@@ -211,6 +212,7 @@ export default function AgencyDashboard() {
               <TabsContent value="overview" className="space-y-4">
                 <MyProfessionalProfileCard context="agency" />
                 <AgencyDetailCard agency={agency} canViewTeam={canViewTeam} />
+                {isOwner && <TrialOfferCard family="agency" />}
                 {isOwner && <AgencyPlanLimitsCard agencyId={agency.id} />}
                 <AgencyOnboardingPanel agencyId={agency.id} />
                 <AgencyLifecycleActionsMount agencyId={agency.id} isOwner={isOwner} />

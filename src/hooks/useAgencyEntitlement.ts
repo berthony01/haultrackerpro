@@ -79,7 +79,8 @@ export function useAgencyEntitlement(
       ? agencyQaOverlay(ownerQa.persona)
       : null;
 
-  const row = q.data;
+  const rawRow = q.data;
+  const row = rawRow?.status==='trialing' && !rawRow?.stripe_subscription_id && rawRow?.current_period_end && Date.parse(rawRow.current_period_end)<=Date.now() ? { ...rawRow, status:'cancelled' as const } : rawRow;
   const baseEntitlement: AgencyEntitlement = row
     ? {
         agencyId: row.agency_id,
