@@ -73,7 +73,7 @@ serve(async (req) => {
     // Manual override check happens first and can short-circuit below.
     const { data: existingSub } = await supabaseService
       .from("subscriptions")
-      .select("status, plan_key, stripe_customer_id, stripe_subscription_id")
+      .select("status, plan_key, stripe_customer_id, stripe_subscription_id, trial_end")
       .eq("user_id", user.id)
       .maybeSingle();
 
@@ -83,7 +83,8 @@ serve(async (req) => {
       .eq("user_id", user.id)
       .maybeSingle();
 
-    const hasManualOverride = existingSub?.status === "active" || profile?.subscription_status === "pro";
+    const hasActiveNoCardTrial = existingSub?.status === "trialing" && !existingSub?.stripe_subscription_id && existingSub?.trial_end && Date.parse(existingSub.trial_end) > Date.now();
+    const hasManualOverride = existingSub?.status === "active" || hasActiveNoCardTrial || profile?.subscription_status === "pro";
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
 

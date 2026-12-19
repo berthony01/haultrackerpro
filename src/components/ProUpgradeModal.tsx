@@ -2,6 +2,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/button';
 import { Crown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { TrialOfferCard } from '@/components/billing/TrialOfferCard';
 
 interface ProUpgradeModalProps {
   open: boolean;
@@ -24,6 +25,7 @@ export function ProUpgradeModal({ open, onOpenChange, featureName }: ProUpgradeM
             {featureName} is available with the Pro plan.
           </DialogDescription>
         </DialogHeader>
+        <TrialOfferCard family="driver" />
         <Button
           className="w-full h-11 font-bold mt-2"
           onClick={() => {

@@ -3,8 +3,8 @@ import { readdirSync, readFileSync, statSync } from 'fs';
 import { join, relative, resolve } from 'path';
 
 /**
- * Guard test: prevents trial-related copy from creeping back into the product.
- * The 14-day free trial was removed; user-facing surfaces must stay clean.
+ * Guard: Bert locked a 7-day no-card trial Dec 18 2026. Only approved trial
+ * surfaces may use trial copy; the old 14-day trial stays banned everywhere.
  */
 
 const ROOT = resolve(__dirname, '..', '..');
@@ -24,6 +24,14 @@ const EXCLUDE_PATHS = [
   'src/test',
   // Dead component scheduled for deletion; explicitly excluded if it lingers.
   'src/components/TrialBanner.tsx',
+  'src/lib/planTrials.ts',
+  'src/hooks/usePlanTrials.ts',
+  'src/components/billing/TrialOfferCard.tsx',
+  'src/pages/CapabilityLauncher.tsx',
+  'src/hooks/useSubscription.ts',
+  'src/hooks/opportunities/useRecruiterBilling.ts',
+  'src/hooks/useAgencyEntitlement.ts',
+  'supabase/functions/check-subscription/index.ts',
   'supabase/migrations',
   'bun.lockb',
   'bun.lock',

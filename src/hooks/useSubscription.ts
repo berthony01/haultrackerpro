@@ -67,9 +67,10 @@ export function useSubscription(): SubscriptionState {
 
     try {
       // Read from subscriptions table (canonical source)
+      await (supabase as any).rpc('get_my_plan_trials');
       const { data: sub } = await supabase
         .from('subscriptions')
-        .select('plan_key, status, cancel_at_period_end, current_period_end')
+        .select('plan_key, status, cancel_at_period_end, current_period_end, trial_end')
         .eq('user_id', user.id)
         .maybeSingle();
 
@@ -77,7 +78,7 @@ export function useSubscription(): SubscriptionState {
         setPlanKey((sub.plan_key as PlanKey) || 'free');
         setStatus(sub.status || 'free');
         setCancelAtPeriodEnd(sub.cancel_at_period_end || false);
-        setCurrentPeriodEnd(sub.current_period_end || null);
+        setCurrentPeriodEnd(sub.current_period_end || (sub as any).trial_end || null);
       }
 
       // Sync with Stripe (can only upgrade, never downgrade admin/manual overrides)

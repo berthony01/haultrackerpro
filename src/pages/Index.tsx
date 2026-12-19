@@ -958,6 +958,8 @@ const Index = () => {
   // Dedicated workspace switch — never runs against stale role closure.
   const handleWorkspaceSwitch = (next: 'driver' | 'recruiter') => {
     if (workspaceLoading) return;
+    // Clear stale deep-link hint so URL effect cannot force old workspace back (dead tab).
+    try { const u=new URL(window.location.href); u.searchParams.delete('page'); window.history.replaceState({},'',u.pathname+(u.search?u.search:'')); } catch {}
     if (next === 'recruiter') {
       if (!recruiterHubAllowed) return;
       setViewMode('recruiter');

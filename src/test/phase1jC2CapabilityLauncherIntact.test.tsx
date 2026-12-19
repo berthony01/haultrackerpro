@@ -16,6 +16,8 @@ import path from 'node:path';
 vi.mock('@/hooks/useUserCapabilities', () => ({
   useUserCapabilities: () => ({ isLoading: false, error: null, driverCapabilityStatus: 'active', activateDriverWorkspace: vi.fn(), activateDriverWorkspacePending: false }),
 }));
+vi.mock('@/hooks/useAgency', () => ({ useMyAgency: () => ({ data: null }) }));
+vi.mock('@/components/billing/TrialOfferCard', () => ({ TrialOfferCard: () => null }));
 import CapabilityLauncher from '@/pages/CapabilityLauncher';
 
 const INTENT_KEY = 'htp_workspace_intent';
@@ -42,7 +44,7 @@ describe('Phase 1J-C2B — CapabilityLauncher tiles intact', () => {
   it('renders all four capability tiles with canonical workspace names', () => {
     renderLauncher();
     expect(screen.getByText('Driver Dashboard')).toBeInTheDocument();
-    expect(screen.getByText('Recruiter Command Center')).toBeInTheDocument();
+    expect(screen.getByText('Recruiter home')).toBeInTheDocument();
     expect(screen.getByText('Assistant Access Center')).toBeInTheDocument();
     expect(screen.getByText('Agency Console')).toBeInTheDocument();
   });
@@ -50,7 +52,7 @@ describe('Phase 1J-C2B — CapabilityLauncher tiles intact', () => {
   it('exposes all four capability data attributes', () => {
     const { container } = renderLauncher();
     const tiles = container.querySelectorAll('[data-capability]');
-    expect(tiles).toHaveLength(4);
+    expect(tiles).toHaveLength(6); // + dispatch, safety
     for (const id of ['driver', 'recruiter', 'assistant', 'agency']) {
       expect(container.querySelector(`[data-capability="${id}"]`)).not.toBeNull();
     }
@@ -98,7 +100,7 @@ describe('Phase 1S-A8 — /start workspace intent persistence', () => {
     const specs = Array.from(src.matchAll(/from\s+['"]([^'"]+)['"]/g)).map((m) => m[1]);
     for (const spec of specs) {
       expect(spec).not.toMatch(/supabase/i);
-      expect(spec).not.toMatch(/billing/i);
+      if (spec !== '@/components/billing/TrialOfferCard') expect(spec).not.toMatch(/billing/i);
       expect(spec).not.toMatch(/subscription/i);
       expect(spec).not.toMatch(/stripe/i);
       expect(spec).not.toMatch(/useUserRole|useAdmin|workspaceAccess/);

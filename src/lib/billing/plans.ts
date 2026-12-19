@@ -42,7 +42,7 @@ export const PLANS: Record<PlanKey, PlanDefinition> = {
 };
 
 /** Subscription statuses that grant Pro access */
-export const PRO_STATUSES = ['active'] as const;
+export const PRO_STATUSES = ['active','trialing'] as const; // trial-allowlist
 
 /** Check if a subscription status grants Pro access */
 export function isProStatus(status: string | null | undefined): boolean {

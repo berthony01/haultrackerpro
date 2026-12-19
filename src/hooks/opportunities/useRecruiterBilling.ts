@@ -211,7 +211,9 @@ export function useRecruiterBilling() {
     enabled: !!user && !!recruiterId,
   });
 
-  const billing = billingQuery.data ?? null;
+  const rawBilling = billingQuery.data ?? null;
+  const billingExpiredTrial = rawBilling?.status==='trialing' && !rawBilling?.stripe_subscription_id && rawBilling?.current_period_end && Date.parse(rawBilling.current_period_end)<=Date.now();
+  const billing = billingExpiredTrial ? { ...rawBilling, plan:'none', status:'inactive' } : rawBilling;
   const plan = (billing?.plan ?? 'none') as RecruiterPlan;
   // Phase 1R-E1-R1 — the raw ceiling is EXACTLY the canonical per-plan value.
   // A stale `active_opportunity_limit` column value from a pre-1R-E1 row is
