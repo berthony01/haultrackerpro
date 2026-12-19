@@ -406,7 +406,18 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
     setErrors(errs);
     setStopErrors(sErrs);
     if (Object.keys(errs).length > 0 || Object.keys(sErrs).length > 0) {
-      toast.error('Please fix the errors before submitting');
+      const firstField = Object.keys(errs)[0];
+      toast.error(firstField ? errs[firstField] : 'Please fix the errors before submitting');
+      // Two-minute journey fix: on a long phone form the first error can be
+      // far above the Save button. Bring it into view and focus it instead
+      // of leaving the driver hunting for what failed.
+      if (firstField) {
+        requestAnimationFrame(() => {
+          const el = document.getElementById(firstField) as HTMLElement | null;
+          el?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+          el?.focus?.({ preventScroll: true });
+        });
+      }
       return false;
     }
     return true;
@@ -414,6 +425,10 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    submitLoad(false);
+  };
+
+  const submitLoad = (todayAcknowledged: boolean) => {
     if (!validate()) return;
     const finalStatus = saveAsPending ? 'pending' : form.status;
 
@@ -428,8 +443,15 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
       !userTouchedLoadDate &&
       form.load_date === initialTodayRef.current &&
       form.load_date === localTodayYMD();
-    if (isNewCompletedUntouched && !acknowledgedTodayDate) {
+    if (isNewCompletedUntouched && !acknowledgedTodayDate && !todayAcknowledged) {
       setShowTodayConfirm(true);
+      // The panel sits near the date at the top of a long form while Save is
+      // at the bottom; without scrolling, tapping Save looks like nothing
+      // happened. Bring the question to the driver.
+      requestAnimationFrame(() => {
+        document.querySelector('[data-testid="today-confirm-panel"]')
+          ?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      });
       return;
     }
 
@@ -1010,8 +1032,12 @@ export function LoadForm({ onSubmit, onCancel, initialData, initialStops, loadin
                   size="sm"
                   className="h-8 text-xs flex-1"
                   onClick={() => {
+                    // One explicit tap both confirms today and saves. Before,
+                    // this only dismissed the panel and the driver had to
+                    // scroll back down and tap Save again.
                     setAcknowledgedTodayDate(true);
                     setShowTodayConfirm(false);
+                    submitLoad(true);
                   }}
                 >
                   Save as Today

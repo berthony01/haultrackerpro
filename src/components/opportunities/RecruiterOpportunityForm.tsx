@@ -1031,6 +1031,32 @@ function RecruiterOpportunityFormCore({
             )}
           </div>
 
+          {/* Two-minute journey fix: detention, layover and description are
+              required to publish, so they live in Essentials. Before, they
+              hid inside collapsed "Optional Details" accordions and the
+              recruiter only found the blockers on Review, then hunted. */}
+          <div className="space-y-4 rounded-lg border border-primary/20 bg-primary/[0.04] p-3" data-testid="required-to-publish">
+            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              Required to publish
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Field label="Detention Pay" required>
+                <Input value={state.detention_pay} onChange={(e) => set('detention_pay', e.target.value)}
+                  placeholder="$25/hr after 2 hrs, or None" aria-label="Detention Pay" />
+              </Field>
+              <Field label="Layover Pay" required>
+                <Input value={state.layover_pay} onChange={(e) => set('layover_pay', e.target.value)}
+                  placeholder="$150/day, or None" aria-label="Layover Pay" />
+              </Field>
+            </div>
+            <Field label="Description" required>
+              <Textarea rows={4} value={state.description}
+                onChange={(e) => set('description', e.target.value.slice(0, 800))}
+                placeholder="Briefly describe the role, lanes, and expectations."
+                aria-label="Description" />
+            </Field>
+          </div>
+
           <StageNav onPrev={goPrev} onNext={goNext} isFirst={false} isLast={false} />
         </Card>
       )}
@@ -1040,7 +1066,7 @@ function RecruiterOpportunityFormCore({
           <StageHeader
             step={3}
             title="Optional Details"
-            subtitle="Everything else drivers may care about. Skip any group that does not apply."
+            subtitle="Truly optional. Everything required to publish is in Essentials, so you can continue straight to Review."
           />
           <Accordion type="multiple" className="w-full">
             {/* Mileage & Runs */}
@@ -1071,16 +1097,6 @@ function RecruiterOpportunityFormCore({
               <AccordionTrigger>Bonuses & Accessorial Pay</AccordionTrigger>
               <AccordionContent>
                 <div className="space-y-4 pt-2">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <Field label="Detention Pay (required to publish)">
-                      <Input value={state.detention_pay} onChange={(e) => set('detention_pay', e.target.value)}
-                        placeholder="$25/hr after 2 hrs, or None" aria-label="Detention Pay" />
-                    </Field>
-                    <Field label="Layover Pay (required to publish)">
-                      <Input value={state.layover_pay} onChange={(e) => set('layover_pay', e.target.value)}
-                        placeholder="$150/day, or None" aria-label="Layover Pay" />
-                    </Field>
-                  </div>
                   <NumField label="Sign-On Bonus ($)" value={state.sign_on_bonus} onChange={(v) => set('sign_on_bonus', v)} />
                   <p className="text-[11px] text-muted-foreground">
                     One-time incentives are displayed separately from weekly earnings. Never included in gross, net, or RPM.
@@ -1199,15 +1215,9 @@ function RecruiterOpportunityFormCore({
 
             {/* Driver Requirements & Description */}
             <AccordionItem value="requirements" data-testid="group-requirements">
-              <AccordionTrigger>Driver Requirements & Description</AccordionTrigger>
+              <AccordionTrigger>Driver Requirements & Lanes</AccordionTrigger>
               <AccordionContent>
                 <div className="space-y-4 pt-2">
-                  <Field label="Description" required>
-                    <Textarea rows={4} value={state.description}
-                      onChange={(e) => set('description', e.target.value.slice(0, 800))}
-                      placeholder="Briefly describe the role, lanes, and expectations."
-                      aria-label="Description" />
-                  </Field>
                   <Field label="Typical Lanes" helper='One per line — "Dallas, TX → Houston, TX"'>
                     <Textarea rows={3} value={state.typical_lanes}
                       onChange={(e) => set('typical_lanes', e.target.value)}

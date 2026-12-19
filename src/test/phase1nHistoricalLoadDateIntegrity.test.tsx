@@ -231,13 +231,11 @@ describe('Phase 1N-A — historical load-date integrity', () => {
     expect(focused?.id === 'load_date' || popoverOpen || pickup.contains(focused)).toBe(true);
   });
 
-  it('6. Save as Today acknowledges → next submit calls onSubmit once with today', () => {
+  it('6. Save as Today acknowledges and saves in the same tap (two-minute journey)', () => {
     const { onSubmit } = renderNew();
     fillRequired();
     fireEvent.click(screen.getByTestId('load-form-submit'));
     fireEvent.click(screen.getByRole('button', { name: /save as today/i }));
-    expect(onSubmit).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByTestId('load-form-submit'));
     expect(onSubmit).toHaveBeenCalledTimes(1);
     const payload = onSubmit.mock.calls[0][0];
     expect(payload.load_date).toBe(TODAY);
@@ -311,9 +309,10 @@ describe('Phase 1N-A — historical load-date integrity', () => {
     // check because pickup date is still auto-filled today).
     fireEvent.click(screen.getByTestId('load-form-submit'));
     if (screen.queryByTestId('today-confirm-panel')) {
+      // Save as Today now saves in the same tap, so the drop warning fires
+      // inside that tap and nothing submits yet.
       fireEvent.click(screen.getByRole('button', { name: /save as today/i }));
     }
-    fireEvent.click(screen.getByTestId('load-form-submit'));
     expect(onSubmit).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId('load-form-submit'));
     expect(onSubmit).toHaveBeenCalledTimes(1);

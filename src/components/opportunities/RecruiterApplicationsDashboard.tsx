@@ -348,6 +348,26 @@ export function RecruiterApplicationsDashboard({ onBack }: Props) {
                 </div>
               )}
 
+              {/* Two-minute journey fix: next-step actions sit right under the
+                  applicant summary, before contact and contract panels, so
+                  review-to-act needs no scroll past the contract block. */}
+              {allowed.length > 0 && (
+                <div className="flex flex-wrap gap-2 mb-3" data-testid="applicant-next-actions">
+                  {allowed.map((status) => (
+                    <Button
+                      key={status}
+                      variant={status === 'rejected' ? 'ghost' : 'outline'}
+                      size="sm"
+                      onClick={() => handleUpdate(a.id, status)}
+                      disabled={pendingId === a.id || updateApplicationStatus.isPending ||
+                        (completeHire.isPending && completeHire.variables === a.id)}
+                    >
+                      {RECRUITER_ACTION_LABEL[status]}
+                    </Button>
+                  ))}
+                </div>
+              )}
+
               <div className="mb-3">
                 <RecruiterContactRequestRow
                   status={contactReq?.status ?? null}
@@ -413,23 +433,6 @@ export function RecruiterApplicationsDashboard({ onBack }: Props) {
 
         {(a.status === 'hired' || a.status === 'onboarding') && !isActingAsAssistant && (
           <HireOnboardingPanel applicationId={a.id} />
-        )}
-
-        {allowed.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-3">
-            {allowed.map((status) => (
-              <Button
-                key={status}
-                variant={status === 'rejected' ? 'ghost' : 'outline'}
-                size="sm"
-                onClick={() => handleUpdate(a.id, status)}
-                disabled={pendingId === a.id || updateApplicationStatus.isPending ||
-                  (completeHire.isPending && completeHire.variables === a.id)}
-              >
-                {RECRUITER_ACTION_LABEL[status]}
-              </Button>
-            ))}
-          </div>
         )}
 
         <button

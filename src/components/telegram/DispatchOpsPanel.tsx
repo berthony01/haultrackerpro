@@ -313,7 +313,7 @@ export function DispatchOpsPanel({ recruiterId, drivers, loads, canDispatch, onC
         Capture for review</Button>
     </section></details>}
 
-    {canDispatch && <details className="dispatch-surface" data-testid="ops-collapsed-ratecon"><summary className="flex min-h-11 cursor-pointer items-center font-bold">Attach rate confirmation</summary><section className="space-y-3 pt-3" aria-label="Attach rate confirmation">
+    {canDispatch && <details className="dispatch-surface" data-testid="ops-collapsed-ratecon"><summary className="flex min-h-11 cursor-pointer items-center font-bold">Documents: attach rate confirmation</summary><section className="space-y-3 pt-3" aria-label="Attach rate confirmation">
       <p className="dispatch-caption">Private storage. Deterministic extract only, no paid AI. Review every field, then confirm the attach.</p>
       <div className="space-y-2"><Label className="dispatch-label" htmlFor="ops-ratecon-load">Load for this rate confirmation</Label>
         <select id="ops-ratecon-load" className="dispatch-field min-h-11 w-full rounded-md border px-3"
