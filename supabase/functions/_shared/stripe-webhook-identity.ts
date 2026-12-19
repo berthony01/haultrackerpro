@@ -15,7 +15,7 @@ export type BillingContext = "driver" | "recruiter" | "agency";
 export type ResolvedPrice =
   | { context: "driver"; planKey: "pro_monthly" | "pro_yearly" }
   | { context: "recruiter"; planKey: "starter" | "growth" | "fleet" }
-  | { context: "agency"; planKey: "agency_starter" | "agency_team" | "agency_growth" };
+  | { context: "agency"; planKey: "agency_starter" | "agency_team" | "agency_growth" | "agency_scale" };
 
 export type PriceResolver = (priceId: string) => ResolvedPrice | null;
 

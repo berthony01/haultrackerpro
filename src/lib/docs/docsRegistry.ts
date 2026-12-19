@@ -160,7 +160,7 @@ const DOCS_ENTRIES: readonly DocsEntry[] = Object.freeze(
         id: 'assistants-agencies-overview',
         title: 'Driver assistants & agencies overview',
         description:
-          'How assistants and agencies work alongside drivers and how delegation is scoped.',
+          'How assistants (free for up to 3 Pro or trial drivers) and agencies (Starter to Scale, custom beyond 250 clients) work alongside drivers and how delegation is scoped.',
         category: 'driver_assistants',
         audiences: ['driver_assistant', 'agency', 'driver'],
         route: '/assistants-agencies',

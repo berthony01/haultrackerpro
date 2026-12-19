@@ -25,10 +25,13 @@ describe('Phase 8B / 1R-D2-B3 — create-agency-checkout', () => {
     expect(src).toMatch(/agency_starter:\s*"STRIPE_AGENCY_STARTER_PRICE_ID"/);
     expect(src).toMatch(/agency_team:\s*"STRIPE_AGENCY_TEAM_PRICE_ID"/);
     expect(src).toMatch(/agency_growth:\s*"STRIPE_AGENCY_GROWTH_PRICE_ID"/);
+    expect(src).toMatch(/agency_scale:\s*"STRIPE_AGENCY_SCALE_PRICE_ID"/);
   });
 
-  it('does not hardcode any Stripe price_ id', () => {
-    expect(src).not.toMatch(/price_[A-Za-z0-9]{6,}/);
+  it('hardcodes only the Bert-approved Agency Scale price fallback (env overrides it)', () => {
+    const ids = src.match(/price_[A-Za-z0-9]{6,}/g) ?? [];
+    expect(ids).toEqual(['price_1UoE7eI2TXbeuHi4MacbsYde']);
+    expect(src).toContain('Deno.env.get(AGENCY_PLAN_TO_ENV[planKey])');
   });
 
   it('requires Authorization header and validates the JWT in-code', () => {
@@ -494,10 +497,11 @@ describe('Phase 8B — Pricing page CTA routes', () => {
 });
 
 describe('Phase 8B — plan model integrity (no drift since Phase 7)', () => {
-  it('still has exactly three agency plans at $29 / $79 / $149', () => {
-    expect(ALL_AGENCY_PLAN_KEYS).toEqual(['agency_starter', 'agency_team', 'agency_growth']);
+  it('has exactly four agency plans at $29 / $79 / $149 / $249', () => {
+    expect(ALL_AGENCY_PLAN_KEYS).toEqual(['agency_starter', 'agency_team', 'agency_growth', 'agency_scale']);
     expect(ASSISTANT_AGENCY_PLANS.agency_starter.monthlyPrice).toBe(29);
     expect(ASSISTANT_AGENCY_PLANS.agency_team.monthlyPrice).toBe(79);
     expect(ASSISTANT_AGENCY_PLANS.agency_growth.monthlyPrice).toBe(149);
+    expect(ASSISTANT_AGENCY_PLANS.agency_scale.monthlyPrice).toBe(249);
   });
 });

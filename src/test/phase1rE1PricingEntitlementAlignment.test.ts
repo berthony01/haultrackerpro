@@ -80,6 +80,7 @@ describe('Phase 1R-E1-R1 — canonical recruiter limit matrix', () => {
       agency_starter: 'starter',
       agency_team: 'growth',
       agency_growth: 'fleet',
+      agency_scale: 'fleet',
     });
   });
 
@@ -425,7 +426,7 @@ describe('Phase 1R-E1-R1 — public copy and webhook alignment', () => {
     const src = read('src/pages/Pricing.tsx');
     expect(src).toContain('Choose {p.label}');
     const plans = read('src/lib/agencyPlans.ts');
-    for (const label of ['Agency Starter', 'Agency Team', 'Agency Growth']) {
+    for (const label of ['Agency Starter', 'Agency Team', 'Agency Growth', 'Agency Scale']) {
       expect(plans).toContain(`label: '${label}'`);
     }
   });

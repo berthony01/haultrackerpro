@@ -81,7 +81,7 @@ const freePlan = [
 
 const proPlan = [
   'Ongoing settlement-short protection: every short statement flagged',
-  'Invite 1 trusted Driver Assistant (the assistant pays no HaulTrackerPro fee)',
+  'Invite 1 trusted Driver Assistant (the assistant pays no HaulTrackerPro fee and can help up to 3 Pro or trial drivers free)',
   'Plain-English Clause Rewrite for recruiter contracts',
   'Voice expense logging',
   'Receipt & screenshot scanning (OCR text extraction)',

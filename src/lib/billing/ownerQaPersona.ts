@@ -29,7 +29,8 @@ export type OwnerQaAgencyPersona =
   | 'assistant_free'
   | 'agency_starter'
   | 'agency_team'
-  | 'agency_growth';
+  | 'agency_growth'
+  | 'agency_scale';
 
 export type OwnerQaPersona =
   | OwnerQaDriverPersona
@@ -57,6 +58,7 @@ export const OWNER_QA_AGENCY_PERSONAS: readonly OwnerQaAgencyPersona[] = [
   'agency_starter',
   'agency_team',
   'agency_growth',
+  'agency_scale',
 ];
 
 export const OWNER_QA_PERSONAS_BY_DOMAIN: Readonly<
@@ -81,6 +83,7 @@ export const OWNER_QA_PERSONA_LABELS: Readonly<Record<OwnerQaPersona, string>> =
     agency_starter: ASSISTANT_AGENCY_PLANS.agency_starter.label,
     agency_team: ASSISTANT_AGENCY_PLANS.agency_team.label,
     agency_growth: ASSISTANT_AGENCY_PLANS.agency_growth.label,
+    agency_scale: ASSISTANT_AGENCY_PLANS.agency_scale.label,
   });
 
 export interface OwnerQaPersonaSelection {

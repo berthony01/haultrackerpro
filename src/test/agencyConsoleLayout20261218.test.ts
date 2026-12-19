@@ -32,6 +32,11 @@ describe('agency console layout Dec 18 2026', () => {
   it('checklist is readable, progress based, next step highlighted', () => {
     expect(dash).toContain('Finish setting up your agency');
     expect(dash).toContain('role="progressbar"');
+    // Track must stay dark and fill exactly pct, never a full orange bar at 25%.
+    expect(dash).toContain('data-testid="agency-setup-progress-track"');
+    expect(dash).toContain("backgroundColor: 'hsl(220 30% 18%)'");
+    expect(dash).toContain('data-testid="agency-setup-progress-fill"');
+    expect(dash).toContain('width: `${pct}%`');
     expect(dash).toContain('Next step');
     expect(dash).toContain('Manual beta access is active');
     expect(dash).toContain("label: 'Get request link', tab: 'overview'");

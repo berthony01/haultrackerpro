@@ -37,7 +37,7 @@ export const GUIDE_TOPICS: Record<GuideAudience, GuideTopic[]> = {
     {
       id: 'helpers', label: 'Assistants and work items', body: 'Choose what you want to manage.',
       children: [
-        { id: 'assistant-control', label: 'Who can help me', body: 'Review or change what your assistant can see and do. Inviting one direct assistant needs Driver Pro and the assistant pays no HaulTrackerPro fee. A paid agency or bookkeeper can manage you while you stay on Driver Free, and you keep your own dashboard.', links: [{ label: 'Assistant access', to: '/driver/assistant-control', hint: 'Permissions you granted.' }, { label: 'Agency approvals', to: '/driver/agency-approvals', hint: 'Agency access requests.' }] },
+        { id: 'assistant-control', label: 'Who can help me', body: 'Review or change what your assistant can see and do. Inviting one direct assistant needs Driver Pro or an active Pro trial, and the assistant pays no HaulTrackerPro fee (a direct assistant can help up to 3 Pro or trial drivers free). A paid agency or bookkeeper can manage you while you stay on Driver Free, and you keep your own dashboard.', links: [{ label: 'Assistant access', to: '/driver/assistant-control', hint: 'Permissions you granted.' }, { label: 'Agency approvals', to: '/driver/agency-approvals', hint: 'Agency access requests.' }] },
         { id: 'work-items', label: 'Shared work items', body: 'Tasks shared between you and your helpers.', links: [{ label: 'Work items', to: '/driver/work-items', hint: 'Open your task list.' }] },
       ],
     },
@@ -58,13 +58,13 @@ export const GUIDE_TOPICS: Record<GuideAudience, GuideTopic[]> = {
     { ...ASSISTANT_ACCESS, links: [...(ASSISTANT_ACCESS.links ?? []), { label: 'Recruiter FAQ', to: '/recruiter/faq', hint: 'Common questions.' }] },
   ],
   agency: [
-    { id: 'clients', label: 'Clients', body: 'See the drivers your agency works with.', links: [{ label: 'Agency dashboard', to: '/agency', hint: 'Clients, packages and requests.' }] },
+    { id: 'clients', label: 'Clients', body: 'See the drivers your agency works with. Agency Starter covers up to 10 driver clients, Team 25, Growth 100, and Scale 250; more than 250 needs a custom plan. Paid agency clients can stay on Driver Free.', links: [{ label: 'Agency dashboard', to: '/agency', hint: 'Clients, packages and requests.' }] },
     { id: 'delegation', label: 'Delegation and access', body: 'Drivers approve agency access and can revoke it at any time. Your team only sees what each driver approved.', links: [{ label: 'Assistants & agencies', to: '/assistants-agencies', hint: 'How agency access works.' }, DOCS] },
     { id: 'packages', label: 'Packages and work items', body: 'Packages and work items are managed from the agency dashboard.', links: [{ label: 'Agency dashboard', to: '/agency', hint: 'Packages and work items.' }] },
     ASSISTANT_ACCESS,
   ],
   acting_assistant: [
-    { id: 'tasks', label: 'Tasks I can do', body: 'You can only do what the driver you help has approved. Direct help for one driver is free for you (that driver needs Driver Pro). Managing multiple driver clients as a business uses a paid Agency Workspace. Your assistant dashboard shows those tasks.', links: [{ label: 'Assistant dashboard', to: '/assistant', hint: 'Drivers you help and your access.' }] },
+    { id: 'tasks', label: 'Tasks I can do', body: 'You can only do what the driver you help has approved. Direct help is free for you for up to 3 drivers (each driver needs Driver Pro or an active Pro trial). A 4th driver client needs Agency Starter ($29/month, up to 10 clients) in a paid Agency Workspace, and paid agency clients can stay on Driver Free. Your assistant dashboard shows those tasks.', links: [{ label: 'Assistant dashboard', to: '/assistant', hint: 'Drivers you help and your access.' }] },
     { id: 'permissions', label: 'My permissions', body: 'The driver controls your access. Ask them to change it if you need more.', links: [{ label: 'Assistant settings', to: '/assistant/settings', hint: 'Your assistant account.' }, DOCS] },
     ASSISTANT_ACCESS,
   ],

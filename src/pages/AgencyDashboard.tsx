@@ -358,14 +358,17 @@ function CreateAgencyCard() {
           <p className="font-semibold">Price, before you create anything</p>
           <p className="text-muted-foreground">
             Creating the profile is free and charges nothing. Running the agency is
-            paid: Starter ${ASSISTANT_AGENCY_PLANS.agency_starter.monthlyPrice}/month,
-            Team ${ASSISTANT_AGENCY_PLANS.agency_team.monthlyPrice}/month,
-            Growth ${ASSISTANT_AGENCY_PLANS.agency_growth.monthlyPrice}/month.
+            paid: Starter ${ASSISTANT_AGENCY_PLANS.agency_starter.monthlyPrice}/month
+            (up to 10 driver clients), Team ${ASSISTANT_AGENCY_PLANS.agency_team.monthlyPrice}/month
+            (up to 25), Growth ${ASSISTANT_AGENCY_PLANS.agency_growth.monthlyPrice}/month
+            (up to 100), Scale ${ASSISTANT_AGENCY_PLANS.agency_scale.monthlyPrice}/month
+            (up to 250). More than 250 driver clients needs a custom plan — contact us.
+            Paid agency clients can stay on Driver Free.
             Until you subscribe, the request link, packages, client requests,
             delegations, work items, and adding members or clients stay locked.
             Viewing your profile and billing stay open. After you create the
             agency, you can start a 7-day free trial of Agency Starter
-            ($29/month after, no card upfront) or choose a paid plan.
+            ($29/month after, up to 10 driver clients, no card upfront) or choose a paid plan.
             Nothing is charged without checkout.
           </p>
         </div>
@@ -595,7 +598,7 @@ function AgencySetupChecklist({
         ? entitlement.status === 'manual_beta'
           ? 'Manual beta access is active. Agency operations are unlocked; no payment was taken for this access.'
           : 'Plan is active. Agency operations are unlocked.'
-        : `Start with Agency Starter at $${ASSISTANT_AGENCY_PLANS.agency_starter.monthlyPrice}/month after a 7-day trial, or choose a plan in Setup & Billing.`,
+        : `Start with Agency Starter at $${ASSISTANT_AGENCY_PLANS.agency_starter.monthlyPrice}/month after a 7-day trial (up to 10 driver clients), or choose Team, Growth, or Scale in Setup & Billing.`,
       done: paidActive,
       action: isOwner ? { label: 'Open Setup & Billing', tab: 'overview' } : undefined,
     },
@@ -661,14 +664,20 @@ function AgencySetupChecklist({
         <Badge variant="outline" className="min-h-8 px-3 text-sm">{pct}% ready</Badge>
       </div>
       <div
-        className="h-2.5 overflow-hidden rounded-full bg-muted"
+        className="h-2.5 overflow-hidden rounded-full"
+        data-testid="agency-setup-progress-track"
         role="progressbar"
         aria-valuenow={pct}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={`Agency setup ${pct}% complete`}
+        style={{ backgroundColor: 'hsl(220 30% 18%)' }}
       >
-        <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+        <div
+          className="h-full rounded-full transition-all"
+          data-testid="agency-setup-progress-fill"
+          style={{ width: `${pct}%`, backgroundColor: 'hsl(25 100% 50%)' }}
+        />
       </div>
       <ol className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {steps.map((step, index) => {

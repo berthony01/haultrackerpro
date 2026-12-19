@@ -26,7 +26,7 @@ import {
 } from '@/lib/agencyCheckoutMessages';
 
 /**
- * Phase TG-2E3-O4 — the three paid Agency QA personas offered while Owner QA
+ * Phase TG-2E3-O4 — the four paid Agency QA personas offered while Owner QA
  * mode is active. Deliberately excludes `assistant_free` (not a paid plan) and
  * mirrors ALL_AGENCY_PLAN_KEYS without redefining any plan data.
  */
@@ -34,6 +34,7 @@ const AGENCY_QA_PERSONAS: readonly OwnerQaAgencyPersona[] = [
   'agency_starter',
   'agency_team',
   'agency_growth',
+  'agency_scale',
 ];
 
 
@@ -379,7 +380,7 @@ export function AgencyPlanLimitsCard({ agencyId }: Props) {
             </p>
             {showStartCta && (
               <>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="agency-checkout-plans">
                   {ALL_AGENCY_PLAN_KEYS.map((k) => {
                     const p = ASSISTANT_AGENCY_PLANS[k];
                     const selected = selectedPlan === k;
@@ -394,10 +395,15 @@ export function AgencyPlanLimitsCard({ agencyId }: Props) {
                       >
                         <p className="font-semibold">{p.label}</p>
                         <p className="text-muted-foreground">${p.monthlyPrice}/mo</p>
+                        <p className="text-muted-foreground">Up to {p.limits.activeClientLimit} clients</p>
                       </button>
                     );
                   })}
                 </div>
+                <p className="text-xs text-muted-foreground">
+                  More than 250 driver clients? Contact us for a custom plan. Paid agency
+                  clients can stay on Driver Free.
+                </p>
                 <Button
                   className="w-full gap-2"
                   disabled={busy}

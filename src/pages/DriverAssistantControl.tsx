@@ -148,9 +148,9 @@ export default function DriverAssistantControl() {
           <CardDescription>
             {hasProAccess
               ? pro.trialActive
-                ? 'Your Driver Pro trial is active, so you can invite one direct assistant now. Your assistant pays nothing.'
-                : 'Driver Pro includes one direct assistant. Your assistant pays nothing.'
-              : 'Inviting your own assistant requires Driver Pro: $19.99/month after a 7-day free trial, no card upfront. Your assistant pays nothing. If an agency manages your account, you can stay on Free; the agency plan covers their access.'}
+                ? 'Your Driver Pro trial is active, so you can invite one direct assistant now. Your assistant pays nothing and can help up to 3 Pro or trial drivers free.'
+                : 'Driver Pro includes one direct assistant. Your assistant pays nothing and can help up to 3 Pro or trial drivers free.'
+              : 'Inviting your own assistant requires Driver Pro or an active Pro trial: $19.99/month after a 7-day free trial, no card upfront. Your assistant pays nothing. If a paid agency manages your account, you can stay on Driver Free; the agency plan covers their access.'}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">

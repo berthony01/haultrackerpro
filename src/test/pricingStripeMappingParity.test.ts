@@ -27,6 +27,7 @@ const expectedAgency = {
   agency_starter: 'STRIPE_AGENCY_STARTER_PRICE_ID',
   agency_team: 'STRIPE_AGENCY_TEAM_PRICE_ID',
   agency_growth: 'STRIPE_AGENCY_GROWTH_PRICE_ID',
+  agency_scale: 'STRIPE_AGENCY_SCALE_PRICE_ID',
 };
 
 describe('Pricing checkout and webhook environment-key parity', () => {
@@ -56,10 +57,10 @@ describe('Pricing checkout and webhook environment-key parity', () => {
     expect(agency).toContain('Deno.env.get(AGENCY_PLAN_TO_ENV[planKey])');
   });
 
-  it('keeps distinct keys for all eight configured recurring prices', () => {
+  it('keeps distinct keys for all nine configured recurring prices', () => {
     const keys = [...Object.values(expectedDriver), ...Object.values(expectedRecruiter), ...Object.values(expectedAgency)];
-    expect(keys).toHaveLength(8);
-    expect(new Set(keys).size).toBe(8);
+    expect(keys).toHaveLength(9);
+    expect(new Set(keys).size).toBe(9);
   });
 
   it('blocks new recruiter Fleet checkout before reading any Stripe price or creating a session', () => {

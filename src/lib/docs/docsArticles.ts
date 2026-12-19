@@ -119,6 +119,7 @@ const ARTICLE_BILLING: DocsArticle = {
     {
       heading: 'Agency billing has its own rules',
       paragraphs: [
+        'A direct Driver Assistant pays no HaulTrackerPro fee and can help up to 3 drivers free, as long as each inviting driver has Driver Pro or an active Pro trial. A 4th driver client needs a paid Agency Workspace: Starter ($29/month) covers up to 10 driver clients, Team ($79/month) up to 25, Growth ($149/month) up to 100, and Scale ($249/month) up to 250; more than 250 needs a custom plan. Drivers managed by a paid agency can stay on Driver Free.',
         'Agency billing is controlled by the active agency owner. An agency member or admin who leaves the workspace, or who deletes their personal HaulTrackerPro login, must not cancel the agency workspace subscription.',
         'An agency owner cannot permanently delete their personal account until ownership is transferred to another user or the agency is closed through an approved support process.',
       ],

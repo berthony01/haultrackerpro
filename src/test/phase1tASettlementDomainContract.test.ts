@@ -411,8 +411,8 @@ describe('Phase 1T-A — agency capabilities', () => {
     }
   });
 
-  it('R1-E. agency_starter / agency_team / agency_growth still grant preparation', () => {
-    for (const plan of ['agency_starter', 'agency_team', 'agency_growth']) {
+  it('R1-E. agency_starter / agency_team / agency_growth / agency_scale grant preparation', () => {
+    for (const plan of ['agency_starter', 'agency_team', 'agency_growth', 'agency_scale']) {
       expect(
         agency(
           ['settlements_manage'],

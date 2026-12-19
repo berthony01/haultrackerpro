@@ -629,8 +629,14 @@ const faqs: Faq[] = [
   {
     id: 'settlement-agency-preparation',
     question: 'Can a paid agency prepare settlements for me?',
-    answer: 'Yes. A paid Agency Starter, Team, or Growth workspace can prepare settlement statements for a delegated driver client when you granted settlement-management permission, and finalizing additionally requires settlement-finalize permission. Whether you are on Driver Free or Driver Pro does not gate paid agency preparation.',
+    answer: 'Yes. A paid Agency Starter, Team, Growth, or Scale workspace can prepare settlement statements for a delegated driver client when you granted settlement-management permission, and finalizing additionally requires settlement-finalize permission. Whether you are on Driver Free or Driver Pro does not gate paid agency preparation.',
     keywords: 'agency settlement preparation permission finalize',
+  },
+  {
+    id: 'assistant-agency-plans',
+    question: 'How do Driver Assistant and Agency plans work?',
+    answer: 'A direct Driver Assistant pays no HaulTrackerPro fee and can help up to 3 drivers free; each inviting driver needs Driver Pro or an active Pro trial and approves the permissions. A 4th driver client needs a paid Agency Workspace: Agency Starter ($29/month) covers up to 10 driver clients, Team ($79/month) up to 25, Growth ($149/month) up to 100, and Scale ($249/month) up to 250. More than 250 driver clients needs a custom plan. Drivers managed by a paid agency can stay on Driver Free and keep their own dashboard.',
+    keywords: 'assistant agency plans free 3 drivers starter team growth scale custom',
   },
   {
     id: 'settlement-carrier-issuance',

@@ -28,12 +28,14 @@ export {
 export type AgencyPlanKey =
   | "agency_starter"
   | "agency_team"
-  | "agency_growth";
+  | "agency_growth"
+  | "agency_scale";
 
 export const AGENCY_PLAN_KEYS: readonly AgencyPlanKey[] = [
   "agency_starter",
   "agency_team",
   "agency_growth",
+  "agency_scale",
 ] as const;
 
 export function isAgencyPlanKey(v: unknown): v is AgencyPlanKey {

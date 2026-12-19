@@ -239,6 +239,7 @@ describe('O12 — persona switching', () => {
       'agency-agency_starter',
       'agency-agency_team',
       'agency-agency_growth',
+      'agency-agency_scale',
     ]) {
       expect(screen.getByTestId(`owner-qa-persona-${id}`)).toBeInTheDocument();
     }
