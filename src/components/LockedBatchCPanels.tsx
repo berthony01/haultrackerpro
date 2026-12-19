@@ -9,7 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 
 /** Work queue fed by live server counts (assistant_work_queue_counts RPC). */
 export function LiveAssistantWorkQueue() {
-  const { data, isError } = useQuery({
+  const { data, isError, isLoading, refetch } = useQuery({
     queryKey: ['assistant-work-queue-counts'],
     queryFn: async () => {
       const { data, error } = await (supabase as any).rpc('assistant_work_queue_counts');
@@ -18,12 +18,31 @@ export function LiveAssistantWorkQueue() {
     },
     staleTime: 30_000,
   });
+  if (isLoading) {
+    return (
+      <section aria-label="Work queue" className="premium-card animate-pulse space-y-3 p-5" role="status">
+        <div className="h-6 w-64 max-w-full rounded bg-muted" />
+        <p className="text-sm text-muted-foreground">Counting what needs doing…</p>
+      </section>
+    );
+  }
+  if (isError || !data) {
+    return (
+      <section aria-label="Work queue" className="premium-card space-y-3 p-5" role="alert">
+        <h2 className="text-xl font-black">Work queue: what needs doing</h2>
+        <p className="text-sm text-muted-foreground">
+          Live counts could not load, so nothing is guessed here. This does not mean the queue is empty.
+        </p>
+        <button type="button" className={`${easeButtonClass} border`} onClick={() => void refetch()}>
+          Try again
+        </button>
+      </section>
+    );
+  }
   return (
     <div className="space-y-2">
-      <AssistantWorkQueue input={data ?? { missingReceipts: 0, unmatchedSettlements: 0, expiringDocs: 0, pendingPayEdits: 0 }} />
-      <p className="text-xs text-muted-foreground">
-        {isError ? 'Live counts could not load. Nothing is guessed here.' : WORK_QUEUE_COUNT_BASIS}
-      </p>
+      <AssistantWorkQueue input={data} />
+      <p className="text-xs text-muted-foreground">{WORK_QUEUE_COUNT_BASIS}</p>
     </div>
   );
 }

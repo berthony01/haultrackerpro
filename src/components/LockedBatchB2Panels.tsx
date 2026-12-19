@@ -5,23 +5,44 @@ export const easeButtonClass = 'min-h-[48px] px-5 text-base font-bold rounded-xl
 
 export function AssistantWorkQueue({ input, onAction }: { input: WorkQueueInput; onAction?: (key: string) => void }) {
   const q = buildWorkQueue(input);
-  // Counts are totals across granted clients, with no single driver
-  // attached. The honest action is to pick the client first, so the
-  // button scrolls to the managed drivers list instead of doing nothing.
+  // Counts are totals across granted drivers, with no single driver
+  // attached. The honest action is to pick the driver first, so the
+  // button scrolls to My drivers instead of pretending to open work.
   const handleAction = (key: string) => {
     if (onAction) { onAction(key); return; }
     document.getElementById('assistant-managed-drivers')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   return (
-    <section aria-label="Work queue" className="rounded-2xl border p-4 space-y-3">
-      <h2 className="text-lg font-black">Work queue</h2>
-      {q.items.length === 0 ? <p className="text-sm text-muted-foreground">{q.emptyText}</p> : q.items.map((i) => (
-        <div key={i.key} className="flex items-center justify-between gap-3">
-          <p className="text-sm"><strong>{i.count}</strong> {i.label}</p>
-          <button type="button" className={`${easeButtonClass} border`} onClick={() => handleAction(i.key)}>{i.action}: pick a client</button>
-        </div>
-      ))}
-      <p className="text-xs text-muted-foreground">Counts cover every client who granted you access. Pick that client above, then open the granted area. Billing and delete stay with the driver.</p>
+    <section aria-label="Work queue" className="premium-card space-y-4 p-5">
+      <div>
+        <h2 className="text-xl font-black">Work queue: what needs doing</h2>
+        <p className="text-sm text-muted-foreground" role="status">
+          {q.items.length === 0
+            ? q.emptyText
+            : `${q.total} item${q.total === 1 ? '' : 's'} across the drivers you help. Pick the driver above, then open the area they allowed.`}
+        </p>
+      </div>
+      {q.items.length > 0 && (
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {q.items.map((i) => (
+            <li key={i.key} className="flex flex-col gap-3 rounded-2xl border bg-background/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-xl font-black tabular-nums text-primary" aria-hidden>
+                  {i.count}
+                </span>
+                <p className="text-sm font-bold leading-snug">{i.label}</p>
+              </div>
+              <button type="button" className={`${easeButtonClass} w-full shrink-0 border sm:w-auto`} onClick={() => handleAction(i.key)}>
+                {i.action}: pick a driver
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        Counts cover every driver who granted you access, and only the areas they allowed.
+        Billing, plan, and deleting the account always stay with the driver.
+      </p>
     </section>
   );
 }

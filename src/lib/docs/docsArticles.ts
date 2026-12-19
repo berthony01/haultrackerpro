@@ -318,6 +318,15 @@ const ARTICLE_ROLES: DocsArticle = {
       ],
     },
     {
+      heading: 'My drivers home, step by step (for assistants)',
+      paragraphs: [
+        'Open Assistant Access Center, your My drivers home. The top line tells you what needs you: invitations waiting, drivers you help, or no approved driver yet. Pending invitations come first. Each one lists in plain words what the driver would let you do, such as see loads, add and edit expenses, or see reports. Nothing is shared until you tap Accept invitation, and you must be signed in with the exact invited email.',
+        'Under My drivers, each card names one driver, shows everything that driver lets you do, and states what stays private: billing, plan, and account settings. Pay changes wait for the driver to approve. Tap Start managing to open that driver workspace, not your own account. Quick buttons such as Open dashboard, Add a load, Add expense, Add fuel, See reports, and See settlements appear only when that driver allowed that area. A yellow bar at the top always says who you are helping; Switch driver changes between approved drivers, and Back to my drivers returns to your home.',
+        'The work queue counts pay changes waiting for driver approval, expenses with no receipt note, settlements not finished, and driver access ending within 14 days, across the drivers who approved you and only in allowed areas. Pick the driver first, then open the allowed area. My recent activity shows what you did for each driver, and the driver can see it too.',
+        'Helping is free for up to 3 drivers, as long as each inviting driver has Driver Pro or an active Pro trial; you pay no HaulTrackerPro fee. A 4th driver needs an Agency Workspace: Agency Starter is $29/month after a 7-day trial and covers up to 10 driver clients, and paid agency clients can stay on Driver Free. The driver can remove you anytime and access ends right away. There is no assistant leave button yet, so to stop helping, ask the driver to remove you.',
+      ],
+    },
+    {
       heading: 'Ending a relationship — what works today',
       bullets: [
         'Drivers can revoke assistant relationships they have granted, from the driver-side controls. Assistant permission scopes are separate; revoking removes that assistant access, and Driver Control Center shows who can help.',
