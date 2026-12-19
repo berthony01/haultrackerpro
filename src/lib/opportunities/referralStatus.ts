@@ -56,3 +56,12 @@ export const RECRUITER_SELECTABLE_STATUSES: ReferralStatus[] = [
 
 export const EXTERNAL_PAYMENT_DISCLAIMER =
   'Referral bonuses, if offered, are paid externally by the recruiter. HaulTrackerPro tracks referral progress only and does not process or guarantee payments.';
+
+export const CLOSED_REFERRAL_STATUSES: ReferralStatus[] = [
+  'marked_paid_externally',
+  'closed_not_hired',
+];
+
+export function isClosedReferral(status: string): boolean {
+  return (CLOSED_REFERRAL_STATUSES as string[]).includes(status);
+}

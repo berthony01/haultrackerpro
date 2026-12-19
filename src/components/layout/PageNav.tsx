@@ -1,4 +1,4 @@
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Home, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -49,7 +49,6 @@ export function PageNav({
   className,
 }: PageNavProps) {
   const navigate = useNavigate();
-  const location = useLocation();
   const resolvedHomeTo = home?.to ?? homeHref;
   const resolvedHomeLabel = home?.label ?? 'Dashboard';
 
@@ -58,14 +57,10 @@ export function PageNav({
   // If the user landed directly (notification deep-link, bookmark, auth
   // continuation, new tab), there is no safe in-app history to pop back to,
   // so fall back to the Dashboard instead of leaving the app.
-  const hasSafeHistory = location.key !== 'default';
-
+  // Deterministic back: always the workspace home, never history.
+  // History back loops (Safety -> Switch workspace -> Back -> Safety).
   const handleBack = () => {
-    if (hasSafeHistory) {
-      navigate(-1);
-    } else {
-      navigate(resolvedHomeTo);
-    }
+    navigate(resolvedHomeTo);
   };
 
 
@@ -81,12 +76,12 @@ export function PageNav({
           variant="ghost"
           size="sm"
           onClick={handleBack}
-          aria-label={hasSafeHistory ? 'Go back' : `Back to ${resolvedHomeLabel}`}
+          aria-label={`Back to ${resolvedHomeLabel}`}
           data-testid="pagenav-back"
           className="-ml-2 min-h-[44px] px-3 text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="mr-1 h-4 w-4" />
-          Back
+          Back to {resolvedHomeLabel}
         </Button>
       )}
 

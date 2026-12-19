@@ -240,6 +240,8 @@ const App = () => (
             <Routes>
               <Route path="/" element={<PublicRoute><Landing /></PublicRoute>} />
               <Route path="/conversations" element={<ProtectedRoute><Conversations /></ProtectedRoute>} />
+              <Route path="/conversations/*" element={<ProtectedRoute><Conversations /></ProtectedRoute>} />
+              <Route path="/conversation" element={<Navigate to="/conversations?workspace=recruiter" replace />} />
               <Route path="/dashboard" element={<ProtectedRoute><Index /></ProtectedRoute>} />
               <Route path="/landing" element={<Navigate to="/" replace />} />
               {/* Legacy/preview aliases — keep deep links and stale preview URLs working */}

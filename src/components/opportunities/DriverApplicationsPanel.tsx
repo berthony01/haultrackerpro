@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 import {
   ArrowLeft,
   Inbox,
@@ -22,6 +23,7 @@ import {
   HelpCircle,
   ThumbsUp,
   XCircle,
+  Search,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -41,6 +43,8 @@ import {
   isTerminal,
 } from '@/lib/opportunities/applicationStatus';
 import { ApplicationTimeline } from './ApplicationTimeline';
+import { ClosedArchiveSection } from './ClosedArchiveSection';
+import { newestFirst } from '@/lib/opportunities/closedList';
 import { supabase } from '@/integrations/supabase/client';
 import { canReviewRecruiter } from '@/lib/recruiterTrust';
 import {
@@ -116,16 +120,28 @@ export function DriverApplicationsPanel({ onBack, onViewOpportunity }: Props) {
     label: string;
   } | null>(null);
   const [responseNote, setResponseNote] = useState('');
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('any');
+
+  const filteredApplications = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return (driverApplications as any[]).filter((a) => {
+      if (statusFilter !== 'any' && a.status !== statusFilter) return false;
+      if (!q) return true;
+      return [a.opportunities?.title, a.opportunities?.company_name, a.opportunities?.hiring_city, a.opportunities?.hiring_state]
+        .filter(Boolean).join(' ').toLowerCase().includes(q);
+    });
+  }, [driverApplications, search, statusFilter]);
 
   const grouped = useMemo(() => {
     const m = new Map<string, any[]>();
     DRIVER_PIPELINE_GROUPS.forEach((g) => m.set(g.key, []));
-    (driverApplications as any[]).forEach((a) => {
+    filteredApplications.forEach((a) => {
       const g = DRIVER_PIPELINE_GROUPS.find((x) => x.statuses.includes(a.status));
       if (g) m.get(g.key)!.push(a);
     });
     return m;
-  }, [driverApplications]);
+  }, [filteredApplications]);
 
   const handleWithdraw = (id: string) => {
     setPendingId(id);
@@ -277,8 +293,25 @@ export function DriverApplicationsPanel({ onBack, onViewOpportunity }: Props) {
       <Card className="p-6 border-border/60 bg-gradient-to-br from-card via-card to-primary/5">
         <h1 className="text-2xl font-black tracking-tight text-foreground mb-1">Hiring Pipeline</h1>
         <p className="text-sm text-muted-foreground">
-          Track every opportunity you've requested and the recruiter's progress.
+          Active requests stay first. Hired, rejected, and withdrawn requests move to the closed archive below.
         </p>
+      </Card>
+
+      <Card className="p-4 border-border/60 space-y-3">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input placeholder="Search opportunity, company, city, state…" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
+        </div>
+        <div>
+          <label className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold" htmlFor="driver-request-status">Status</label>
+          <select id="driver-request-status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="mt-1 flex min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+            <option value="any">Any status</option>
+            {Object.entries(STATUS_LABEL).filter(([status]) => status !== 'contacted').map(([status, label]) => (
+              <option key={status} value={status}>{label}</option>
+            ))}
+          </select>
+        </div>
+        <p className="text-xs text-muted-foreground">{filteredApplications.length} matching · {(grouped.get('closed') ?? []).length} closed in archive</p>
       </Card>
 
       {isErrorDriver ? (
@@ -303,8 +336,11 @@ export function DriverApplicationsPanel({ onBack, onViewOpportunity }: Props) {
           body="When you request info on an opportunity it will show up here."
         />
       ) : (
+        filteredApplications.length === 0 ? (
+          <EmptyState title="No requests match your filters" body="Try clearing search or choosing another status." action={<Button variant="outline" onClick={() => { setSearch(''); setStatusFilter('any'); }}>Clear filters</Button>} />
+        ) : (
         <div className="space-y-6">
-          {DRIVER_PIPELINE_GROUPS.map((g) => {
+          {DRIVER_PIPELINE_GROUPS.filter((g) => g.key !== 'closed').map((g) => {
             const apps = grouped.get(g.key) ?? [];
             if (apps.length === 0) return null;
             return (
@@ -321,7 +357,16 @@ export function DriverApplicationsPanel({ onBack, onViewOpportunity }: Props) {
               </section>
             );
           })}
+          <ClosedArchiveSection
+            items={newestFirst(grouped.get('closed') ?? [])}
+            statusLabels={STATUS_LABEL}
+            renderItem={renderCard}
+            forceOpen={['hired', 'rejected', 'withdrawn'].includes(statusFilter)}
+            resetKey={`${search}|${statusFilter}`}
+            testId="driver-closed-archive"
+          />
         </div>
+        )
       )}
 
       <Dialog open={!!respondModal} onOpenChange={(o) => { if (!o) setRespondModal(null); }}>

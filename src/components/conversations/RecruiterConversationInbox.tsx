@@ -18,6 +18,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { ArrowLeft, Loader2, MessageSquare, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { ConversationSafetyControls } from './ConversationSafetyControls';
+import { ClosedArchiveSection, ShowMoreList } from '@/components/opportunities/ClosedArchiveSection';
+import { newestFirst } from '@/lib/opportunities/closedList';
 import { unreadBadgeLabel } from '@/lib/lockedBatchD';
 import {
   markConversationRead,
@@ -154,6 +156,32 @@ export function RecruiterConversationInbox({
     if (currentReplyKey.current === replyKey) setReply('');
   };
 
+  const filteredThreads = threads.filter((t) => {
+    if (unreadOnly && !(unreadByThread[t.id] > 0)) return false;
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    const title = t.opportunity_id ? (opportunityTitles[t.opportunity_id] ?? '') : 'General enquiry';
+    return title.toLowerCase().includes(q) || conversationLabel(t.id).toLowerCase().includes(q);
+  });
+  const activeThreads = filteredThreads.filter((t) => !['closed', 'declined'].includes(t.status));
+  const closedThreads = newestFirst(filteredThreads.filter((t) => ['closed', 'declined'].includes(t.status)));
+  const renderThread = (t: (typeof threads)[number]) => {
+    const title = t.opportunity_id ? (opportunityTitles[t.opportunity_id] ?? 'Opportunity') : 'General enquiry';
+    return (
+      <li key={t.id}>
+        <Button variant="outline" type="button" onClick={() => { setSelection({ key: listKey, id: t.id }); onSelectedThreadChange?.(t.id); }} data-testid="conversation-thread-item" aria-current={selectedId === t.id} className={`block h-auto w-full min-h-[44px] whitespace-normal rounded-xl border p-3 text-left hover:bg-muted/50 hover:text-foreground ${selectedId === t.id ? 'border-primary/50 bg-primary/5' : 'border-border/60'}`}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm font-bold text-foreground" data-testid="conversation-peer-label">{conversationLabel(t.id)}</span>
+            {unreadBadgeLabel(unreadByThread[t.id] ?? 0) && <Badge data-testid="conversation-unread-badge" className="text-[10px]" aria-label={`${unreadByThread[t.id]} unread`}>{unreadBadgeLabel(unreadByThread[t.id] ?? 0)} unread</Badge>}
+            <Badge variant={t.status === 'requested' ? 'default' : 'outline'} className="text-[10px]">{t.status === 'requested' ? 'Requested' : t.status === 'active' ? 'Active' : t.status === 'closed' ? 'Closed' : 'Declined'}</Badge>
+          </div>
+          <p className="mt-0.5 text-xs text-muted-foreground break-words">{title}</p>
+          {startedLabel(t.created_at) && <p className="mt-0.5 text-[11px] text-muted-foreground">Started {startedLabel(t.created_at)}</p>}
+        </Button>
+      </li>
+    );
+  };
+
   return (
     <Card className="p-5 border-border/60" data-testid="recruiter-conversation-inbox">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -200,67 +228,20 @@ export function RecruiterConversationInbox({
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input aria-label="Search conversations" className="min-h-11 pl-9" placeholder="Search job or driver…" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <Input type="search" aria-label="Search conversations" className="min-h-11 pl-9" placeholder="Search job or driver…" value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
           <Button variant={unreadOnly ? 'default' : 'outline'} className="min-h-11" aria-pressed={unreadOnly} onClick={() => setUnreadOnly(!unreadOnly)}>
             Unread only{totalUnread > 0 ? ` (${totalUnread})` : ''}
           </Button>
         </div>
         <div className="grid gap-4 lg:grid-cols-[minmax(0,18rem)_1fr]">
-          <ul className="space-y-2" data-testid="conversation-thread-list">
-            {threads.filter((t) => {
-              if (unreadOnly && !(unreadByThread[t.id] > 0)) return false;
-              const q = search.trim().toLowerCase();
-              if (!q) return true;
-              const title = t.opportunity_id ? (opportunityTitles[t.opportunity_id] ?? '') : 'General enquiry';
-              return title.toLowerCase().includes(q) || conversationLabel(t.id).toLowerCase().includes(q);
-            }).map((t) => {
-              const title = t.opportunity_id
-                ? (opportunityTitles[t.opportunity_id] ?? 'Opportunity')
-                : 'General enquiry';
-              return (
-                <li key={t.id}>
-                  <Button
-                    variant="outline"
-                    type="button"
-                    onClick={() => { setSelection({ key: listKey, id: t.id }); onSelectedThreadChange?.(t.id); }}
-                    data-testid="conversation-thread-item"
-                    aria-current={selectedId === t.id}
-                    className={`block h-auto w-full min-h-[44px] whitespace-normal rounded-xl border p-3 text-left hover:bg-muted/50 hover:text-foreground ${
-                      selectedId === t.id ? 'border-primary/50 bg-primary/5' : 'border-border/60'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className="text-sm font-bold text-foreground"
-                        data-testid="conversation-peer-label"
-                      >
-                        {conversationLabel(t.id)}
-                      </span>
-                      {unreadBadgeLabel(unreadByThread[t.id] ?? 0) && (
-                        <Badge data-testid="conversation-unread-badge" className="text-[10px]"
-                          aria-label={`${unreadByThread[t.id]} unread`}>
-                          {unreadBadgeLabel(unreadByThread[t.id] ?? 0)} unread
-                        </Badge>
-                      )}
-                      <Badge
-                        variant={t.status === 'requested' ? 'default' : 'outline'}
-                        className="text-[10px]"
-                      >
-                        {t.status === 'requested' ? 'Requested' : t.status === 'active' ? 'Active' : t.status === 'closed' ? 'Closed' : 'Declined'}
-                      </Badge>
-                    </div>
-                    <p className="mt-0.5 text-xs text-muted-foreground break-words">{title}</p>
-                    {startedLabel(t.created_at) && (
-                      <p className="mt-0.5 text-[11px] text-muted-foreground">
-                        Started {startedLabel(t.created_at)}
-                      </p>
-                    )}
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="min-w-0 space-y-4">
+            <p className="text-xs text-muted-foreground">{filteredThreads.length} matching · {activeThreads.length} open first · {closedThreads.length} in closed archive</p>
+            <ul className="space-y-2" data-testid="conversation-thread-list">
+              <ShowMoreList items={activeThreads} resetKey={`${search}|${unreadOnly}`} label="open conversations" renderItem={renderThread} />
+            </ul>
+            <ClosedArchiveSection title="Closed conversations" items={closedThreads} statusLabels={{ closed: 'Closed', declined: 'Declined' }} resetKey={`${search}|${unreadOnly}`} testId="conversation-closed-archive" renderItem={renderThread} />
+          </div>
 
           <div className="min-w-0">
             {!selected ? (

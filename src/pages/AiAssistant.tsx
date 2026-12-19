@@ -116,14 +116,15 @@ export default function AiAssistant() {
       <div className="mx-auto flex h-[100dvh] max-w-6xl flex-col px-3 py-3 sm:px-4">
         <header className="flex flex-wrap items-center gap-2 border-b border-border/60 pb-3">
           <Sparkles className="h-5 w-5 text-primary" aria-hidden />
-          <h1 className="text-xl font-semibold">Guided Help</h1>
+          <h1 className="text-xl font-semibold">Optional AI</h1>
           <div className="ml-auto flex flex-wrap items-center gap-1.5">
             <Button asChild variant="ghost" size="sm"><Link to="/dashboard"><LayoutDashboard className="mr-1 h-4 w-4" />Dashboard</Link></Button>
             <Button asChild variant="ghost" size="sm"><Link to="/find-work"><Compass className="mr-1 h-4 w-4" />Find Work (free)</Link></Button>
             <Button asChild variant="ghost" size="sm"><Link to="/conversations"><MessageSquare className="mr-1 h-4 w-4" />Conversations</Link></Button>
+            <Button asChild variant="ghost" size="sm"><Link to="/contact">Contact support</Link></Button>
           </div>
           <p className="w-full text-xs text-muted-foreground">
-            Separate from the free Find Work guide and from Conversations with real people.
+            This is the capped paid AI extra. Free Guided Help uses built-in rules, not AI. Separate from the free Find Work guide and from Conversations with real people. If it cannot answer, contact support instead of guessing.
           </p>
         </header>
 

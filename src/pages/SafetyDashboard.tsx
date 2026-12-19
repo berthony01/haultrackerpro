@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Check, ChevronLeft, ChevronRight, RefreshCw, Search, ShieldCheck, Truck, X } from 'lucide-react';
@@ -13,7 +13,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useViewMode } from '@/hooks/useViewMode';
 import { useRecruiterProfile } from '@/hooks/opportunities/useRecruiterProfile';
 import { dispatchRpc, useDispatchWorkspace } from '@/hooks/useDispatchWorkspace';
-import { SafetyFleetAssets } from '@/components/safety/SafetyFleetAssets';
+const SafetyFleetAssets = lazy(() => import('@/components/safety/SafetyFleetAssets').then((m) => ({ default: m.SafetyFleetAssets })));
 import { localDispatchDate, validDeliveryDate, type DispatchLoad } from '@/lib/dispatchWorkspace';
 
 /**
@@ -23,6 +23,26 @@ import { localDispatchDate, validDeliveryDate, type DispatchLoad } from '@/lib/d
  * settlements, or rates, even though the shared dispatch read returns them
  * for dispatcher roles: safety fields are picked explicitly below.
  */
+export function SafetySkeleton() {
+  return (
+    <div className="space-y-5" role="status" aria-busy="true" aria-label="Loading safety workspace" data-testid="safety-skeleton">
+      <div className="space-y-2">
+        <div className="h-4 w-36 animate-pulse rounded bg-muted motion-reduce:animate-none" />
+        <div className="h-8 w-72 max-w-full animate-pulse rounded bg-muted motion-reduce:animate-none" />
+        <div className="h-4 w-96 max-w-full animate-pulse rounded bg-muted motion-reduce:animate-none" />
+      </div>
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="premium-card space-y-3 p-5">
+          <div className="h-5 w-48 animate-pulse rounded bg-muted motion-reduce:animate-none" />
+          <div className="h-4 w-full animate-pulse rounded bg-muted motion-reduce:animate-none" />
+          <div className="h-4 w-2/3 animate-pulse rounded bg-muted motion-reduce:animate-none" />
+        </div>
+      ))}
+      <span className="sr-only">Loading safety workspace</span>
+    </div>
+  );
+}
+
 function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; companyName: string }) {
   // Fleet scale: server pagination (25/page) + status/driver filters.
   const [offset, setOffset] = useState(0);
@@ -96,7 +116,7 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
     void workspace.refresh(true);
   }
 
-  if (workspace.loading && !workspace.page) return <BrandedLoading label="Loading safety workspace" />;
+  if (workspace.loading && !workspace.page) return <SafetySkeleton />;
   if (workspace.error) {
     return (
       <div role="alert" className="premium-card space-y-3 p-5">
@@ -230,7 +250,9 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
       </section>
 
       {/* Fleet records are safety records. Write follows the safety status grant, not dispatch create. */}
-      <SafetyFleetAssets recruiterId={recruiterId} canWrite={workspace.permissions.status} />
+      <Suspense fallback={<div className="premium-card h-32 animate-pulse motion-reduce:animate-none" aria-label="Loading fleet records" />}>
+        <SafetyFleetAssets recruiterId={recruiterId} canWrite={workspace.permissions.status} />
+      </Suspense>
 
       <section aria-label="Active loads" className="space-y-3">
         <h2 className="text-lg font-bold">Active loads ({workspace.page?.total ?? loads.length})</h2>
@@ -344,7 +366,7 @@ export default function SafetyDashboard() {
   const { user } = useAuth();
   const access = useViewMode();
   let content: React.ReactNode;
-  if (access.isLoading) content = <BrandedLoading label="Loading safety workspace" />;
+  if (access.isLoading) content = <SafetySkeleton />;
   else if (access.recruiterAccessKind === 'capability' && access.recruiterCapabilityStatus === 'active' && access.recruiterOperationsAllowed) {
     content = <OwnerSafety key={user?.id} />;
   } else if (access.staffLoading) content = <BrandedLoading label="Checking team access" />;
@@ -389,9 +411,14 @@ export default function SafetyDashboard() {
     <AppShell>
       <main className="mx-auto w-full min-w-0 max-w-5xl space-y-6 px-4 py-6">
         <SEOHead title="Safety | HaulTrackerPro" description="Your company safety workspace." path="/safety" noindex />
-        <Button asChild variant="outline" className="min-h-11">
-          <Link to="/start">Back to workspaces</Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" className="min-h-11">
+            <Link to="/dashboard">Back to Recruiter</Link>
+          </Button>
+          <Button asChild variant="ghost" className="min-h-11">
+            <Link to="/start">Switch workspace</Link>
+          </Button>
+        </div>
         {content}
       </main>
     </AppShell>

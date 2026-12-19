@@ -119,11 +119,11 @@ export default function CapabilityLauncher() {
       />
       <div className="max-w-4xl mx-auto">
         <button
-          onClick={() => navigate(-1)}
-          className="flex items-center gap-1.5 text-xs font-medium mb-6"
+          onClick={() => navigate('/dashboard')}
+          className="flex min-h-11 items-center gap-1.5 text-xs font-medium mb-6"
           style={{ color: TEXT_DIM }}
         >
-          <ArrowLeft className="h-3.5 w-3.5" /> Back
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to Dashboard
         </button>
 
         <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">

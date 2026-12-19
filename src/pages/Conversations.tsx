@@ -68,13 +68,21 @@ export default function Conversations() {
           )}
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline"><Link onClick={() => { if (allowed && (workspace === 'driver' || workspace === 'recruiter')) access.setViewMode(workspace); }} to={workspace === 'recruiter' ? '/dashboard?page=recruiter-access' : '/dashboard'}><ArrowLeft className="h-4 w-4" /> Back to dashboard</Link></Button>
-            <Button asChild variant="ghost"><Link to="/start">Workspaces</Link></Button>
+            <Button asChild variant="ghost"><Link to="/start">Switch workspace</Link></Button>
             {driverAllowed && workspace !== 'driver' && <Button asChild variant="outline"><Link to={conversationUrl('driver')}>Driver Conversations <DoorUnreadBadge workspace="driver" enabled={driverAllowed} /></Link></Button>}
             {recruiterAllowed && workspace !== 'recruiter' && <Button asChild variant="outline"><Link to={conversationUrl('recruiter')}>Recruiter Conversations <DoorUnreadBadge workspace="recruiter" enabled={recruiterAllowed} /></Link></Button>}
           </div>
         </header>
         {loading || access.isLoading ? <p role="status">Loading conversations…</p> : !allowed ?
-          <p role="status">Conversations are unavailable for this workspace.</p> : threadHint && !validThreadId(threadHint) ?
+          <div role="status" className="premium-card space-y-3 p-5">
+            <h2 className="text-base font-bold">Conversations are unavailable for this workspace.</h2>
+            <p className="text-sm text-muted-foreground">This can happen when the link points to a workspace your account cannot open, or while acting for another driver. Use Back to dashboard above, or open the other workspace inbox if it is shown.</p>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild variant="outline"><Link to="/dashboard?page=recruiter-access">Recruiter home</Link></Button>
+              <Button asChild variant="outline"><Link to="/dashboard">Driver dashboard</Link></Button>
+              <Button asChild variant="ghost"><Link to="/start">Switch workspace</Link></Button>
+            </div>
+          </div> : threadHint && !validThreadId(threadHint) ?
             <p role="status">Conversation unavailable.</p> : workspace === 'driver' ?
               <DriverConversationInbox key={user?.id} selectedThreadId={selectedThreadId} onSelectedThreadChange={select} /> :
               <OwnerInbox key={user?.id} selectedThreadId={selectedThreadId} onSelect={select} />}

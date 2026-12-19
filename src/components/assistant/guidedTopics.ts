@@ -19,7 +19,7 @@ const DOCS: GuideLink = { label: 'Help docs', to: '/docs', hint: 'Guides and ans
 const ASSISTANT_ACCESS: GuideTopic = {
   id: 'ai-access', label: 'About optional AI',
   body: 'Guided Help is free and uses built-in rules, not AI. Optional AI is a capped paid extra and only runs when your plan and the server allow it. It is off by default.',
-  links: [{ label: 'Pricing', to: '/pricing', hint: 'Plans and what they include.' }, { label: 'Privacy Policy', to: '/privacy', hint: 'How help data is handled.' }],
+  links: [{ label: 'Pricing', to: '/pricing', hint: 'Plans and what they include.' }, { label: 'Privacy Policy', to: '/privacy', hint: 'How help data is handled.' }, { label: 'Contact support', to: '/contact', hint: 'Still stuck? A person can help.' }],
 };
 
 export const GUIDE_TOPICS: Record<GuideAudience, GuideTopic[]> = {

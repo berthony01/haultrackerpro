@@ -319,7 +319,7 @@ export function RecruiterStaffContractsView({
 
       {onBack && (
         <Button variant="outline" size="sm" onClick={onBack} className="min-h-[44px]">
-          <ArrowLeft className="h-4 w-4" /> Back to workspace
+          <ArrowLeft className="h-4 w-4" /> Back to Recruiter
         </Button>
       )}
     </div>
