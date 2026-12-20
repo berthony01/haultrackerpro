@@ -37,6 +37,7 @@ function AppShellRescue() {
 // Everything else — lazy loaded
 const Conversations = lazyWithRetry(() => import("./pages/Conversations"), "Conversations");
 const TelegramMiniApp = lazyWithRetry(() => import('./pages/TelegramMiniApp'), 'TelegramMiniApp');
+const TelegramGoogleReturn = lazyWithRetry(() => import('./pages/TelegramGoogleReturn'), 'TelegramGoogleReturn');
 const AiAssistant = lazyWithRetry(() => import("./pages/AiAssistant"), "AiAssistant");
 const Index = lazyWithRetry(() => import("./pages/Index"), "Index");
 const Terms = lazyWithRetry(() => import("./pages/Terms"), 'Terms');
@@ -252,6 +253,7 @@ const App = () => (
               <Route path="/index.html" element={<Navigate to="/" replace />} />
               <Route path="/auth" element={<AuthRoute><Auth /></AuthRoute>} />
               <Route path="/telegram" element={<TelegramMiniApp />} />
+              <Route path="/telegram-google" element={<TelegramGoogleReturn />} />
               <Route path="/terms" element={<Terms />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/docs" element={<Docs />} />
