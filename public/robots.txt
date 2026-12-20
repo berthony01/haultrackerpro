@@ -3,9 +3,11 @@
 # pages. Each named group repeats every private Disallow because a specific
 # group overrides the wildcard group for that crawler.
 # AI training crawlers (GPTBot, ClaudeBot, Google-Extended, CCBot and peers)
-# are currently disallowed by the Cloudflare managed content block served
-# ahead of this file (Content-Signal: search=yes, ai-train=no). Changing
-# that training policy is a Bert decision; this file does not change it.
+# are currently disallowed on the apex host (haultrackerpro.com) only, by
+# the Cloudflare managed content block served ahead of this file there
+# (Content-Signal: search=yes, ai-train=no). Other hosts serving this file
+# (for example pages.dev) do not get that managed block. Changing that
+# training policy is a Bert decision; this file does not change it.
 
 User-agent: OAI-SearchBot
 Allow: /

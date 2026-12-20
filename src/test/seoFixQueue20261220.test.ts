@@ -39,6 +39,8 @@ describe("SEO fix queue Dec 20 2026", () => {
       for (const p of priv) expect(group, `${bot} ${p}`).toContain(`Disallow: ${p}`);
     }
     expect(robots).toContain("Sitemap: https://haultrackerpro.com/sitemap.xml");
+    // D3: managed training block is apex-only; comment must say so.
+    expect(robots).toContain("on the apex host (haultrackerpro.com) only");
     // Training-bot policy stays with Cloudflare managed content; not changed here.
     expect(robots).not.toMatch(/User-agent: (GPTBot|ClaudeBot|Google-Extended|CCBot)\nAllow/);
   });
@@ -56,15 +58,71 @@ describe("SEO fix queue Dec 20 2026", () => {
     expect(llms).not.toMatch(/Smart Alerts|AI-powered|AI-assisted|AI parses/);
   });
 
-  it("sitemap keeps 51 trailing-slash URLs; lastmod only where refreshed", () => {
+  it("sitemap XML structure: 51 url entries, 11 lastmod each inside its url", () => {
+    // D1/D2 (strict audit Dec 20): parse the XML structure with a tag stack
+    // instead of counting tags by regex. A regex count shipped 2 orphan
+    // <lastmod> elements as direct children of <urlset>, which is
+    // schema-invalid. Every lastmod's parent must be a <url>.
+    // Scope, stated truthfully: lastmod marks the 11 key landing pages
+    // selected and rechecked in this queue (sitewide OG/meta refresh plus
+    // per-page checks). It is not a claim that only these 11 pages had any
+    // copy change, and unchanged pages carry no date rather than a fake one.
     const sitemap = read("public/sitemap.xml");
-    const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    expect(urls).toHaveLength(51);
-    for (const u of urls) expect(u.endsWith("/")).toBe(true);
-    const lastmods = [...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]);
-    expect(lastmods.length).toBeGreaterThan(0);
-    expect(lastmods.length).toBeLessThan(51);
-    for (const d of lastmods) expect(d).toBe("2026-12-20");
+    type Node = { tag: string; text: string; children: Node[] };
+    const rootNode: Node = { tag: "#root", text: "", children: [] };
+    const stack: Node[] = [rootNode];
+    for (const m of sitemap.matchAll(/<(\/?)([A-Za-z_][\w.-]*)[^>]*>|([^<]+)/g)) {
+      if (m[3] !== undefined) {
+        stack[stack.length - 1].text += m[3];
+      } else if (m[1] === "/") {
+        const closed = stack.pop();
+        expect(closed?.tag, `closing </${m[2]}>`).toBe(m[2]);
+      } else {
+        const node: Node = { tag: m[2], text: "", children: [] };
+        stack[stack.length - 1].children.push(node);
+        stack.push(node);
+      }
+    }
+    expect(stack).toHaveLength(1); // only #root left: well-formed nesting
+    const urlset = rootNode.children.find((n) => n.tag === "urlset");
+    expect(urlset).toBeDefined();
+    // No orphan elements: urlset may contain only <url> children.
+    expect(urlset!.children.every((n) => n.tag === "url")).toBe(true);
+    expect(urlset!.children).toHaveLength(51);
+
+    const expectedLastmodLocs = [
+      "https://haultrackerpro.com/",
+      "https://haultrackerpro.com/features/",
+      "https://haultrackerpro.com/pricing/",
+      "https://haultrackerpro.com/recruiters/",
+      "https://haultrackerpro.com/faq/",
+      "https://haultrackerpro.com/how-to-use-haultrackerpro/",
+      "https://haultrackerpro.com/trucking-contract-review/",
+      "https://haultrackerpro.com/lease-purchase-contract-red-flags/",
+      "https://haultrackerpro.com/resources/",
+      "https://haultrackerpro.com/assistants-agencies/",
+      "https://haultrackerpro.com/recruiter/updates/",
+    ].sort();
+    const locs: string[] = [];
+    const lastmodLocs: string[] = [];
+    let lastmodTotal = 0;
+    for (const url of urlset!.children) {
+      const locNodes = url.children.filter((n) => n.tag === "loc");
+      expect(locNodes).toHaveLength(1);
+      const loc = locNodes[0].text.trim();
+      expect(loc.endsWith("/"), loc).toBe(true);
+      locs.push(loc);
+      const lastmods = url.children.filter((n) => n.tag === "lastmod");
+      expect(lastmods.length, loc).toBeLessThanOrEqual(1);
+      for (const lm of lastmods) {
+        lastmodTotal += 1;
+        expect(lm.text.trim(), loc).toBe("2026-12-20");
+        lastmodLocs.push(loc);
+      }
+    }
+    expect(new Set(locs).size).toBe(51);
+    expect(lastmodTotal).toBe(11);
+    expect(lastmodLocs.sort()).toEqual(expectedLastmodLocs);
   });
 
   it("no stale Smart Alerts / AI marketing claims in indexed surfaces", () => {
