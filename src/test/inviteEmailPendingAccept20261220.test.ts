@@ -41,7 +41,9 @@ describe('invite email + in-app pending accept (Dec 20, 2026)', () => {
     const registry = read('supabase/functions/_shared/transactional-email-templates/registry.ts');
     expect(registry).toContain("'recruiter-team-invite': recruiterInviteTemplate");
     const invite = read('supabase/functions/_shared/transactional-email-templates/invite.tsx');
-    expect(invite).toContain('Pending invitations');
+    expect(invite).toContain('inviteAcceptDirections(kind)');
+    // Per-kind sentence truth is covered behaviorally in
+    // inviteAuditDefects20261220.test.tsx (audit defect 1).
   });
 
   it('migration adds list + accept-by-id RPCs mirroring token accept checks', () => {
