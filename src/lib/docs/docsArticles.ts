@@ -297,7 +297,7 @@ const ARTICLE_ROLES: DocsArticle = {
         'Admin — platform moderation and dispute review. Admin access is not a customer plan and does not grant company Dispatch access.',
       ],
       paragraphs: [
-        'Roles are granted, never self-picked. The six granted doors are Driver, Recruiter, Dispatch staff, Assistant, Agency, and Creator, with Admin as platform-only oversight. In the Telegram Mini App, self-signup is driver or recruiter only; confirm email, return, and sign in with email and password. Google sign-in is not available in the Mini App. Dispatcher, safety, assistant, and agency access is invite-only: paste the full invite link or sign in with the exact invited email. Joining a Telegram group grants nothing, and some recruiter surfaces open the website.',
+        'Roles are granted, never self-picked. The six granted doors are Driver, Recruiter, Dispatch staff, Assistant, Agency, and Creator, with Admin as platform-only oversight. In the Telegram Mini App, self-signup is driver or recruiter only; email signup confirms email first, then sign in with email and password. Google sign-in is available in the Mini App: it opens in your phone browser because Google blocks sign-in inside Telegram; finish there, return to the Mini App, and confirm your email to sign in and link your Telegram account automatically. For invite access, use the exact email on your invitation. Dispatcher, safety, assistant, and agency access is invite-only: paste the full invite link or sign in with the exact invited email. Joining a Telegram group grants nothing, and some recruiter surfaces open the website.',
       ],
       callouts: [
         {

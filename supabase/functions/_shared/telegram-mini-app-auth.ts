@@ -45,7 +45,29 @@ export async function verifyTelegramMiniAppIdentity(
   }
 }
 
-export type MiniAppAccount = { id: string; emailConfirmed: boolean; anonymous: boolean };
+export type MiniAppAccount = { id: string; emailConfirmed: boolean; anonymous: boolean; email?: string | null };
+
+/** Google sign-in handoff (Dec 20, 2026). Google blocks OAuth inside the
+ * Telegram embedded webview, and a browser session cannot be seen by the
+ * Mini App webview. The handoff is server-issued, single-use, short-lived,
+ * bound to the verified Telegram identity at start and to the authenticated
+ * HaulTracker user at browser completion. Only the code hash is stored. */
+export const GOOGLE_HANDOFF_TTL_SECONDS = 600;
+export const GOOGLE_HANDOFF_VIEWS = ['home','post','opportunities','applications','conversations','dispatch','account','today','loads','money','more','inbox','jobs','assistant'] as const;
+export type GoogleHandoffRecord = {
+  id: string; telegramUserId: number; userId: string | null; email: string | null;
+  view: string; purpose: string; intent: string; status: string; expiresAt: number;
+};
+export interface GoogleHandoffPorts {
+  createHandoff: (input: { telegramUserId: number; view: string; purpose: string; intent: string; codeHash: string; expiresAt: number }) => Promise<'created' | 'rate_limited'>;
+  findHandoff: (codeHash: string) => Promise<GoogleHandoffRecord | null>;
+  bindHandoff: (id: string, userId: string, email: string) => Promise<boolean>;
+  claimHandoff: (id: string) => Promise<boolean>;
+  finishHandoff: (id: string, ok: boolean) => Promise<void>;
+  mintSessionToken: (email: string) => Promise<string | null>;
+  hashCode: (code: string) => Promise<string>;
+  newCode: () => string;
+}
 export type MiniAppLink = { userId: string; telegramUserId: number };
 export interface MiniAppAuthPorts {
   verifyIdentity: (raw: unknown) => Promise<VerifiedMiniAppIdentity | null>;
@@ -53,11 +75,13 @@ export interface MiniAppAuthPorts {
   readLinks: (userId: string, telegramUserId: number) => Promise<{ account: MiniAppLink | null; telegram: MiniAppLink | null }>;
   issueToken: (authorization: string) => Promise<string>;
   consumeToken: (token: string, telegramUserId: number, userId: string) => Promise<boolean>;
+  googleHandoff?: GoogleHandoffPorts;
   nowSeconds?: () => number;
 }
 
 const APP_ORIGINS = new Set([
   "https://haultrackerpro.com", "https://www.haultrackerpro.com",
+  "https://haultrackerpro.pages.dev",
   "https://haultrackerpro.lovable.app",
   "https://id-preview--6d28fa14-57dc-418b-9196-19e144f0e8df.lovable.app",
 ]);
@@ -106,23 +130,120 @@ export function createTelegramMiniAppHandler(ports: MiniAppAuthPorts) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (request.method !== "POST") return reply({ code: "method_not_allowed" }, 405);
     const authorization = request.headers.get("authorization") ?? "";
-    if (!/^Bearer [^\s]+$/i.test(authorization)) return reply({ code: "sign_in_required" }, 401);
     if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return reply({ code: "invalid_request" }, 415);
     let body: Record<string, unknown>;
     try { body = await boundedJson(request); } catch { return reply({ code: "invalid_request" }, 400); }
-    if (Object.keys(body).some(key => key !== "action" && key !== "initData") ||
-        (body.action !== "status" && body.action !== "connect")) return reply({ code: "invalid_request" }, 400);
+    const action = body.action;
+    const allowedKeys: Record<string, string[]> = {
+      status: ["action", "initData"],
+      connect: ["action", "initData"],
+      google_start: ["action", "initData", "view", "purpose", "intent"],
+      google_complete: ["action", "code"],
+      google_poll: ["action", "initData", "code"],
+      google_redeem: ["action", "initData", "code"],
+    };
+    if (typeof action !== "string" || !(action in allowedKeys) ||
+        Object.keys(body).some(key => !allowedKeys[action].includes(key))) {
+      return reply({ code: "invalid_request" }, 400);
+    }
+    const now = ports.nowSeconds?.() ?? Math.floor(Date.now() / 1000);
     try {
+      if (action.startsWith("google_")) {
+        const handoff = ports.googleHandoff;
+        if (!handoff) return reply({ code: "mini_app_unavailable" }, 503);
+
+        if (action === "google_start") {
+          const identity = await ports.verifyIdentity(body.initData);
+          if (!identity) return reply({ code: "telegram_session_expired" }, 401);
+          // Starting a sign-in handoff is a fresh, explicit action, same
+          // 300-second freshness rule as connecting identities.
+          if (now - identity.authDate > 300) return reply({ code: "telegram_session_expired" }, 401);
+          const view = typeof body.view === "string" && (GOOGLE_HANDOFF_VIEWS as readonly string[]).includes(body.view) ? body.view : "home";
+          const purpose = body.purpose === "sign-up" ? "sign-up" : "sign-in";
+          const intent = body.intent === "recruiter" ? "recruiter" : "driver";
+          const code = handoff.newCode();
+          if (!/^[0-9a-f]{64}$/.test(code)) throw new Error("unavailable");
+          const created = await handoff.createHandoff({
+            telegramUserId: identity.telegramUserId, view, purpose, intent,
+            codeHash: await handoff.hashCode(code),
+            expiresAt: now + GOOGLE_HANDOFF_TTL_SECONDS,
+          });
+          if (created === "rate_limited") return reply({ code: "handoff_rate_limited" }, 429);
+          return reply({ status: "pending", code, expiresInSeconds: GOOGLE_HANDOFF_TTL_SECONDS });
+        }
+
+        const code = typeof body.code === "string" && /^[0-9a-f]{64}$/.test(body.code) ? body.code : null;
+        if (!code) return reply({ code: "handoff_not_found" }, 404);
+        const record = await handoff.findHandoff(await handoff.hashCode(code));
+        if (!record || record.status === "superseded" || record.status === "redeemed") {
+          return reply({ code: "handoff_not_found" }, 404);
+        }
+        if (record.expiresAt <= now || record.status === "expired") {
+          return reply({ code: "handoff_expired" }, 410);
+        }
+
+        if (action === "google_complete") {
+          // Real-browser completion: the bearer token is the exact account
+          // that finished Google sign-in. No client-supplied IDs are read.
+          if (!/^Bearer [^\s]+$/i.test(authorization)) return reply({ code: "sign_in_required" }, 401);
+          const user = await ports.authenticate(authorization);
+          if (!user || user.anonymous || !user.emailConfirmed || !/^[0-9a-f-]{36}$/i.test(user.id) || !user.email) {
+            return reply({ code: "sign_in_required" }, 401);
+          }
+          if (record.status === "approved" || record.status === "redeeming") {
+            if (record.userId === user.id) return reply({ status: "approved", email: record.email, view: record.view });
+            return reply({ code: "handoff_conflict" }, 409);
+          }
+          if (record.status !== "pending") return reply({ code: "handoff_not_found" }, 404);
+          const links = linkState(await ports.readLinks(user.id, record.telegramUserId), user.id, record.telegramUserId);
+          if (links === "conflict") return reply({ code: "telegram_connection_conflict" }, 409);
+          if (!await handoff.bindHandoff(record.id, user.id, user.email)) {
+            return reply({ code: "handoff_conflict" }, 409);
+          }
+          return reply({ status: "approved", email: user.email, view: record.view });
+        }
+
+        // google_poll / google_redeem: only the same verified Telegram
+        // identity that started the handoff may see or redeem it. A wrong
+        // Telegram identity gets the same answer as an unknown code.
+        const identity = await ports.verifyIdentity(body.initData);
+        if (!identity) return reply({ code: "telegram_session_expired" }, 401);
+        if (identity.telegramUserId !== record.telegramUserId) {
+          return reply({ code: "handoff_not_found" }, 404);
+        }
+        if (action === "google_poll") {
+          if (record.status === "pending") return reply({ status: "pending" });
+          if (record.status === "approved" || record.status === "redeeming") {
+            return reply({ status: "approved", email: record.email, view: record.view, purpose: record.purpose, intent: record.intent });
+          }
+          return reply({ code: "handoff_not_found" }, 404);
+        }
+        // google_redeem: explicit confirm in the Mini App after the email
+        // was shown. Single-use claim happens before minting so a replay
+        // can never mint a second session token.
+        if (record.status !== "approved" || !record.userId || !record.email) {
+          return reply({ code: "handoff_not_ready" }, 409);
+        }
+        const links = linkState(await ports.readLinks(record.userId, record.telegramUserId), record.userId, record.telegramUserId);
+        if (links === "conflict") return reply({ code: "telegram_connection_conflict" }, 409);
+        if (!await handoff.claimHandoff(record.id)) return reply({ code: "handoff_not_ready" }, 409);
+        let tokenHash: string | null = null;
+        try { tokenHash = await handoff.mintSessionToken(record.email); } catch { tokenHash = null; }
+        await handoff.finishHandoff(record.id, !!tokenHash);
+        if (!tokenHash) return reply({ code: "mini_app_unavailable" }, 503);
+        return reply({ status: "redeemed", tokenHash, email: record.email, view: record.view, purpose: record.purpose, intent: record.intent });
+      }
+
+      if (!/^Bearer [^\s]+$/i.test(authorization)) return reply({ code: "sign_in_required" }, 401);
       const identity = await ports.verifyIdentity(body.initData);
       if (!identity) return reply({ code: "telegram_session_expired" }, 401);
       const user = await ports.authenticate(authorization);
       if (!user || user.anonymous || !user.emailConfirmed || !/^[0-9a-f-]{36}$/i.test(user.id)) return reply({ code: "sign_in_required" }, 401);
       const current = linkState(await ports.readLinks(user.id, identity.telegramUserId), user.id, identity.telegramUserId);
       if (current === "conflict") return reply({ code: "telegram_connection_conflict" }, 409);
-      if (body.action === "status" || current === "linked") return reply({ status: current });
+      if (action === "status" || current === "linked") return reply({ status: current });
       // Connecting identities is a fresh, explicit action. Existing linked
       // sessions can work all day without discarding an unfinished form.
-      const now = ports.nowSeconds?.() ?? Math.floor(Date.now() / 1000);
       if (now - identity.authDate > 300) return reply({ code: "telegram_session_expired" }, 401);
       const token = await ports.issueToken(authorization);
       if (!/^[0-9a-f]{64}$/.test(token)) throw new Error("unavailable");

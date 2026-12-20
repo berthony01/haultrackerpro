@@ -1,11 +1,20 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card } from '@/components/ui/card';
-import { invitePathFromInput, isDriverMiniAppView, miniAppPath, type MiniAppView } from '@/lib/telegramMiniApp';
+import { invitePathFromInput, isDriverMiniAppView, miniAppPath, readMiniAppRuntime, type MiniAppView } from '@/lib/telegramMiniApp';
+import { supabase } from '@/integrations/supabase/client';
+import {
+  googleHandoffErrorMessage,
+  isValidHandoffCode,
+  openGoogleHandoffBrowser,
+  pollGoogleHandoff,
+  redeemGoogleHandoff,
+  startGoogleHandoff,
+} from '@/lib/telegramGoogleHandoff';
 
 type Mode = 'choose' | 'sign-in' | 'sign-up' | 'invite';
 type Intent = 'driver' | 'recruiter';
@@ -19,6 +28,105 @@ export function MiniAppAuth({ view }: { view: MiniAppView }) {
   const [message, setMessage] = useState('');
   const [invite, setInvite] = useState('');
   const [form, setForm] = useState({ name: '', email: '', password: '' });
+  // Google handoff: Google blocks sign-in inside Telegram's webview, so the
+  // browser step happens outside and this screen waits, then confirms the
+  // exact email before redeeming. Email/password below stays available.
+  const [googlePhase, setGooglePhase] = useState<'idle' | 'starting' | 'waiting' | 'approved' | 'redeeming'>('idle');
+  const [googleEmail, setGoogleEmail] = useState('');
+  const googleCode = useRef<string | null>(null);
+  const googlePolling = useRef(false);
+
+  const pollGoogle = async () => {
+    const code = googleCode.current;
+    if (!code || googlePolling.current) return;
+    googlePolling.current = true;
+    try {
+      const result = await pollGoogleHandoff(code);
+      if (googleCode.current !== code) return;
+      if (result.status === 'approved' && result.email) {
+        setGoogleEmail(result.email);
+        setGooglePhase('approved');
+        setMessage('');
+      } else if (result.errorCode) {
+        googleCode.current = null;
+        setGooglePhase('idle');
+        setMessage(googleHandoffErrorMessage(result.errorCode));
+      }
+      // status pending: keep waiting for the browser step.
+    } finally {
+      googlePolling.current = false;
+    }
+  };
+
+  useEffect(() => {
+    if (googlePhase !== 'waiting') return;
+    const interval = setInterval(() => { void pollGoogle(); }, 3000);
+    const runtime = readMiniAppRuntime();
+    const recheck = () => { void pollGoogle(); };
+    runtime?.onEvent('activated', recheck);
+    window.addEventListener('focus', recheck);
+    return () => {
+      clearInterval(interval);
+      runtime?.offEvent('activated', recheck);
+      window.removeEventListener('focus', recheck);
+    };
+    // pollGoogle reads refs/state setters only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [googlePhase]);
+
+  const startGoogle = async () => {
+    if (busy || googlePhase === 'starting' || googlePhase === 'redeeming') return;
+    setGooglePhase('starting');
+    setMessage('');
+    const result = await startGoogleHandoff(view, mode === 'sign-up' ? 'sign-up' : 'sign-in', intent);
+    if (!isValidHandoffCode(result.code)) {
+      setGooglePhase('idle');
+      setMessage(googleHandoffErrorMessage(result.errorCode));
+      return;
+    }
+    googleCode.current = result.code;
+    setGooglePhase('waiting');
+    openGoogleHandoffBrowser(result.code);
+  };
+
+  const cancelGoogle = () => {
+    googleCode.current = null;
+    setGooglePhase('idle');
+    setGoogleEmail('');
+    setMessage('');
+  };
+
+  const confirmGoogle = async () => {
+    const code = googleCode.current;
+    if (!code || googlePhase !== 'approved') return;
+    setGooglePhase('redeeming');
+    setMessage('');
+    const result = await redeemGoogleHandoff(code);
+    if (!result.tokenHash) {
+      googleCode.current = null;
+      setGooglePhase('idle');
+      setMessage(googleHandoffErrorMessage(result.errorCode));
+      return;
+    }
+    const { error } = await supabase.auth.verifyOtp({ token_hash: result.tokenHash, type: 'magiclink' });
+    googleCode.current = null;
+    if (error) {
+      setGooglePhase('idle');
+      setMessage('Google sign-in could not be completed. Please try again, or sign in with email and password.');
+      return;
+    }
+    // New-account intent chosen before leaving for Google. Recruiter rides
+    // the existing reconciler hint plus its server RPC; driver uses the
+    // existing self-activation RPC. Neither grants a privileged role.
+    if (result.purpose === 'sign-up' && result.intent === 'recruiter') {
+      try { sessionStorage.setItem('htp_auth_intent', 'recruiter'); } catch { /* storage optional */ }
+      void supabase.rpc('apply_recruiter_intent');
+    } else if (result.purpose === 'sign-up' && result.intent === 'driver') {
+      void supabase.rpc('activate_my_driver_workspace');
+    }
+    // Session is live: parent swaps to the workspace for this same view and
+    // the Telegram identity links automatically.
+  };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -59,7 +167,7 @@ export function MiniAppAuth({ view }: { view: MiniAppView }) {
         {mode === 'choose' ? 'Get set up here' : mode === 'sign-in' ? 'Welcome back' : mode === 'invite' ? 'Use your invite' : intent === 'driver' ? 'Create your driver account' : 'Create your recruiter account'}
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        {mode === 'choose' && 'No website trip needed. Create an account, sign in, or use an invite, right here. Your Telegram account links automatically after sign-in.'}
+        {mode === 'choose' && 'Create an account, sign in, or use an invite. Email and invite stay right here; Google takes one short step in your phone browser, then returns here. Your Telegram account links automatically after sign-in.'}
         {mode === 'sign-in' && 'Sign in to continue inside Telegram. You return to the door you opened, with only the tools your account is granted.'}
         {mode === 'sign-up' && (intent === 'driver'
           ? 'Free driver account: your loads, expenses and money stay private to you.'
@@ -83,6 +191,38 @@ export function MiniAppAuth({ view }: { view: MiniAppView }) {
       {message && <p role="status" className="text-sm leading-relaxed text-muted-foreground">{message}</p>}
       <Button className="min-h-11 w-full" onClick={openInvite}>Open invite</Button>
       <Button className="min-h-11 w-full" variant="outline" onClick={() => { setMode('sign-in'); setMessage(''); }}>Sign in with invited email</Button>
+    </div>}
+
+    {(mode === 'sign-in' || mode === 'sign-up') && <div className="space-y-3">
+      {googlePhase === 'approved' || googlePhase === 'redeeming' ? <>
+        <p role="status" className="text-sm leading-relaxed">
+          Google sign-in is ready for <strong className="break-all">{googleEmail}</strong>.
+          Confirm this is your HaulTracker account. This Telegram account will link to it automatically.
+        </p>
+        <Button className="min-h-11 w-full" disabled={googlePhase === 'redeeming'} onClick={() => { void confirmGoogle(); }}>
+          {googlePhase === 'redeeming' ? 'Please wait…' : 'Confirm and sign in'}
+        </Button>
+        <Button className="min-h-11 w-full" variant="outline" disabled={googlePhase === 'redeeming'} onClick={cancelGoogle}>Use a different account</Button>
+      </> : googlePhase === 'waiting' ? <>
+        <p role="status" className="text-sm leading-relaxed text-muted-foreground">
+          Finish Google sign-in in your phone browser, then come back here. Google does not allow sign-in inside Telegram, so that one step happens outside. This screen checks automatically.
+        </p>
+        <Button className="min-h-11 w-full" onClick={() => { void pollGoogle(); }}>I finished in the browser</Button>
+        <Button className="min-h-11 w-full" variant="outline" onClick={() => { if (googleCode.current) openGoogleHandoffBrowser(googleCode.current); }}>Open browser step again</Button>
+        <Button className="min-h-11 w-full" variant="ghost" onClick={cancelGoogle}>Cancel Google sign-in</Button>
+      </> : <>
+        <Button className="min-h-11 w-full" variant="outline" disabled={busy || googlePhase === 'starting'} onClick={() => { void startGoogle(); }}>
+          {googlePhase === 'starting' ? 'Connecting…' : 'Continue with Google'}
+        </Button>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Google opens in your phone browser because Google blocks sign-in inside Telegram. Finish there, come back here, and confirm your email. {mode === 'sign-up' ? 'Your account type choice above is kept.' : 'Use the Google account for your existing HaulTracker account.'}
+        </p>
+      </>}
+      <div className="flex items-center gap-3" aria-hidden="true">
+        <span className="h-px flex-1 bg-border" />
+        <span className="text-xs text-muted-foreground">or use email</span>
+        <span className="h-px flex-1 bg-border" />
+      </div>
     </div>}
 
     {(mode === 'sign-in' || mode === 'sign-up') && <form onSubmit={submit} className="space-y-4">

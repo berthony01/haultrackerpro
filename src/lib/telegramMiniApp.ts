@@ -65,6 +65,9 @@ export function miniAppPath(view: MiniAppView, thread?: string | null): string {
 
 export function isMiniAppLocation(pathname: string, search = ''): boolean {
   if (pathname === '/telegram' || pathname.startsWith('/telegram/')) return true;
+  // Google handoff return page carries a one-time code in its URL; it must
+  // never reach analytics page-view tracking.
+  if (pathname === '/telegram-google') return true;
   const next = new URLSearchParams(search).get('next') ?? '';
   return pathname === '/auth' && (next === '/telegram' || next.startsWith('/telegram?'));
 }
