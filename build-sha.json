@@ -1,4 +1,4 @@
 {
-  "sha": "c0800bbcc8a2573b9c8eb679ec0737b80e8bf77e",
+  "sha": "a9c1d9833834494b8c3907e9e73c44ac37727a03",
   "note": "Fallback build stamp for hosts with no git checkout or commit env var (Lovable). Updated to the merged batch commit after each batch merge; env HTP_BUILD_SHA and git HEAD take precedence."
 }
