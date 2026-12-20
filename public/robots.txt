@@ -1,3 +1,82 @@
+# HaulTrackerPro robots policy.
+# AI search and user-requested crawlers are explicitly allowed on public
+# pages. Each named group repeats every private Disallow because a specific
+# group overrides the wildcard group for that crawler.
+# AI training crawlers (GPTBot, ClaudeBot, Google-Extended, CCBot and peers)
+# are currently disallowed by the Cloudflare managed content block served
+# ahead of this file (Content-Signal: search=yes, ai-train=no). Changing
+# that training policy is a Bert decision; this file does not change it.
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /dashboard
+Disallow: /auth
+Disallow: /admin
+Disallow: /reset-password
+Disallow: /install
+Disallow: /parking
+Disallow: /updates
+Disallow: /driver
+Disallow: /agency
+Disallow: /a/
+Disallow: /starter-kit/thanks
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /dashboard
+Disallow: /auth
+Disallow: /admin
+Disallow: /reset-password
+Disallow: /install
+Disallow: /parking
+Disallow: /updates
+Disallow: /driver
+Disallow: /agency
+Disallow: /a/
+Disallow: /starter-kit/thanks
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /dashboard
+Disallow: /auth
+Disallow: /admin
+Disallow: /reset-password
+Disallow: /install
+Disallow: /parking
+Disallow: /updates
+Disallow: /driver
+Disallow: /agency
+Disallow: /a/
+Disallow: /starter-kit/thanks
+
+User-agent: Claude-User
+Allow: /
+Disallow: /dashboard
+Disallow: /auth
+Disallow: /admin
+Disallow: /reset-password
+Disallow: /install
+Disallow: /parking
+Disallow: /updates
+Disallow: /driver
+Disallow: /agency
+Disallow: /a/
+Disallow: /starter-kit/thanks
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /dashboard
+Disallow: /auth
+Disallow: /admin
+Disallow: /reset-password
+Disallow: /install
+Disallow: /parking
+Disallow: /updates
+Disallow: /driver
+Disallow: /agency
+Disallow: /a/
+Disallow: /starter-kit/thanks
+
 User-agent: *
 Allow: /
 
@@ -15,6 +94,5 @@ Disallow: /a/
 
 # Post-submit / thank-you pages
 Disallow: /starter-kit/thanks
-
 
 Sitemap: https://haultrackerpro.com/sitemap.xml

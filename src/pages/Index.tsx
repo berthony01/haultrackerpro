@@ -240,7 +240,7 @@ const Index = () => {
     ? driverReportSettings?.week_start_day ?? undefined
     : settings?.week_start_day;
 
-  // Smart Alerts & Scorecard
+  // Money Alerts & Scorecard
   const smartAlerts = useSmartAlerts(allLoadsQuery.loads, allExpensesQuery.expenses, effectiveWeekStartDay);
   const scorecard = useDriverScorecard(allLoadsQuery.loads, allExpensesQuery.expenses, effectiveWeekStartDay);
 

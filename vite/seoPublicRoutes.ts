@@ -23,7 +23,7 @@ export const SEO_PUBLIC_ROUTES: readonly SeoPublicRoute[] = [
   {
     path: "/features",
     title: "Features — Truck Driver Profit, Expense, RPM & Back-Office Agency Tools | HaulTrackerPro",
-    description: "Track loads, fuel, expenses, real RPM, profit, contracts, referrals, and settlement statements — plus driver assistants and a back-office agency workflow for managing approved driver clients with permission-based access.",
+    description: "Track loads, fuel, expenses, real RPM, profit, contracts, referrals, and settlement statements. Money Alerts: automatic money warnings from your numbers, no AI. Plus driver assistants and a back-office agency workflow.",
   },
   {
     path: "/pricing",

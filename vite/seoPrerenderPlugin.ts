@@ -159,10 +159,15 @@ export function applySeoRoute(html: string, route: SeoPublicRoute): string {
   out = setMeta(out, "property", "og:type", "website");
   out = setMeta(out, "property", "og:site_name", SEO_SITE_NAME);
   out = setMeta(out, "property", "og:image", SEO_OG_IMAGE);
+  out = setMeta(out, "property", "og:image:type", "image/png");
+  out = setMeta(out, "property", "og:image:width", "1200");
+  out = setMeta(out, "property", "og:image:height", "630");
+  out = setMeta(out, "property", "og:image:alt", "HaulTrackerPro truck logo with the words Trucking Work, Recruiting and Business Tools");
   out = setMeta(out, "name", "twitter:card", "summary_large_image");
   out = setMeta(out, "name", "twitter:title", route.title);
   out = setMeta(out, "name", "twitter:description", route.description);
   out = setMeta(out, "name", "twitter:image", SEO_OG_IMAGE);
+  out = setMeta(out, "name", "twitter:image:alt", "HaulTrackerPro truck logo with the words Trucking Work, Recruiting and Business Tools");
   const link = `<link rel="canonical" href="${esc(canonical)}" data-rh="true" />`;
   out = /<link[^>]*rel="canonical"[^>]*>/i.test(out)
     ? out.replace(/<link[^>]*rel="canonical"[^>]*>/i, link)

@@ -21,6 +21,8 @@ const sections = [
       { path: '/trucking-expense-categories', title: 'Trucking Expense Categories' },
       { path: '/trucking-expenses-list', title: 'Owner Operator Expenses List' },
       { path: '/owner-operator-operating-costs', title: 'Truck Driver Operating Expenses' },
+      { path: '/owner-operator-expense-tracker', title: 'Owner-Operator Expense Tracker' },
+      { path: '/trucker-bookkeeping-guide', title: 'Trucker Bookkeeping Guide' },
     ],
   },
   {
@@ -30,6 +32,8 @@ const sections = [
       { path: '/trucking-cost-per-mile', title: 'Trucking Cost Per Mile' },
       { path: '/fuel-cost-per-mile-trucking', title: 'Fuel Cost Per Mile Trucking' },
       { path: '/trucking-maintenance-cost-per-mile', title: 'Trucking Maintenance Cost Per Mile' },
+      { path: '/trucking-cost-per-mile-calculator', title: 'Trucking Cost Per Mile Calculator' },
+      { path: '/trucker-fuel-cost-calculator', title: 'Trucker Fuel Cost Calculator' },
     ],
   },
   {

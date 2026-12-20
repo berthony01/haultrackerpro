@@ -151,7 +151,8 @@ if (manifestMissing.length || manifestExtra.length || dupTitles || dupDescriptio
 }
 // Fix Batch 4: llms.txt must list exactly the same 51 routes.
 const llms = readFileSync(resolve(process.cwd(), 'public/llms.txt'), 'utf8');
-const llmsPaths = new Set([...llms.matchAll(/\]\((\/[^)]*)\)/g)].map((m) => m[1].replace(/\/$/, '') || '/'));
+// llms.txt links are absolute canonical URLs (Dec 20 2026 SEO queue).
+const llmsPaths = new Set([...llms.matchAll(/\]\((https:\/\/haultrackerpro\.com[^)]*)\)/g)].map((m) => pathFromUrl(m[1])));
 const llmsMissing = EXPECTED_PUBLIC_ROUTES.filter((r) => !llmsPaths.has(r));
 const llmsExtra = [...llmsPaths].filter((r) => !expected.has(r));
 if (llmsMissing.length || llmsExtra.length) {

@@ -1,77 +1,93 @@
 # HaulTrackerPro
 
-> Professional load, expense, and profit tracking built for owner-operators and lease drivers. Track every load, log expenses, monitor fuel, and see real net profit per load and per week.
+> Trucking work, recruiting, and business tools for owner-operators, lease drivers, recruiters, dispatch and safety teams, and back-office assistants and agencies. Track loads, expenses, fuel, and real profit; find work; manage recruiting; and support driver clients through approved, permission-based access.
 
-HaulTrackerPro replaces notebooks and spreadsheets with a mobile-first system designed for truck drivers. Core capabilities include load logging, multi-stop trips, expense and fuel tracking, weekly closeouts, broker reliability scoring, IRS Schedule C tax reports, pre-load profit checks, and PDF/CSV exports.
+HaulTrackerPro replaces notebooks and spreadsheets with a mobile-first system built for trucking. Money Alerts are automatic money warnings from your own numbers. No AI. Guided Help uses built-in rules, not AI. Optional AI is off and not available yet, even on paid plans. Contract checks are rule-based risk flags, not legal advice.
+
+## Product map
+
+- Drivers and owner-operators: load logging, multi-stop trips, expense and fuel tracking, real RPM on all miles, Money Alerts, Money Health, weekly closeouts, settlement statement tracking and reconciliation, broker reliability, IRS Schedule C tax reports, pre-load profit checks, and PDF/CSV exports.
+- Recruiters and carriers: recruiter workspace, driver opportunity posting (complete, active workspaces can post 1 active standard opportunity free with unlimited drafts), Verified Recruiter badge review, premium visibility, recruiter reports, and rule-based contract risk checks.
+- Dispatch and safety: Dispatch Board and Safety Workspace for the active company owner (included, no invite) and for invited company staff with granted permissions. Private driver money never posts to a Telegram group.
+- Assistants and agencies: approved assistant and agency support for driver records, with exact-email invites, preset or exact permissions, expiry, and revoke controls. Agency plans: Starter $29/month, Team $79/month, Growth $149/month, Scale $249/month, each after a 7-day trial with no card upfront.
+- Telegram: group-first load lifecycle, private money messages and Mini App access, and driver job flows. Telegram is a door into the same account and permissions, not a separate product.
+- Settlement tools: settlement statement tracking, reconciliation, and advanced settlement tools on Driver Pro, so drivers can compare agreed pay against what was actually paid.
+
+## Pricing
+
+- Driver Free: $0. Unlimited load and expense logging, fuel, basic Money Alerts, 2 charts, basic tax estimate, Paste Load Parser 5 times per week, CSV and full JSON export.
+- Driver Pro: $19.99/month or $179.88/year. Adds advanced Money Alerts with dollar impact, best and worst lanes, broker reliability, weekly closeout, receipt and rate-con scanning on your device, unlimited paste parsing, all 5 charts, Money Health, tax breakdown with quarterly schedule, PDF reports, advanced settlement tools, and one direct assistant invite.
+- Recruiter and agency pricing, trials, and posting rules: https://haultrackerpro.com/pricing/
+- Support: support@haultrackerpro.com or https://haultrackerpro.com/contact/
 
 ## Pages
 
-- [Home](/): Product overview and primary call-to-action.
-- [Features](/features/): Full feature catalog for free and Pro plans.
-- [Pricing](/pricing/): Free vs Pro plan comparison.
-- [FAQ](/faq/): Common questions about HaulTrackerPro.
-- [How to use HaulTrackerPro](/how-to-use-haultrackerpro/): Step-by-step usage guide.
-- [Starter Kit](/starter-kit/): Free downloadable starter resources for owner-operators.
-- [About](/about/): Why HaulTrackerPro exists, who it helps, and what it tracks.
-- [Resources](/resources/): Trucking resource hub — guides on profit tracking, real RPM, 1099 expenses, contracts, referrals, and recruiter tools.
-- [Recruiters](/recruiters/): Recruiter workspace, plans, and posting rules.
-- [Assistants & Agencies](/assistants-agencies/): Approved assistant and agency support for driver records.
-- [Recruiter Features](/recruiter/features/): Recruiter tools. Standard posting unlocks after profile completion and posting terms; the Verified Recruiter badge is a separate optional review.
-- [Recruiter FAQ](/recruiter/faq/): Common questions from trucking recruiters and carriers.
-- [Recruiter Guide](/recruiter/guide/): How recruiters complete their profile, accept posting terms, and post opportunities. DOT/MC is required only for Carrier/Motor Carrier accounts.
-- [Recruiter Updates](/recruiter/updates/): Latest changes to recruiter tools.
-- [Contact](/contact/): One support door, support@haultrackerpro.com.
-- [Status](/status/): Live browser checks, not an uptime monitor.
+- [Home](https://haultrackerpro.com/): Product overview for drivers, recruiters, and agencies.
+- [Features](https://haultrackerpro.com/features/): Full feature catalog for free and Pro plans.
+- [Pricing](https://haultrackerpro.com/pricing/): Driver, recruiter, assistant, and agency plans.
+- [FAQ](https://haultrackerpro.com/faq/): Common questions about HaulTrackerPro.
+- [How to use HaulTrackerPro](https://haultrackerpro.com/how-to-use-haultrackerpro/): Step-by-step usage guide for every role.
+- [Starter Kit](https://haultrackerpro.com/starter-kit/): Free downloadable starter resources for owner-operators.
+- [About](https://haultrackerpro.com/about/): Why HaulTrackerPro exists, who it helps, and what it tracks.
+- [Resources](https://haultrackerpro.com/resources/): Trucking resource hub on profit tracking, real RPM, 1099 expenses, contracts, referrals, and recruiter tools.
+- [Recruiters](https://haultrackerpro.com/recruiters/): Recruiter workspace, plans, and posting rules.
+- [Assistants and Agencies](https://haultrackerpro.com/assistants-agencies/): Approved assistant and agency support for driver records.
+- [Recruiter Features](https://haultrackerpro.com/recruiter/features/): Recruiter tools. Standard posting unlocks after profile completion and posting terms; the Verified Recruiter badge is a separate optional review.
+- [Recruiter FAQ](https://haultrackerpro.com/recruiter/faq/): Common questions from trucking recruiters and carriers.
+- [Recruiter Guide](https://haultrackerpro.com/recruiter/guide/): How recruiters complete their profile, accept posting terms, and post opportunities.
+- [Recruiter Updates](https://haultrackerpro.com/recruiter/updates/): Latest changes to recruiter tools.
+- [Contact](https://haultrackerpro.com/contact/): One support door, support@haultrackerpro.com.
+- [Status](https://haultrackerpro.com/status/): Live browser checks, not an uptime monitor.
 
 ## Guides
 
-- [Trucker bookkeeping guide](/trucker-bookkeeping-guide/): How drivers should organize finances.
-- [Owner-operator expense tracker](/owner-operator-expense-tracker/): What to track and why.
-- [Truck driver tax deductions](/truck-driver-tax-deductions/): Common write-offs.
-- [Owner-operator tax write-offs](/owner-operator-tax-write-offs/): Schedule C deductions.
-- [Truck driver per diem](/truck-driver-per-diem/): Per diem rules and rates.
-- [Owner-operator salary](/owner-operator-salary/): Realistic income breakdown.
-- [Trucking cost per mile](/trucking-cost-per-mile/): How to calculate CPM.
-- [Fuel cost per mile](/fuel-cost-per-mile-trucking/): Fuel CPM math and benchmarks.
-- [Trucking maintenance cost per mile](/trucking-maintenance-cost-per-mile/): Maintenance CPM benchmarks.
-- [Trucking expense categories](/trucking-expense-categories/): Category list mapped to Schedule C.
-- [Trucking expenses list](/trucking-expenses-list/): Common trucking expenses.
-- [Truck driver expenses](/truck-driver-expenses/): Expense overview for drivers.
-- [Truck driver fuel expenses](/truck-driver-fuel-expenses/): Fuel-specific guidance.
-- [Owner-operator operating costs](/owner-operator-operating-costs/): Annualized operating costs.
-- [Trucking finance guides](/trucking-finance-guides/): Index of all finance guides.
+- [Trucker bookkeeping guide](https://haultrackerpro.com/trucker-bookkeeping-guide/): How drivers should organize finances.
+- [Owner-operator expense tracker](https://haultrackerpro.com/owner-operator-expense-tracker/): What to track and why.
+- [Truck driver tax deductions](https://haultrackerpro.com/truck-driver-tax-deductions/): Common write-offs.
+- [Owner-operator tax write-offs](https://haultrackerpro.com/owner-operator-tax-write-offs/): Schedule C deductions.
+- [Truck driver per diem](https://haultrackerpro.com/truck-driver-per-diem/): Per diem rules and rates.
+- [Owner-operator salary](https://haultrackerpro.com/owner-operator-salary/): Realistic income breakdown.
+- [Trucking cost per mile](https://haultrackerpro.com/trucking-cost-per-mile/): How to calculate cost per mile.
+- [Fuel cost per mile](https://haultrackerpro.com/fuel-cost-per-mile-trucking/): Fuel cost per mile math and benchmarks.
+- [Trucking maintenance cost per mile](https://haultrackerpro.com/trucking-maintenance-cost-per-mile/): Maintenance cost benchmarks.
+- [Trucking expense categories](https://haultrackerpro.com/trucking-expense-categories/): Category list mapped to Schedule C.
+- [Trucking expenses list](https://haultrackerpro.com/trucking-expenses-list/): Common trucking expenses.
+- [Truck driver expenses](https://haultrackerpro.com/truck-driver-expenses/): Expense overview for drivers.
+- [Truck driver fuel expenses](https://haultrackerpro.com/truck-driver-fuel-expenses/): Fuel-specific guidance.
+- [Owner-operator operating costs](https://haultrackerpro.com/owner-operator-operating-costs/): Annualized operating costs.
+- [Trucking finance guides](https://haultrackerpro.com/trucking-finance-guides/): Index of all finance guides.
 
-## Contract Protection
+## Contract protection
 
-- [Trucking Contract Review](/trucking-contract-review/): Rule-based contract checks and risk flags for 1099 drivers.
-- [Owner-Operator Contract Review](/owner-operator-contract-review/): Review owner-operator agreements before approving.
-- [Lease-Purchase Contract Red Flags](/lease-purchase-contract-red-flags/): Red flags in lease-purchase trucking agreements.
-- [Trucking Escrow Agreement Review](/trucking-escrow-agreement-review/): Understand escrow deductions and refund terms.
-- [1099 Truck Driver Contract Protection](/1099-truck-driver-contract-protection/): Contract review for 1099 independent contractor drivers.
+- [Trucking Contract Review](https://haultrackerpro.com/trucking-contract-review/): Rule-based contract checks and risk flags for 1099 drivers.
+- [Owner-Operator Contract Review](https://haultrackerpro.com/owner-operator-contract-review/): Review owner-operator agreements before approving.
+- [Lease-Purchase Contract Red Flags](https://haultrackerpro.com/lease-purchase-contract-red-flags/): Red flags in lease-purchase trucking agreements.
+- [Trucking Escrow Agreement Review](https://haultrackerpro.com/trucking-escrow-agreement-review/): Understand escrow deductions and refund terms.
+- [1099 Truck Driver Contract Protection](https://haultrackerpro.com/1099-truck-driver-contract-protection/): Contract review for 1099 independent contractor drivers.
 
 ## Tools
 
-- [Trucking load profit calculator](/trucking-load-profit-calculator/): Per-load profit math.
-- [Trucking cost per mile calculator](/trucking-cost-per-mile-calculator/): CPM calculator.
-- [Trucker fuel cost calculator](/trucker-fuel-cost-calculator/): Fuel cost calculator.
+- [Trucking load profit calculator](https://haultrackerpro.com/trucking-load-profit-calculator/): Per-load profit math.
+- [Trucking cost per mile calculator](https://haultrackerpro.com/trucking-cost-per-mile-calculator/): Cost per mile calculator.
+- [Trucker fuel cost calculator](https://haultrackerpro.com/trucker-fuel-cost-calculator/): Fuel cost calculator.
 
-## Resource Guides
+## Resource guides
 
-- [Truck driver profit tracking](/resources/truck-driver-profit-tracking/): Track real profit, not just gross pay.
-- [Load profit calculator guide](/resources/load-profit-calculator/): How per-load profit math works.
-- [Real RPM in trucking](/resources/real-rpm-trucking/): Rate per mile on all miles, including deadhead.
-- [1099 truck driver expenses](/resources/1099-truck-driver-expenses/): Expense categories for 1099 drivers.
-- [Trucking contract clarity](/resources/trucking-contract-clarity/): Read contract terms before you sign.
-- [Driver referral tracking](/resources/driver-referral-tracking/): Track referral stages and bonus due dates.
-- [Trucking recruiter tools](/resources/trucking-recruiter-tools/): Tools for posting and managing driver requests.
-
-## Optional
-
-- [Terms of service](/terms/): Legal terms.
-- [Privacy policy](/privacy/): How user data is handled.
+- [Truck driver profit tracking](https://haultrackerpro.com/resources/truck-driver-profit-tracking/): Track real profit, not just gross pay.
+- [Load profit calculator guide](https://haultrackerpro.com/resources/load-profit-calculator/): How per-load profit math works.
+- [Real RPM in trucking](https://haultrackerpro.com/resources/real-rpm-trucking/): Rate per mile on all miles, including deadhead.
+- [1099 truck driver expenses](https://haultrackerpro.com/resources/1099-truck-driver-expenses/): Expense categories for 1099 drivers.
+- [Trucking contract clarity](https://haultrackerpro.com/resources/trucking-contract-clarity/): Read contract terms before you sign.
+- [Driver referral tracking](https://haultrackerpro.com/resources/driver-referral-tracking/): Track referral stages and bonus due dates.
+- [Trucking recruiter tools](https://haultrackerpro.com/resources/trucking-recruiter-tools/): Tools for posting and managing driver requests.
 
 ## Comparisons
 
-- [HaulTrackerPro vs Spreadsheets](/haultrackerpro-vs-spreadsheets/): Trucking profit tracker compared with spreadsheets.
-- [HaulTrackerPro vs QuickBooks](/haultrackerpro-vs-quickbooks/): Trucking-specific tracker compared with general bookkeeping.
-- [Best Truck Driver Profit Tracker](/best-truck-driver-profit-tracker/): Buyer guide for choosing a trucking profit tracker.
+- [HaulTrackerPro vs Spreadsheets](https://haultrackerpro.com/haultrackerpro-vs-spreadsheets/): Trucking profit tracker compared with spreadsheets.
+- [HaulTrackerPro vs QuickBooks](https://haultrackerpro.com/haultrackerpro-vs-quickbooks/): Trucking-specific tracker compared with general bookkeeping.
+- [Best Truck Driver Profit Tracker](https://haultrackerpro.com/best-truck-driver-profit-tracker/): Buyer guide for choosing a trucking profit tracker.
+
+## Optional
+
+- [Terms of service](https://haultrackerpro.com/terms/): Legal terms.
+- [Privacy policy](https://haultrackerpro.com/privacy/): How user data is handled.
