@@ -39,6 +39,8 @@ import {
   shouldShowManageBilling as shouldShowManageBillingFn,
   checkStatusVisibility as checkStatusVisibilityFn,
   stateHeadline as stateHeadlineFn,
+  isManualRecruiterPlan,
+  canOpenRecruiterBillingPortal,
   type PaidPlan,
   type RecruiterBillingUiState,
 } from '@/lib/opportunities/recruiterBillingState';
@@ -452,6 +454,8 @@ export function useRecruiterBilling() {
         premiumEligible,
         subscriptionStatusRaw: billing?.status,
         hasSubscriptionRow: !!billing,
+        hasStripeCustomerId: !!billing?.stripe_customer_id,
+        hasStripeSubscriptionId: !!billing?.stripe_subscription_id,
         starting: startingPlan,
         portalOpening,
         popupBlockedCheckout,
@@ -491,6 +495,18 @@ export function useRecruiterBilling() {
   );
   const checkStatus = checkStatusVisibilityFn(uiState);
   const headline = stateHeadlineFn(uiState);
+  // Manual/comped (included) plan truth: active paid plan, no Stripe IDs.
+  const isManualPlan = isManualRecruiterPlan({
+    plan: billing?.plan,
+    status: billing?.status,
+    stripeCustomerId: billing?.stripe_customer_id,
+    stripeSubscriptionId: billing?.stripe_subscription_id,
+  });
+  const hasStripeCustomer = !!billing?.stripe_customer_id;
+  const hasStripeSubscription = !!billing?.stripe_subscription_id;
+  const canOpenBillingPortal = canOpenRecruiterBillingPortal({
+    stripeCustomerId: billing?.stripe_customer_id,
+  });
 
   // ---- Mutations ---------------------------------------------------------
 
@@ -654,6 +670,12 @@ export function useRecruiterBilling() {
     uiState,
     canStartCheckout,
     showManageBilling,
+    isManualPlan,
+    hasStripeCustomer,
+    hasStripeSubscription,
+    canOpenBillingPortal,
+    retryableError,
+    supportError,
     checkStatus,
     headline,
     checkServerStatus,

@@ -409,6 +409,13 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
             effectiveRecruiterPlan={effectiveRecruiterPlan}
             effectiveAgencyPlan={effectiveAgencyPlan}
             canUsePriorityPlacement={canUsePriorityPlacement}
+            isManualPlan={
+              billing.isManualPlan ??
+              (status === 'active' &&
+                plan !== 'none' &&
+                !billing.billing?.stripe_customer_id &&
+                !billing.billing?.stripe_subscription_id)
+            }
             onManagePlan={openBilling}
           />
               </div>
@@ -967,6 +974,7 @@ function BillingSummary({
   effectiveRecruiterPlan,
   effectiveAgencyPlan,
   canUsePriorityPlacement,
+  isManualPlan,
   onManagePlan,
 }: {
   loading: boolean;
@@ -977,6 +985,7 @@ function BillingSummary({
   effectiveRecruiterPlan: keyof typeof RECRUITER_PLAN_LABELS;
   effectiveAgencyPlan: PaidAgencyPlanKey | null;
   canUsePriorityPlacement: boolean;
+  isManualPlan?: boolean;
   onManagePlan: () => void;
 }) {
   if (loading) return <Skeleton className="h-40 w-full" />;
@@ -1028,17 +1037,34 @@ function BillingSummary({
     <Card className="flex h-full flex-col p-5 border-border/60">
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-sm font-bold text-foreground">Billing</h3>
-        <Badge variant="default" className="capitalize">{status}</Badge>
+        <Badge variant="default" className="capitalize">
+          {isManualPlan ? 'Included' : status}
+        </Badge>
       </div>
       <div className="space-y-2 text-sm">
-        <Row label="Plan" value={RECRUITER_PLAN_LABELS[plan]} />
-        <Row label="Premium status" value={status} />
+        <Row
+          label="Plan"
+          value={
+            isManualPlan
+              ? `${RECRUITER_PLAN_LABELS[plan]} included`
+              : RECRUITER_PLAN_LABELS[plan]
+          }
+        />
+        <Row
+          label="Premium status"
+          value={
+            isManualPlan
+              ? 'Included, no Stripe subscription'
+              : status
+          }
+        />
         <Row label="Standard posting" value="Unlimited on your recruiter account" />
         <Row label="Premium tools" value="Based on your current plan" />
         <Row label="Priority placement" value={priorityPlacement} />
       </div>
       <Button size="sm" variant="outline" className="mt-4 w-full lg:mt-auto lg:translate-y-0" onClick={onManagePlan}>
-        Manage Plan <ArrowRight className="h-3.5 w-3.5" />
+        {isManualPlan ? 'View Included Plan' : 'Manage Plan'}{' '}
+        <ArrowRight className="h-3.5 w-3.5" />
       </Button>
     </Card>
   );

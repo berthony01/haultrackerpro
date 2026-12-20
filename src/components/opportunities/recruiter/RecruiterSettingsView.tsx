@@ -12,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import { useRecruiterProfile } from '@/hooks/opportunities/useRecruiterProfile';
-import { useRecruiterBilling, RECRUITER_PLAN_LABELS } from '@/hooks/opportunities/useRecruiterBilling';
+import { useRecruiterBilling, RECRUITER_PLAN_LABELS, type RecruiterCheckoutFailure } from '@/hooks/opportunities/useRecruiterBilling';
 import { DeleteAccountModal } from '@/components/DeleteAccountModal';
 import { SendFeedbackModal } from '@/components/SendFeedbackModal';
 import { NotificationPreferencesPanel } from '@/components/notifications/NotificationPreferencesPanel';
@@ -30,10 +30,38 @@ export function RecruiterSettingsView({ onBack, onOpenOnboarding, onOpenBilling 
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { profile, isLoading: profileLoading } = useRecruiterProfile();
+  const billingHook = useRecruiterBilling();
   const {
     plan, status, limit, activeCount, isBillingActive,
     isLoading: billingLoading, openPortal,
-  } = useRecruiterBilling();
+  } = billingHook;
+  // Manual/comped (included) plan truth, read defensively for narrow mocks.
+  const isManualPlan =
+    billingHook.isManualPlan ??
+    (status === 'active' &&
+      plan !== 'none' &&
+      !billingHook.billing?.stripe_customer_id &&
+      !billingHook.billing?.stripe_subscription_id);
+  const canOpenBillingPortal =
+    billingHook.canOpenBillingPortal ?? !!billingHook.billing?.stripe_customer_id;
+  const retryableError = billingHook.retryableError ?? null;
+  const [portalFallbackUrl, setPortalFallbackUrl] = useState<string | null>(null);
+
+  const handleManageBilling = () => {
+    if (!canOpenBillingPortal || openPortal.isPending) return;
+    setPortalFallbackUrl(null);
+    // Synchronous popup first, same as the billing panel, so a successful
+    // portal URL is not popup-blocked.
+    billingHook.prepareTab?.();
+    openPortal.mutate(undefined, {
+      onSuccess: () => toast.success('Opening billing portal…'),
+      onError: (e: Error) => {
+        const err = e as RecruiterCheckoutFailure;
+        if (err.fallbackUrl) setPortalFallbackUrl(err.fallbackUrl);
+        toast.error(err.message);
+      },
+    });
+  };
   const [showDelete, setShowDelete] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
   const [sendingReset, setSendingReset] = useState(false);
@@ -191,36 +219,103 @@ export function RecruiterSettingsView({ onBack, onOpenOnboarding, onOpenBilling 
             <Skeleton className="h-20 w-full" />
           ) : (
             <div className="grid sm:grid-cols-2 gap-3">
-              <Field label="Current plan" value={RECRUITER_PLAN_LABELS[plan]} />
-              <Field label="Status" value={status} />
+              <Field
+                label="Current plan"
+                value={
+                  isManualPlan
+                    ? `${RECRUITER_PLAN_LABELS[plan]} included`
+                    : RECRUITER_PLAN_LABELS[plan]
+                }
+              />
+              <Field
+                label="Status"
+                value={isManualPlan ? 'Active (included plan)' : status}
+              />
               <Field
                 label="Active opportunities"
                 value={`${activeCount} of ${limit}`}
               />
               <Field
                 label="Billing"
-                value={isBillingActive ? 'Active' : 'Not active'}
+                value={
+                  isManualPlan
+                    ? 'No Stripe subscription'
+                    : isBillingActive
+                      ? 'Active (Stripe)'
+                      : 'Not active'
+                }
               />
             </div>
           )}
 
-          <div className="flex flex-wrap gap-2 pt-1">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => openPortal.mutate()}
-              disabled={!isBillingActive || openPortal.isPending}
+          {retryableError && (
+            <div
+              role="alert"
+              aria-live="assertive"
+              data-testid="recruiter-settings-billing-error"
+              className="text-xs text-destructive"
             >
-              <ExternalLink className="h-3.5 w-3.5" />
-              Manage billing
-            </Button>
+              <p className="break-words">{retryableError}</p>
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-2 pt-1">
+            {canOpenBillingPortal && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleManageBilling}
+                disabled={openPortal.isPending}
+                aria-busy={openPortal.isPending || undefined}
+                data-testid="recruiter-settings-manage-billing"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                Manage billing
+              </Button>
+            )}
+            {portalFallbackUrl && (
+              <Button
+                asChild
+                size="sm"
+                variant="outline"
+                data-testid="recruiter-settings-portal-fallback"
+              >
+                <a href={portalFallbackUrl} target="_blank" rel="noopener noreferrer">
+                  Open billing portal
+                </a>
+              </Button>
+            )}
             <Button size="sm" variant="outline" onClick={onOpenBilling}>
-              {isBillingActive ? 'Change plan' : 'Choose a plan'}
+              {isManualPlan
+                ? 'View included plan'
+                : isBillingActive
+                  ? 'Change plan'
+                  : 'Choose a plan'}
             </Button>
           </div>
-          <p className="text-[11px] text-muted-foreground">
-            Billing is handled securely by Stripe. Cancellations take effect at the end of the current period.
-          </p>
+          {isManualPlan ? (
+            <p
+              className="text-[11px] text-muted-foreground"
+              data-testid="recruiter-settings-manual-plan"
+            >
+              {RECRUITER_PLAN_LABELS[plan]} is included and active on this
+              account. No Stripe subscription is attached, so there is no
+              billing portal and nothing to cancel in Stripe. Contact
+              support to change this plan.
+            </p>
+          ) : isBillingActive && !canOpenBillingPortal ? (
+            <p
+              className="text-[11px] text-muted-foreground"
+              data-testid="recruiter-settings-no-portal"
+            >
+              No Stripe billing portal is available for this account yet.
+              Contact support if you need to change or cancel this plan.
+            </p>
+          ) : (
+            <p className="text-[11px] text-muted-foreground">
+              Billing is handled securely by Stripe. Cancellations take effect at the end of the current period.
+            </p>
+          )}
         </CardContent>
       </Card>
 
