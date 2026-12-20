@@ -413,7 +413,7 @@ const ARTICLE_AI: DocsArticle = {
     {
       heading: 'Guided Help uses built-in rules, not AI',
       paragraphs: [
-        'Guided Help is free and deterministic: it searches built-in help topics using fixed rules, with no model calls, and its question box does not read your account numbers. Optional AI is off and not available yet, even on paid plans. Money Health, receipt scanning, and rate-con scanning are Driver Pro or active Pro trial tools. Money Health is plain math on your own records: no rank, tiers, medals, or points.',
+        'Guided Help is free and deterministic: it searches built-in help topics using fixed rules, with no model calls, and its question box does not read your account numbers. Optional AI is off and not available yet, even on paid plans. Money Health, receipt scanning, and rate-con scanning are Driver Pro or active Pro trial tools. Money Health is plain math on your own records: no rank, tiers, medals, or points. Money Alerts are automatic money warnings from your numbers. No AI.',
       ],
     },
     {

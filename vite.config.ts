@@ -6,6 +6,7 @@ import { VitePWA } from "vite-plugin-pwa";
 import { seoPrerenderPlugin } from "./vite/seoPrerenderPlugin";
 import { htpBuildShaPlugin } from "./vite/htpBuildShaPlugin";
 import { htpPagesHostingPlugin } from "./vite/htpPagesHostingPlugin";
+import { ogImagePlugin } from "./vite/ogImagePlugin";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
 
 
@@ -92,7 +93,7 @@ export default defineConfig(({ mode }) => ({
       devOptions: { enabled: false },
       injectRegister: false,
     }),
-    htpBuildShaPlugin(), seoPrerenderPlugin(), htpPagesHostingPlugin(),
+    htpBuildShaPlugin(), seoPrerenderPlugin(), htpPagesHostingPlugin(), ogImagePlugin(),
     mcpPlugin(),
   ].filter(Boolean),
 

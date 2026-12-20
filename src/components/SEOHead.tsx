@@ -35,13 +35,25 @@ const SEOHead = forwardRef<HTMLDivElement, SEOHeadProps>(function SEOHead(
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:image" content={image} />
+        {image === DEFAULT_IMAGE && (
+          <>
+            <meta property="og:image:type" content="image/png" />
+            <meta property="og:image:width" content="1200" />
+            <meta property="og:image:height" content="630" />
+            <meta property="og:image:alt" content="HaulTrackerPro truck logo with the words Trucking Work, Recruiting and Business Tools" />
+          </>
+        )}
       <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="HaulTrackerPro" />
 
       {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={image} />
+        {image === DEFAULT_IMAGE && (
+          <meta name="twitter:image:alt" content="HaulTrackerPro truck logo with the words Trucking Work, Recruiting and Business Tools" />
+        )}
 
       {jsonLd && (Array.isArray(jsonLd) ? jsonLd : [jsonLd]).map((obj, i) => (
         <script key={i} type="application/ld+json">

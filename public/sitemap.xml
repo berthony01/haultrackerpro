@@ -2,26 +2,31 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://haultrackerpro.com/</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://haultrackerpro.com/features/</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://haultrackerpro.com/pricing/</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://haultrackerpro.com/recruiters/</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://haultrackerpro.com/faq/</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -132,11 +137,13 @@
   </url>
   <url>
     <loc>https://haultrackerpro.com/how-to-use-haultrackerpro/</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://haultrackerpro.com/trucking-contract-review/</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -147,6 +154,7 @@
   </url>
   <url>
     <loc>https://haultrackerpro.com/lease-purchase-contract-red-flags/</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -162,6 +170,7 @@
   </url>
   <url>
     <loc>https://haultrackerpro.com/resources/</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -174,10 +183,12 @@
   <url><loc>https://haultrackerpro.com/resources/trucking-recruiter-tools/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://haultrackerpro.com/about/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://haultrackerpro.com/assistants-agencies/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+    <lastmod>2026-12-20</lastmod>
   <url><loc>https://haultrackerpro.com/recruiter/features/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://haultrackerpro.com/recruiter/faq/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://haultrackerpro.com/recruiter/guide/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://haultrackerpro.com/recruiter/updates/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+    <lastmod>2026-12-20</lastmod>
   <url><loc>https://haultrackerpro.com/haultrackerpro-vs-spreadsheets/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://haultrackerpro.com/haultrackerpro-vs-quickbooks/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://haultrackerpro.com/best-truck-driver-profit-tracker/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
