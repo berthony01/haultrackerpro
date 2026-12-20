@@ -24,8 +24,9 @@ const Day0Email = ({ name }: Props) => (
         </Text>
         <Text style={text}>
           Your account is on the <strong>Free plan</strong>. Start tracking
-          right away — and upgrade to Pro when you want Smart Alerts, Profit
-          Check, lane intelligence, and the Weekly Closeout summary.
+          right away — and upgrade to Pro when you want Money Alerts, Profit
+          Check, lane intelligence, and the Weekly Closeout summary. Money
+          Alerts: Automatic money warnings from your numbers. No AI.
         </Text>
         <Section style={buttonContainer}>
           <Button style={button} href={`${APP_URL}/dashboard?page=add`}>

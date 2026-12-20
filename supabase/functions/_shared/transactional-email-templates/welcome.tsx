@@ -35,9 +35,9 @@ const WelcomeEmail = ({ name }: WelcomeEmailProps) => (
         </Text>
         <Text style={text}>
           Your account is on the <strong>Free plan</strong>. Track loads,
-          expenses, and fuel — and upgrade to Pro whenever you want Smart
+          expenses, and fuel — and upgrade to Pro whenever you want Money
           Alerts, Profit Check, lane intelligence, and the Weekly Closeout
-          summary.
+          summary. Money Alerts: Automatic money warnings from your numbers. No AI.
         </Text>
         <Section style={buttonContainer}>
           <Button style={button} href={`${APP_URL}/dashboard`}>

@@ -23,7 +23,7 @@ const Day7Email = ({ name }: Props) => (
         </Text>
         <Text style={text}>
           • <strong>Profit Check</strong> on every load before you book it<br />
-          • <strong>Smart Alerts</strong> when a lane or broker hurts your margin<br />
+          • <strong>Money Alerts</strong> when a lane or broker hurts your margin. Automatic money warnings from your numbers. No AI.<br />
           • <strong>Weekly Closeout</strong> with anomaly detection<br />
           • <strong>Lane intelligence</strong> — best/weakest routes from your own history
         </Text>
