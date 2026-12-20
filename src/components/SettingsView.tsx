@@ -39,7 +39,7 @@ interface SettingsViewProps {
 }
 
 const proFeatures = [
-  { label: 'Smart Alerts 2.0', desc: 'Advanced alerts: profit drops, RPM dips, high expense ratio warnings' },
+  { label: 'Money Alerts', desc: 'Advanced Money Alerts: profit drops, RPM dips, high expense ratio warnings. Automatic money warnings from your numbers. No AI.' },
   { label: 'Money Health', desc: 'RPM, deadhead, expenses, and profit trend from your own records' },
   { label: 'Weekly Closeout', desc: 'Finalize weekly summaries with pay variance and deadhead tracking' },
   { label: 'Advanced Exports', desc: 'PDF exports and profit reports with expense breakdowns' },

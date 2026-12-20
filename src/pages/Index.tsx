@@ -1267,7 +1267,7 @@ const Index = () => {
                           { page: 'reports', label: 'Reports' },
                           { page: 'settlements', label: 'Settlements' },
                           { page: 'contracts', label: 'Contracts' },
-                          { page: 'alerts', label: 'Smart alerts' },
+                          { page: 'alerts', label: 'Money alerts' },
                           { page: 'settings', label: 'Settings' },
                         ]
                   ).map((item) => (
