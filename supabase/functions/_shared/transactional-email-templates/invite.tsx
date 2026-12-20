@@ -3,6 +3,7 @@ import {
   Body, Container, Head, Heading, Html, Preview, Section, Text, Button, Hr,
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
+import { inviteAcceptDirections, type InviteEmailKind } from '../invite-email-copy.ts'
 
 const SITE_NAME = 'HaulTrackerPro'
 
@@ -11,7 +12,7 @@ interface InviteProps {
   inviterName?: string
 }
 
-function makeInviteEmail(kind: 'assistant' | 'company' | 'agency' | 'recruiter') {
+function makeInviteEmail(kind: InviteEmailKind) {
   const copy = {
     assistant: {
       heading: 'You are invited to assist a driver',
@@ -50,8 +51,8 @@ function makeInviteEmail(kind: 'assistant' | 'company' | 'agency' | 'recruiter')
             {inviterName ? `${inviterName} sent this invitation. ` : ''}{copy.body}
           </Text>
           <Text style={text}>
-            Sign in with the exact email address this invitation was sent to, then accept. You can also accept inside HaulTrackerPro: open Choose a workspace, Dispatch, Safety, or Assistant and look for Pending invitations.
-            If you were not expecting this, you can ignore this email. Nothing changes on your account.
+            {inviteAcceptDirections(kind)}
+            {' '}If you were not expecting this, you can ignore this email. Nothing changes on your account.
           </Text>
           {inviteUrl ? (
             <Section style={buttonContainer}>

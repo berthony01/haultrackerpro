@@ -2,6 +2,7 @@ import * as React from 'npm:react@18.3.1'
 import { renderAsync } from 'npm:@react-email/components@0.0.22'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { TEMPLATES } from '../_shared/transactional-email-templates/registry.ts'
+import { escapeLikePattern } from '../_shared/like-pattern.ts'
 
 // Configuration baked in at scaffold time — do NOT change these manually.
 const SITE_NAME = "haultrackerpro"
@@ -222,7 +223,7 @@ Deno.serve(async (req) => {
           .select('id')
           .eq('driver_user_id', authedUserId)
           .eq('status', 'pending')
-          .ilike('invite_email', effectiveRecipient)
+          .ilike('invite_email', escapeLikePattern(effectiveRecipient))
           .limit(1)
         pendingFound = !!data?.length
       } else if (templateName === 'company-connection-invite') {
@@ -231,7 +232,7 @@ Deno.serve(async (req) => {
           .select('id')
           .eq('created_by_user_id', authedUserId)
           .eq('status', 'pending')
-          .eq('email', effectiveRecipient)
+          .ilike('email', escapeLikePattern(effectiveRecipient))
           .gt('expires_at', new Date().toISOString())
           .limit(1)
         pendingFound = !!data?.length
@@ -243,7 +244,7 @@ Deno.serve(async (req) => {
           .select('id')
           .eq('invited_by_user_id', authedUserId)
           .eq('status', 'pending')
-          .ilike('invite_email', effectiveRecipient)
+          .ilike('invite_email', escapeLikePattern(effectiveRecipient))
           .gt('invite_expires_at', new Date().toISOString())
           .limit(1)
         pendingFound = !!data?.length
@@ -259,7 +260,7 @@ Deno.serve(async (req) => {
             .select('id')
             .in('agency_id', agencyIds)
             .eq('status', 'pending')
-            .ilike('invite_email', effectiveRecipient)
+            .ilike('invite_email', escapeLikePattern(effectiveRecipient))
             .limit(1)
           pendingFound = !!data?.length
         }
@@ -339,7 +340,7 @@ Deno.serve(async (req) => {
   const { data: suppressed, error: suppressionError } = await supabase
     .from('suppressed_emails')
     .select('id')
-    .eq('email', effectiveRecipient)
+    .ilike('email', escapeLikePattern(effectiveRecipient))
     .maybeSingle()
 
   if (suppressionError) {

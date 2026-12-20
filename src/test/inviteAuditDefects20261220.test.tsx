@@ -1,0 +1,152 @@
+import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { pendingInviteDoorLabel } from '@/lib/pendingInvites';
+import { inviteAcceptDirections } from '../../supabase/functions/_shared/invite-email-copy';
+import { escapeLikePattern } from '../../supabase/functions/_shared/like-pattern';
+
+/**
+ * Behavioral regression tests for the Dec 20, 2026 independent strict audit
+ * defects 1-5 on the invite email + pending accept fix. These execute the
+ * real label, copy, escaping, and component-render behavior instead of
+ * string-matching source, which is how defects 1, 3, and 4 passed before.
+ */
+
+// --- Component mocks: one list RPC fails while the other succeeds. ---
+const state = vi.hoisted(() => ({
+  assistant: { data: [] as unknown[], isLoading: false, isError: false, refetch: vi.fn() },
+  recruiterRpc: vi.fn(),
+}));
+
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({ user: { id: 'user-1', email: 'invitee@example.com' } }),
+}));
+vi.mock('@/hooks/useAssistantAudit', () => ({
+  useMyPendingAssistantInvites: () => state.assistant,
+}));
+vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: { rpc: (...args: unknown[]) => state.recruiterRpc(...args) },
+}));
+
+import { PendingInvitations } from '@/components/invites/PendingInvitations';
+
+const recruiterInvite = {
+  id: 'inv-1',
+  recruiter_id: 'rec-1',
+  company_name: 'Example Carrier LLC',
+  invite_email: 'invitee@example.com',
+  role: 'staff',
+  permissions: { loads_view: true, loads_update_status: true },
+  invited_at: '2026-12-20T00:00:00Z',
+  invite_expires_at: '2026-12-27T00:00:00Z',
+};
+const assistantInvite = {
+  id: 'inv-2',
+  driver_user_id: 'driver-1',
+  invite_email: 'invitee@example.com',
+  invited_at: '2026-12-20T00:00:00Z',
+  permissions: { view_loads: true },
+};
+
+function renderPending() {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={qc}>
+      <PendingInvitations />
+    </QueryClientProvider>,
+  );
+}
+
+beforeEach(() => {
+  state.assistant = { data: [], isLoading: false, isError: false, refetch: vi.fn() };
+  state.recruiterRpc.mockReset();
+});
+
+describe('defect 3: door label presets', () => {
+  it('labels each preset truthfully', () => {
+    expect(pendingInviteDoorLabel({ loads_view: true, loads_dispatch: true, loads_update_status: true })).toBe('Dispatch seat');
+    expect(pendingInviteDoorLabel({ loads_view: true, loads_update_status: true })).toBe('Safety seat');
+    expect(pendingInviteDoorLabel({ loads_view: true })).toBe('View-only seat');
+  });
+  it('never labels non-safety shapes Safety', () => {
+    expect(pendingInviteDoorLabel({ loads_update_status: true })).toBe('Company workspace seat');
+    expect(pendingInviteDoorLabel({ loads_view: true, settlements_view: true })).toBe('Company workspace seat');
+    expect(pendingInviteDoorLabel({ loads_view: true, loads_update_status: true, settlements_view: true })).toBe('Company workspace seat');
+    expect(pendingInviteDoorLabel({ loads_view: true, opportunities_view: true })).toBe('Company workspace seat');
+    expect(pendingInviteDoorLabel({})).toBe('Company workspace seat');
+    expect(pendingInviteDoorLabel(null)).toBe('Company workspace seat');
+    expect(pendingInviteDoorLabel(undefined)).toBe('Company workspace seat');
+  });
+});
+
+describe('defect 1: invite email accept directions per kind', () => {
+  it('Pending invitations sentence only for assistant and recruiter', () => {
+    expect(inviteAcceptDirections('assistant')).toContain('Pending invitations');
+    expect(inviteAcceptDirections('recruiter')).toContain('Pending invitations');
+    expect(inviteAcceptDirections('company')).not.toContain('Pending invitations');
+    expect(inviteAcceptDirections('agency')).not.toContain('Pending invitations');
+  });
+  it('company and agency direct to the email link', () => {
+    expect(inviteAcceptDirections('company')).toContain('button in this email');
+    expect(inviteAcceptDirections('agency')).toContain('button in this email');
+    for (const kind of ['assistant', 'company', 'agency', 'recruiter'] as const) {
+      expect(inviteAcceptDirections(kind)).toContain('exact email address');
+    }
+  });
+});
+
+describe('defect 2: exact recipient LIKE escaping', () => {
+  // Minimal Postgres LIKE matcher: % any run, _ any single char, \ escapes.
+  function likeMatch(pattern: string, value: string): boolean {
+    let re = '^';
+    for (let i = 0; i < pattern.length; i++) {
+      const ch = pattern[i];
+      if (ch === '\\') re += pattern[++i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      else if (ch === '%') re += '.*';
+      else if (ch === '_') re += '.';
+      else re += ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+    return new RegExp(re + '$', 'i').test(value);
+  }
+  it('underscore recipient matches only itself, not a wildcard victim', () => {
+    const pattern = escapeLikePattern('victim_@example.com');
+    expect(pattern).toBe('victim\\_@example.com');
+    expect(likeMatch(pattern, 'victim_@example.com')).toBe(true);
+    expect(likeMatch(pattern, 'victimA@example.com')).toBe(false);
+    // Unescaped, the audit exploit would have matched:
+    expect(likeMatch('victim_@example.com', 'victimA@example.com')).toBe(true);
+  });
+  it('percent and backslash are literal too', () => {
+    expect(escapeLikePattern('a%b\\c@example.com')).toBe('a\\%b\\\\c@example.com');
+    const pattern = escapeLikePattern('%@example.com');
+    expect(likeMatch(pattern, '%@example.com')).toBe(true);
+    expect(likeMatch(pattern, 'anyone@example.com')).toBe(false);
+    expect(escapeLikePattern('plain@example.com')).toBe('plain@example.com');
+  });
+});
+
+describe('defect 4: partial load failure is surfaced', () => {
+  it('assistant list fails, recruiter card still shows with retry notice', async () => {
+    state.assistant = { data: [], isLoading: false, isError: true, refetch: vi.fn() };
+    state.recruiterRpc.mockResolvedValue({ data: [recruiterInvite], error: null });
+    renderPending();
+    expect(await screen.findByTestId('pending-recruiter-invite-row')).toHaveTextContent('Safety seat');
+    expect(screen.getByRole('alert')).toHaveTextContent('Some invitations could not load');
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  });
+  it('recruiter list fails, assistant card still shows with retry notice', async () => {
+    state.assistant = { data: [assistantInvite], isLoading: false, isError: false, refetch: vi.fn() };
+    state.recruiterRpc.mockResolvedValue({ data: null, error: new Error('rpc down') });
+    renderPending();
+    expect(await screen.findByTestId('pending-assistant-invite-row')).toBeInTheDocument();
+    expect(await screen.findByText('Some invitations could not load.')).toBeInTheDocument();
+  });
+  it('no notice when both lists load', async () => {
+    state.assistant = { data: [assistantInvite], isLoading: false, isError: false, refetch: vi.fn() };
+    state.recruiterRpc.mockResolvedValue({ data: [recruiterInvite], error: null });
+    renderPending();
+    expect(await screen.findByTestId('pending-recruiter-invite-row')).toBeInTheDocument();
+    expect(screen.queryByText('Some invitations could not load.')).toBeNull();
+  });
+});

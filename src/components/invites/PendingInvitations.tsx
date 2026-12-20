@@ -83,6 +83,11 @@ export function PendingInvitations({
   const loadError =
     (showAssistant && assistantQuery.isError) || (showRecruiter && recruiterQuery.isError);
 
+  const refetchShown = () => {
+    if (showAssistant) void assistantQuery.refetch();
+    if (showRecruiter) void recruiterQuery.refetch();
+  };
+
   const invalidateAll = async () => {
     await Promise.all([
       qc.invalidateQueries({ queryKey: ['my-pending-assistant-invites'] }),
@@ -158,15 +163,26 @@ export function PendingInvitations({
           <Button
             className="min-h-12"
             variant="outline"
-            onClick={() => {
-              void assistantQuery.refetch();
-              void recruiterQuery.refetch();
-            }}
+            onClick={refetchShown}
           >
             Try again
           </Button>
         </div>
       ) : (
+        <>
+        {loadError ? (
+          <div className="premium-card flex flex-wrap items-center justify-between gap-3 p-5" role="alert">
+            <div>
+              <p className="font-bold">Some invitations could not load.</p>
+              <p className="text-sm text-muted-foreground">
+                The list below may be incomplete. This does not mean the missing invitations are gone.
+              </p>
+            </div>
+            <Button className="min-h-12" variant="outline" onClick={refetchShown}>
+              Try again
+            </Button>
+          </div>
+        ) : null}
         <div className="grid gap-3">
           {recruiterInvites.map((inv) => {
             const labels = grantedStaffPermissionLabels(inv.permissions);
@@ -266,6 +282,7 @@ export function PendingInvitations({
             );
           })}
         </div>
+        </>
       )}
     </section>
   );
