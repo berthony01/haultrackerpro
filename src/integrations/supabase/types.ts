@@ -8199,6 +8199,10 @@ export type Database = {
         Args: { _id: string }
         Returns: Json
       }
+      accept_my_pending_recruiter_invite: {
+        Args: { _id: string }
+        Returns: Json
+      }
       accept_recruiter_member_invite: {
         Args: { _token: string }
         Returns: Json
@@ -10274,6 +10278,19 @@ export type Database = {
           package_name: string
           requested_permissions: Json
           status: Database["public"]["Enums"]["agency_delegation_status"]
+        }[]
+      }
+      list_my_pending_recruiter_invites: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          company_name: string
+          id: string
+          invite_email: string
+          invite_expires_at: string
+          invited_at: string
+          permissions: Json
+          recruiter_id: string
+          role: string
         }[]
       }
       list_my_waiting_work_items: {
