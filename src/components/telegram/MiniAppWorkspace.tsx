@@ -178,13 +178,15 @@ export function MiniAppWorkspace(props: MiniAppWorkspaceProps) {
   // access; the component renders only driver-granted scopes, view only.
   if (props.view === 'assistant' || acting.isActingAsAssistant) return <AssistantMiniAppWorkspace />;
   if (access.error) return <MiniAppNotice title="Workspace unavailable">Open your own HaulTracker workspace on the website to check access.</MiniAppNotice>;
+  if (access.staffSelectionRequired) return <MiniAppNotice title="Choose your workspace"><div className="mt-3 grid gap-3">{access.staffWorkspaces.map(workspace => <Button key={workspace.membershipId} variant="outline" className="min-h-12 h-auto whitespace-normal" onClick={() => access.selectStaffWorkspace(workspace.recruiterId)}>{workspace.companyName}</Button>)}</div></MiniAppNotice>;
+  if (access.staffLoading && access.recruiterCapabilityStatus === 'setup') return <MiniAppNotice title="Loading your team access…" />;
   if (access.recruiterAccessKind === 'capability') {
     if (!access.recruiterHubAllowed) return <MiniAppNotice title="Workspace unavailable" />;
     if (access.recruiterCapabilityStatus === 'setup') return <><MiniAppNotice title="Complete your recruiter profile">Add your company details and accept the posting terms to begin.</MiniAppNotice><RecruiterOnboarding onBack={() => props.navigate('home')} /></>;
     if (access.recruiterCapabilityStatus !== 'active' || !access.recruiterOperationsAllowed) return <MiniAppNotice title="Workspace unavailable">This account does not currently have active recruiter access.</MiniAppNotice>;
     return <OwnerWorkspace {...props} />;
   }
-  if (access.recruiterCapabilityStatus !== null) return <MiniAppNotice title="Workspace unavailable" />;
+  if (access.recruiterCapabilityStatus !== null && access.recruiterAccessKind !== 'staff' && !access.staffSelectionRequired) return <MiniAppNotice title="Workspace unavailable" />;
   if (access.staffLoading) return <MiniAppNotice title="Loading your team access…" />;
   if (access.staffWorkspaceError) return <MiniAppNotice title="Team access unavailable">Try again or check your workspace invitation on the website.</MiniAppNotice>;
   if (access.staffSelectionRequired) return <MiniAppNotice title="Choose your workspace"><div className="mt-3 grid gap-3">{access.staffWorkspaces.map(workspace => <Button key={workspace.membershipId} variant="outline" className="min-h-12 h-auto whitespace-normal" onClick={() => access.selectStaffWorkspace(workspace.recruiterId)}>{workspace.companyName}</Button>)}</div></MiniAppNotice>;

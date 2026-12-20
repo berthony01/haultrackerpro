@@ -11,6 +11,8 @@ import { useAgencyEntitlement } from '@/hooks/useAgencyEntitlement';
 import { ASSISTANT_AGENCY_PLANS } from '@/lib/agencyPlans';
 import { PlanTrialsSection } from '@/components/billing/TrialOfferCard';
 import { PendingInvitations } from '@/components/invites/PendingInvitations';
+import { useRecruiterStaffWorkspace } from '@/hooks/recruiter/useRecruiterStaffWorkspace';
+import { useRecruiterStaffPermissions } from '@/hooks/recruiter/useRecruiterStaffPermissions';
 
 const AMBER = MARKETING.amber;
 const NAVY_BG = MARKETING.bg;
@@ -103,6 +105,7 @@ export default function CapabilityLauncher() {
   const { exitActingAs } = acting;
   const managedDrivers = acting.managedDrivers ?? [];
   const caps = useUserCapabilities();
+  const staffAccess = useRecruiterStaffWorkspace();
   const myAgency = useMyAgency();
   const agency = myAgency.data ?? null;
   const agencyEnt = useAgencyEntitlement(agency?.id ?? null);
@@ -122,9 +125,18 @@ export default function CapabilityLauncher() {
   const driverBlocked = driverStatus === 'suspended' || driverStatus === 'revoked';
   const recruiterBlocked = recruiterStatus === 'suspended' || recruiterStatus === 'revoked';
   const agencyDisabled = agency?.status === 'disabled';
+  // Accepted company seat (Dispatch/Safety): active staff membership
+  // makes the seat a real workspace door, not an invite-only teaser.
+  const staffEligible = recruiterStatus === 'none' || recruiterStatus === 'setup';
+  const staffSeat = staffEligible && staffAccess.workspaces.length > 0;
+  const staffCompany = staffAccess.selectedWorkspace?.companyName;
+  const staffPerms = useRecruiterStaffPermissions(staffSeat ? staffAccess.selectedWorkspace?.recruiterId : null);
+  const dispatchSeat = staffSeat && (staffAccess.requiresSelection || staffPerms.canDispatchLoads);
+  const safetySeat = staffSeat && !staffAccess.requiresSelection && staffPerms.canViewLoads && staffPerms.canUpdateLoadStatus && !staffPerms.canDispatchLoads;
+
   const assistantGranted = managedDrivers.length > 0;
 
-  const settled = !caps.isLoading && !myAgency.isLoading && !acting.isLoadingManagedDrivers;
+  const settled = !caps.isLoading && !myAgency.isLoading && !acting.isLoadingManagedDrivers && !staffAccess.isLoading && !(staffAccess.selectedWorkspace && staffPerms.isLoading);
 
   const enableDriver = async () => {
     setDriverMsg(null);
@@ -153,7 +165,9 @@ export default function CapabilityLauncher() {
           ? !!agency && !agencyDisabled
           : id === 'assistant'
             ? assistantGranted
-            : false;
+            : id === 'dispatch'
+              ? dispatchSeat
+              : safetySeat;
   const yourTiles = TILES.filter((t) => granted(t.id));
   const addTiles = TILES.filter((t) => !granted(t.id));
 
@@ -191,6 +205,7 @@ export default function CapabilityLauncher() {
         : `Included · helping ${managedDrivers.length} drivers`;
     }
     if (t.id === 'driver' && driverStatus === 'active') return 'Included in your account';
+    if ((t.id === 'dispatch' || t.id === 'safety') && granted(t.id)) return staffCompany ? `Included · ${staffCompany}` : 'Included · choose company workspace';
     return TILE_PRICE[t.id];
   };
 
@@ -257,8 +272,7 @@ export default function CapabilityLauncher() {
     // Invite-only company seats and blocked workspaces: muted, never a
     // button, never labelled "Included".
     const muted =
-      t.id === 'dispatch' ||
-      t.id === 'safety' ||
+      ((t.id === 'dispatch' || t.id === 'safety') && !granted(t.id)) ||
       (t.id === 'recruiter' && recruiterBlocked) ||
       (t.id === 'agency' && agencyDisabled);
     if (muted) {

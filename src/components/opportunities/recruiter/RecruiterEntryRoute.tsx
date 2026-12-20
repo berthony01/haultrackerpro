@@ -238,8 +238,12 @@ export default function RecruiterEntryRoute() {
   const setViewMode = view.setViewMode;
 
   const recruiterDestination: string | null =
-    recruiterStatus === 'setup'
-      ? '/dashboard?page=recruiter-access:onboarding'
+    recruiterStatus === 'setup' && selectedStaffWorkspace
+      ? '/dashboard?page=recruiter-access'
+      : recruiterStatus === 'setup' && staffSelectionRequired
+        ? null
+        : recruiterStatus === 'setup'
+          ? '/dashboard?page=recruiter-access:onboarding'
       : recruiterStatus === 'active' || recruiterStatus === 'suspended'
         ? '/dashboard?page=recruiter-access'
         // RC-1C: staff entry — hub only, never onboarding, never setup RPC.
