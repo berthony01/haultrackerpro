@@ -357,13 +357,27 @@ describe('useViewMode staff overlay', () => {
     expect(r.effectiveRole).toBeNull();
   });
 
-  it('staff membership never bypasses a personal setup capability', () => {
-    const r = viewModeWith([capRow('recruiter', 'setup')], {
+  it('accepted staff seat opens despite unfinished personal setup capability', () => {
+    // Dec 20, 2026 defect: accepted dispatcher invite was consumed and
+    // membership active, but personal recruiter 'setup' hid the staff
+    // workspace, so Dispatch showed no active company access.
+    const r = viewModeWith([capRow('driver', 'active'), capRow('recruiter', 'setup')], {
       selectedWorkspace: ws(1),
       workspaces: [ws(1)],
     });
-    expect(r.recruiterAccessKind).toBe('capability');
-    expect(r.recruiterWorkspaceStatus).toBe('setup');
+    expect(r.recruiterAccessKind).toBe('staff');
+    expect(r.recruiterCapabilityStatus).toBe('setup');
+    expect(r.selectedStaffWorkspace).not.toBeNull();
+    expect(r.recruiterHubAllowed).toBe(true);
+    expect(r.recruiterOperationsAllowed).toBe(false);
+  });
+
+  it('setup capability with multiple staff workspaces requires selection', () => {
+    const r = viewModeWith([capRow('recruiter', 'setup')], {
+      workspaces: [ws(1), ws(2)],
+      requiresSelection: true,
+    });
+    expect(r.staffSelectionRequired).toBe(true);
     expect(r.selectedStaffWorkspace).toBeNull();
   });
 

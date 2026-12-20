@@ -117,9 +117,9 @@ describe('Mini App workspace permissions', () => {
   it('keeps delegated-driver contexts outside the recruiter workspace', () => {
     h.acting.isActingAsAssistant = true; open('conversations'); expect(h.ownerHook).not.toHaveBeenCalled(); expect(h.inbox).not.toHaveBeenCalled();
   });
-  it('does not substitute a staff membership for a conflicting personal capability', () => {
+  it('accepted staff seat opens despite unfinished personal setup capability', () => {
     staff(); h.access.recruiterCapabilityStatus = 'setup'; open('opportunities');
-    expect(h.staffManager).not.toHaveBeenCalled(); expect(h.ownerHook).not.toHaveBeenCalled();
+    expect(h.staffManager).toHaveBeenCalled(); expect(h.ownerHook).not.toHaveBeenCalled();
   });
   it('uses staff controllers without mounting owner hooks', () => {
     staff(); open('post'); expect(h.staffManager).toHaveBeenCalledWith(expect.objectContaining({ recruiterId: 'recruiter-qa', initialAction: 'create', permissions: h.perms }));

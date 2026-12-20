@@ -30,11 +30,17 @@ vi.mock('@/hooks/usePlanTrials', () => ({
 vi.mock('@/hooks/useSubscription', () => ({
   useSubscription: () => ({ isLoading: false, planKey: 'free', status: 'free', currentPeriodEnd: null, isPro: false }),
 }));
+vi.mock('@/hooks/recruiter/useRecruiterStaffWorkspace', () => ({
+  useRecruiterStaffWorkspace: () => ({ workspaces: [], selectedWorkspace: null, requiresSelection: false, isLoading: false, error: null, selectWorkspace: vi.fn(), clearSelection: vi.fn() }),
+}));
+vi.mock('@/hooks/recruiter/useRecruiterStaffPermissions', () => ({
+  useRecruiterStaffPermissions: () => ({ canViewLoads: false, canDispatchLoads: false, canUpdateLoadStatus: false, isLoading: false }),
+}));
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({ user: { id: 'u1' } }),
 }));
 vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }) },
+  supabase: { rpc: async () => ({ data: null, error: null }), from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }) },
 }));
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import CapabilityLauncher from '@/pages/CapabilityLauncher';

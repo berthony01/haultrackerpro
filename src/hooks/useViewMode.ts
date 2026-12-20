@@ -111,17 +111,23 @@ export function useViewMode() {
   // Phase RC-1C — STAFF workspace overlay.
   //
   // Additive organizational entry ONLY. It may grant recruiter HUB entry
-  // exclusively when the personal recruiter capability is ABSENT (null)
-  // and a validated staff workspace is selected. It NEVER bypasses a
-  // personal setup / active / suspended / revoked capability state, and
+  // when the personal recruiter capability is ABSENT (null) or still in
+  // unfinished 'setup' and a validated staff workspace is selected.
+  // Dec 20, 2026 defect: an accepted dispatcher whose own recruiter
+  // capability sat in 'setup' had an active membership but no Dispatch
+  // workspace, because setup blocked the overlay. Setup grants no
+  // operations, so it must not hide a granted staff seat. The overlay
+  // NEVER bypasses active / suspended / revoked capability states and
   // NEVER grants recruiter operations.
   // -------------------------------------------------------------------
   const personalRecruiterStatus = decisions.recruiterCapabilityStatus;
   const selectedStaffWorkspace = staff.selectedWorkspace;
+  const staffOverlayEligible =
+    personalRecruiterStatus === null || personalRecruiterStatus === 'setup';
   const staffOverlayActive =
     !!userId &&
     !!trustedView &&
-    personalRecruiterStatus === null &&
+    staffOverlayEligible &&
     !!selectedStaffWorkspace;
 
   const recruiterHubAllowed = decisions.recruiterHubAllowed || staffOverlayActive;
@@ -129,10 +135,10 @@ export function useViewMode() {
   const recruiterOperationsAllowed = decisions.recruiterOperationsAllowed;
 
   const recruiterAccessKind: 'capability' | 'staff' | null =
-    personalRecruiterStatus !== null
-      ? 'capability'
-      : staffOverlayActive
-        ? 'staff'
+    staffOverlayActive
+      ? 'staff'
+      : personalRecruiterStatus !== null
+        ? 'capability'
         : null;
 
   /** Shell/navigation status — NOT a personal capability claim. */
@@ -281,7 +287,7 @@ export function useViewMode() {
     // ---- RC-1C staff workspace entry context ----
     staffWorkspaces: staff.workspaces,
     selectedStaffWorkspace: staffOverlayActive ? selectedStaffWorkspace : null,
-    staffSelectionRequired: personalRecruiterStatus === null && staff.requiresSelection,
+    staffSelectionRequired: staffOverlayEligible && staff.requiresSelection,
     /** Separate from `error`: staff discovery failure must never block driver use. */
     staffWorkspaceError: staff.error,
     /** Separate from `isLoading`: staff discovery settle state. */
