@@ -33,7 +33,15 @@ export type RecruiterBillingUiState =
   // subscription behind it. Honest included-plan state, never Stripe billing.
   | { kind: 'manual_active'; retryableError?: string }
   | { kind: 'sub_active'; retryableError?: string }
-  | { kind: 'sub_trialing'; retryableError?: string }
+  | {
+      kind: 'sub_trialing';
+      retryableError?: string;
+      /** Local no-card trial: trialing paid plan with NO Stripe
+       *  subscription behind it. Only this state may convert the SAME
+       *  plan through checkout; a Stripe-backed trial may not. */
+      isLocalTrial?: boolean;
+      trialPlan?: PaidPlan;
+    }
   | { kind: 'sub_past_due'; retryableError?: string }
   | { kind: 'sub_unpaid'; retryableError?: string }
   | { kind: 'sub_incomplete'; retryableError?: string }
@@ -53,6 +61,10 @@ export interface DeriveStateInput {
   premiumEligible: boolean;
   subscriptionStatusRaw: string | null | undefined;
   hasSubscriptionRow: boolean;
+  /** Current plan on the billing row. Required so the manual_active
+   *  derivation and isManualRecruiterPlan agree: both require a paid
+   *  plan. A plan='none' row is never manual_active. */
+  plan: RecruiterPlan;
   /** Stripe identity on the billing row. Both absent + status active means
    *  a manual/comped (included) plan, not a Stripe subscription. Optional
    *  for legacy callers; absent is treated as unknown, not manual, unless
@@ -116,12 +128,15 @@ export function deriveRecruiterBillingUiState(
 
   // Subscription-state layer (only meaningful if a billing row exists)
   const status = classifyRecruiterSubscriptionStatus(i.subscriptionStatusRaw);
+  const paidPlan: PaidPlan | null = i.plan !== 'none' ? i.plan : null;
   if (i.hasSubscriptionRow && status !== 'inactive') {
-    // Manual/comped active plan: no Stripe customer AND no Stripe
-    // subscription. There is no portal and no checkout conversion here;
-    // plan changes go through support/admin.
+    // Manual/comped active plan: PAID plan, no Stripe customer AND no
+    // Stripe subscription (same definition as isManualRecruiterPlan).
+    // There is no portal and no checkout conversion here; plan changes
+    // go through support/admin.
     if (
       status === 'active' &&
+      paidPlan &&
       i.hasStripeCustomerId === false &&
       i.hasStripeSubscriptionId === false
     ) {
@@ -130,8 +145,28 @@ export function deriveRecruiterBillingUiState(
         ...(i.retryableError ? { retryableError: i.retryableError } : {}),
       };
     }
+    // Inconsistent edge: status active/trialing but plan='none' and no
+    // Stripe subscription. There is no paid plan to be active or
+    // trialing on, so this is not manual_active and not a blocking
+    // subscription state; fall through to eligible/ineligible so the
+    // plan buttons offer a real checkout instead of a dead end.
+    const noPaidPlanEdge =
+      (status === 'active' || status === 'trialing') && // trial-allowlist
+      !paidPlan &&
+      i.hasStripeSubscriptionId === false;
     const kind = SUBSCRIPTION_TO_STATE[status];
-    if (kind !== 'eligible_idle') {
+    if (!noPaidPlanEdge && kind !== 'eligible_idle') {
+      if (kind === 'sub_trialing') {
+        const isLocalTrial =
+          !!paidPlan && i.hasStripeSubscriptionId === false;
+        return {
+          kind: 'sub_trialing',
+          ...(isLocalTrial
+            ? { isLocalTrial: true, trialPlan: paidPlan as PaidPlan }
+            : {}),
+          ...(i.retryableError ? { retryableError: i.retryableError } : {}),
+        };
+      }
       // Retryable error rides on the sub state so surfaces MUST render it
       // as a banner on top of the subscription headline. It must never be
       // masked by sub_active (the silent Manage billing failure), and it
@@ -158,26 +193,45 @@ export function deriveRecruiterBillingUiState(
  *  (loading/missing/suspended/ineligible/support_required) leave plan
  *  buttons disabled. Canceled, incomplete_expired, retryable_error, and
  *  eligible_idle all permit a fresh checkout. */
-export function canStartCheckout(state: RecruiterBillingUiState): boolean {
+export function canStartCheckout(
+  state: RecruiterBillingUiState,
+  selectedPlan?: PaidPlan,
+): boolean {
   switch (state.kind) {
     case 'eligible_idle':
     case 'sub_canceled':
     case 'sub_incomplete_expired':
     case 'retryable_error':
       return true;
+    case 'sub_trialing':
+      // Local no-card trial conversion: SAME plan only. The server
+      // duplicate guard lists Stripe subscriptions for the customer,
+      // and a local trial has none, so this checkout cannot duplicate
+      // a Stripe subscription. Other plans stay blocked, and a
+      // Stripe-backed trial (isLocalTrial unset) stays blocked.
+      return (
+        state.isLocalTrial === true &&
+        !!selectedPlan &&
+        selectedPlan === state.trialPlan
+      );
     default:
       return false;
   }
 }
 
-/** True iff, in this state, "Manage Billing" is a meaningful action for
- *  the user. Manage Billing is only shown once the user has any billing
- *  history — never proactively. */
+/** True iff, in this state, "Manage Billing" can actually open: a
+ *  Stripe customer exists and the state is not a gating/manual state.
+ *  One rule for the panel and Settings. */
 export function shouldShowManageBilling(
   state: RecruiterBillingUiState,
-  hasStripeSubscriptionId: boolean,
+  hasStripeCustomerId: boolean,
 ): boolean {
-  if (!hasStripeSubscriptionId) return false;
+  // The portal function requires a Stripe customer (see
+  // canOpenRecruiterBillingPortal); a subscription ID alone would
+  // offer a button guaranteed to fail. Customer-without-subscription
+  // DOES show, matching Recruiter Settings: the portal can open for
+  // invoices/payment methods even with no live subscription.
+  if (!hasStripeCustomerId) return false;
   switch (state.kind) {
     case 'loading':
     case 'missing_profile':
@@ -277,6 +331,49 @@ export function canOpenRecruiterBillingPortal(input: {
   stripeCustomerId: string | null | undefined;
 }): boolean {
   return !!input.stripeCustomerId;
+}
+
+/** True iff this is a local no-card trial: a paid plan marked trialing
+ *  with no Stripe subscription behind it. */
+export function isLocalRecruiterTrial(input: {
+  plan: string | null | undefined;
+  status: string | null | undefined;
+  stripeSubscriptionId: string | null | undefined;
+}): boolean {
+  return (
+    !!input.plan &&
+    input.plan !== 'none' &&
+    input.status === 'trialing' && // trial-allowlist
+    !input.stripeSubscriptionId
+  );
+}
+
+/** Honest Settings "Billing" field, derived from Stripe ID presence,
+ *  never from status alone. "Active (Stripe)" is claimed only for an
+ *  active plan with both a Stripe customer and subscription. */
+export function recruiterBillingFieldLabel(input: {
+  plan: string | null | undefined;
+  status: string | null | undefined;
+  stripeCustomerId: string | null | undefined;
+  stripeSubscriptionId: string | null | undefined;
+}): string {
+  if (isManualRecruiterPlan(input)) return 'No Stripe subscription';
+  if (input.status === 'trialing') { // trial-allowlist
+    return input.stripeSubscriptionId
+      ? 'Trial (Stripe)'
+      : 'Trial, no Stripe billing yet';
+  }
+  if (input.status === 'active') {
+    if (input.stripeCustomerId && input.stripeSubscriptionId) {
+      return 'Active (Stripe)';
+    }
+    if (input.stripeSubscriptionId) {
+      return 'Stripe subscription on file, portal unavailable';
+    }
+    return 'No Stripe subscription';
+  }
+  if (input.stripeSubscriptionId) return 'No active Stripe subscription';
+  return 'Not active';
 }
 
 export const RECRUITER_BLOCKING_STATUSES = RECRUITER_CHECKOUT_BLOCKING_STATUSES;

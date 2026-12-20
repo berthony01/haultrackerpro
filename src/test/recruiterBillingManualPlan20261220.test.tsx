@@ -73,6 +73,7 @@ import {
   canStartCheckout,
   deriveRecruiterBillingUiState,
   isManualRecruiterPlan,
+  recruiterBillingFieldLabel,
   shouldShowManageBilling,
   stateHeadline,
   type DeriveStateInput,
@@ -86,6 +87,7 @@ const baseInput: DeriveStateInput = {
   premiumEligible: true,
   subscriptionStatusRaw: 'active',
   hasSubscriptionRow: true,
+  plan: 'growth',
   hasStripeCustomerId: false,
   hasStripeSubscriptionId: false,
   starting: null,
@@ -118,6 +120,8 @@ function makeHook(overrides: Record<string, unknown> = {}) {
     retryableError: null,
     uiState: { kind: 'manual_active' },
     canStartCheckout: false,
+    canStartCheckoutForPlan: () => false,
+    canConvertLocalTrial: false,
     showManageBilling: false,
     checkStatus: { visible: false, clickable: false },
     headline:
@@ -159,7 +163,7 @@ describe('manual/comped recruiter plan state', () => {
     });
     expect(state.kind).toBe('sub_active');
     expect(canStartCheckout(state)).toBe(false);
-    expect(shouldShowManageBilling(state, true)).toBe(true);
+    expect(shouldShowManageBilling(state, true)).toBe(true); // customer present
     expect(canOpenRecruiterBillingPortal({ stripeCustomerId: 'cus_1' })).toBe(true);
     // Subscription ID alone cannot open the portal.
     expect(canOpenRecruiterBillingPortal({ stripeCustomerId: null })).toBe(false);
@@ -353,5 +357,316 @@ describe('recruiter settings billing', () => {
     expect(screen.getByTestId('recruiter-settings-billing-error')).toHaveTextContent(
       /could not open billing/i,
     );
+  });
+});
+
+// Audit fix loop Dec 20, 2026 (D1-D4): behavior tests that click/render
+// the exact states, not string matches.
+describe('D1 local no-card trial conversion', () => {
+  it('state: same-plan checkout allowed, other plans and Stripe trial blocked', () => {
+    const local = deriveRecruiterBillingUiState({
+      ...baseInput,
+      plan: 'starter',
+      subscriptionStatusRaw: 'trialing',
+      hasStripeCustomerId: false,
+      hasStripeSubscriptionId: false,
+    });
+    expect(local.kind).toBe('sub_trialing');
+    expect(canStartCheckout(local)).toBe(false); // global gate stays closed
+    expect(canStartCheckout(local, 'starter')).toBe(true);
+    expect(canStartCheckout(local, 'growth')).toBe(false);
+    expect(canStartCheckout(local, 'fleet')).toBe(false);
+
+    const stripeTrial = deriveRecruiterBillingUiState({
+      ...baseInput,
+      plan: 'starter',
+      subscriptionStatusRaw: 'trialing',
+      hasStripeCustomerId: true,
+      hasStripeSubscriptionId: true,
+    });
+    expect(stripeTrial.kind).toBe('sub_trialing');
+    expect(canStartCheckout(stripeTrial, 'starter')).toBe(false);
+  });
+
+  it('panel: Keep Starter after trial click starts checkout for starter only', async () => {
+    const prepareTab = vi.fn();
+    const mutate = vi.fn();
+    billingMocks.hook = makeHook({
+      plan: 'starter',
+      status: 'trialing',
+      isManualPlan: false,
+      billing: {
+        plan: 'starter',
+        status: 'trialing',
+        stripe_customer_id: null,
+        stripe_subscription_id: null,
+      },
+      uiState: {
+        kind: 'sub_trialing',
+        isLocalTrial: true,
+        trialPlan: 'starter',
+      },
+      canStartCheckout: false,
+      canConvertLocalTrial: true,
+      canStartCheckoutForPlan: (p: string) => p === 'starter',
+      headline: 'Your recruiter trial is active.',
+      effectiveRecruiterPlan: 'starter',
+      prepareTab,
+      startCheckout: { isPending: false, mutate },
+    });
+    render(<RecruiterBillingPanel />);
+    const keep = screen.getByTestId('recruiter-plan-button-starter');
+    expect(keep).toHaveTextContent(/Keep Starter after trial/i);
+    expect(keep).not.toBeDisabled();
+    expect(screen.getByTestId('recruiter-plan-button-growth')).toBeDisabled();
+    expect(screen.queryByTestId('recruiter-manage-billing')).toBeNull();
+    await userEvent.click(keep);
+    expect(prepareTab).toHaveBeenCalledTimes(1);
+    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(mutate.mock.calls[0][0]).toBe('starter');
+    expect(prepareTab.mock.invocationCallOrder[0]).toBeLessThan(
+      mutate.mock.invocationCallOrder[0],
+    );
+  });
+});
+
+describe('D2 panel Manage Billing requires a Stripe customer', () => {
+  it('helper: subscription alone no, customer alone yes (matches Settings)', () => {
+    const active = deriveRecruiterBillingUiState({
+      ...baseInput,
+      hasStripeCustomerId: false,
+      hasStripeSubscriptionId: true,
+    });
+    expect(active.kind).toBe('sub_active');
+    // Second argument is customer presence.
+    expect(shouldShowManageBilling(active, false)).toBe(false);
+    expect(shouldShowManageBilling({ kind: 'eligible_idle' }, true)).toBe(true);
+    expect(shouldShowManageBilling({ kind: 'eligible_idle' }, false)).toBe(false);
+  });
+
+  it('panel render: subscription ID without customer shows no Manage Billing', () => {
+    billingMocks.hook = makeHook({
+      isManualPlan: false,
+      hasStripeCustomer: false,
+      hasStripeSubscription: true,
+      canOpenBillingPortal: false,
+      billing: {
+        plan: 'growth',
+        status: 'active',
+        stripe_customer_id: null,
+        stripe_subscription_id: 'sub_1',
+      },
+      uiState: { kind: 'sub_active' },
+      showManageBilling: undefined, // exercise panel fallback gate
+      headline: 'Your recruiter subscription is active.',
+    });
+    render(<RecruiterBillingPanel />);
+    expect(screen.queryByTestId('recruiter-manage-billing')).toBeNull();
+  });
+
+  it('panel render: customer without subscription shows Manage Billing', () => {
+    billingMocks.hook = makeHook({
+      plan: 'none',
+      status: 'inactive',
+      isBillingActive: false,
+      isManualPlan: false,
+      hasStripeCustomer: true,
+      hasStripeSubscription: false,
+      canOpenBillingPortal: true,
+      billing: {
+        plan: 'none',
+        status: 'inactive',
+        stripe_customer_id: 'cus_1',
+        stripe_subscription_id: null,
+      },
+      uiState: { kind: 'eligible_idle' },
+      showManageBilling: undefined,
+      canStartCheckout: true,
+      canStartCheckoutForPlan: () => true,
+      headline: null,
+      effectiveRecruiterPlan: 'none',
+    });
+    render(<RecruiterBillingPanel />);
+    expect(screen.getByTestId('recruiter-manage-billing')).toBeTruthy();
+  });
+});
+
+describe('D3 settings Billing field honesty', () => {
+  function renderSettings() {
+    return render(
+      <MemoryRouter>
+        <RecruiterSettingsView onBack={vi.fn()} onOpenBilling={vi.fn()} />
+      </MemoryRouter>,
+    );
+  }
+
+  it('label helper: Active (Stripe) only with customer and subscription', () => {
+    const base = { plan: 'growth', status: 'active' };
+    expect(
+      recruiterBillingFieldLabel({
+        ...base,
+        stripeCustomerId: 'cus_1',
+        stripeSubscriptionId: 'sub_1',
+      }),
+    ).toBe('Active (Stripe)');
+    expect(
+      recruiterBillingFieldLabel({
+        ...base,
+        stripeCustomerId: null,
+        stripeSubscriptionId: 'sub_1',
+      }),
+    ).not.toMatch(/Active \(Stripe\)/);
+    expect(
+      recruiterBillingFieldLabel({
+        ...base,
+        stripeCustomerId: 'cus_1',
+        stripeSubscriptionId: null,
+      }),
+    ).toBe('No Stripe subscription');
+    expect(
+      recruiterBillingFieldLabel({
+        plan: 'starter',
+        status: 'trialing',
+        stripeCustomerId: null,
+        stripeSubscriptionId: null,
+      }),
+    ).toBe('Trial, no Stripe billing yet');
+  });
+
+  it('settings render: no-card trial is not Active (Stripe), no Manage billing', () => {
+    billingMocks.hook = makeHook({
+      plan: 'starter',
+      status: 'trialing',
+      isManualPlan: false,
+      billing: {
+        plan: 'starter',
+        status: 'trialing',
+        stripe_customer_id: null,
+        stripe_subscription_id: null,
+      },
+      uiState: {
+        kind: 'sub_trialing',
+        isLocalTrial: true,
+        trialPlan: 'starter',
+      },
+      canConvertLocalTrial: true,
+      effectiveRecruiterPlan: 'starter',
+    });
+    renderSettings();
+    expect(screen.getByText('Trial, no Stripe billing yet')).toBeTruthy();
+    expect(screen.queryByText('Active (Stripe)')).toBeNull();
+    expect(screen.queryByTestId('recruiter-settings-manage-billing')).toBeNull();
+    expect(
+      screen.getByTestId('recruiter-settings-trial-no-stripe'),
+    ).toHaveTextContent(/nothing to cancel in Stripe/i);
+    expect(screen.getByText(/Keep plan after trial/i)).toBeTruthy();
+  });
+
+  it('settings render: active with subscription but no customer', () => {
+    billingMocks.hook = makeHook({
+      isManualPlan: false,
+      hasStripeSubscription: true,
+      billing: {
+        plan: 'growth',
+        status: 'active',
+        stripe_customer_id: null,
+        stripe_subscription_id: 'sub_1',
+      },
+      uiState: { kind: 'sub_active' },
+    });
+    renderSettings();
+    expect(
+      screen.getByText(/Stripe subscription on file, portal unavailable/i),
+    ).toBeTruthy();
+    expect(screen.queryByText('Active (Stripe)')).toBeNull();
+    expect(screen.queryByTestId('recruiter-settings-manage-billing')).toBeNull();
+    expect(screen.getByTestId('recruiter-settings-no-portal')).toHaveTextContent(
+      /Contact support/i,
+    );
+  });
+
+  it('settings render: active with customer but no subscription', () => {
+    billingMocks.hook = makeHook({
+      isManualPlan: false,
+      hasStripeCustomer: true,
+      canOpenBillingPortal: true,
+      billing: {
+        plan: 'growth',
+        status: 'active',
+        stripe_customer_id: 'cus_1',
+        stripe_subscription_id: null,
+      },
+      uiState: { kind: 'sub_active' },
+    });
+    renderSettings();
+    expect(screen.getByText('No Stripe subscription')).toBeTruthy();
+    expect(screen.queryByText('Active (Stripe)')).toBeNull();
+    // Customer exists, so portal can open: same rule as the panel.
+    expect(screen.getByTestId('recruiter-settings-manage-billing')).toBeTruthy();
+    expect(screen.getByTestId('recruiter-settings-no-portal')).toHaveTextContent(
+      /No Stripe subscription is attached/i,
+    );
+  });
+});
+
+describe('D4 plan none active edge', () => {
+  it('state: plan none + active + no Stripe IDs is eligible, not manual', () => {
+    const state = deriveRecruiterBillingUiState({
+      ...baseInput,
+      plan: 'none',
+      subscriptionStatusRaw: 'active',
+      hasStripeCustomerId: false,
+      hasStripeSubscriptionId: false,
+    });
+    expect(state.kind).toBe('eligible_idle');
+    expect(canStartCheckout(state)).toBe(true);
+    expect(
+      isManualRecruiterPlan({
+        plan: 'none',
+        status: 'active',
+        stripeCustomerId: null,
+        stripeSubscriptionId: null,
+      }),
+    ).toBe(false);
+    // With Stripe IDs it stays a blocking subscription state.
+    const stripe = deriveRecruiterBillingUiState({
+      ...baseInput,
+      plan: 'none',
+      subscriptionStatusRaw: 'active',
+      hasStripeCustomerId: true,
+      hasStripeSubscriptionId: true,
+    });
+    expect(stripe.kind).toBe('sub_active');
+    expect(canStartCheckout(stripe)).toBe(false);
+  });
+
+  it('panel render: plan none active edge offers a real Choose checkout', async () => {
+    const mutate = vi.fn();
+    billingMocks.hook = makeHook({
+      plan: 'none',
+      status: 'active',
+      isBillingActive: true,
+      isManualPlan: false,
+      billing: {
+        plan: 'none',
+        status: 'active',
+        stripe_customer_id: null,
+        stripe_subscription_id: null,
+      },
+      uiState: { kind: 'eligible_idle' },
+      canStartCheckout: true,
+      canStartCheckoutForPlan: () => true,
+      headline: null,
+      effectiveRecruiterPlan: 'none',
+      startCheckout: { isPending: false, mutate },
+    });
+    render(<RecruiterBillingPanel />);
+    expect(screen.queryByTestId('recruiter-manual-plan-notice')).toBeNull();
+    const growth = screen.getByTestId('recruiter-plan-button-growth');
+    expect(growth).toHaveTextContent(/Choose Growth/i);
+    expect(growth).not.toBeDisabled();
+    await userEvent.click(growth);
+    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(mutate.mock.calls[0][0]).toBe('growth');
   });
 });
