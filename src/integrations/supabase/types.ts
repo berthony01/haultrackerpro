@@ -7195,6 +7195,55 @@ export type Database = {
           },
         ]
       }
+      telegram_google_handoffs: {
+        Row: {
+          approved_at: string | null
+          code_hash: string
+          created_at: string
+          email: string | null
+          expires_at: string
+          id: string
+          intent: string
+          purpose: string
+          redeemed_at: string | null
+          status: string
+          telegram_user_id: number
+          user_id: string | null
+          view: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          code_hash: string
+          created_at?: string
+          email?: string | null
+          expires_at: string
+          id?: string
+          intent?: string
+          purpose?: string
+          redeemed_at?: string | null
+          status?: string
+          telegram_user_id: number
+          user_id?: string | null
+          view?: string
+        }
+        Update: {
+          approved_at?: string | null
+          code_hash?: string
+          created_at?: string
+          email?: string | null
+          expires_at?: string
+          id?: string
+          intent?: string
+          purpose?: string
+          redeemed_at?: string | null
+          status?: string
+          telegram_user_id?: number
+          user_id?: string | null
+          view?: string
+        }
+        Relationships: []
+      }
       telegram_group_load_cards: {
         Row: {
           card_text_hash: string | null
