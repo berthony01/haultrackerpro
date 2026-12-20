@@ -47,6 +47,11 @@ beforeAll(async()=>{
  const relationshipActions = mig('20260808170500_phase1t_b2c1_carrier_driver_relationship_rpcs.sql').replace(/CREATE FUNCTION public\./g, 'CREATE OR REPLACE FUNCTION public.');
  for (const name of ['settlement_accept_my_carrier_relationship', 'settlement_end_carrier_relationship']) await pool.query(exactFunction(relationshipActions, name));
  await pool.query(read(companyCandidate));
+ // 20261220020000: accepted seat vs unfinished personal recruiter setup.
+ // Stubs for the telegram doors body, then the real migration under test.
+ await pool.query(`CREATE TABLE public.telegram_user_links(telegram_user_id bigint PRIMARY KEY,user_id uuid NOT NULL,status text NOT NULL DEFAULT 'active');
+   ALTER TABLE public.recruiter_profiles ADD COLUMN owner_user_id uuid;`);
+ await pool.query(mig('20261220020000_dispatch_setup_staff_capability.sql'));
 },60000);
 afterAll(async()=>{if(pool)await pool.end();if(dir){try{run('pg_ctl',['-D',join(dir,'data'),'-m','immediate','-w','stop']);}finally{rmSync(dir,{recursive:true,force:true});}}});
 async function seedFixture(c:pg.PoolClient){
@@ -88,6 +93,46 @@ describe('Dispatcher Mini App disposable real PostgreSQL',()=>{
  }));
  it('denies suspended workspace, capability and revoked membership',()=>scenario(async(c,call)=>{
   await c.query("INSERT INTO user_capabilities VALUES($1,'recruiter','suspended')",[STAFF]);await expect(call('SELECT dispatch_mini_read($1)',[R],STAFF)).rejects.toThrow(/not_authorized/);await c.query('DELETE FROM user_capabilities');await c.query("UPDATE recruiter_members SET status='revoked'");await expect(call('SELECT dispatch_mini_read($1)',[R],STAFF)).rejects.toThrow(/not_authorized/);await c.query("UPDATE recruiter_profiles SET status='suspended' WHERE id=$1",[R]);await expect(call('SELECT dispatch_mini_read($1)',[R])).rejects.toThrow(/not_authorized/);
+ }));
+ it('accepted staff seat works with unfinished personal recruiter setup (read, dispatch, status)',()=>scenario(async(c,call)=>{
+  await c.query("INSERT INTO user_capabilities VALUES($1,'recruiter','setup')",[STAFF]);
+  const r=await call('SELECT dispatch_mini_read($1) result',[R],STAFF);expect(r[0].result.loads[0].load_reference).toBe('QA1234');
+  const payload=dispatchPayload({...emptyDispatchForm(),relationship_id:REL,load_reference:'SETUP123',pickup_location:'A',dropoff_location:'B',pay_model:'manual',manual_amount:'400'});
+  const created=await call('SELECT dispatch_mini_create($1,$2,$3,$4) result',[R,REL,uid(910),payload],STAFF);expect(created[0].result.status).toBe('pending');
+  const cancelled=await call(statusSql,statusArgs(uid(911),'cancelled'),STAFF);expect(cancelled[0].result.status).toBe('cancelled');
+  for(const p of ['loads_view','loads_dispatch','loads_update_status']){
+   const rows=await call('SELECT current_user_has_recruiter_permission($1,$2) ok',[R,p],STAFF);expect(rows[0].ok).toBe(true);
+  }
+  await c.query('INSERT INTO telegram_user_links VALUES(777,$1)',[STAFF]);
+  const doors=(await c.query('SELECT telegram_granted_doors(777) d')).rows[0].d;expect(doors.dispatcher).toBe(true);
+ }));
+ it('safety preset with setup capability reads and updates status, never dispatches',()=>scenario(async(c,call)=>{
+  await c.query("INSERT INTO user_capabilities VALUES($1,'recruiter','setup')",[STAFF]);
+  await c.query(`UPDATE recruiter_members SET permissions='{"loads_view":true,"loads_update_status":true}' WHERE member_user_id=$1`,[STAFF]);
+  const r=await call('SELECT dispatch_mini_read($1) result',[R],STAFF);expect(r[0].result.loads[0].load_reference).toBe('QA1234');
+  const payload=dispatchPayload({...emptyDispatchForm(),relationship_id:REL,load_reference:'SAFE123',pickup_location:'A',dropoff_location:'B',pay_model:'manual',manual_amount:'400'});
+  await expect(call('SELECT dispatch_mini_create($1,$2,$3,$4)',[R,REL,uid(913),payload],STAFF)).rejects.toThrow(/not_authorized/);
+  const cancelled=await call(statusSql,statusArgs(uid(914),'cancelled'),STAFF);expect(cancelled[0].result.status).toBe('cancelled');
+  await c.query('INSERT INTO telegram_user_links VALUES(777,$1)',[STAFF]);
+  const doors=(await c.query('SELECT telegram_granted_doors(777) d')).rows[0].d;expect(doors.safety).toBe(true);expect(doors.dispatcher).toBe(false);
+ }));
+ it.each(['suspended','revoked'])('%s personal capability denies staff at every dispatch gate',status=>scenario(async(c,call)=>{
+  await c.query('INSERT INTO user_capabilities VALUES($1,$2,$3)',[STAFF,'recruiter',status]);
+  await expect(call('SELECT dispatch_mini_read($1)',[R],STAFF)).rejects.toThrow(/not_authorized/);
+  await expect(call(statusSql,statusArgs(uid(912),'cancelled'),STAFF)).rejects.toThrow(/not_authorized/);
+  for(const p of ['loads_view','loads_dispatch','loads_update_status']){
+   const rows=await call('SELECT current_user_has_recruiter_permission($1,$2) ok',[R,p],STAFF);expect(rows[0].ok).toBe(false);
+  }
+  await c.query('INSERT INTO telegram_user_links VALUES(777,$1)',[STAFF]);
+  const doors=(await c.query('SELECT telegram_granted_doors(777) d')).rows[0].d;expect(doors.dispatcher).toBe(false);expect(doors.safety).toBe(false);
+ }));
+ it('setup capability grants no owner dispatch; pending safety and assistant seats grant nothing',()=>scenario(async(c,call)=>{
+  await c.query("INSERT INTO user_capabilities VALUES($1,'recruiter','setup')",[OWNER]);
+  await expect(call('SELECT dispatch_mini_read($1)',[R],OWNER)).rejects.toThrow(/not_authorized/);
+  await c.query("UPDATE recruiter_members SET status='pending',member_user_id=NULL,invite_token_hash='x',invite_expires_at=now()+interval '1 day' WHERE member_user_id=$1",[STAFF]);
+  await expect(call('SELECT dispatch_mini_read($1)',[R],STAFF)).rejects.toThrow(/not_authorized/);
+  await c.query("INSERT INTO driver_assistants(driver_user_id,assistant_user_id,status,permissions) VALUES($1,$2,'pending','{\"manage_loads\":true}')",[DRIVER,STAFF]);
+  const rows=await c.query("SELECT assistant_has_permission($1,$2,'manage_loads') ok",[STAFF,DRIVER]);expect(rows.rows[0].ok).toBe(false);
  }));
  it('creates canonical pending load and binds exact retry to actor and payload',()=>scenario(async(c,call)=>{
   const payload=dispatchPayload({...emptyDispatchForm(),relationship_id:REL,load_reference:'CREATE123',pickup_location:'Dallas, TX',dropoff_location:'Austin, TX',loaded_miles:'200.45',deadhead_miles:'10',total_miles:'210.45',pay_model:'manual',manual_amount:'400.005'});
