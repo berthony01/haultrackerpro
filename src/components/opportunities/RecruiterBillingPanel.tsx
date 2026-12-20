@@ -100,8 +100,28 @@ export function RecruiterBillingPanel() {
   const prepareTab = hook.prepareTab ?? (() => {});
   const uiState = hook.uiState ?? ({ kind: 'eligible_idle' } as const);
   const canStartCheckout = hook.canStartCheckout ?? true;
+  // Manage Billing requires a Stripe customer (the portal fails
+  // without one); a subscription ID alone must not offer it.
+  // Customer-without-subscription shows, matching Settings.
   const showManageBilling =
-    hook.showManageBilling ?? !!hook.billing?.stripe_subscription_id;
+    hook.showManageBilling ?? !!hook.billing?.stripe_customer_id;
+  const canOpenBillingPortal =
+    hook.canOpenBillingPortal ?? !!hook.billing?.stripe_customer_id;
+  // Local no-card trial conversion ("Keep X after trial"): same plan
+  // only, and only in the sub_trialing state. Real hook supplies
+  // canStartCheckoutForPlan/canConvertLocalTrial; narrow mocks fall
+  // back to deriving from status/Stripe IDs/uiState.
+  const isLocalTrial =
+    hook.status === 'trialing' && // trial-allowlist
+    plan !== 'none' &&
+    !hook.billing?.stripe_subscription_id;
+  const canConvertLocalTrial =
+    hook.canConvertLocalTrial ??
+    (isLocalTrial && uiState.kind === 'sub_trialing');
+  const canStartCheckoutForPlan =
+    hook.canStartCheckoutForPlan ??
+    ((p: PaidPlan) =>
+      canStartCheckout || (canConvertLocalTrial && p === plan));
   const checkStatus =
     hook.checkStatus ?? { visible: false, clickable: false };
   const headline = hook.headline ?? null;
@@ -152,7 +172,7 @@ export function RecruiterBillingPanel() {
   const handleUpgrade = (p: PaidPlan) => {
     if (actionInFlightRef.current) return;
     if (isPending) return;
-    if (!canStartCheckout) return;
+    if (!canStartCheckoutForPlan(p)) return;
     if (entitlementBlocksCheckout) return;
     actionInFlightRef.current = true;
 
@@ -187,6 +207,12 @@ export function RecruiterBillingPanel() {
   const handlePortal = () => {
     if (actionInFlightRef.current) return;
     if (isPending) return;
+    if (!canOpenBillingPortal) {
+      toast.error(
+        'No Stripe billing portal is available for this account yet. Contact support if you need to change or cancel this plan.',
+      );
+      return;
+    }
     actionInFlightRef.current = true;
     setFallback(null);
     prepareTab();
@@ -475,8 +501,6 @@ export function RecruiterBillingPanel() {
               // A local no-card trial (trialing, no Stripe subscription) can // trial-allowlist: subscription status literal
               // convert to the same paid plan; only a paid current plan is
               // locked. Stripe-backed trials convert through Manage Billing.
-              const isLocalTrial =
-                hook.status === 'trialing' && !hook.billing?.stripe_subscription_id; // trial-allowlist: subscription status literal
               const isCurrent = isBillingActive && plan === p.key && !isLocalTrial;
               const isTrialConversion = isLocalTrial && plan === p.key;
               // Phase 1R-E1 — Fleet is preview-only: existing Fleet
@@ -486,7 +510,7 @@ export function RecruiterBillingPanel() {
                 isPending ||
                 isCurrent ||
                 previewOnlyBlocked ||
-                (!canStartCheckout && !isTrialConversion) ||
+                !canStartCheckoutForPlan(p.key) ||
                 entitlementBlocksCheckout;
               return (
                 <Card

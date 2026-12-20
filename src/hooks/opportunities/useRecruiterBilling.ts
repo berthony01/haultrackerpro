@@ -454,6 +454,7 @@ export function useRecruiterBilling() {
         premiumEligible,
         subscriptionStatusRaw: billing?.status,
         hasSubscriptionRow: !!billing,
+        plan,
         hasStripeCustomerId: !!billing?.stripe_customer_id,
         hasStripeSubscriptionId: !!billing?.stripe_subscription_id,
         starting: startingPlan,
@@ -471,6 +472,7 @@ export function useRecruiterBilling() {
       isSuspended,
       premiumEligible,
       billing,
+      plan,
       startingPlan,
       portalOpening,
       popupBlockedCheckout,
@@ -484,14 +486,26 @@ export function useRecruiterBilling() {
   // Phase 1R-C fail-closed client guard: recruiter checkout requires the
   // existing recruiter UI-state permission AND a fully resolved business
   // entitlement that is not already included through an agency.
-  const canStartCheckout =
-    canStartCheckoutFn(uiState) &&
+  const entitlementAllowsCheckout =
     effectiveBusinessEntitlement.state === 'resolved' &&
     effectiveBusinessEntitlement.entitlementSource !== 'agency_included';
+  const canStartCheckout =
+    canStartCheckoutFn(uiState) && entitlementAllowsCheckout;
+  // Per-plan gate: identical to canStartCheckout except a local no-card
+  // trial may convert its SAME plan ("Keep X after trial") through
+  // checkout. Global canStartCheckout stays false while trialing so no
+  // other surface enables a duplicate/other-plan checkout.
+  const canStartCheckoutForPlan = (selectedPlan: PaidPlan): boolean =>
+    canStartCheckoutFn(uiState, selectedPlan) && entitlementAllowsCheckout;
+  const canConvertLocalTrial =
+    plan !== 'none' && canStartCheckoutForPlan(plan);
 
+  // Manage Billing opens the Stripe portal, which requires a Stripe
+  // customer. A subscription ID alone must not offer the button;
+  // customer-without-subscription shows, matching Settings.
   const showManageBilling = shouldShowManageBillingFn(
     uiState,
-    !!billing?.stripe_subscription_id,
+    !!billing?.stripe_customer_id,
   );
   const checkStatus = checkStatusVisibilityFn(uiState);
   const headline = stateHeadlineFn(uiState);
@@ -669,6 +683,8 @@ export function useRecruiterBilling() {
     // Discriminated UI state (single source of truth for the panel)
     uiState,
     canStartCheckout,
+    canStartCheckoutForPlan,
+    canConvertLocalTrial,
     showManageBilling,
     isManualPlan,
     hasStripeCustomer,

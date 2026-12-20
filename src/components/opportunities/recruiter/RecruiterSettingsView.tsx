@@ -18,6 +18,10 @@ import { SendFeedbackModal } from '@/components/SendFeedbackModal';
 import { NotificationPreferencesPanel } from '@/components/notifications/NotificationPreferencesPanel';
 import { TelegramConnectionSection } from '@/components/TelegramConnectionSection';
 import { DispatchTelegramGroupSection } from '@/components/opportunities/recruiter/DispatchTelegramGroupSection';
+import {
+  isLocalRecruiterTrial,
+  recruiterBillingFieldLabel,
+} from '@/lib/opportunities/recruiterBillingState';
 
 
 interface Props {
@@ -44,6 +48,22 @@ export function RecruiterSettingsView({ onBack, onOpenOnboarding, onOpenBilling 
       !billingHook.billing?.stripe_subscription_id);
   const canOpenBillingPortal =
     billingHook.canOpenBillingPortal ?? !!billingHook.billing?.stripe_customer_id;
+  const stripeCustomerId = billingHook.billing?.stripe_customer_id ?? null;
+  const stripeSubscriptionId =
+    billingHook.billing?.stripe_subscription_id ?? null;
+  const isLocalTrial = isLocalRecruiterTrial({
+    plan,
+    status,
+    stripeSubscriptionId,
+  });
+  // Billing field derives from Stripe ID presence, never status alone:
+  // no "Active (Stripe)" for a trial or an active row with no customer.
+  const billingFieldLabel = recruiterBillingFieldLabel({
+    plan,
+    status,
+    stripeCustomerId,
+    stripeSubscriptionId,
+  });
   const retryableError = billingHook.retryableError ?? null;
   const [portalFallbackUrl, setPortalFallbackUrl] = useState<string | null>(null);
 
@@ -235,16 +255,7 @@ export function RecruiterSettingsView({ onBack, onOpenOnboarding, onOpenBilling 
                 label="Active opportunities"
                 value={`${activeCount} of ${limit}`}
               />
-              <Field
-                label="Billing"
-                value={
-                  isManualPlan
-                    ? 'No Stripe subscription'
-                    : isBillingActive
-                      ? 'Active (Stripe)'
-                      : 'Not active'
-                }
-              />
+              <Field label="Billing" value={billingFieldLabel} />
             </div>
           )}
 
@@ -288,9 +299,11 @@ export function RecruiterSettingsView({ onBack, onOpenOnboarding, onOpenBilling 
             <Button size="sm" variant="outline" onClick={onOpenBilling}>
               {isManualPlan
                 ? 'View included plan'
-                : isBillingActive
-                  ? 'Change plan'
-                  : 'Choose a plan'}
+                : isLocalTrial
+                  ? 'Keep plan after trial'
+                  : isBillingActive
+                    ? 'Change plan'
+                    : 'Choose a plan'}
             </Button>
           </div>
           {isManualPlan ? (
@@ -303,13 +316,33 @@ export function RecruiterSettingsView({ onBack, onOpenOnboarding, onOpenBilling 
               billing portal and nothing to cancel in Stripe. Contact
               support to change this plan.
             </p>
-          ) : isBillingActive && !canOpenBillingPortal ? (
+          ) : isLocalTrial ? (
+            <p
+              className="text-[11px] text-muted-foreground"
+              data-testid="recruiter-settings-trial-no-stripe"
+            >
+              This is a no-card trial, so no Stripe billing is attached
+              yet and there is nothing to cancel in Stripe. Use Keep{' '}
+              {RECRUITER_PLAN_LABELS[plan]} after trial on the plan page
+              to start Stripe checkout, or let the trial end.
+            </p>
+          ) : isBillingActive && !stripeSubscriptionId ? (
             <p
               className="text-[11px] text-muted-foreground"
               data-testid="recruiter-settings-no-portal"
             >
-              No Stripe billing portal is available for this account yet.
-              Contact support if you need to change or cancel this plan.
+              No Stripe subscription is attached to this account yet, so
+              there is no Stripe billing to manage. Contact support if
+              this status looks wrong.
+            </p>
+          ) : stripeSubscriptionId && !canOpenBillingPortal ? (
+            <p
+              className="text-[11px] text-muted-foreground"
+              data-testid="recruiter-settings-no-portal"
+            >
+              A Stripe subscription is on file, but no Stripe billing
+              portal is available for this account yet. Contact support
+              if you need to change or cancel this plan.
             </p>
           ) : (
             <p className="text-[11px] text-muted-foreground">

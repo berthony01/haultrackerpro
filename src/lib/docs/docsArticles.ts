@@ -87,7 +87,7 @@ const ARTICLE_BILLING: DocsArticle = {
       paragraphs: [
         'Driver Pro, Recruiter Starter, and Agency Starter each offer a preview plus one 7-day trial with no card required. Prerequisites come first: turn on Driver tools, finish the recruiter profile, or create the agency. Recruiter and Agency business trials cannot run at the same time, and the 7 days start when you activate the trial, not when you first open the preview. No Growth, Fleet, Team, or Scale trial is offered.',
         'A direct Driver Assistant pays no HaulTrackerPro fee and can help up to 3 Pro or trial drivers free. A 4th driver client needs a paid Agency Workspace. Drivers managed by a paid agency can stay on Driver Free.',
-        'A no-card trial may have no Stripe billing account yet. If no Manage Billing or Manage Subscription portal opens during a no-card trial, there may be nothing to cancel in Stripe; let the trial end or contact support if the status is unclear.',
+        'A no-card trial may have no Stripe billing account yet. If no Manage Billing or Manage Subscription portal opens during a no-card trial, there may be nothing to cancel in Stripe; let the trial end or contact support if the status is unclear. A recruiter on a no-card trial who wants to keep the plan uses the Keep plan after trial button on the recruiter plan page, which starts Stripe checkout; until then no Stripe billing is attached.',
       ],
     },
     {
