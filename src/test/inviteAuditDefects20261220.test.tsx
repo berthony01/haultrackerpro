@@ -3,7 +3,8 @@ import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { pendingInviteDoorLabel } from '@/lib/pendingInvites';
 import { inviteAcceptDirections } from '../../supabase/functions/_shared/invite-email-copy';
-import { escapeLikePattern } from '../../supabase/functions/_shared/like-pattern';
+import { hasExactEmailMatch, isExactEmailMatch } from '../../supabase/functions/_shared/exact-email';
+import { readFileSync } from 'node:fs';
 
 /**
  * Behavioral regression tests for the Dec 20, 2026 independent strict audit
@@ -96,33 +97,38 @@ describe('defect 1: invite email accept directions per kind', () => {
   });
 });
 
-describe('defect 2: exact recipient LIKE escaping', () => {
-  // Minimal Postgres LIKE matcher: % any run, _ any single char, \ escapes.
-  function likeMatch(pattern: string, value: string): boolean {
-    let re = '^';
-    for (let i = 0; i < pattern.length; i++) {
-      const ch = pattern[i];
-      if (ch === '\\') re += pattern[++i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      else if (ch === '%') re += '.*';
-      else if (ch === '_') re += '.';
-      else re += ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-    return new RegExp(re + '$', 'i').test(value);
-  }
-  it('underscore recipient matches only itself, not a wildcard victim', () => {
-    const pattern = escapeLikePattern('victim_@example.com');
-    expect(pattern).toBe('victim\\_@example.com');
-    expect(likeMatch(pattern, 'victim_@example.com')).toBe(true);
-    expect(likeMatch(pattern, 'victimA@example.com')).toBe(false);
-    // Unescaped, the audit exploit would have matched:
-    expect(likeMatch('victim_@example.com', 'victimA@example.com')).toBe(true);
+describe('defect 2: exact recipient, star is literal (re-audit)', () => {
+  // PostgREST turns * into a LIKE wildcard, so the old escaped-ILIKE fix
+  // still let *@example.com match anyone. Exact lowercase compare rejects
+  // every non-identical recipient and accepts only the literal invitee.
+  it('star recipient matches only the literal star invite, nobody else', () => {
+    const rows = [{ invite_email: 'anyone@example.com' }, { invite_email: 'victim@example.com' }];
+    expect(hasExactEmailMatch(rows, 'invite_email', '*@example.com')).toBe(false);
+    expect(hasExactEmailMatch(rows, 'invite_email', 'v*@example.com')).toBe(false);
+    expect(hasExactEmailMatch([{ invite_email: '*@example.com' }], 'invite_email', '*@example.com')).toBe(true);
   });
-  it('percent and backslash are literal too', () => {
-    expect(escapeLikePattern('a%b\\c@example.com')).toBe('a\\%b\\\\c@example.com');
-    const pattern = escapeLikePattern('%@example.com');
-    expect(likeMatch(pattern, '%@example.com')).toBe(true);
-    expect(likeMatch(pattern, 'anyone@example.com')).toBe(false);
-    expect(escapeLikePattern('plain@example.com')).toBe('plain@example.com');
+  it('underscore, percent, and backslash are literal too', () => {
+    expect(isExactEmailMatch('victimA@example.com', 'victim_@example.com')).toBe(false);
+    expect(isExactEmailMatch('victim_@example.com', 'victim_@example.com')).toBe(true);
+    expect(isExactEmailMatch('anyone@example.com', '%@example.com')).toBe(false);
+    expect(isExactEmailMatch('%@example.com', '%@example.com')).toBe(true);
+    expect(isExactEmailMatch('aXb@example.com', 'a\\b@example.com')).toBe(false);
+  });
+  it('case and surrounding space normalize, everything else rejects', () => {
+    expect(isExactEmailMatch('Invitee@Example.COM', ' invitee@example.com ')).toBe(true);
+    expect(isExactEmailMatch('invitee@example.com', 'invitee+tag@example.com')).toBe(false);
+    expect(isExactEmailMatch('invitee@example.com', 'invitee@example.co')).toBe(false);
+    expect(isExactEmailMatch(null, 'invitee@example.com')).toBe(false);
+    expect(isExactEmailMatch('invitee@example.com', '')).toBe(false);
+    expect(hasExactEmailMatch([], 'invite_email', 'invitee@example.com')).toBe(false);
+    expect(hasExactEmailMatch(null, 'invite_email', 'invitee@example.com')).toBe(false);
+    expect(hasExactEmailMatch([{ email: 'a@example.com' }], 'email', 'A@example.com')).toBe(true);
+  });
+  it('edge function uses no pattern matching for recipients', () => {
+    const edge = readFileSync('supabase/functions/send-transactional-email/index.ts', 'utf8');
+    expect(edge).not.toContain('.ilike(');
+    expect(edge).not.toContain('escapeLikePattern');
+    expect(edge).toContain('hasExactEmailMatch');
   });
 });
 

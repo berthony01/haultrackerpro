@@ -2,7 +2,7 @@ import * as React from 'npm:react@18.3.1'
 import { renderAsync } from 'npm:@react-email/components@0.0.22'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { TEMPLATES } from '../_shared/transactional-email-templates/registry.ts'
-import { escapeLikePattern } from '../_shared/like-pattern.ts'
+import { hasExactEmailMatch } from '../_shared/exact-email.ts'
 
 // Configuration baked in at scaffold time — do NOT change these manually.
 const SITE_NAME = "haultrackerpro"
@@ -218,36 +218,32 @@ Deno.serve(async (req) => {
       }
       let pendingFound = false
       if (templateName === 'assistant-invite') {
+        // Exact lowercase compare in code, never a LIKE/ILIKE pattern:
+        // PostgREST treats * as a wildcard (re-audit defect 2).
         const { data } = await supabase
           .from('driver_assistants')
-          .select('id')
+          .select('id, invite_email')
           .eq('driver_user_id', authedUserId)
           .eq('status', 'pending')
-          .ilike('invite_email', escapeLikePattern(effectiveRecipient))
-          .limit(1)
-        pendingFound = !!data?.length
+        pendingFound = hasExactEmailMatch(data, 'invite_email', effectiveRecipient)
       } else if (templateName === 'company-connection-invite') {
         const { data } = await supabase
           .from('company_driver_invites')
-          .select('id')
+          .select('id, email')
           .eq('created_by_user_id', authedUserId)
           .eq('status', 'pending')
-          .ilike('email', escapeLikePattern(effectiveRecipient))
           .gt('expires_at', new Date().toISOString())
-          .limit(1)
-        pendingFound = !!data?.length
+        pendingFound = hasExactEmailMatch(data, 'email', effectiveRecipient)
       } else if (templateName === 'recruiter-team-invite') {
         // Dispatch/Safety staff seat: the caller must be the person who
         // created or refreshed this exact pending, unexpired invite.
         const { data } = await supabase
           .from('recruiter_members')
-          .select('id')
+          .select('id, invite_email')
           .eq('invited_by_user_id', authedUserId)
           .eq('status', 'pending')
-          .ilike('invite_email', escapeLikePattern(effectiveRecipient))
           .gt('invite_expires_at', new Date().toISOString())
-          .limit(1)
-        pendingFound = !!data?.length
+        pendingFound = hasExactEmailMatch(data, 'invite_email', effectiveRecipient)
       } else if (templateName === 'agency-team-invite') {
         const { data: agencies } = await supabase
           .from('agency_profiles')
@@ -257,12 +253,10 @@ Deno.serve(async (req) => {
         if (agencyIds.length) {
           const { data } = await supabase
             .from('agency_members')
-            .select('id')
+            .select('id, invite_email')
             .in('agency_id', agencyIds)
             .eq('status', 'pending')
-            .ilike('invite_email', escapeLikePattern(effectiveRecipient))
-            .limit(1)
-          pendingFound = !!data?.length
+          pendingFound = hasExactEmailMatch(data, 'invite_email', effectiveRecipient)
         }
       }
       if (!pendingFound) {
@@ -337,10 +331,13 @@ Deno.serve(async (req) => {
   }
 
   // ---- Suppression check (fail-closed) ----
+  // Suppression rows are stored lowercase by both writers, and
+  // effectiveRecipient is already trimmed + lowercased, so exact equality
+  // is the exact lowercase compare. No pattern matching (re-audit defect 2).
   const { data: suppressed, error: suppressionError } = await supabase
     .from('suppressed_emails')
     .select('id')
-    .ilike('email', escapeLikePattern(effectiveRecipient))
+    .eq('email', effectiveRecipient)
     .maybeSingle()
 
   if (suppressionError) {
