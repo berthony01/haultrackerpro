@@ -29,8 +29,9 @@ type Tile = {
   to: string;
 };
 
-// Order matters: assistant before the invite-only company seats, which sit
-// last in "Add a workspace" as muted, non-button tiles.
+// Order matters: assistant before the company seats. For anyone without
+// a granted seat they sit last in "Add a workspace" as muted, non-button
+// tiles; an active company owner and invited staff get real doors.
 const TILES: Tile[] = [
   {
     id: 'driver',
@@ -125,14 +126,22 @@ export default function CapabilityLauncher() {
   const driverBlocked = driverStatus === 'suspended' || driverStatus === 'revoked';
   const recruiterBlocked = recruiterStatus === 'suspended' || recruiterStatus === 'revoked';
   const agencyDisabled = agency?.status === 'disabled';
-  // Accepted company seat (Dispatch/Safety): active staff membership
-  // makes the seat a real workspace door, not an invite-only teaser.
+  // Company seats (Dispatch/Safety) are real workspace doors for two
+  // granted kinds of account, matching the owner/staff paths on the
+  // Dispatch and Safety pages themselves:
+  //  - the active company owner (recruiter capability 'active', which is
+  //    exactly when recruiter operations are allowed; setup, suspended,
+  //    revoked, none, and unknown never open the owner door), and
+  //  - accepted invited staff, under the existing staff rules below.
+  // Owner precedence is first: an active owner opens their own company
+  // seats even if a staff membership also exists elsewhere.
+  const ownerSeat = recruiterStatus === 'active';
   const staffEligible = recruiterStatus === 'none' || recruiterStatus === 'setup';
   const staffSeat = staffEligible && staffAccess.workspaces.length > 0;
   const staffCompany = staffAccess.selectedWorkspace?.companyName;
   const staffPerms = useRecruiterStaffPermissions(staffSeat ? staffAccess.selectedWorkspace?.recruiterId : null);
-  const dispatchSeat = staffSeat && (staffAccess.requiresSelection || staffPerms.canDispatchLoads);
-  const safetySeat = staffSeat && !staffAccess.requiresSelection && staffPerms.canViewLoads && staffPerms.canUpdateLoadStatus && !staffPerms.canDispatchLoads;
+  const dispatchSeat = ownerSeat || (staffSeat && (staffAccess.requiresSelection || staffPerms.canDispatchLoads));
+  const safetySeat = ownerSeat || (staffSeat && !staffAccess.requiresSelection && staffPerms.canViewLoads && staffPerms.canUpdateLoadStatus && !staffPerms.canDispatchLoads);
 
   const assistantGranted = managedDrivers.length > 0;
 
@@ -205,8 +214,15 @@ export default function CapabilityLauncher() {
         : `Included · helping ${managedDrivers.length} drivers`;
     }
     if (t.id === 'driver' && driverStatus === 'active') return 'Included in your account';
+    if ((t.id === 'dispatch' || t.id === 'safety') && ownerSeat) return 'Included · Company owner';
     if ((t.id === 'dispatch' || t.id === 'safety') && granted(t.id)) return staffCompany ? `Included · ${staffCompany}` : 'Included · choose company workspace';
     return TILE_PRICE[t.id];
+  };
+
+  const blurbFor = (t: Tile): string => {
+    if (ownerSeat && t.id === 'dispatch') return 'Assign loads to connected drivers and manage status for your company.';
+    if (ownerSeat && t.id === 'safety') return 'Watch active loads, follow up alerts, and update status for your company.';
+    return t.blurb;
   };
 
   const tileShell = (t: Tile, chip: string, blurb: string, cta?: string) => (
@@ -321,7 +337,7 @@ export default function CapabilityLauncher() {
         className="group flex h-full flex-col text-left rounded-2xl border p-5 transition-all hover:border-white/20"
         style={{ background: NAVY_CARD, borderColor: NAVY_BORDER }}
       >
-        {tileShell(t, chipFor(t), t.blurb, cta)}
+        {tileShell(t, chipFor(t), blurbFor(t), cta)}
       </button>
     );
   };
