@@ -37,8 +37,9 @@ export function AlertsView({ alerts, onDismiss, onNavigate, onBack, isPro = fals
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div>
-          <h1 className="text-2xl font-black font-heading">Smart Alerts</h1>
+          <h1 className="text-2xl font-black font-heading">Money Alerts</h1>
           <p className="text-sm text-muted-foreground">{totalVisible} active alert{totalVisible !== 1 ? 's' : ''}</p>
+          <p className="text-sm text-muted-foreground">Automatic money warnings from your numbers. No AI.</p>
         </div>
       </div>
 

@@ -78,7 +78,7 @@ export const featureList: FeatureCategory[] = [
       { icon: Receipt, title: 'Expense Breakdown by Category', description: 'See where your money goes with a detailed category-by-category expense breakdown chart.', pro: true },
       { icon: Trophy, title: 'Money Health', description: '4 money metric breakdowns (RPM, deadhead, expenses, profit trend) from your own records, each with a plain next action. No rank, tiers, medals, or points.', pro: true },
       { icon: CalendarDays, title: 'Weekly Closeout Snapshots', description: 'Close out each week with a snapshot of loads, miles, revenue, and profit — plus a Week in Review that flags your best/worst loads, deadhead issues, and missing payments.', pro: true },
-      { icon: AlertCircle, title: 'Smart Alerts 2.0', description: 'Advanced alerts with dollar impact for profit drops, RPM dips, and expense ratio warnings — so you see exactly how much each issue is costing you.', pro: true },
+      { icon: AlertCircle, title: 'Money Alerts', description: 'Automatic money warnings from your numbers. No AI. Advanced Money Alerts with dollar impact for profit drops, RPM dips, and expense ratio warnings — so you see exactly how much each issue is costing you.', pro: true },
     ],
   },
   {

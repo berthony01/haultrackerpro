@@ -53,7 +53,7 @@ export function SmartAlertsCard({ alerts, onDismiss, onNavigate, onViewAll, isPr
             <div className="rounded-lg bg-primary/10 p-1.5">
               <Bell className="h-4 w-4 text-primary" />
             </div>
-            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Smart Alerts</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Money Alerts</p>
           </div>
           {visibleAlerts.length > 0 && (
             <Badge variant="secondary" className="text-[10px]">
@@ -61,6 +61,7 @@ export function SmartAlertsCard({ alerts, onDismiss, onNavigate, onViewAll, isPr
             </Badge>
           )}
         </div>
+        <p className="text-[11px] text-muted-foreground -mt-2 mb-3">Automatic money warnings from your numbers. No AI.</p>
 
         <div className="space-y-2">
           {visible.map(alert => {
