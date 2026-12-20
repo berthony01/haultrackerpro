@@ -327,6 +327,14 @@ const ARTICLE_ROLES: DocsArticle = {
       ],
     },
     {
+      heading: 'Company team invites: Dispatch and Safety seats',
+      paragraphs: [
+        'A company owner invites Dispatch and Safety staff from the recruiter workspace Team panel, using the exact email and only the permissions that seat needs. Creating or refreshing an invitation emails the invite link to that exact address, and the owner also sees a private backup link. Refreshing replaces the old link, so only the newest link works.',
+        'The invited person signs in with the exact invited email, then accepts in either of two places: the link in the email, or Pending invitations inside HaulTrackerPro on Choose a workspace, Dispatch, Safety, or the Assistant page. The pending card names the company, the seat, every permission granted, and the accept-by time. Nothing is granted until they tap Accept invitation, and team invitations expire 7 days after they are created or refreshed.',
+        'If the email does not arrive, the invitation is not lost: sign in with the exact invited email and open Pending invitations. If nothing shows, check that the signed-in email matches the invited email exactly, then ask the owner to refresh the invitation, which sends a new email and a new link.',
+      ],
+    },
+    {
       heading: 'Ending a relationship — what works today',
       bullets: [
         'Drivers can revoke assistant relationships they have granted, from the driver-side controls. Assistant permission scopes are separate; revoking removes that assistant access, and Driver Control Center shows who can help.',

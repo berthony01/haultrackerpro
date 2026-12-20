@@ -47,6 +47,7 @@ import { MyProfessionalProfileCard } from '@/components/profiles/ProfessionalPro
 import { LiveAssistantWorkQueue } from '@/components/LockedBatchCPanels';
 import { OnboardingChecklistCard } from '@/components/OnboardingChecklistCard';
 import { openHaulTrackerAssistant } from '@/components/assistant/HaulTrackerAssistantLauncher';
+import { PendingInvitations } from '@/components/invites/PendingInvitations';
 
 /** Plain words a driver and assistant both understand. Server keys unchanged. */
 export const PLAIN_PERMISSION_LABELS: Record<AssistantPermissionKey, string> = {
@@ -215,6 +216,9 @@ export default function AssistantDashboard() {
           <li className="inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3"><Users className="h-4 w-4 text-primary" aria-hidden /> Driver can remove you anytime</li>
         </ul>
       </header>
+
+      {/* Company workspace (Dispatch/Safety) invites for this exact email. */}
+      <PendingInvitations showAssistant={false} />
 
       {/* Summary strip + free-3 rule / Agency gate in one place. */}
       <section aria-label="Your assistant summary" className="grid gap-3 sm:grid-cols-3">

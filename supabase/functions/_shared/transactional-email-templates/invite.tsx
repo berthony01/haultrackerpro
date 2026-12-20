@@ -11,7 +11,7 @@ interface InviteProps {
   inviterName?: string
 }
 
-function makeInviteEmail(kind: 'assistant' | 'company' | 'agency') {
+function makeInviteEmail(kind: 'assistant' | 'company' | 'agency' | 'recruiter') {
   const copy = {
     assistant: {
       heading: 'You are invited to assist a driver',
@@ -24,6 +24,12 @@ function makeInviteEmail(kind: 'assistant' | 'company' | 'agency') {
       body: 'A carrier invited you to connect on HaulTrackerPro so they can assign loads and share settlement statements. Nothing connects until you review and accept. Your other loads, expenses, and tax settings stay private.',
       cta: 'Review connection request',
       subject: 'Dispatch connection request on HaulTrackerPro',
+    },
+    recruiter: {
+      heading: 'You are invited to a company workspace',
+      body: 'A company owner invited you to join their HaulTrackerPro workspace as a team member, for example Dispatch or Safety. You start with only the permissions they granted, and they can revoke access anytime.',
+      cta: 'Review and accept invitation',
+      subject: 'You are invited to a company workspace on HaulTrackerPro',
     },
     agency: {
       heading: 'You are invited to join an agency team',
@@ -44,7 +50,7 @@ function makeInviteEmail(kind: 'assistant' | 'company' | 'agency') {
             {inviterName ? `${inviterName} sent this invitation. ` : ''}{copy.body}
           </Text>
           <Text style={text}>
-            Sign in with the exact email address this invitation was sent to, then accept.
+            Sign in with the exact email address this invitation was sent to, then accept. You can also accept inside HaulTrackerPro: open Choose a workspace, Dispatch, Safety, or Assistant and look for Pending invitations.
             If you were not expecting this, you can ignore this email. Nothing changes on your account.
           </Text>
           {inviteUrl ? (
@@ -70,6 +76,7 @@ function makeInviteEmail(kind: 'assistant' | 'company' | 'agency') {
 export const assistantInviteTemplate = makeInviteEmail('assistant')
 export const companyInviteTemplate = makeInviteEmail('company')
 export const agencyInviteTemplate = makeInviteEmail('agency')
+export const recruiterInviteTemplate = makeInviteEmail('recruiter')
 
 const main = {
   backgroundColor: '#ffffff',

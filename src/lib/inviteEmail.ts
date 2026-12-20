@@ -8,12 +8,13 @@ import { supabase } from '@/integrations/supabase/client';
  * function confirms the email was queued; callers keep the copy-link
  * backup and say so honestly when this returns false.
  */
-export type InviteEmailKind = 'assistant' | 'company' | 'agency';
+export type InviteEmailKind = 'assistant' | 'company' | 'agency' | 'recruiter';
 
 const TEMPLATE_BY_KIND: Record<InviteEmailKind, string> = {
   assistant: 'assistant-invite',
   company: 'company-connection-invite',
   agency: 'agency-team-invite',
+  recruiter: 'recruiter-team-invite',
 };
 
 export async function sendInviteEmail(input: {

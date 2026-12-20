@@ -13,6 +13,7 @@ import { CompanyRateDriverPanel } from '@/components/dispatch/CompanyRateDriverP
 import SEOHead from '@/components/SEOHead';
 import { AppShell } from '@/components/layout/AppShell';
 import { BrandedLoading } from '@/components/layout/BrandedLoading';
+import { PendingInvitations } from '@/components/invites/PendingInvitations';
 
 function ScopedDispatch({ recruiterId, companyName, owner, sharedText = '' }: { recruiterId: string; companyName: string; owner: boolean; sharedText?: string }) {
   const perms = useRecruiterStaffPermissions(recruiterId);
@@ -104,7 +105,7 @@ export default function DispatchDashboard() {
   } else content = (
     <div>
       <h1 className="text-2xl font-bold">No Dispatch workspace connected</h1>
-      <p className="mt-2 text-muted-foreground">Ask your company owner to invite you as a team member with Dispatch permissions. Drivers receive assigned loads in their own Driver dashboard.</p>
+      <p className="mt-2 text-muted-foreground">Ask your company owner to invite you as a team member with Dispatch permissions. If they already invited this exact email, the invitation appears above under Pending invitations and in your email. Drivers receive assigned loads in their own Driver dashboard.</p>
     </div>
   );
 
@@ -115,6 +116,7 @@ export default function DispatchDashboard() {
       <Button asChild variant="outline" className="min-h-12">
         <Link to={access.recruiterHubAllowed ? '/dashboard?page=recruiter-access' : '/dashboard'}>Back to Recruiter</Link>
       </Button>
+      <PendingInvitations onAccepted={() => window.location.reload()} />
       {content}
     </main>
     </AppShell>

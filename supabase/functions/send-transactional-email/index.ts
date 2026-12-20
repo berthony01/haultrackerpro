@@ -53,6 +53,7 @@ const INVITE_TEMPLATES: Record<string, { pathPrefix: string }> = {
   'assistant-invite': { pathPrefix: '/assistant/invite/' },
   'company-connection-invite': { pathPrefix: '/driver/company-connections' },
   'agency-team-invite': { pathPrefix: '/agency/invite/' },
+  'recruiter-team-invite': { pathPrefix: '/recruiter/invite/' },
 }
 const INVITE_URL_ORIGINS = new Set([
   'https://haultrackerpro.com',
@@ -232,6 +233,18 @@ Deno.serve(async (req) => {
           .eq('status', 'pending')
           .eq('email', effectiveRecipient)
           .gt('expires_at', new Date().toISOString())
+          .limit(1)
+        pendingFound = !!data?.length
+      } else if (templateName === 'recruiter-team-invite') {
+        // Dispatch/Safety staff seat: the caller must be the person who
+        // created or refreshed this exact pending, unexpired invite.
+        const { data } = await supabase
+          .from('recruiter_members')
+          .select('id')
+          .eq('invited_by_user_id', authedUserId)
+          .eq('status', 'pending')
+          .ilike('invite_email', effectiveRecipient)
+          .gt('invite_expires_at', new Date().toISOString())
           .limit(1)
         pendingFound = !!data?.length
       } else if (templateName === 'agency-team-invite') {
