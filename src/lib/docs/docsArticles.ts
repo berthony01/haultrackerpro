@@ -94,11 +94,11 @@ const ARTICLE_BILLING: DocsArticle = {
       heading: 'Managing a subscription in the Stripe portal',
       bullets: [
         'Driver: Settings, Plan & billing, Manage Subscription.',
-        'Recruiter: Recruiter Settings, Manage billing.',
+        'Recruiter with a Stripe subscription: Recruiter Settings, Manage billing. A recruiter plan marked included has no Stripe subscription attached, so there is no billing portal and nothing to cancel in Stripe; contact support to change an included plan.',
         'Agency owner: Agency, Overview, Manage Billing. Agency members and admins cannot change agency billing.',
       ],
       paragraphs: [
-        'Billing management opens the Stripe-hosted customer portal. The portal is the source of truth for payment method, invoices, current status, and the effective / paid-through date of any change you make there.',
+        'An included recruiter plan is active in HaulTrackerPro without a Stripe subscription. It is labeled included, not Stripe billing, and checkout is not offered for it; support or an admin changes that plan. For a Stripe subscription, billing management opens the Stripe-hosted customer portal. The portal is the source of truth for payment method, invoices, current status, and the effective / paid-through date of any change you make there.',
         'When you cancel a subscription in the portal, the portal displays whether cancellation is immediate or scheduled at period end, and shows the effective date. Read that status carefully before closing the tab.',
       ],
       callouts: [

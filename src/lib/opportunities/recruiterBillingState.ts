@@ -29,15 +29,18 @@ export type RecruiterBillingUiState =
   | { kind: 'in_progress'; cooldownActive: boolean }
   | { kind: 'processing'; cooldownActive: boolean }
   // Subscription states (no new checkout allowed for blocking ones)
-  | { kind: 'sub_active' }
-  | { kind: 'sub_trialing' }
-  | { kind: 'sub_past_due' }
-  | { kind: 'sub_unpaid' }
-  | { kind: 'sub_incomplete' }
-  | { kind: 'sub_paused' }
-  | { kind: 'sub_canceled' }
-  | { kind: 'sub_incomplete_expired' }
-  | { kind: 'sub_unknown' }
+  // Manual/comped plan: active in our database with NO Stripe customer or
+  // subscription behind it. Honest included-plan state, never Stripe billing.
+  | { kind: 'manual_active'; retryableError?: string }
+  | { kind: 'sub_active'; retryableError?: string }
+  | { kind: 'sub_trialing'; retryableError?: string }
+  | { kind: 'sub_past_due'; retryableError?: string }
+  | { kind: 'sub_unpaid'; retryableError?: string }
+  | { kind: 'sub_incomplete'; retryableError?: string }
+  | { kind: 'sub_paused'; retryableError?: string }
+  | { kind: 'sub_canceled'; retryableError?: string }
+  | { kind: 'sub_incomplete_expired'; retryableError?: string }
+  | { kind: 'sub_unknown'; retryableError?: string }
   // Terminal error surfaces
   | { kind: 'retryable_error'; message: string }
   | { kind: 'support_required'; message: string };
@@ -50,6 +53,12 @@ export interface DeriveStateInput {
   premiumEligible: boolean;
   subscriptionStatusRaw: string | null | undefined;
   hasSubscriptionRow: boolean;
+  /** Stripe identity on the billing row. Both absent + status active means
+   *  a manual/comped (included) plan, not a Stripe subscription. Optional
+   *  for legacy callers; absent is treated as unknown, not manual, unless
+   *  explicitly false. */
+  hasStripeCustomerId?: boolean;
+  hasStripeSubscriptionId?: boolean;
   starting: PaidPlan | null;
   portalOpening: boolean;
   popupBlockedCheckout: { url: string; plan: PaidPlan } | null;
@@ -108,11 +117,30 @@ export function deriveRecruiterBillingUiState(
   // Subscription-state layer (only meaningful if a billing row exists)
   const status = classifyRecruiterSubscriptionStatus(i.subscriptionStatusRaw);
   if (i.hasSubscriptionRow && status !== 'inactive') {
+    // Manual/comped active plan: no Stripe customer AND no Stripe
+    // subscription. There is no portal and no checkout conversion here;
+    // plan changes go through support/admin.
+    if (
+      status === 'active' &&
+      i.hasStripeCustomerId === false &&
+      i.hasStripeSubscriptionId === false
+    ) {
+      return {
+        kind: 'manual_active',
+        ...(i.retryableError ? { retryableError: i.retryableError } : {}),
+      };
+    }
     const kind = SUBSCRIPTION_TO_STATE[status];
     if (kind !== 'eligible_idle') {
-      // Retryable error surfaces as a banner *on top of* the sub state,
-      // handled by the panel — we don't override the sub_* kind here.
-      return { kind } as RecruiterBillingUiState;
+      // Retryable error rides on the sub state so surfaces MUST render it
+      // as a banner on top of the subscription headline. It must never be
+      // masked by sub_active (the silent Manage billing failure), and it
+      // must not flip the state to retryable_error, which would wrongly
+      // re-enable checkout for an active subscriber.
+      return {
+        kind,
+        ...(i.retryableError ? { retryableError: i.retryableError } : {}),
+      } as RecruiterBillingUiState;
     }
   }
 
@@ -155,6 +183,7 @@ export function shouldShowManageBilling(
     case 'missing_profile':
     case 'suspended':
     case 'support_required':
+    case 'manual_active':
       return false;
     default:
       return true;
@@ -184,6 +213,8 @@ export function stateHeadline(state: RecruiterBillingUiState): string | null {
       return 'A checkout is already being prepared. Please wait a moment before trying again.';
     case 'processing':
       return 'Your previous checkout is still being processed. Please wait a moment before trying again.';
+    case 'manual_active':
+      return 'Your recruiter plan is included on this account. No Stripe subscription is attached, so there is no billing portal. Contact support to change this plan.';
     case 'sub_unknown':
       return RECRUITER_SUBSCRIPTION_STATUS_MESSAGES.unknown;
     case 'sub_active':
@@ -218,6 +249,34 @@ export function checkStatusVisibility(
     return { visible: true, clickable: true };
   }
   return { visible: false, clickable: false };
+}
+
+/** True iff this is a manual/comped (included) recruiter plan: a paid plan
+ *  marked active in our database with no Stripe customer and no Stripe
+ *  subscription behind it. A no-card trial (trialing, no Stripe IDs) is NOT
+ *  manual; it keeps its existing trial-conversion path. */
+export function isManualRecruiterPlan(input: {
+  plan: string | null | undefined;
+  status: string | null | undefined;
+  stripeCustomerId: string | null | undefined;
+  stripeSubscriptionId: string | null | undefined;
+}): boolean {
+  return (
+    !!input.plan &&
+    input.plan !== 'none' &&
+    input.status === 'active' &&
+    !input.stripeCustomerId &&
+    !input.stripeSubscriptionId
+  );
+}
+
+/** The Stripe billing portal needs a Stripe customer. A subscription ID
+ *  alone is not enough: the portal function fails without a customer, so
+ *  surfaces must not offer Manage billing in that state either. */
+export function canOpenRecruiterBillingPortal(input: {
+  stripeCustomerId: string | null | undefined;
+}): boolean {
+  return !!input.stripeCustomerId;
 }
 
 export const RECRUITER_BLOCKING_STATUSES = RECRUITER_CHECKOUT_BLOCKING_STATUSES;

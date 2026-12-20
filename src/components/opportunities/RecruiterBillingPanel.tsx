@@ -106,6 +106,18 @@ export function RecruiterBillingPanel() {
     hook.checkStatus ?? { visible: false, clickable: false };
   const headline = hook.headline ?? null;
   const checkServerStatus = hook.checkServerStatus ?? (() => {});
+  // Manual/comped (included) plan: active paid plan, no Stripe IDs.
+  // Read defensively for narrow legacy mocks.
+  const isManualPlan =
+    hook.isManualPlan ??
+    (hook.status === 'active' &&
+      plan !== 'none' &&
+      !hook.billing?.stripe_customer_id &&
+      !hook.billing?.stripe_subscription_id);
+  const retryableError =
+    hook.retryableError ??
+    (uiState as { retryableError?: string }).retryableError ??
+    null;
 
   // Phase 1R-C: additive effective-entitlement fields, read defensively so
   // narrow legacy mocks that omit them never throw.
@@ -198,9 +210,11 @@ export function RecruiterBillingPanel() {
     });
   };
 
-  const currentPlanLabel = isBillingActive
-    ? RECRUITER_PLAN_LABELS[plan]
-    : 'Standard Access';
+  const currentPlanLabel = isManualPlan
+    ? `${RECRUITER_PLAN_LABELS[plan]} included`
+    : isBillingActive
+      ? RECRUITER_PLAN_LABELS[plan]
+      : 'Standard Access';
 
   const isErrorState =
     uiState.kind === 'retryable_error' ||
@@ -293,6 +307,34 @@ export function RecruiterBillingPanel() {
         </div>
       )}
 
+      {retryableError && uiState.kind !== 'retryable_error' && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          data-testid="recruiter-billing-retryable-error"
+          className="text-xs text-destructive"
+        >
+          <p className="break-words">{retryableError}</p>
+        </div>
+      )}
+
+      {isManualPlan && (
+        <Card
+          className="p-4 border-primary/40 bg-primary/5 space-y-1"
+          data-testid="recruiter-manual-plan-notice"
+        >
+          <h3 className="text-sm font-bold text-foreground">
+            {RECRUITER_PLAN_LABELS[plan]} included on this account
+          </h3>
+          <p className="text-xs text-muted-foreground">
+            Your {RECRUITER_PLAN_LABELS[plan]} plan is active and included.
+            No Stripe subscription is attached, so there is no billing
+            portal and nothing to cancel in Stripe. Checkout is not offered
+            for an included plan. Contact support to change this plan.
+          </p>
+        </Card>
+      )}
+
       <Card className="p-4 border-border/60 bg-muted/20 space-y-3">
         <div className="flex items-center gap-2">
           <BadgeCheck className="h-4 w-4 text-primary" aria-hidden="true" />
@@ -319,7 +361,11 @@ export function RecruiterBillingPanel() {
             label="Premium features"
             value={
               <span className="text-muted-foreground">
-                {isBillingActive ? 'Unlocked by your plan' : 'Included with paid plans'}
+                {isManualPlan
+                  ? 'Unlocked by your included plan'
+                  : isBillingActive
+                    ? 'Unlocked by your plan'
+                    : 'Included with paid plans'}
               </span>
             }
           />
@@ -452,7 +498,9 @@ export function RecruiterBillingPanel() {
                       {RECRUITER_PLAN_LABELS[p.key]}
                     </h3>
                     {isCurrent ? (
-                      <Badge variant="default">Current</Badge>
+                      <Badge variant="default">
+                        {isManualPlan ? 'Included' : 'Current'}
+                      </Badge>
                     ) : isTrialConversion ? (
                       <Badge variant="secondary">Trial</Badge>
                     ) : p.previewOnly ? (
@@ -486,12 +534,13 @@ export function RecruiterBillingPanel() {
                         <span>Preparing…</span>
                       </>
                     ) : isCurrent ? (
-                      'Active'
+                      isManualPlan ? 'Included' : 'Active'
                     ) : isTrialConversion ? (
                       `Keep ${RECRUITER_PLAN_LABELS[p.key]} after trial`
                     ) : previewOnlyBlocked ? (
                       'Fleet Preview'
-
+                    ) : isManualPlan ? (
+                      'Contact support to change'
                     ) : (
                       `Choose ${RECRUITER_PLAN_LABELS[p.key]}`
                     )}
@@ -525,8 +574,10 @@ export function RecruiterBillingPanel() {
       </p>
 
       <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-        <ShieldCheck className="h-3 w-3" aria-hidden="true" /> Billing is
-        processed securely by Stripe.
+        <ShieldCheck className="h-3 w-3" aria-hidden="true" />{' '}
+        {isManualPlan
+          ? 'No Stripe billing is attached to this included plan.'
+          : 'Billing is processed securely by Stripe.'}
       </p>
     </Card>
   );
