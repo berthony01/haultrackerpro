@@ -5,6 +5,7 @@ import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
 import { seoPrerenderPlugin } from "./vite/seoPrerenderPlugin";
 import { htpBuildShaPlugin } from "./vite/htpBuildShaPlugin";
+import { htpPagesHostingPlugin } from "./vite/htpPagesHostingPlugin";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
 
 
@@ -91,7 +92,7 @@ export default defineConfig(({ mode }) => ({
       devOptions: { enabled: false },
       injectRegister: false,
     }),
-    htpBuildShaPlugin(), seoPrerenderPlugin(),
+    htpBuildShaPlugin(), seoPrerenderPlugin(), htpPagesHostingPlugin(),
     mcpPlugin(),
   ].filter(Boolean),
 
