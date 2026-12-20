@@ -10,6 +10,7 @@ import { useMyAgency } from '@/hooks/useAgency';
 import { useAgencyEntitlement } from '@/hooks/useAgencyEntitlement';
 import { ASSISTANT_AGENCY_PLANS } from '@/lib/agencyPlans';
 import { PlanTrialsSection } from '@/components/billing/TrialOfferCard';
+import { PendingInvitations } from '@/components/invites/PendingInvitations';
 
 const AMBER = MARKETING.amber;
 const NAVY_BG = MARKETING.bg;
@@ -359,6 +360,9 @@ export default function CapabilityLauncher() {
           A single HaulTrackerPro account can hold multiple workspaces. Open the one you
           need right now — you can switch at any time.
         </p>
+        <div className="mt-6">
+          <PendingInvitations onAccepted={() => window.location.reload()} />
+        </div>
 
         {!settled ? (
           skeleton

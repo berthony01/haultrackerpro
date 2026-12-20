@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AppShell } from '@/components/layout/AppShell';
+import { PendingInvitations } from '@/components/invites/PendingInvitations';
 import { BrandedLoading } from '@/components/layout/BrandedLoading';
 import SEOHead from '@/components/SEOHead';
 import { OnboardingChecklistCard } from '@/components/OnboardingChecklistCard';
@@ -401,7 +402,7 @@ export default function SafetyDashboard() {
           <ShieldCheck className="h-5 w-5 text-primary" /> No safety workspace connected
         </h1>
         <p className="text-sm text-muted-foreground">
-          Ask your company owner to invite you as a team member with the Safety preset:
+          If your company owner already invited this exact email, the invitation appears above under Pending invitations and in your email. Otherwise ask them to invite you as a team member with the Safety preset:
           view loads, update status, and get alerts. Safety access never includes
           dispatching loads or editing pay or settlements.
         </p>
@@ -420,6 +421,7 @@ export default function SafetyDashboard() {
             <Link to="/start">Switch workspace</Link>
           </Button>
         </div>
+        <PendingInvitations onAccepted={() => window.location.reload()} />
         {content}
       </main>
     </AppShell>

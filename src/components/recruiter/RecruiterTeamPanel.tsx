@@ -39,6 +39,7 @@ import {
   type RecruiterStaffPermissionKey,
 } from '@/lib/recruiterStaffPermissions';
 import { STAFF_ROLE_PRESETS, applyStaffRolePreset } from '@/lib/staffRolePresets';
+import { sendInviteEmail } from '@/lib/inviteEmail';
 import {
   useRecruiterTeam,
   type RecruiterTeamMember,
@@ -211,6 +212,7 @@ export function RecruiterTeamPanel({
   const [inviteRole, setInviteRole] = useState<string>('recruiter_staff');
   const [invitePerms, setInvitePerms] = useState(emptyPermissionMap);
   const [inviteUrl, setInviteUrl] = useState<string | null>(null);
+  const [inviteEmailSent, setInviteEmailSent] = useState<boolean | null>(null);
 
   const [editMember, setEditMember] = useState<RecruiterTeamMember | null>(null);
   const [editPerms, setEditPerms] = useState(emptyPermissionMap);
@@ -239,8 +241,35 @@ export function RecruiterTeamPanel({
 
   const showInviteUrl = (payload: Record<string, unknown>) => {
     const token = typeof payload.invite_token === 'string' ? payload.invite_token : null;
-    if (!token) return;
-    setInviteUrl(`${window.location.origin}/recruiter/invite/${token}`);
+    if (!token) return null;
+    const url = `${window.location.origin}/recruiter/invite/${token}`;
+    setInviteUrl(url);
+    return url;
+  };
+
+  // Dec 20, 2026 invite fix: a team invite must email the recipient, not
+  // only show the owner a link. The edge function re-verifies the pending
+  // invite server-side. Refresh rotates the token, so the idempotency key
+  // includes the new expiry to let the refreshed link email again while a
+  // same-submit retry still dedupes.
+  const emailInviteLink = async (
+    payload: Record<string, unknown>,
+    url: string | null,
+    fallbackEmail: string,
+  ): Promise<boolean> => {
+    if (!url) { setInviteEmailSent(false); return false; }
+    const email = typeof payload.invite_email === 'string' ? payload.invite_email : fallbackEmail;
+    const membershipId = typeof payload.membership_id === 'string' ? payload.membership_id : undefined;
+    const expiresAt = typeof payload.expires_at === 'string' ? payload.expires_at : '';
+    const sent = await sendInviteEmail({
+      kind: 'recruiter',
+      email,
+      inviteUrl: url,
+      inviterName: companyName,
+      inviteId: membershipId ? `${membershipId}-${expiresAt}` : undefined,
+    });
+    setInviteEmailSent(sent);
+    return sent;
   };
 
   const copyInviteUrl = async () => {
@@ -260,11 +289,17 @@ export function RecruiterTeamPanel({
         role: inviteRole,
         permissions: { ...invitePerms, applications_manage_notes: false },
       });
-      showInviteUrl(payload);
+      const url = showInviteUrl(payload);
+      const sent = await emailInviteLink(payload, url, inviteEmail.trim());
       setInviteOpen(false);
       setInviteEmail('');
       setInvitePerms(emptyPermissionMap());
-      toast({ title: 'Invitation created' });
+      toast({
+        title: 'Invitation created',
+        description: sent
+          ? 'Invite email sent. They can also accept inside HaulTrackerPro under Pending invitations.'
+          : 'Email could not be sent. Share the backup link yourself, or they can accept inside HaulTrackerPro under Pending invitations.',
+      });
     } catch {
       toast({ title: 'Unable to create invitation', variant: 'destructive' });
     }
@@ -277,8 +312,14 @@ export function RecruiterTeamPanel({
         role: member.role,
         permissions: { ...member.permissions },
       });
-      showInviteUrl(payload);
-      toast({ title: 'Invitation link refreshed' });
+      const url = showInviteUrl(payload);
+      const sent = await emailInviteLink(payload, url, member.inviteEmail);
+      toast({
+        title: 'Invitation link refreshed',
+        description: sent
+          ? 'New invite email sent. The old link no longer works.'
+          : 'Email could not be sent. Share the new backup link yourself. The old link no longer works.',
+      });
     } catch {
       toast({ title: 'Unable to refresh invitation', variant: 'destructive' });
     }
@@ -403,7 +444,12 @@ export function RecruiterTeamPanel({
           <p className="text-sm font-semibold text-foreground">One-time invitation link</p>
           <p className="mt-1 break-all text-xs text-muted-foreground">{inviteUrl}</p>
           <p className="mt-2 text-xs text-muted-foreground">
+            {inviteEmailSent
+              ? 'Invite email sent. Keep this backup link private.'
+              : 'Email could not be sent. Share this private backup link yourself.'}{' '}
             The recipient must sign in using the exact invited email address.
+            They can also accept inside HaulTrackerPro under Pending invitations
+            on Choose a workspace, Dispatch, or Safety.
           </p>
           <Button size="sm" variant="outline" className="mt-3" onClick={copyInviteUrl}>
             <Copy className="mr-1.5 h-4 w-4" /> Copy link
