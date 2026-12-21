@@ -2770,6 +2770,43 @@ export type Database = {
         }
         Relationships: []
       }
+      driver_pro_grants: {
+        Row: {
+          campaign: string
+          claim_deadline: string
+          claimed_at: string | null
+          created_at: string
+          ends_at: string | null
+          starts_at: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          campaign?: string
+          claim_deadline: string
+          claimed_at?: string | null
+          created_at?: string
+          ends_at?: string | null
+          starts_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          campaign?: string
+          claim_deadline?: string
+          claimed_at?: string | null
+          created_at?: string
+          ends_at?: string | null
+          starts_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       driver_referrals: {
         Row: {
           bonus_amount_snapshot: number | null
@@ -8891,6 +8928,26 @@ export type Database = {
         Args: { _cap_per_hour?: number; _feedback_id: string }
         Returns: string
       }
+      claim_my_driver_pro_grant: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          campaign: string
+          claim_deadline: string
+          claimed_at: string | null
+          created_at: string
+          ends_at: string | null
+          starts_at: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "driver_pro_grants"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       claim_recruiter_checkout_intent: {
         Args: { _plan: string; _recruiter_id: string; _user_id: string }
         Returns: {
@@ -9717,6 +9774,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      expire_my_driver_pro_grant: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       expire_my_plan_trials: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -9864,6 +9925,26 @@ export type Database = {
         }[]
       }
       get_my_agency_permissions: { Args: { _agency_id: string }; Returns: Json }
+      get_my_driver_pro_grant: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          campaign: string
+          claim_deadline: string
+          claimed_at: string | null
+          created_at: string
+          ends_at: string | null
+          starts_at: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "driver_pro_grants"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       get_my_driver_report_card: {
         Args: Record<PropertyKey, never>
         Returns: Json
