@@ -2,7 +2,7 @@ import { Suspense, useMemo, useState } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, ArrowLeftRight, CalendarClock, Check, ChevronLeft, ChevronRight, ClipboardList, FileWarning, FolderOpen, LogOut, RefreshCw, Search, ShieldCheck, Sparkles, Truck, Users, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowLeftRight, CalendarClock, Check, ChevronLeft, ChevronRight, ClipboardList, FileWarning, FolderOpen, LogOut, RefreshCw, Search, ShieldCheck, SlidersHorizontal, Sparkles, Truck, Users, X } from 'lucide-react';
 import { MobileBottomNav, SignedInMobileNav, openGuidedHelpOrGuide } from '@/components/layout/MobileBottomNav';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -57,6 +57,7 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
   const [driverFilter, setDriverFilter] = useState('');
   const [search, setSearch] = useState('');
   const [sortMode, setSortMode] = useState<'exceptions' | 'pickup' | 'driver'>('exceptions');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const query = useMemo(
     () => ({ relationship: driverFilter, bucket: 'active' as const, status: statusFilter, offset, date: localDispatchDate(), driverOffset: 0 }),
     [driverFilter, statusFilter, offset],
@@ -158,7 +159,7 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
           <h1 className="break-words text-2xl font-black">Which loads need follow-up?</h1>
           <p className="text-sm font-semibold">{companyName}</p>
           <p className="mt-1 max-w-xl text-sm text-muted-foreground">
-            <span className="hidden lg:inline">Watch active loads, follow up on alerts, and update status. </span>Pay and settlements are not shown here and cannot be edited from safety access.
+            Alerts and expiry first, then loads. <span className="hidden lg:inline">Watch active loads, follow up on alerts, and update status. </span>Pay and settlements are not shown here and cannot be edited from safety access.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -232,55 +233,85 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
           ))
         )}
       </section>}
+      {tab==='today' && <button type="button" data-testid="safety-expiry-door" onClick={() => setTab('drivers')}
+        className="premium-card flex min-h-11 w-full flex-wrap items-center justify-between gap-2 p-4 text-left hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span className="text-sm font-bold">Driver expiry dates</span>
+        <span className="text-sm text-muted-foreground">CDL, medical, and annual review expiry. Dates and status only.</span>
+      </button>}
 
-      {tab==='loads' && <><section aria-label="Fleet controls" className="premium-card space-y-3 p-4">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="space-y-1">
-            <Label htmlFor="safety-search">Search this page</Label>
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input id="safety-search" className="min-h-11 pl-9" placeholder="Load ref, driver, city…" value={search} onChange={(e) => setSearch(e.target.value)} />
+      {tab==='loads' && <section aria-label="Fleet controls" className="space-y-3">
+        {/* Dec 21, 2026 role-first: one search field and one Filter button.
+            Sort, status, and driver collapse behind Filter on phone and
+            desktop alike; active filters stay visible as removable chips
+            so the first screen is loads, not controls. */}
+        <div className="flex gap-2">
+          <div className="relative min-w-0 flex-1">
+            <Label htmlFor="safety-search" className="sr-only">Search this page</Label>
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input id="safety-search" className="min-h-11 pl-9" placeholder="Search load ref, driver, city…" value={search} onChange={(e) => setSearch(e.target.value)} />
+          </div>
+          <Button type="button" variant="outline" className="min-h-11 shrink-0" aria-expanded={filtersOpen} aria-controls="safety-filter-panel" data-testid="safety-filter-button" onClick={() => setFiltersOpen((o) => !o)}>
+            <SlidersHorizontal className="h-4 w-4" /> Filter
+            {(sortMode !== 'exceptions' || statusFilter || driverFilter) && (
+              <span className="rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground">
+                {[sortMode !== 'exceptions', !!statusFilter, !!driverFilter].filter(Boolean).length}
+              </span>
+            )}
+          </Button>
+        </div>
+        {(sortMode !== 'exceptions' || statusFilter || driverFilter) && (
+          <div className="flex flex-wrap gap-2" aria-label="Active filters">
+            {sortMode !== 'exceptions' && (
+              <button type="button" data-testid="safety-filter-chip" className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary/50 px-3 text-sm font-semibold" onClick={() => setSortMode('exceptions')}>
+                Sort: {sortMode === 'pickup' ? 'Pickup date' : 'Driver name'} <X className="h-4 w-4" aria-hidden="true" /><span className="sr-only">Remove sort filter</span>
+              </button>
+            )}
+            {statusFilter && (
+              <button type="button" data-testid="safety-filter-chip" className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary/50 px-3 text-sm font-semibold capitalize" onClick={() => { setStatusFilter(''); setOffset(0); }}>
+                Status: {statusFilter.replace('_', ' ')} <X className="h-4 w-4" aria-hidden="true" /><span className="sr-only">Remove status filter</span>
+              </button>
+            )}
+            {driverFilter && (
+              <button type="button" data-testid="safety-filter-chip" className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary/50 px-3 text-sm font-semibold" onClick={() => { setDriverFilter(''); setOffset(0); }}>
+                Driver: {(workspace.page?.drivers ?? []).find((d) => d.relationship_id === driverFilter)?.display_name ?? 'Selected driver'} <X className="h-4 w-4" aria-hidden="true" /><span className="sr-only">Remove driver filter</span>
+              </button>
+            )}
+          </div>
+        )}
+        {filtersOpen && (
+          <div id="safety-filter-panel" className="premium-card grid gap-3 p-4 sm:grid-cols-3">
+            <div className="space-y-1">
+              <Label htmlFor="safety-sort">Sort</Label>
+              <select id="safety-sort" className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm" value={sortMode} onChange={(e) => setSortMode(e.target.value as typeof sortMode)}>
+                <option value="exceptions">Exceptions first</option>
+                <option value="pickup">Pickup date</option>
+                <option value="driver">Driver name</option>
+              </select>
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="safety-status">Status</Label>
+              <select id="safety-status" className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setOffset(0); }}>
+                <option value="">All active</option>
+                <option value="pending">Pending</option>
+                <option value="en_route">En route</option>
+              </select>
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="safety-driver">Driver</Label>
+              <select id="safety-driver" className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm" value={driverFilter} onChange={(e) => { setDriverFilter(e.target.value); setOffset(0); }}>
+                <option value="">All connected drivers ({workspace.page?.driver_total ?? 0})</option>
+                {(workspace.page?.drivers ?? []).map((d) => (
+                  <option key={d.relationship_id} value={d.relationship_id}>{d.display_name}</option>
+                ))}
+              </select>
             </div>
           </div>
-          <div className="space-y-1">
-            <Label htmlFor="safety-sort">Sort</Label>
-            <select id="safety-sort" className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm" value={sortMode} onChange={(e) => setSortMode(e.target.value as typeof sortMode)}>
-              <option value="exceptions">Exceptions first</option>
-              <option value="pickup">Pickup date</option>
-              <option value="driver">Driver name</option>
-            </select>
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="safety-status">Status</Label>
-            <select id="safety-status" className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setOffset(0); }}>
-              <option value="">All active</option>
-              <option value="pending">Pending</option>
-              <option value="en_route">En route</option>
-            </select>
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="safety-driver">Driver</Label>
-            <select id="safety-driver" className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm" value={driverFilter} onChange={(e) => { setDriverFilter(e.target.value); setOffset(0); }}>
-              <option value="">All connected drivers ({workspace.page?.driver_total ?? 0})</option>
-              {(workspace.page?.drivers ?? []).map((d) => (
-                <option key={d.relationship_id} value={d.relationship_id}>{d.display_name}</option>
-              ))}
-            </select>
-          </div>
-        </div>
+        )}
         <p className="text-xs text-muted-foreground">
           Showing {loads.length} of {workspace.page?.total ?? 0} active loads · page {Math.floor(offset / 25) + 1}.
-          Truck, trailer, and document-expiry records are below. No pay is shown here.
+          Truck, trailer, and document-expiry records are in Fleet &amp; Docs. No pay is shown here.
         </p>
-        <div className="flex items-center justify-between gap-2">
-          <Button variant="outline" className="min-h-11" disabled={offset === 0 || workspace.loading} onClick={() => setOffset(Math.max(0, offset - 25))}>
-            <ChevronLeft className="h-4 w-4" /> Previous
-          </Button>
-          <Button variant="outline" className="min-h-11" disabled={offset + 25 >= (workspace.page?.total ?? 0) || workspace.loading} onClick={() => setOffset(offset + 25)}>
-            Next <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
-      </section></>}
+      </section>}
 
       {tab==='fleet' && <>{/* Fleet records are safety records. Write follows the safety status grant, not dispatch create. */}
       <Suspense fallback={<div className="premium-card h-32 animate-pulse motion-reduce:animate-none" aria-label="Loading fleet records" />}>
@@ -367,6 +398,15 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
             </article>
           ))
         )}
+        <div className="flex items-center justify-between gap-2">
+          <Button variant="outline" className="min-h-11" disabled={offset === 0 || workspace.loading} onClick={() => setOffset(Math.max(0, offset - 25))}>
+            <ChevronLeft className="h-4 w-4" /> Previous
+          </Button>
+          <span className="text-xs text-muted-foreground">Page {Math.floor(offset / 25) + 1}</span>
+          <Button variant="outline" className="min-h-11" disabled={offset + 25 >= (workspace.page?.total ?? 0) || workspace.loading} onClick={() => setOffset(offset + 25)}>
+            Next <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
       </section>}
 
       {tab==='more' && <OnboardingChecklistCard
@@ -436,7 +476,7 @@ export default function SafetyDashboard() {
           <ShieldCheck className="h-5 w-5 text-primary" /> No safety workspace connected
         </h1>
         <p className="text-sm text-muted-foreground">
-          If your company owner already invited this exact email, the invitation appears above under Pending invitations and in your email. Otherwise ask them to invite you as a team member with the Safety preset:
+          If your company owner already invited this exact email, the invitation appears below under Pending invitations and in your email. Otherwise ask them to invite you as a team member with the Safety preset:
           view loads, update status, and get alerts. Safety access never includes
           dispatching loads or editing pay or settlements.
         </p>
@@ -450,7 +490,7 @@ export default function SafetyDashboard() {
     // SafetyWorkspace renders its own bottom nav; the empty fragment keeps
     // AppShell bottom clearance. Other states get the generic nav.
     <AppShell mobileNav={scopedNav && !access.isLoading ? <></> : <SignedInMobileNav />}>
-      <main className="mx-auto w-full min-w-0 max-w-5xl space-y-6 px-4 py-6">
+      <main className="mx-auto w-full min-w-0 max-w-5xl space-y-3 px-4 py-4 lg:space-y-6 lg:py-6">
         <SEOHead title="Safety | HaulTrackerPro" description="Your company safety workspace." path="/safety" noindex />
         <div className="hidden flex-wrap gap-2 lg:flex">
           <Button asChild variant="outline" className="min-h-11">
@@ -460,8 +500,10 @@ export default function SafetyDashboard() {
             <Link to="/start">Switch workspace</Link>
           </Button>
         </div>
-        <PendingInvitations onAccepted={() => window.location.reload()} />
         {content}
+        {/* Dec 21, 2026 role-first: alerts first; invitations sit below
+            the work, never before it. */}
+        <PendingInvitations onAccepted={() => window.location.reload()} />
       </main>
     </AppShell>
   );

@@ -26,16 +26,19 @@ describe('Fix Batch 2 role homes', () => {
     expect(src).toContain('recruiter-onboarding-checklist');
   });
 
-  it('dispatcher board and exceptions are visible first, not behind a toggle', () => {
+  it('dispatcher loads first; board and exceptions visible below, not behind a toggle', () => {
+    // Dec 21, 2026 (Bert role-first queue Step 3) supersedes board-first:
+    // today's loads are the first work rows, board and exceptions stay
+    // visible below the load cards, never deleted, never behind a toggle.
     const src = read('src/components/telegram/DispatchWorkspace.tsx');
     expect(src).not.toContain('opsOpen');
     expect(src).not.toContain('Operations board:');
     const boardIdx = src.indexOf('<DispatchOpsPanel');
     const filterIdx = src.indexOf('dispatch-filter-driver');
     const loadsIdx = src.indexOf('Active loads');
-    expect(boardIdx).toBeGreaterThan(-1);
+    expect(loadsIdx).toBeGreaterThan(-1);
+    expect(loadsIdx).toBeLessThan(boardIdx);
     expect(boardIdx).toBeLessThan(filterIdx);
-    expect(boardIdx).toBeLessThan(loadsIdx);
     expect(src).toContain('dispatcher-onboarding-checklist');
   });
 
