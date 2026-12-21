@@ -161,7 +161,7 @@ function makeProfile(overrides: Partial<RecruiterProfile> = {}): RecruiterProfil
     recruiter_email: 'alice@acme.example',
     recruiter_phone: null,
     company_website: null,
-    company_phone: null,
+    company_phone: '(713) 555-0142', // required since Dec 21, 2026 (website optional, phone mandatory)
     company_address: null,
     company_city: null,
     company_state: null,

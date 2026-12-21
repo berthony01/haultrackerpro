@@ -8,7 +8,7 @@ import { buildBreadcrumbSchema } from '@/lib/breadcrumbSchema';
 const faqs = [
   {
     q: 'How do I unlock standard recruiter posting?',
-    a: 'Add the recruiter workspace to your account and complete the canonical readiness fields — recruiter name, company name, a valid recruiter email, and company type — then accept the current posting terms. A DOT or MC number is required only when your company type is Carrier / Motor Carrier; third-party recruiters, staffing agencies, and independent recruiters do not need DOT or MC for standard posting. Once those fields are complete and your account is not suspended, Recruiter Standard lets you keep 1 active opportunity at a time with unlimited drafts. No admin approval, no verification gate, and no paid plan are required to post a standard opportunity.',
+    a: 'Add the recruiter workspace to your account and complete the canonical readiness fields — recruiter name, company name, a valid recruiter email, company phone, and company type — then accept the current posting terms. A company website is optional: leave it blank if your company has no website, it does not block posting. A DOT or MC number is required only when your company type is Carrier / Motor Carrier; third-party recruiters, staffing agencies, and independent recruiters do not need DOT or MC for standard posting. Once those fields are complete and your account is not suspended, Recruiter Standard lets you keep 1 active opportunity at a time with unlimited drafts. No admin approval, no verification gate, and no paid plan are required to post a standard opportunity.',
   },
   {
     q: 'Can I paste an existing job post instead of typing the form?',
