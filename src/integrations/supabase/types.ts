@@ -3544,30 +3544,114 @@ export type Database = {
           },
         ]
       }
+      feedback_admin_state: {
+        Row: {
+          admin_notes: string | null
+          admin_reply: string | null
+          alert_sent_at: string | null
+          digest_sent_at: string | null
+          feedback_id: string
+          read_at: string | null
+          replied_at: string | null
+          replied_by: string | null
+          resolved_at: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          admin_notes?: string | null
+          admin_reply?: string | null
+          alert_sent_at?: string | null
+          digest_sent_at?: string | null
+          feedback_id: string
+          read_at?: string | null
+          replied_at?: string | null
+          replied_by?: string | null
+          resolved_at?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          admin_reply?: string | null
+          alert_sent_at?: string | null
+          digest_sent_at?: string | null
+          feedback_id?: string
+          read_at?: string | null
+          replied_at?: string | null
+          replied_by?: string | null
+          resolved_at?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feedback_admin_state_feedback_id_fkey"
+            columns: ["feedback_id"]
+            isOneToOne: true
+            referencedRelation: "feedback_responses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feedback_responses: {
         Row: {
+          app_version: string | null
           category: string | null
           created_at: string
+          device_class: string | null
           id: string
+          idempotency_key: string | null
           loads_count: number
+          reply_email: string | null
           response: string
+          source_channel: string | null
+          source_company_name: string | null
+          source_page: string | null
+          source_role: string | null
+          source_verified: boolean
+          source_workspace_id: string | null
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          app_version?: string | null
           category?: string | null
           created_at?: string
+          device_class?: string | null
           id?: string
+          idempotency_key?: string | null
           loads_count?: number
+          reply_email?: string | null
           response: string
+          source_channel?: string | null
+          source_company_name?: string | null
+          source_page?: string | null
+          source_role?: string | null
+          source_verified?: boolean
+          source_workspace_id?: string | null
           user_id: string
         }
         Update: {
+          app_version?: string | null
           category?: string | null
           created_at?: string
+          device_class?: string | null
           id?: string
+          idempotency_key?: string | null
           loads_count?: number
+          reply_email?: string | null
           response?: string
+          source_channel?: string | null
+          source_company_name?: string | null
+          source_page?: string | null
+          source_role?: string | null
+          source_verified?: boolean
+          source_workspace_id?: string | null
           user_id?: string
         }
         Relationships: []
@@ -8803,6 +8887,10 @@ export type Database = {
           stripe_checkout_session_id: string
         }[]
       }
+      claim_feedback_alert: {
+        Args: { _cap_per_hour?: number; _feedback_id: string }
+        Returns: string
+      }
       claim_recruiter_checkout_intent: {
         Args: { _plan: string; _recruiter_id: string; _user_id: string }
         Returns: {
@@ -9657,6 +9745,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      feedback_unread_count: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       finalize_my_account_data_deletion: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -10354,6 +10446,42 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      list_feedback_admin: {
+        Args: {
+          _category?: string
+          _channel?: string
+          _cursor_at?: string
+          _cursor_id?: string
+          _limit?: number
+          _role?: string
+          _search?: string
+          _status?: string
+        }
+        Returns: {
+          admin_notes: string
+          admin_reply: string
+          alert_sent_at: string
+          app_version: string
+          category: string
+          created_at: string
+          device_class: string
+          digest_sent_at: string
+          id: string
+          loads_count: number
+          read_at: string
+          replied_at: string
+          reply_email: string
+          resolved_at: string
+          response: string
+          source_channel: string
+          source_company_name: string
+          source_page: string
+          source_role: string
+          source_verified: boolean
+          status: string
+          user_id: string
+        }[]
       }
       list_fleet_assets: {
         Args: { _recruiter_id: string }
@@ -11867,6 +11995,24 @@ export type Database = {
           _recruiter_id: string
         }
         Returns: Json
+      }
+      submit_feedback: {
+        Args: {
+          _app_version?: string
+          _category: string
+          _device_class?: string
+          _idempotency_key?: string
+          _loads_count?: number
+          _message: string
+          _page?: string
+          _source_channel?: string
+          _source_role_hint?: string
+          _workspace_id?: string
+        }
+        Returns: {
+          duplicate: boolean
+          id: string
+        }[]
       }
       submit_lead_magnet_signup: {
         Args: {
