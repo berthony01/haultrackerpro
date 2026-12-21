@@ -84,9 +84,12 @@ interface Props {
   onOpenOnboarding: () => void;
   onManage: () => void;
   onApplications: () => void;
+  /** Step 5 (Dec 21 2026): report the new-request count up so the one
+   *  phone bottom bar can carry the badge on Applicants. */
+  onNewRequestsChange?: (count: number) => void;
 }
 
-export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onApplications }: Props) {
+export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onApplications, onNewRequestsChange }: Props) {
   const navigate = useNavigate();
   const { profile, isLoading: profileLoading } = useRecruiterProfile();
   const billing = useRecruiterBilling();
@@ -234,6 +237,10 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
 
   const openBilling = () => { setTab('money'); setBillingFocusNonce((n) => n + 1); };
 
+  useEffect(() => {
+    onNewRequestsChange?.(snapshot.newReq);
+  }, [onNewRequestsChange, snapshot.newReq]);
+
 
 
   if (profileLoading) {
@@ -261,15 +268,12 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
 
       {/* Page header */}
       <div data-mobile-recruiter-block="1-header">
-        <p className="text-sm font-semibold text-primary">Your recruiter home</p>
+        <p className="text-sm font-semibold text-primary">Who is ready to hire, and what job needs attention?</p>
         <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground mb-1">
           {snapshot.newReq > 0 ? 'Who is waiting on you?' : 'Ready to post your next opportunity?'}
         </h1>
-        <p className="hidden text-sm text-muted-foreground lg:block">
-          Post structured opportunities and connect with professional drivers.
-        </p>
-        <p className="text-sm font-medium text-muted-foreground lg:hidden" data-testid="recruiter-opportunity-line">
-          Your recruiting business: post an opportunity, drivers request it, you hire. First active opportunity free. No trucks or DOT/MC needed as an Independent Recruiter.
+        <p className="text-sm font-medium text-muted-foreground" data-testid="recruiter-opportunity-line">
+          Pipeline numbers, your next hiring action, jobs, drivers, money, and team. First active opportunity free. No trucks or DOT/MC needed as an Independent Recruiter.
         </p>
       </div>
 
@@ -298,12 +302,13 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
             <div className="min-w-0">
               <h2 className="text-lg font-black text-foreground">
                 {snapshot.newReq > 0
-                  ? `${snapshot.newReq} driver${snapshot.newReq === 1 ? '' : 's'} waiting for your response`
+                  ? 'Drivers waiting for your response'
                   : 'No drivers waiting for a response'}
               </h2>
               <p className="text-sm text-muted-foreground">
-                Response rate {snapshot.responseRate}% across {snapshot.totalApps} driver request{snapshot.totalApps === 1 ? '' : 's'}.
-                {snapshot.totalApps === 0 ? ' Post an opportunity and driver requests will land here first.' : ''}
+                {snapshot.totalApps === 0
+                  ? 'Post an opportunity and driver requests will land here first.'
+                  : 'Your next hiring action is below. Open the pipeline to move drivers toward contact, interview, offer, and hired.'}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -344,8 +349,11 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
             Driver interest and hiring outcomes are not guaranteed.
           </p>
         </Card>
-        <div className="hidden lg:block"><PipelineSummary pipeline={pipeline} onApplications={onApplications} /></div>
-        <div className="hidden lg:block"><OnboardingChecklistCard
+        <details data-testid="recruiter-home-details" className="rounded-2xl border border-border/60 bg-card">
+          <summary className="flex min-h-11 cursor-pointer items-center px-4 py-2 text-sm font-bold text-foreground">Pipeline stages and setup checklist</summary>
+          <div className="space-y-4 px-4 pb-4">
+        <PipelineSummary pipeline={pipeline} onApplications={onApplications} />
+        <OnboardingChecklistCard
           title="Recruiter setup checklist"
           testId="recruiter-onboarding-checklist"
           items={[
@@ -354,7 +362,9 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
             { key: 'respond', label: 'Respond to your first driver request', done: snapshot.totalApps > 0 && snapshot.newReq < snapshot.totalApps, actionLabel: 'Review requests', onAction: onApplications },
             { key: 'dispatch', label: 'Connect a driver for dispatch, only if you assign loads', done: false, optional: true, actionLabel: 'Open dispatch', onAction: () => navigate('/dispatch') },
           ]}
-        /></div>
+        />
+          </div>
+        </details>
       </section>}
 
       <div className="hidden flex-wrap gap-2 lg:flex">
@@ -366,14 +376,14 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
         </Button>
       </div>
 
-      {show('home') && <><Card className="hidden p-5 border-border/60 lg:block" data-testid="recruiter-company-context">
+      {show('home') && <><details data-testid="recruiter-company-details" className="rounded-2xl border border-border/60 bg-card"><summary className="flex min-h-11 cursor-pointer items-center px-4 py-2 text-sm font-bold text-foreground">Company workspace</summary><Card className="border-0 p-4 pt-0 shadow-none" data-testid="recruiter-company-context">
         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Current company workspace</p>
         <h2 className="mt-1 text-lg font-black text-foreground">{profile?.company_name || 'Your recruiter company'}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Jobs, applicants, contracts, conversations, team permissions, and billing in this view belong to this company only.
           One login can own one recruiter company today. The same login can be invited as staff or admin to other companies and switch between those staff workspaces; each company keeps its own data and permissions.
         </p>
-      </Card>
+      </Card></details>
 
       {/* State-specific status bar: mobile block 3 (plan truth). */}
       <div data-mobile-recruiter-block="3-plan">
@@ -393,11 +403,19 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
         onChoosePlan={openBilling}
       /></div></>}
 
-      {/* Approved layout: equal columns, even bottom (Bert Dec 18 2026).
-          Left Tools matches right Billing + Next Steps stack height;
-          Recent Posts runs full width below so no blank dead space. */}
+      {/* Step 5 (Dec 21 2026): Home is pipeline plus next action, then
+          the first real job rows. Plan and next-steps detail sits behind
+          one tap on Home (same chapter phone and desktop); Jobs/More keep
+          the approved equal-column Tools layout (Bert Dec 18 2026). */}
       {(state === 'active_billing' || state === 'active_no_billing') && (
-        <div className="space-y-6" data-testid="recruiter-hub-layout">
+        <div className="space-y-4 lg:space-y-6" data-testid="recruiter-hub-layout">
+          {show('home','jobs') && <div data-mobile-recruiter-block="4-recent-posts"><RecentPosts
+            loading={oppsLoading}
+            posts={recentPosts}
+            onManage={onManage}
+            onPost={handlePost}
+            canPost={canPost}
+          /></div>}
           <div className="grid items-stretch gap-6 lg:grid-cols-[1.5fr_1fr]">
             {show('jobs','more') && <div className="min-w-0">
           <ToolsGrid
@@ -418,7 +436,8 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
           />
             </div>}
             {show('home','money') && <div className="flex min-w-0 flex-col gap-6">
-              <div className={`flex-1 [&>*]:h-full ${tab === 'home' ? 'hidden lg:block' : ''}`}>
+              <HomeDetailWrap collapsed={tab === 'home'} label="Plan and next steps">
+              <div className="flex-1 [&>*]:h-full">
           <BillingSummary
             loading={billingLoading}
             plan={plan}
@@ -438,7 +457,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
             onManagePlan={openBilling}
           />
               </div>
-              <div className="hidden flex-1 [&>*]:h-full lg:block">
+              <div className="mt-4 flex-1 [&>*]:h-full lg:mt-0">
           <NextSteps
             state={state}
             hasPosts={opportunities.length > 0}
@@ -450,22 +469,9 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
             onApplications={onApplications}
           />
               </div>
+              </HomeDetailWrap>
             </div>}
           </div>
-          {show('home','jobs') && <div data-mobile-recruiter-block="4-recent-posts"><RecentPosts
-            loading={oppsLoading}
-            posts={recentPosts}
-            onManage={onManage}
-            onPost={handlePost}
-            canPost={canPost}
-          /></div>}
-          {show('home') && (
-            <nav aria-label="Recruiter tools" data-testid="recruiter-door-row" data-mobile-recruiter-block="5-door-row" className="grid grid-cols-4 gap-2 lg:hidden">
-              {[{v:'jobs',l:'Jobs'},{v:'drivers',l:'Drivers'},{v:'money',l:'Money'},{v:'more',l:'More'}].map((d) => (
-                <Button key={d.v} variant="outline" className="min-h-[44px] px-1 rounded-xl text-xs font-bold" onClick={() => setTab(d.v)}>{d.l}</Button>
-              ))}
-            </nav>
-          )}
           {tab==='drivers' && <Card className="premium-card space-y-3 p-5"><h2 className="text-lg font-black">Drivers</h2><p className="text-sm text-muted-foreground">{snapshot.newReq} driver request{snapshot.newReq===1?'':'s'} waiting.</p><div className="flex flex-wrap gap-2"><Button className="min-h-12" onClick={onApplications}>Review driver requests</Button><Button variant="outline" className="min-h-12" onClick={() => navigate('/conversations?workspace=recruiter')}>Conversations</Button></div></Card>}
           {tab==='money' && !settlementsOpen && <Button variant="outline" className="min-h-12" onClick={()=>setSettlementsOpen(true)}>Open Driver Settlements</Button>}
           {tab==='team' && <div className="flex flex-wrap gap-2">{!teamOpen&&<Button className="min-h-12" onClick={()=>setTeamOpen(true)}>Open Team</Button>}{!analyticsOpen&&<Button variant="outline" className="min-h-12" onClick={()=>setAnalyticsOpen(true)}>Open Analytics</Button>}</div>}
@@ -480,7 +486,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
             </div>
           )}
           {show('drivers') && profile?.status === 'active' && profile.verification_status === 'approved' && canPost && <div className="space-y-4">
-            <Button variant="outline" onClick={() => setDriverCardsOpen(v => !v)}><Users className="mr-2 h-4 w-4" />{driverCardsOpen ? 'Close available drivers' : 'Find available drivers'}</Button>
+            <Button variant="outline" className="min-h-11" onClick={() => setDriverCardsOpen(v => !v)}><Users className="mr-2 h-4 w-4" />{driverCardsOpen ? 'Close available drivers' : 'Find available drivers'}</Button>
             {driverCardsOpen && <RecruiterJobSearchCards recruiterId={profile.id} />}
           </div>}
           {show('team') && analyticsOpen && (
@@ -528,6 +534,16 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
 
 /* ---------------- subcomponents ---------------- */
 
+function HomeDetailWrap({ collapsed, label, children }: { collapsed: boolean; label: string; children: React.ReactNode }) {
+  if (!collapsed) return <>{children}</>;
+  return (
+    <details data-testid="recruiter-plan-details" className="rounded-2xl border border-border/60 bg-card">
+      <summary className="flex min-h-11 cursor-pointer items-center px-4 py-2 text-sm font-bold text-foreground">{label}</summary>
+      <div className="space-y-4 px-4 pb-4">{children}</div>
+    </details>
+  );
+}
+
 function SnapshotStat({ label, value, loading }: { label: string; value: number | string; loading?: boolean }) {
   return (
     <div className="rounded-lg border border-border/60 bg-card/60 p-3">
@@ -572,7 +588,7 @@ function StateCard({
           <p className="text-xs text-muted-foreground mt-0.5">{cfg.body}</p>
 
           {cfg.cta && (
-            <Button size="sm" variant="outline" className="mt-3" onClick={cfg.cta.onClick}>
+            <Button size="sm" variant="outline" className="mt-3 min-h-11" onClick={cfg.cta.onClick}>
               {cfg.cta.label} <ArrowRight className="h-3.5 w-3.5" />
             </Button>
           )}
@@ -802,7 +818,7 @@ function ToolCard({
         variant={primary ? 'default' : 'outline'}
         onClick={onClick}
         disabled={disabled}
-        className="mt-auto w-full"
+        className="mt-auto min-h-11 w-full"
       >
         {cta} <ArrowRight className="h-3.5 w-3.5" />
       </Button>
@@ -828,7 +844,7 @@ function RecentPosts({
       <div className="flex items-center justify-between mb-3 lg:mb-4">
         <h3 className="text-base font-bold text-foreground">Recent Opportunity Posts</h3>
         {posts.length > 0 && (
-          <Button size="sm" variant="ghost" onClick={onManage}>
+          <Button size="sm" variant="ghost" className="min-h-11" onClick={onManage}>
             View All <ArrowRight className="h-3.5 w-3.5" />
           </Button>
         )}
@@ -845,7 +861,7 @@ function RecentPosts({
           </div>
           <p className="text-sm font-bold text-foreground mb-1">No opportunities posted yet.</p>
           <p className="text-xs text-muted-foreground mb-4">Get in front of qualified drivers with your first post.</p>
-          <Button onClick={onPost} disabled={!canPost}>
+          <Button className="min-h-11" onClick={onPost} disabled={!canPost}>
             <PlusCircle className="h-4 w-4" /> Create Your First Opportunity
           </Button>
         </div>
@@ -865,10 +881,10 @@ function RecentPosts({
                 </p>
               </div>
               <div className="flex gap-1.5">
-                <Button size="sm" variant="ghost" onClick={onManage} title="View this post" aria-label={`View ${o.title}`}>
+                <Button size="sm" variant="ghost" className="min-h-11 min-w-11" onClick={onManage} title="View this post" aria-label={`View ${o.title}`}>
                   <Eye className="h-3.5 w-3.5" />
                 </Button>
-                <Button size="sm" variant="ghost" onClick={onManage} title="Edit this post" aria-label={`Edit ${o.title}`}>
+                <Button size="sm" variant="ghost" className="min-h-11 min-w-11" onClick={onManage} title="Edit this post" aria-label={`Edit ${o.title}`}>
                   <Edit className="h-3.5 w-3.5" />
                 </Button>
               </div>
@@ -898,7 +914,7 @@ function PipelineSummary({
     <Card className="p-5 border-border/60">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-base font-bold text-foreground">Pipeline Summary</h3>
-        <Button size="sm" variant="ghost" onClick={onApplications}>
+        <Button size="sm" variant="ghost" className="min-h-11" onClick={onApplications}>
           Open Pipeline <ArrowRight className="h-3.5 w-3.5" />
         </Button>
       </div>
@@ -973,9 +989,11 @@ function NextSteps({
       <h3 className="text-base font-bold text-foreground mb-4">Next Steps</h3>
       <ul className="flex flex-1 flex-col justify-between gap-2">
         {steps.map((s) => (
-          <li
-            key={s.label}
-            className={`flex items-center gap-3 rounded-lg border border-border/40 bg-card/40 p-3 ${s.onClick ? 'cursor-pointer hover:border-primary/40' : ''}`}
+          <li key={s.label}>
+            <button
+            type="button"
+            disabled={!s.onClick}
+            className={`flex min-h-11 w-full items-center gap-3 rounded-lg border border-border/40 bg-card/40 p-3 text-left ${s.onClick ? 'cursor-pointer hover:border-primary/40' : ''}`}
             onClick={s.onClick}
           >
             {s.done ? (
@@ -987,6 +1005,7 @@ function NextSteps({
               {s.label}
             </span>
             {s.onClick && <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />}
+            </button>
           </li>
         ))}
       </ul>
@@ -1028,7 +1047,7 @@ function BillingSummary({
             <p className="text-xs text-muted-foreground mt-0.5 mb-3">
               Standard posting is already included with your recruiter account. Upgrade to unlock priority placement, featured visibility, reports, and other premium recruiting tools.
             </p>
-            <Button size="sm" onClick={onManagePlan}>See Premium Plans</Button>
+            <Button size="sm" className="min-h-11" onClick={onManagePlan}>See Premium Plans</Button>
           </div>
         </div>
       </Card>
@@ -1091,7 +1110,7 @@ function BillingSummary({
         <Row label="Premium tools" value="Based on your current plan" />
         <Row label="Priority placement" value={priorityPlacement} />
       </div>
-      <Button size="sm" variant="outline" className="mt-4 w-full lg:mt-auto lg:translate-y-0" onClick={onManagePlan}>
+      <Button size="sm" variant="outline" className="mt-4 min-h-11 w-full lg:mt-auto lg:translate-y-0" onClick={onManagePlan}>
         {isManualPlan ? 'View Included Plan' : 'Manage Plan'}{' '}
         <ArrowRight className="h-3.5 w-3.5" />
       </Button>

@@ -8,7 +8,9 @@ describe('mobile role homes value-first (phase 3)', () => {
     expect(s).toContain('data-testid="recruiter-opportunity-line"');
     expect(s).toContain('First active opportunity free');
     expect(s).toContain('No trucks or DOT/MC needed');
-    expect(s).toContain('hidden lg:block"><PipelineSummary');
+    // Step 5 Dec 21 2026: pipeline stages behind one tap, both screens
+    expect(s).toContain('recruiter-home-details');
+    expect(s).not.toContain('hidden lg:block"><PipelineSummary');
   });
   it('dispatch view-only permission truth stays visible on phone', () => {
     const s = src('pages/DispatchDashboard.tsx');
