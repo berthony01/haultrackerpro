@@ -438,6 +438,26 @@ export default function HowToUseHaulTrackerPro() {
 
 
       {/* FEEDBACK IN EVERY WORKSPACE */}
+      <section id="phone-navigation" className="border-y border-border">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+          <h2 className="text-2xl sm:text-3xl font-black font-heading text-center mb-3">On your phone: one bottom bar in every workspace</h2>
+          <p className="text-sm text-muted-foreground text-center mb-8">Signed in on a phone, every workspace keeps the same bottom bar, so moving between workspaces never changes how you get around. On a computer, the side menu and the tab row at the top do the same job.</p>
+          <div className="space-y-3">
+            {[
+              { title: 'Your workspace tabs are at the bottom', desc: 'Driver: Dashboard, Loads, Add, Find Work, More. Recruiter: Home, Dispatch, Postings, Applicants, More. Dispatch: Loads, Drivers, Proof, Rate, More, showing only the sections your company owner granted you. Safety: Today, Loads, Drivers, More, with Fleet & Docs and Incidents inside More. Agency: Requests, Clients, Money, More, with Packages, Setup & Billing, Activity, and Team inside More when your agency permissions allow them. Assistant: Drivers, Activity, More. A red number on a tab means something is waiting there.' },
+              { title: 'More holds the rest, once', desc: 'Tap More for everything that does not fit on the bar: Switch Workspace, Guided Help (free), settings, reports, and Sign Out, plus the extra sections for your workspace. Nothing is listed twice.' },
+              { title: 'Guided Help on a phone', desc: 'On a phone, Guided Help (free) lives in More in the bottom bar, so it never covers your loads or buttons. On a computer, the round Guided Help button stays at the bottom right. Either way it is the same free built-in help, not paid AI.' },
+              { title: 'Links still open the right section', desc: 'A link that names a section, like Agency Money or Safety Drivers, opens that section directly, and the bottom bar shows where you are. Permissions do not change: a section your owner or driver did not grant you stays hidden and closed.' },
+            ].map((item) => (
+              <div key={item.title} className="p-4 rounded-xl border border-border bg-card shadow-card">
+                <h3 className="text-sm font-bold font-heading mb-1">{item.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section id="feedback" className="border-y border-border">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
           <h2 className="text-2xl sm:text-3xl font-black font-heading text-center mb-3">Send Feedback from any workspace</h2>
@@ -470,7 +490,7 @@ export default function HowToUseHaulTrackerPro() {
               { title: 'Driver: who can help you', desc: 'Open Assistant control to see pending invites, active assistants, and past assistants. The verdict at the top says Checking while it loads; it never claims nobody has access before the check finishes. Invite by exact email, pick a preset or exact permissions, and set an expiry. Cancel stops a pending invite; revoke ends active access right away.' },
               { title: 'Assistant: My drivers home', desc: 'Assistants land on My drivers home, with pending invitations first, then the drivers they already help, a work queue, and Switch driver while helping. Back to my drivers returns home. On an invite, Not now accepts nothing; the invitation stays waiting until it expires or the driver cancels it. There is no assistant leave button yet; ask the driver to remove you.' },
               { title: 'Free-3, then Agency', desc: 'A direct assistant pays no HaulTrackerPro fee and can help up to 3 Pro or trial drivers free. A 4th driver client needs Agency Starter at $29/month after a 7-day trial, covering up to 10 clients, and paid agency clients can stay on Driver Free.' },
-              { title: 'Guided Help (free) vs Optional AI', desc: 'Tap Guided Help (free) for step-by-step topics and links that match your role. It does not read your account numbers in the question box. Optional AI is a separate, off-by-default door and is not the guide. Full steps live in the roles and access guide.' },
+              { title: 'Guided Help (free) vs Optional AI', desc: 'On a phone, tap More in the bottom bar, then Guided Help (free); on a computer, use the round Guided Help button. It gives step-by-step topics and links that match your role. It does not read your account numbers in the question box. Optional AI is a separate, off-by-default door and is not the guide. Full steps live in the roles and access guide.' },
             ].map((s) => (
               <div key={s.title} className="p-4 rounded-xl border border-border bg-card shadow-card">
                 <h3 className="text-sm font-bold font-heading mb-1">{s.title}</h3>

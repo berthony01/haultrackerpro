@@ -23,7 +23,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Building2, CheckCircle2, Circle, Copy, Users, ShieldCheck } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, Building2, CheckCircle2, Circle, Copy, DollarSign, History, Inbox, LogOut, Package, Settings, Sparkles, UserCog, Users, ShieldCheck } from 'lucide-react';
+import { MobileBottomNav, openGuidedHelpOrGuide, type MobileMoreItem, type MobileNavItem } from '@/components/layout/MobileBottomNav';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   useAgencyMembers,
@@ -63,7 +64,7 @@ import { FeedbackButton } from '@/components/FeedbackButton';
  * Driver Assistants invites.
  */
 export default function AgencyDashboard() {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const { data: agency, isLoading, isError: agencyError, refetch: refetchAgency } = useMyAgency();
@@ -145,7 +146,10 @@ export default function AgencyDashboard() {
   }
 
   return (
-    <AppShell>
+    // With an agency, the workspace bottom nav renders inside (permission
+    // filtered); the empty fragment keeps AppShell bottom clearance.
+    // Without one, the generic signed-in nav applies.
+    <AppShell mobileNav={agency ? <></> : undefined}>
     <div className="container mx-auto max-w-6xl px-4 py-6 space-y-6">
       <PageNav home={{ label: 'Agency', to: '/agency' }} trail={[{ label: 'Agency Console' }]} />
       {/* Fix Batch 5: the work queue is the first screen. Header explanation,
@@ -161,13 +165,14 @@ export default function AgencyDashboard() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" className="min-h-11" onClick={() => navigate('/start')}>
+          {/* Phone: these three live in the bottom bar More sheet. */}
+          <Button variant="outline" className="hidden min-h-11 lg:inline-flex" onClick={() => navigate('/start')}>
             Switch Workspace
           </Button>
-          <Button variant="outline" className="min-h-11" data-testid="agency-guided-help" onClick={() => { if (!openHaulTrackerAssistant()) navigate('/how-to-use-haultrackerpro#agency-packages'); }}>
+          <Button variant="outline" className="hidden min-h-11 lg:inline-flex" data-testid="agency-guided-help" onClick={() => { if (!openHaulTrackerAssistant()) navigate('/how-to-use-haultrackerpro#agency-packages'); }}>
             Guided Help (free)
           </Button>
-          <Button variant="outline" className="min-h-11" onClick={() => navigate('/how-to-use-haultrackerpro#agency-packages')}>
+          <Button variant="outline" className="hidden min-h-11 lg:inline-flex" onClick={() => navigate('/how-to-use-haultrackerpro#agency-packages')}>
             Read the agency guide
           </Button>
           <FeedbackButton source={{ role: 'agency', workspaceId: agency?.id ?? null, companyName: agency?.name ?? null }} />
@@ -210,8 +215,32 @@ export default function AgencyDashboard() {
 
           const safeActive = agencyVisibleTab(activeTab, tabs.map((t) => t.value));
           const visibleTabValues = new Set(tabs.map((t) => t.value));
+          // Phone bottom nav: Requests / Clients / Money + More, with the
+          // same permission gates as the tab row. Money is the existing
+          // settlements tab value, so ?tab=settlements deep links hold.
+          const agencyNavItems: MobileNavItem[] = [
+            ...(showRequests ? [{ id: 'requests', label: 'Requests', icon: Inbox, active: safeActive === 'requests', onClick: () => openAgencyTab('requests') }] : []),
+            ...(canViewClients ? [{ id: 'clients', label: 'Clients', icon: Users, active: safeActive === 'clients', onClick: () => openAgencyTab('clients') }] : []),
+            { id: 'settlements', label: 'Money', icon: DollarSign, active: safeActive === 'settlements', onClick: () => openAgencyTab('settlements') },
+          ];
+          const agencyMoreItems: MobileMoreItem[] = [
+            ...(showPackages ? [{ label: 'Packages', icon: Package, active: safeActive === 'packages', onClick: () => openAgencyTab('packages') }] : []),
+            { label: 'Setup & Billing', icon: Settings, active: safeActive === 'overview', onClick: () => openAgencyTab('overview') },
+            ...(canViewAudit ? [{ label: 'Activity', icon: History, active: safeActive === 'activity', onClick: () => openAgencyTab('activity') }] : []),
+            ...(canViewTeam ? [{ label: 'Team', icon: UserCog, active: safeActive === 'team', onClick: () => openAgencyTab('team') }] : []),
+            { label: 'Switch Workspace', icon: ArrowLeftRight, description: 'Choose a different workspace on this account.', onClick: () => navigate('/start') },
+            { label: 'Guided Help', icon: Sparkles, description: 'Step-by-step help. Free.', onClick: () => openGuidedHelpOrGuide(navigate) },
+            { label: 'Read the agency guide', icon: BookOpen, onClick: () => navigate('/how-to-use-haultrackerpro#agency-packages') },
+            { label: 'Sign Out', icon: LogOut, onClick: () => void signOut() },
+          ];
           return (
             <div className="space-y-5">
+              <MobileBottomNav
+                label="Agency"
+                items={agencyNavItems}
+                moreItems={agencyMoreItems}
+                moreActive={['packages', 'overview', 'activity', 'team'].includes(safeActive)}
+              />
               {/* 1. Setup / next action first. Never buried at the bottom. */}
               <AgencySetupChecklist
                 agencyId={agency.id}
@@ -267,7 +296,7 @@ export default function AgencyDashboard() {
                   <p className="text-sm text-muted-foreground">Requests, clients, packages, settlements, setup, activity, and team. Pick one; it opens right here.</p>
                 </div>
                 <Tabs value={safeActive} onValueChange={setActiveTab} className="space-y-4">
-                  <TabsList className="sticky top-2 z-30 flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto rounded-2xl border border-border/60 bg-background/95 p-1 shadow-lg backdrop-blur" data-testid="agency-tabs">
+                  <TabsList className="sticky-workspace-tabs hidden h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto rounded-2xl border border-border/60 bg-background/95 p-1 shadow-lg backdrop-blur lg:flex" data-testid="agency-tabs">
                     {tabs.map((t) => (
                       <TabsTrigger key={t.value} value={t.value} className="min-h-12 shrink-0 rounded-xl px-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">{t.label}</TabsTrigger>
                     ))}

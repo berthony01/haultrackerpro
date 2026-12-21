@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ArrowLeftRight, BadgeCheck, DollarSign, LogOut, Sparkles, Truck, Users } from 'lucide-react';
+import { MobileBottomNav, SignedInMobileNav, openGuidedHelpOrGuide, type MobileNavItem } from '@/components/layout/MobileBottomNav';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useViewMode } from '@/hooks/useViewMode';
@@ -17,22 +19,46 @@ import { PendingInvitations } from '@/components/invites/PendingInvitations';
 import { WorkspaceTabBar, TabPanel, useWorkspaceTab } from '@/components/layout/WorkspaceTabs';
 import { FeedbackButton } from '@/components/FeedbackButton';
 
-function ScopedDispatch({ recruiterId, companyName, owner, sharedText = '' }: { recruiterId: string; companyName: string; owner: boolean; sharedText?: string }) {
+function ScopedDispatch({ recruiterId, companyName, owner, sharedText = '', backTo = '/dashboard' }: { recruiterId: string; companyName: string; owner: boolean; sharedText?: string; backTo?: string }) {
   const perms = useRecruiterStaffPermissions(recruiterId);
+  const navigate = useNavigate();
+  const { signOut } = useAuth();
   const [searchParams] = useSearchParams();
   // Gate C post-hire handoff: /dispatch?connectEmail=<driver email>
   const connectEmail = searchParams.get('connectEmail') ?? '';
   const tabs = [{value:'loads',label:'Loads'}, ...(owner?[{value:'drivers',label:'Drivers'}]:[]), ...((owner||perms.canDispatchLoads||perms.canUpdateLoadStatus)?[{value:'proof',label:'Proof'}]:[]), ...((owner||perms.canDispatchLoads)?[{value:'rate',label:'Rate'}]:[])];
   const {active, setActive} = useWorkspaceTab(tabs, connectEmail && owner ? 'drivers' : 'loads');
-  if (perms.isLoading) return <p role="status" className="premium-card p-5 text-sm text-muted-foreground">Loading Dispatch permissions…</p>;
+  if (perms.isLoading) return <><p role="status" className="premium-card p-5 text-sm text-muted-foreground">Loading Dispatch permissions…</p><SignedInMobileNav /></>;
   if (perms.error || !perms.canViewLoads) return (
     <div role="alert">
       <h1 className="text-2xl font-bold">Dispatch access required</h1>
       <p className="mt-2 text-muted-foreground">Your company owner controls access to view, assign, and update loads.</p>
       <Button className="mt-4 min-h-12" variant="outline" onClick={perms.refetch}>Check access again</Button>
+      <SignedInMobileNav />
     </div>
   );
   const viewOnly = !owner && !perms.canDispatchLoads && !perms.canUpdateLoadStatus;
+  // Phone bottom nav carries the same permission-filtered tabs; the top
+  // tab row is desktop-only so the two never duplicate on a phone.
+  const navIcons: Record<string, MobileNavItem['icon']> = { loads: Truck, drivers: Users, proof: BadgeCheck, rate: DollarSign };
+  const mobileNav = (
+    <MobileBottomNav
+      label="Dispatch"
+      items={tabs.map((t) => ({
+        id: t.value,
+        label: t.label,
+        icon: navIcons[t.value] ?? Truck,
+        active: active === t.value,
+        onClick: () => setActive(t.value),
+      }))}
+      moreItems={[
+        { label: 'Back to Recruiter', icon: ArrowLeft, onClick: () => navigate(backTo) },
+        { label: 'Switch Workspace', icon: ArrowLeftRight, description: 'Choose a different workspace on this account.', onClick: () => navigate('/start') },
+        { label: 'Guided Help', icon: Sparkles, description: 'Step-by-step help. Free.', onClick: () => openGuidedHelpOrGuide(navigate) },
+        { label: 'Sign Out', icon: LogOut, onClick: () => void signOut() },
+      ]}
+    />
+  );
   return (
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
@@ -47,7 +73,8 @@ function ScopedDispatch({ recruiterId, companyName, owner, sharedText = '' }: { 
         </div>
         <FeedbackButton source={{ role: 'dispatcher', workspaceId: recruiterId, companyName }} />
       </header>
-      <WorkspaceTabBar tabs={tabs} active={active} onChange={setActive} label="Dispatch sections" />
+      <WorkspaceTabBar tabs={tabs} active={active} onChange={setActive} label="Dispatch sections" className="hidden lg:block" />
+      {mobileNav}
       <TabPanel active={active} value="loads"><div className="premium-card min-w-0 p-3 sm:p-5"><DispatchWorkspace recruiterId={recruiterId} sharedText={sharedText} /></div></TabPanel>
       {owner && <TabPanel active={active} value="drivers"><CompanyDriverConnectionsPanel recruiterId={recruiterId} initialEmail={connectEmail} /></TabPanel>}
       {(owner||perms.canDispatchLoads||perms.canUpdateLoadStatus) && <TabPanel active={active} value="proof"><DispatcherProofProfile recruiterId={recruiterId} /></TabPanel>}
@@ -55,11 +82,11 @@ function ScopedDispatch({ recruiterId, companyName, owner, sharedText = '' }: { 
     </div>
   );
 }
-function OwnerDispatch({ sharedText = '' }: { sharedText?: string }) {
+function OwnerDispatch({ sharedText = '', backTo }: { sharedText?: string; backTo?: string }) {
   const { profile, isLoading } = useRecruiterProfile();
-  if (isLoading) return <p role="status" className="premium-card p-5 text-sm text-muted-foreground">Loading company…</p>;
-  if (!profile?.id) return <div role="alert" className="premium-card space-y-3 p-5"><h1 className="text-xl font-bold">Company workspace not verified</h1><p className="text-sm text-muted-foreground">Your company workspace could not be verified. Return to your workspace and check your recruiter setup.</p></div>;
-  return <ScopedDispatch key={profile.id} recruiterId={profile.id} companyName={profile.company_name ?? 'Your company'} owner sharedText={sharedText} />;
+  if (isLoading) return <><p role="status" className="premium-card p-5 text-sm text-muted-foreground">Loading company…</p><SignedInMobileNav /></>;
+  if (!profile?.id) return <div role="alert" className="premium-card space-y-3 p-5"><h1 className="text-xl font-bold">Company workspace not verified</h1><p className="text-sm text-muted-foreground">Your company workspace could not be verified. Return to your workspace and check your recruiter setup.</p><SignedInMobileNav /></div>;
+  return <ScopedDispatch key={profile.id} recruiterId={profile.id} companyName={profile.company_name ?? 'Your company'} owner sharedText={sharedText} backTo={backTo} />;
 }
 export default function DispatchDashboard() {
   const { user } = useAuth();
@@ -78,7 +105,7 @@ export default function DispatchDashboard() {
   let content: React.ReactNode;
   if (access.isLoading || acting.isLoadingManagedDrivers) content = <BrandedLoading label="Loading Dispatch workspace" />;
   else if (access.error || acting.isActingAsAssistant) content = <div role="alert" className="premium-card space-y-2 p-5"><h1 className="text-xl font-bold">Dispatch access required</h1><p className="text-sm text-muted-foreground">Dispatch is available in your own authorized company workspace.</p></div>;
-  else if (access.recruiterAccessKind === 'capability' && access.recruiterCapabilityStatus === 'active' && access.recruiterOperationsAllowed) content = <OwnerDispatch key={user?.id} sharedText={sharedText} />;
+  else if (access.recruiterAccessKind === 'capability' && access.recruiterCapabilityStatus === 'active' && access.recruiterOperationsAllowed) content = <OwnerDispatch key={user?.id} sharedText={sharedText} backTo={access.recruiterHubAllowed ? '/dashboard?page=recruiter-access' : '/dashboard'} />;
   else if (access.staffLoading && access.recruiterCapabilityStatus === 'setup') content = <p role="status" className="premium-card p-5 text-sm text-muted-foreground">Checking team access…</p>;
   else if (access.recruiterCapabilityStatus !== null && access.recruiterAccessKind !== 'staff' && !access.staffSelectionRequired) content = <div role="alert" className="premium-card space-y-2 p-5"><h1 className="text-xl font-bold">Active company access required</h1><p className="text-sm text-muted-foreground">Check your workspace setup, then return to Dispatch.</p></div>;
   else if (access.staffLoading) content = <p role="status" className="premium-card p-5 text-sm text-muted-foreground">Checking team access…</p>;
@@ -97,7 +124,7 @@ export default function DispatchDashboard() {
     const workspace = access.selectedStaffWorkspace;
     content = (
       <>
-        <ScopedDispatch key={workspace.membershipId} recruiterId={workspace.recruiterId} companyName={workspace.companyName} owner={false} sharedText={sharedText} />
+        <ScopedDispatch key={workspace.membershipId} recruiterId={workspace.recruiterId} companyName={workspace.companyName} owner={false} sharedText={sharedText} backTo={access.recruiterHubAllowed ? '/dashboard?page=recruiter-access' : '/dashboard'} />
         {access.staffWorkspaces.length > 1 && <Button variant="outline" className="mt-4 min-h-12" onClick={access.clearStaffWorkspaceSelection}>Change company workspace</Button>}
       </>
     );
@@ -108,11 +135,17 @@ export default function DispatchDashboard() {
     </div>
   );
 
+  const scopedNav =
+    (access.recruiterAccessKind === 'capability' && access.recruiterCapabilityStatus === 'active' && access.recruiterOperationsAllowed) ||
+    (access.recruiterAccessKind === 'staff' && access.recruiterHubAllowed && !!access.selectedStaffWorkspace);
   return (
-    <AppShell>
+    // ScopedDispatch renders its own permission-filtered bottom nav; the
+    // empty fragment keeps AppShell bottom clearance. Every other state
+    // (loading, access required, choose workspace) gets the generic nav.
+    <AppShell mobileNav={scopedNav && !access.isLoading && !acting.isLoadingManagedDrivers && !acting.isActingAsAssistant ? <></> : <SignedInMobileNav />}>
     <main className="mx-auto w-full min-w-0 max-w-5xl space-y-6 px-4 py-6">
       <SEOHead title="Dispatch | HaulTrackerPro" description="Your company Dispatch workspace." path="/dispatch" noindex />
-      <Button asChild variant="outline" className="min-h-12">
+      <Button asChild variant="outline" className="hidden min-h-12 lg:inline-flex">
         <Link to={access.recruiterHubAllowed ? '/dashboard?page=recruiter-access' : '/dashboard'}>Back to Recruiter</Link>
       </Button>
       <PendingInvitations onAccepted={() => window.location.reload()} />

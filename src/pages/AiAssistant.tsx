@@ -113,7 +113,7 @@ export default function AiAssistant() {
 
   return (
     <AppShell>
-      <div className="mx-auto flex h-[100dvh] max-w-6xl flex-col px-3 py-3 sm:px-4">
+      <div className="mx-auto flex h-[calc(100dvh-var(--app-topbar-h)-var(--safe-top)-var(--shell-bottom-clearance))] max-w-6xl flex-col px-3 py-3 sm:px-4 lg:h-[calc(100dvh-var(--app-topbar-h)-var(--safe-top))]">
         <header className="flex flex-wrap items-center gap-2 border-b border-border/60 pb-3">
           <Sparkles className="h-5 w-5 text-primary" aria-hidden />
           <h1 className="text-xl font-semibold">Optional AI</h1>

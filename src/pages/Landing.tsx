@@ -223,7 +223,7 @@ export default function Landing() {
 
       {/* NAV */}
       <nav
-        className="sticky top-0 z-50 border-b"
+        className="sticky top-0 z-50 border-b safe-area-top"
         style={{ background: NAVY_BG, borderColor: 'hsl(220, 16%, 16%)' }}
         data-testid="landing-header"
       >

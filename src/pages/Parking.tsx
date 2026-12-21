@@ -34,7 +34,7 @@ export default function Parking() {
   }, [spots, search]);
 
   return (
-    <AppShell className="pb-24">
+    <AppShell>
       <SEOHead
         title="My Parking Spots | HaulTrackerPro"
         description="Your private saved parking spots. Only you see them."

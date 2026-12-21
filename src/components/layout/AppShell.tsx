@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { appShellHomeForPath } from '@/lib/dashboardControls';
+import { SignedInMobileNav, isSignedInShellRoute } from '@/components/layout/MobileBottomNav';
 
 /**
  * Shared dark-navy app shell wrapper for standalone authenticated pages
@@ -14,15 +15,27 @@ import { appShellHomeForPath } from '@/lib/dashboardControls';
  * Radix portals inherit the dark theme, and carries the notification
  * bell so Assistant, Agency, Dispatch, Conversations, Find Work, and
  * driver control pages show it without returning to the dashboard.
+ *
+ * Mobile app shell (Dec 20 2026): the header pads the iPhone safe-area
+ * top, and every signed-in page gets a bottom nav. Pages with their
+ * own workspace tabs pass `mobileNav`; other signed-in AppShell routes
+ * get the generic SignedInMobileNav; public pages (proof, jobs, OAuth
+ * consent) and signed-out visitors get none. Pass `mobileNav={null}`
+ * only while a workspace is still resolving access, so a
+ * permission-filtered nav is never replaced by a generic one.
+ * Content clearance under the fixed nav comes from the shared
+ * --shell-bottom-clearance token, not per-page pb-24.
  */
 export function AppShell({
   children,
   className,
   showHeader = true,
+  mobileNav,
 }: {
   children: ReactNode;
   className?: string;
   showHeader?: boolean;
+  mobileNav?: ReactNode | null;
 }) {
   const { user } = useAuth();
   const location = useLocation();
@@ -33,12 +46,19 @@ export function AppShell({
     return () => document.body.classList.remove('app-shell-active');
   }, []);
 
+  const nav =
+    mobileNav !== undefined
+      ? mobileNav
+      : user && isSignedInShellRoute(location.pathname)
+        ? <SignedInMobileNav />
+        : null;
+
   return (
     <div className={cn('app-shell min-h-dvh bg-background text-foreground', className)}>
       {showHeader && user && queryClient && (
         <div
           data-testid="app-shell-header"
-          className="sticky top-0 z-40 border-b border-border/60 bg-background/90 backdrop-blur"
+          className="sticky top-0 z-40 border-b border-border/60 bg-background/90 backdrop-blur safe-area-top"
         >
           <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
             <Link
@@ -53,7 +73,8 @@ export function AppShell({
           </div>
         </div>
       )}
-      {children}
+      <div className={nav ? 'app-bottom-clearance' : undefined}>{children}</div>
+      {nav}
     </div>
   );
 }

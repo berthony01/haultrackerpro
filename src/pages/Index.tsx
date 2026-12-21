@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, Suspense } from 'react';
+import { useState, useEffect, useMemo, useRef, Suspense, type CSSProperties } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -1093,7 +1093,7 @@ const Index = () => {
   // Assistant launcher (mounted at the App shell) owns guided Find Work access.
 
   return (
-    <div className="app-shell min-h-dvh pb-24 lg:pb-0 lg:flex">
+    <div className="app-shell min-h-dvh app-bottom-clearance lg:flex" style={{ '--app-topbar-h': '4.25rem' } as CSSProperties}>
       <SEOHead title="Dashboard | HaulTrackerPro" description="Your trucking dashboard." path="/dashboard" noindex />
       <AppSidebar
         active={navKey}
@@ -1107,7 +1107,7 @@ const Index = () => {
 
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Premium header (mobile + desktop) */}
-        <header className="sticky top-0 z-40 bg-card/70 backdrop-blur-md border-b border-border/60 lg:bg-transparent lg:border-b-0">
+        <header className="sticky top-0 z-40 bg-card/70 backdrop-blur-md border-b border-border/60 safe-area-top lg:bg-transparent lg:border-b-0">
           <div className="flex items-center justify-between px-4 py-3.5 max-w-7xl mx-auto w-full gap-2">
             <div className="flex items-center gap-2.5 lg:hidden min-w-0 flex-1">
               <div className="rounded-xl bg-primary p-2 shadow-primary shrink-0">

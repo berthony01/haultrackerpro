@@ -169,18 +169,17 @@ export function BottomNav(props: BottomNavProps) {
           description: "View the selected driver's settlement statements.",
         }
       : null,
+    { label: 'Guided Help', icon: Sparkles, onClick: openAssistant, description: 'Step-by-step help. Free.' },
     { label: 'Switch driver / exit', icon: UserCog, onClick: () => go('assistant_exit'), description: 'Stop acting for this driver.' },
     { label: 'Sign Out', icon: LogOut, onClick: () => { setMoreOpen(false); signOut(); } },
   ].filter(Boolean) as MoreItem[];
 
   const recruiterActiveMoreItems: MoreItem[] = [
-    { label: 'Dispatch', icon: Truck, onClick: () => goHref('/dispatch'), description: 'Assign loads and confirm deliveries.' },
     { label: 'Safety', icon: Truck, onClick: () => goHref('/safety'), description: 'Watch loads, alerts, and status. No pay editing.' },
+    { label: 'Money', icon: ReceiptText, onClick: () => goHref('/dashboard?page=recruiter-access&tab=money'), description: 'Billing, settlements, and plan.' },
+    { label: 'Team', icon: Users, onClick: () => goHref('/dashboard?page=recruiter-access&tab=team'), description: 'Dispatch and safety team access.' },
     { label: 'Conversations', icon: MessageSquare, onClick: () => goHref('/conversations?workspace=recruiter') },
     { label: 'Guided Help', icon: Sparkles, onClick: openAssistant, description: 'Step-by-step help. Free.' },
-    { label: 'Recruiter home', icon: Handshake, onClick: () => go('recruiter-access') },
-    { label: 'Manage Opportunities', icon: ClipboardList, onClick: () => go('recruiter-access:manager') },
-    { label: 'Applications', icon: Users, onClick: () => go('recruiter-access:applications') },
     { label: 'Reports', icon: BarChart3, onClick: () => go('recruiter-access:reports'), description: 'Activity & Pipeline reports (PDF + CSV).' },
     { label: 'Contracts', icon: FileSignature, onClick: () => go('contracts'), description: 'Upload, check, track approvals.' },
     { label: 'Switch Workspace', icon: ArrowLeftRight, onClick: () => goHref('/start'), description: 'Choose a different workspace on this account.' },
@@ -189,12 +188,14 @@ export function BottomNav(props: BottomNavProps) {
   ];
 
   const recruiterHubOnlyMoreItems: MoreItem[] = [
+    { label: 'Guided Help', icon: Sparkles, onClick: openAssistant, description: 'Step-by-step help. Free.' },
     { label: 'Recruiter home', icon: Handshake, onClick: () => go('recruiter-access') },
     { label: 'Switch Workspace', icon: ArrowLeftRight, onClick: () => goHref('/start'), description: 'Choose a different workspace on this account.' },
     { label: 'Sign Out', icon: LogOut, onClick: () => { setMoreOpen(false); signOut(); } },
   ];
 
   const recruiterNoTierMoreItems: MoreItem[] = [
+    { label: 'Guided Help', icon: Sparkles, onClick: openAssistant, description: 'Step-by-step help. Free.' },
     { label: 'Sign Out', icon: LogOut, onClick: () => { setMoreOpen(false); signOut(); } },
   ];
 
@@ -223,7 +224,7 @@ export function BottomNav(props: BottomNavProps) {
       <nav
         aria-hidden="true"
         data-testid="bottom-nav-loading"
-        className="fixed bottom-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-xl border-t border-border/60 safe-area-bottom"
+        className="fixed bottom-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-xl border-t border-border/60 safe-area-bottom lg:hidden"
       >
         <div className="flex items-center justify-around h-[72px] max-w-lg mx-auto px-2">
           {[0, 1, 2, 3].map(i => (
@@ -238,7 +239,7 @@ export function BottomNav(props: BottomNavProps) {
   }
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-xl border-t border-border/60 safe-area-bottom">
+    <nav aria-label="Dashboard" data-testid="mobile-bottom-nav" className="fixed bottom-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-xl border-t border-border/60 safe-area-bottom lg:hidden">
       <div className="flex items-center justify-around h-[72px] max-w-lg mx-auto px-2">
         {navItems.map(item => {
           const isActive = bottomNavActiveId(active, navItems.map((i) => i.id)) === item.id;
@@ -283,7 +284,7 @@ export function BottomNav(props: BottomNavProps) {
                   </button>
                 </SheetTrigger>
                 <SheetContent side="bottom" data-testid="more-sheet" className="rounded-t-2xl flex flex-col max-h-[calc(100dvh-1rem)] pb-[calc(1rem+env(safe-area-inset-bottom))]">
-                  <SheetHeader className="text-left mb-4 shrink-0 pr-8">
+                  <SheetHeader className="text-left mb-4 shrink-0 pr-12">
                     <SheetTitle>More</SheetTitle>
                   </SheetHeader>
                   <div data-testid="more-sheet-list" className="grid grid-cols-1 gap-2 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
