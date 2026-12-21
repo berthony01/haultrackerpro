@@ -297,21 +297,21 @@ export default function Auth() {
   const helper = helpers[capability];
 
   return (
-    <div className="min-h-dvh px-4 py-8" style={{ background: NAVY_BG }}>
+    <div className="min-h-dvh px-4 py-4 lg:py-8" style={{ background: NAVY_BG }}>
       <SEOHead title="Sign in | HaulTrackerPro" description="Sign in to HaulTrackerPro." path="/auth" noindex />
       <div className="max-w-5xl mx-auto">
         <button
           onClick={() => navigate('/')}
-          className="flex items-center gap-1.5 text-xs font-medium mb-6"
+          className="flex min-h-[44px] items-center gap-1.5 text-xs font-medium mb-2 lg:mb-6"
           style={{ color: TEXT_DIM }}
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back to home
         </button>
 
-        <div className="grid md:grid-cols-[1fr_minmax(0,440px)] gap-8 items-start">
+        <div className="grid md:grid-cols-[1fr_minmax(0,440px)] gap-4 lg:gap-8 items-start">
           {/* Side panel */}
-          <aside className="order-2 space-y-6 md:order-1">
-            <div className="flex items-center gap-2">
+          <aside className="order-1 space-y-3 md:order-1 lg:space-y-6">
+            <div className="hidden items-center gap-2 lg:flex">
               <div
                 className="inline-flex items-center justify-center rounded-2xl p-3"
                 style={{ background: AMBER }}
@@ -320,15 +320,15 @@ export default function Auth() {
               </div>
               <span className="text-2xl font-black tracking-tight text-white">HaulTrackerPro</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+            <h1 className="hidden text-3xl sm:text-4xl font-black tracking-tight text-white leading-tight lg:block">
               Choose how you want to start.
             </h1>
-            <p className="text-sm" style={{ color: TEXT_MUTED }}>
+            <p className="hidden text-sm lg:block" style={{ color: TEXT_MUTED }}>
               HaulTrackerPro serves drivers, recruiters, driver assistants, and back-office agencies. Pick the
               capability that matches what you want to do today — you can use more than one over time.
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2 lg:gap-3">
               {CAPABILITIES.map((c) => {
                 const active = capability === c.id;
                 return (
@@ -354,7 +354,7 @@ export default function Auth() {
                     aria-pressed={active}
                     aria-label={`Select ${c.label} capability`}
                     className={cn(
-                      'text-left rounded-xl border p-4 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F1115]',
+                      'min-h-[44px] text-left rounded-xl border p-3 lg:p-4 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F1115]',
                       active ? 'ring-2' : 'hover:border-white/20',
                     )}
                     style={{
@@ -367,7 +367,7 @@ export default function Auth() {
                       <c.Icon className="h-4 w-4" style={{ color: active ? AMBER : TEXT_MUTED }} />
                       <span className="font-bold text-sm text-white">{c.label}</span>
                     </div>
-                    <p className="text-xs mt-1.5 leading-snug" style={{ color: TEXT_MUTED }}>
+                    <p className="mt-1.5 hidden text-xs leading-snug lg:block" style={{ color: TEXT_MUTED }}>
                       {c.blurb}
                     </p>
                   </button>
@@ -388,14 +388,14 @@ export default function Auth() {
 
           {/* Auth card */}
           <div
-            className="order-1 w-full rounded-2xl border p-6 sm:p-8 shadow-2xl backdrop-blur md:order-2"
+            className="order-2 w-full rounded-2xl border p-4 sm:p-8 shadow-2xl backdrop-blur md:order-2"
             style={{
               background: NAVY_CARD,
               borderColor: NAVY_BORDER,
               boxShadow: '0 30px 80px -20px rgba(0,0,0,0.6)',
             }}
           >
-            <div className="space-y-1 mb-5">
+            <div className="space-y-1 mb-3 lg:mb-5">
               <h2 className="text-lg font-bold text-white text-center">{title}</h2>
               <p className="text-xs text-center" style={{ color: TEXT_MUTED }}>
                 {helper}

@@ -35,8 +35,8 @@ export default function Features() {
       {/* Header */}
       <section className="relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse 75% 55% at 50% 0%, hsl(25, 95%, 53%, 0.10) 0%, transparent 70%)' }} />
-        <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 sm:pt-16">
-          <button onClick={() => navigate(-1)} className="mb-8 flex min-h-11 items-center gap-1.5 text-xs font-semibold" style={{ color: 'hsl(220, 12%, 64%)' }}>
+        <div className="relative mx-auto max-w-6xl px-4 pb-6 pt-6 lg:pb-12 sm:px-6 sm:pt-16">
+          <button onClick={() => navigate(-1)} className="mb-4 flex min-h-11 items-center gap-1.5 text-xs font-semibold lg:mb-8" style={{ color: 'hsl(220, 12%, 64%)' }}>
             <ArrowLeft className="h-4 w-4" /> Back
           </button>
           <div className="grid items-end gap-8 lg:grid-cols-[1.35fr_0.65fr]">
@@ -48,13 +48,13 @@ export default function Features() {
               <p className="mt-5 max-w-2xl text-base leading-relaxed sm:text-lg" style={{ color: 'hsl(220, 14%, 72%)' }}>
                 Drivers protect their money. Recruiters hire with clear numbers. Dispatch and safety run the board. Assistants and agencies handle paperwork with driver-approved access.
               </p>
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-5 flex flex-col gap-2 lg:mt-7 lg:gap-3 sm:flex-row">
                 <Button onClick={() => navigate('/auth?mode=signup')} className="min-h-12 rounded-xl px-6 font-black" style={{ background: 'hsl(25, 95%, 53%)', color: 'hsl(220, 20%, 10%)' }}>Start free <ArrowRight className="ml-2 h-4 w-4" /></Button>
                 <Button onClick={() => navigate('/pricing')} variant="outline" className="min-h-12 rounded-xl px-6 font-bold" style={{ borderColor: 'hsl(220, 16%, 24%)', color: 'white', background: 'transparent' }}>See pricing by role</Button>
                 <Button onClick={downloadFeatureSheet} variant="ghost" className="min-h-12 rounded-xl px-4 font-bold" style={{ color: 'hsl(220, 14%, 72%)' }}><Download className="mr-2 h-4 w-4" /> Feature sheet</Button>
               </div>
             </div>
-            <div className="grid grid-cols-3 overflow-hidden rounded-3xl border" style={{ background: 'hsl(220, 22%, 12%)', borderColor: 'hsl(220, 16%, 18%)' }}>
+            <div className="hidden grid-cols-3 overflow-hidden rounded-3xl border lg:grid" style={{ background: 'hsl(220, 22%, 12%)', borderColor: 'hsl(220, 16%, 18%)' }}>
               {[[String(featureList.reduce((n,c)=>n+c.features.length,0)),'tools listed'],[String(featureList.length),'work areas'],['5','role doors']].map(([n,l],i)=>(
                 <div key={l} className="p-4 text-center sm:p-5" style={{ borderLeft: i ? '1px solid hsl(220, 16%, 18%)' : undefined }}>
                   <div className="text-2xl font-black tabular-nums text-white sm:text-3xl">{n}</div>
@@ -63,7 +63,7 @@ export default function Features() {
               ))}
             </div>
           </div>
-          <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-10 hidden gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-5">
             {[
               { icon: Truck, title: 'Drivers', text: 'Loads, expenses, settlement protection.', to: '/pricing?audience=driver' },
               { icon: Users, title: 'Recruiters', text: 'Post, applicants, contracts, referrals.', to: '/recruiters' },
@@ -82,8 +82,28 @@ export default function Features() {
         </div>
       </section>
 
+      {/* Phone: collapsed categories, tap to open. Nothing expanded by default. */}
+      <section className="mx-auto max-w-6xl space-y-2 px-4 pb-8 lg:hidden" data-testid="features-mobile-categories">
+        {featureList.map((cat) => (
+          <details key={cat.category} className="rounded-2xl border" style={{ background: 'hsl(220, 20%, 9%)', borderColor: 'hsl(220, 16%, 15%)' }}>
+            <summary className="flex min-h-[52px] cursor-pointer items-center justify-between gap-3 px-4 py-3">
+              <span className="text-sm font-black text-white">{cat.category}</span>
+              <span className="shrink-0 text-xs font-bold" style={{ color: 'hsl(220, 12%, 58%)' }}>{cat.features.length} tools</span>
+            </summary>
+            <ul className="space-y-3 px-4 pb-4">
+              {cat.features.map((f) => (
+                <li key={f.title}>
+                  <p className="text-sm font-bold text-white">{f.title} <span className="text-[10px] font-black uppercase tracking-wider" style={{ color: f.pro ? 'hsl(25, 95%, 60%)' : 'hsl(152, 60%, 55%)' }}>{f.pro ? 'Driver Pro' : 'See plan'}</span></p>
+                  <p className="mt-0.5 text-sm leading-relaxed" style={{ color: 'hsl(220, 14%, 68%)' }}>{f.description}</p>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </section>
+
       {/* Feature Categories */}
-      <section className="mx-auto max-w-6xl space-y-6 px-4 pb-16 sm:px-6">
+      <section className="mx-auto hidden max-w-6xl space-y-6 px-4 pb-16 sm:px-6 lg:block">
         {featureList.map((cat) => (
           <div key={cat.category} id={CATEGORY_ANCHORS[cat.category] ?? cat.category.toLowerCase().replace(/[^a-z0-9]+/g,'-')} className="scroll-mt-24 rounded-3xl border p-4 sm:p-7" style={{ background: 'hsl(220, 20%, 9%)', borderColor: 'hsl(220, 16%, 15%)' }}>
             <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
@@ -119,8 +139,8 @@ export default function Features() {
       </section>
 
       {/* Opportunities / Recruiter ecosystem */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
-        <div className="rounded-3xl border p-6 sm:p-8" style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(220, 16%, 16%)' }}>
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-8 lg:pb-16">
+        <div className="rounded-3xl border p-5 lg:p-6 sm:p-8" style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(220, 16%, 16%)' }}>
           <h2 className="text-xl sm:text-2xl font-black tracking-tight mb-2" style={{ color: 'hsl(0, 0%, 100%)' }}>
             Opportunities Built Around Real Numbers
           </h2>
@@ -154,7 +174,7 @@ export default function Features() {
       </section>
 
       {/* Resource Hub CTA */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+      <section className="max-w-6xl mx-auto hidden px-4 sm:px-6 pb-16 lg:block">
         <div className="rounded-3xl border p-6 sm:p-8" style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(220, 16%, 16%)' }}>
           <h2 className="text-xl sm:text-2xl font-black tracking-tight mb-2" style={{ color: 'hsl(0, 0%, 100%)' }}>
             Want a deeper breakdown?
