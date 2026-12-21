@@ -68,7 +68,12 @@
 .dispatch-load-metric > p + p { margin-top: 5px; overflow-wrap: anywhere; font-size: 22px; font-weight: 750; line-height: 1.25; }
 .dispatch-load-metric > p + p span { font-size: 13px; font-weight: 500; color: hsl(var(--muted-foreground)); }
 .dispatch-load-actions { display: grid; gap: 8px; border-top: 1px solid hsl(var(--border)); padding-top: 14px; }
-.dispatch-dialog { border: 1px solid hsl(var(--border)); border-radius: 18px; background: hsl(var(--popover)); color: hsl(var(--foreground)); }
+.dispatch-dialog { border: 1px solid hsl(var(--border)); background: hsl(var(--popover)); color: hsl(var(--foreground)); }
+/* Phone: base alert sheet corners win (rounded top, flush square bottom).
+   Desktop keeps the dispatch 18px radius. This file loads as a lazy chunk
+   after the main stylesheet, so an unscoped radius here would override
+   the phone bottom-sheet reset. */
+@media (min-width: 640px) { .dispatch-dialog { border-radius: 18px; } }
 .dispatch-paste-panel { border: 1px solid hsl(var(--border)); border-radius: 13px; background: hsl(var(--muted) / .72); padding: 13px; }
 .dispatch-review-warnings { border: 1px solid hsl(var(--warning) / .55); border-radius: 12px; background: hsl(var(--warning) / .12); padding: 12px; color: hsl(var(--warning)); }
 .dispatch-form-section { min-width: 0; border: 0; border-top: 1px solid hsl(var(--border)); padding-top: 16px; }
