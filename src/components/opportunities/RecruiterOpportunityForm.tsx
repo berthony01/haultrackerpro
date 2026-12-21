@@ -567,7 +567,8 @@ export type EssentialsFieldKey =
   | 'percentage_rate' | 'percentage_basis_label'
   | 'percentage_weekly_revenue_basis' | 'flat_weekly_pay' | 'salary_amount'
   | 'salary_frequency' | 'mixed_pay_components' | 'other_pay_method_label'
-  | 'other_weekly_gross' | 'detention_pay' | 'layover_pay' | 'description';
+  | 'other_weekly_gross' | 'detention_pay' | 'layover_pay' | 'description'
+  | 'estimated_loaded_miles' | 'recruiter_provided_weekly_gross';
 
 /** Field-keyed publish errors for everything that lives on Essentials. */
 export function essentialsFieldErrors(
@@ -632,6 +633,38 @@ export function essentialsFieldErrors(
     if (gross === null || !Number.isFinite(gross) || gross <= 0)
       e.other_weekly_gross = 'Supported weekly gross must be greater than zero for “Other”.';
   }
+  // Canonical/transparency blockers that used to surface only on Review:
+  // loaded-miles zero, the CPM gross ceiling, and bait-range copy now get
+  // an inline error on the field that fixes them.
+  if (state.pay_model === 'cpm') {
+    const loaded = num(state.estimated_loaded_miles);
+    if (loaded !== null && Number.isFinite(loaded) && loaded === 0)
+      e.estimated_loaded_miles = 'Loaded miles cannot be zero when provided. Enter the loaded miles or clear the field.';
+    const cpmN = num(state.cpm);
+    const totalN = num(state.estimated_weekly_miles);
+    const grossN = num(state.recruiter_provided_weekly_gross);
+    if (
+      cpmN !== null && Number.isFinite(cpmN) && cpmN > 0 && cpmN <= 5 &&
+      totalN !== null && Number.isFinite(totalN) && totalN > 0 &&
+      grossN !== null && Number.isFinite(grossN) && grossN > cpmN * totalN * 1.1
+    ) {
+      e.recruiter_provided_weekly_gross =
+        'This weekly gross is higher than the CPM rate times total weekly miles allows. Correct the gross, the rate, or the miles before publishing.';
+    }
+  }
+  const baitIn = (copy: string): boolean => {
+    const range = copy.match(/\$\s?([\d,]+)\s*(?:-|to)\s*\$\s?([\d,]+)/i);
+    if (range) {
+      const lo = Number(range[1].replace(/,/g, ''));
+      const hi = Number(range[2].replace(/,/g, ''));
+      if (lo > 0 && hi / lo >= 1.5) return true;
+    }
+    return /\bup to\s+\$[\d,]+/i.test(copy);
+  };
+  if (!e.title && baitIn(state.title))
+    e.title = 'Remove the wide pay range or "up to" pay claim from the title. Publish the exact pay basis instead.';
+  if (!e.description && baitIn(state.description))
+    e.description = 'Remove the wide pay range or "up to" pay claim from the description. Publish the exact pay basis instead.';
   if (!state.detention_pay.trim())
     e.detention_pay = 'Write the detention rate, or None if detention is not paid.';
   if (!state.layover_pay.trim())
@@ -649,11 +682,15 @@ export function exactPayBasisLabel(state: State): string | null {
     return v.trim() && Number.isFinite(n) && n > 0 ? n : null;
   };
   const money = (n: number) => `$${n.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+  // Rates keep their exact decimals: a $0.655 CPM must preview as $0.655,
+  // never rounded up to $0.66 (three-decimal CPM rates are real).
+  const rateMoney = (n: number) =>
+    `$${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
   switch (state.pay_model) {
     case 'cpm': {
       const cpm = num(state.cpm);
       if (cpm === null) return 'CPM';
-      const parts = [`${money(cpm)}/mi CPM`];
+      const parts = [`${rateMoney(cpm)}/mi CPM`];
       const total = num(state.estimated_weekly_miles);
       if (total !== null) parts.push(`${total.toLocaleString()} total mi/wk`);
       if (state.deadhead_paid === 'yes') parts.push('deadhead paid');
@@ -695,6 +732,117 @@ export function exactPayBasisLabel(state: State): string | null {
   }
 }
 
+
+/* ---------------- unsaved-work recovery copy (S7 follow-up) ---------------- */
+
+export interface StoredDraftRecovery {
+  state: State;
+  stage: StageKey;
+  coverageMode: HiringCoverageMode | null;
+  rawText: string;
+  savedAt: string;
+}
+
+/** Recovery copies expire: stale unsaved work is deleted, never offered. */
+export const DRAFT_RECOVERY_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * Validate a stored recovery copy before it is offered. Anything corrupted,
+ * from a future shape, or older than the expiry is rejected (the caller
+ * deletes it) instead of being restored into the form. Known fields are
+ * type-checked against the empty authoring state; unknown keys are dropped.
+ */
+export function parseStoredDraftRecovery(
+  raw: string,
+  now: number = Date.now(),
+): StoredDraftRecovery | null {
+  if (!raw || raw.length > 262_144) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+  const rec = parsed as Record<string, unknown>;
+  if (typeof rec.savedAt !== 'string') return null;
+  const savedMs = Date.parse(rec.savedAt);
+  if (!Number.isFinite(savedMs)) return null;
+  if (savedMs > now + 24 * 60 * 60 * 1000) return null;
+  if (now - savedMs > DRAFT_RECOVERY_MAX_AGE_MS) return null;
+  if (!rec.state || typeof rec.state !== 'object' || Array.isArray(rec.state)) return null;
+  const rawState = rec.state as Record<string, unknown>;
+  const state: Record<string, unknown> = { ...EMPTY_AUTHORING_STATE };
+  for (const [key, emptyVal] of Object.entries(EMPTY_AUTHORING_STATE)) {
+    const v = rawState[key];
+    if (v === undefined) continue;
+    if (Array.isArray(emptyVal)) {
+      if (!Array.isArray(v)) return null;
+      if (key === 'mixed_pay_components') {
+        const comps: CanonicalAuthoringMixedComponent[] = [];
+        for (const c of v) {
+          if (!c || typeof c !== 'object') return null;
+          const comp = c as Record<string, unknown>;
+          if (typeof comp.label !== 'string' || typeof comp.amount !== 'string') return null;
+          if (comp.frequency !== null && typeof comp.frequency !== 'string') return null;
+          comps.push({
+            label: comp.label,
+            amount: comp.amount,
+            frequency: comp.frequency as RecurringFrequency | null,
+          });
+        }
+        state[key] = comps;
+      } else {
+        if (!v.every((x) => typeof x === 'string')) return null;
+        state[key] = [...v];
+      }
+    } else if (typeof emptyVal === 'boolean') {
+      if (typeof v !== 'boolean') return null;
+      state[key] = v;
+    } else if (emptyVal === null) {
+      if (v !== null && typeof v !== 'string') return null;
+      state[key] = v;
+    } else {
+      if (typeof v !== 'string') return null;
+      state[key] = v;
+    }
+  }
+  const stage = rec.stage as StageKey;
+  if (stage !== 'write' && stage !== 'essentials' && stage !== 'optional' && stage !== 'review') return null;
+  const coverageMode = rec.coverageMode as HiringCoverageMode | null;
+  if (
+    coverageMode !== null && coverageMode !== 'nationwide' &&
+    coverageMode !== 'selected' && coverageMode !== 'local'
+  ) return null;
+  if (rec.rawText !== undefined && typeof rec.rawText !== 'string') return null;
+  return {
+    state: state as unknown as State,
+    stage,
+    coverageMode,
+    rawText: typeof rec.rawText === 'string' ? rec.rawText : '',
+    savedAt: rec.savedAt,
+  };
+}
+
+/**
+ * Recovery storage key, scoped to the signed-in workspace so one account
+ * is never offered another account's unsaved work on a shared device.
+ * Returns null while the workspace identity is still loading: no copy is
+ * read or written unscoped.
+ */
+export function draftRecoveryStorageKey(args: {
+  scopeId: string | null;
+  initialId?: string | null;
+  staffRecruiterId?: string | null;
+  telegramDraftId?: string | null;
+}): string | null {
+  if (args.telegramDraftId) return `htp-opp-form:v2:telegram:${args.telegramDraftId}`;
+  if (!args.scopeId) return null;
+  if (args.initialId) return `htp-opp-form:v2:${args.scopeId}:edit:${args.initialId}`;
+  if (args.staffRecruiterId) return `htp-opp-form:v2:${args.scopeId}:staff-new`;
+  return `htp-opp-form:v2:${args.scopeId}:new`;
+}
+
 /* ---------------- form ---------------- */
 
 /**
@@ -704,6 +852,8 @@ export function exactPayBasisLabel(state: State): string | null {
  */
 interface OpportunityFormController {
   mode: 'owner' | 'staff';
+  /** Workspace identity the unsaved-work recovery copy is scoped to. */
+  recoveryScopeId: string | null;
   isPending: boolean;
   defaultCompanyName: string | null;
   create: (
@@ -729,6 +879,7 @@ export function RecruiterOpportunityForm(props: Props) {
   if (staff) {
     const controller: OpportunityFormController = {
       mode: 'staff',
+      recoveryScopeId: staff.recruiterId,
       isPending: staff.isPending,
       defaultCompanyName: staff.companyName,
       create: staff.create,
@@ -755,6 +906,10 @@ function OwnerBoundRecruiterOpportunityForm(props: Props) {
 
   const controller: OpportunityFormController = {
     mode: 'owner',
+    recoveryScopeId:
+      (profile as { id?: string; user_id?: string } | null)?.id ??
+      (profile as { id?: string; user_id?: string } | null)?.user_id ??
+      null,
     isPending: createOpportunity.isPending || updateOpportunity.isPending,
     defaultCompanyName: profile?.company_name ?? null,
     create: (payload, handlers) => createOpportunity.mutate(payload, handlers),
@@ -836,7 +991,8 @@ function RecruiterOpportunityFormCore({
     // form (or a legacy row with no coverage data) starts unselected.
     const hasCoverage =
       start.hiring_states.length > 0 ||
-      (!!start.hiring_city.trim() && !!start.hiring_state.trim());
+      !!start.hiring_city.trim() ||
+      !!start.hiring_state.trim();
     return hasCoverage ? inferHiringCoverageMode(start) : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -852,6 +1008,23 @@ function RecruiterOpportunityFormCore({
   // window.confirm (unreliable in embedded webviews).
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [confirmUnpublish, setConfirmUnpublish] = useState(false);
+  const discardBannerRef = useRef<HTMLDivElement | null>(null);
+  const unpublishBannerRef = useRef<HTMLDivElement | null>(null);
+  // The confirm banners render at the top of a long form while Save Draft /
+  // Back can be clicked at the bottom: scroll to and focus the banner so
+  // the click never looks like it did nothing.
+  useEffect(() => {
+    if (!confirmUnpublish) return;
+    const el = unpublishBannerRef.current;
+    el?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    el?.querySelector<HTMLElement>('[data-testid="unpublish-confirm-yes"]')?.focus();
+  }, [confirmUnpublish]);
+  useEffect(() => {
+    if (!confirmDiscard) return;
+    const el = discardBannerRef.current;
+    el?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    el?.querySelector<HTMLElement>('[data-testid="discard-confirm-no"]')?.focus();
+  }, [confirmDiscard]);
   const [rawText, setRawText] = useState('');
   const [extracting, setExtracting] = useState(false);
   const hydratedRef = useRef(!!initial);
@@ -859,26 +1032,23 @@ function RecruiterOpportunityFormCore({
   // S7 draft safety: in-progress work is mirrored to localStorage so a
   // refresh does not lose it. Recovery is offered, never auto-applied, and
   // the stored copy is cleared on a successful save or explicit discard.
-  const storageKey = telegramDraft
-    ? `htp-opp-form:telegram:${telegramDraft.draftId}`
-    : initial?.id
-      ? `htp-opp-form:edit:${initial.id}`
-      : staffController
-        ? `htp-opp-form:staff:${staffController.recruiterId}`
-        : 'htp-opp-form:new';
+  // Scoped to the signed-in workspace (owner profile / staff workspace /
+  // Telegram draft). While the owner profile is still loading the key is
+  // null and nothing is read or written: an unscoped copy could be offered
+  // to a different account on a shared device.
+  const storageKey = draftRecoveryStorageKey({
+    scopeId: controller.recoveryScopeId,
+    initialId: initial?.id ?? null,
+    staffRecruiterId: staffController?.recruiterId ?? null,
+    telegramDraftId: telegramDraft?.draftId ?? null,
+  });
   const initialSnapshotRef = useRef<string>(
     JSON.stringify(
       initial ? normalizeOpportunityForAuthoring(initial) : EMPTY_AUTHORING_STATE,
     ),
   );
-  const [recovery, setRecovery] = useState<{
-    state: State;
-    stage: StageKey;
-    coverageMode: HiringCoverageMode | null;
-    rawText: string;
-    savedAt: string;
-  } | null>(null);
-  const recoveryCheckedRef = useRef(false);
+  const [recovery, setRecovery] = useState<StoredDraftRecovery | null>(null);
+  const recoveryCheckedKeyRef = useRef<string | null>(null);
 
   const isDirty = useMemo(() => {
     if (rawText.trim()) return true;
@@ -893,32 +1063,43 @@ function RecruiterOpportunityFormCore({
   }, [state, rawText]);
 
   useEffect(() => {
-    if (recoveryCheckedRef.current) return;
-    recoveryCheckedRef.current = true;
+    // Delete pre-scoping recovery copies (htp-opp-form:new / :edit: / :staff:
+    // / :telegram:) on sight: they are not tied to an account, so offering
+    // one could expose the previous recruiter's unsaved work.
+    try {
+      const legacy: string[] = [];
+      for (let i = 0; i < window.localStorage.length; i += 1) {
+        const k = window.localStorage.key(i);
+        if (k && k.startsWith('htp-opp-form:') && !k.startsWith('htp-opp-form:v2:')) {
+          legacy.push(k);
+        }
+      }
+      legacy.forEach((k) => window.localStorage.removeItem(k));
+    } catch {
+      /* storage unavailable */
+    }
+    if (!storageKey || recoveryCheckedKeyRef.current === storageKey) return;
+    recoveryCheckedKeyRef.current = storageKey;
     try {
       const raw = window.localStorage.getItem(storageKey);
       if (!raw) return;
-      const parsed = JSON.parse(raw) as {
-        state: State;
-        stage: StageKey;
-        coverageMode: HiringCoverageMode | null;
-        rawText: string;
-        savedAt: string;
-      };
-      if (
-        parsed?.state &&
-        JSON.stringify(parsed.state) !== initialSnapshotRef.current
-      ) {
+      const parsed = parseStoredDraftRecovery(raw);
+      if (!parsed) {
+        // Corrupted, future-shape, or expired copy: delete, never offer.
+        window.localStorage.removeItem(storageKey);
+        return;
+      }
+      if (JSON.stringify(parsed.state) !== initialSnapshotRef.current) {
         setRecovery(parsed);
       }
     } catch {
       /* storage unavailable: recovery simply does not offer itself */
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [storageKey]);
 
   useEffect(() => {
-    if (!isDirty) return;
+    if (!isDirty || !storageKey) return;
     try {
       window.localStorage.setItem(
         storageKey,
@@ -936,6 +1117,7 @@ function RecruiterOpportunityFormCore({
   }, [isDirty, state, stage, coverageMode, rawText, storageKey]);
 
   const clearStoredDraft = () => {
+    if (!storageKey) return;
     try {
       window.localStorage.removeItem(storageKey);
     } catch {
@@ -949,7 +1131,8 @@ function RecruiterOpportunityFormCore({
       setState(norm);
       setCoverageMode(
         norm.hiring_states.length > 0 ||
-          (!!norm.hiring_city.trim() && !!norm.hiring_state.trim())
+          !!norm.hiring_city.trim() ||
+          !!norm.hiring_state.trim()
           ? inferHiringCoverageMode(norm)
           : null,
       );
@@ -1130,7 +1313,8 @@ function RecruiterOpportunityFormCore({
       // user-visible mode; otherwise leave the current selection alone.
       const hasCoverage =
         merged.hiring_states.length > 0 ||
-        (!!merged.hiring_city.trim() && !!merged.hiring_state.trim());
+        !!merged.hiring_city.trim() ||
+        !!merged.hiring_state.trim();
       if (hasCoverage) setCoverageMode(inferHiringCoverageMode(merged));
       return merged;
     });
@@ -1276,13 +1460,15 @@ function RecruiterOpportunityFormCore({
 
       {confirmDiscard && (
         <div
+          ref={discardBannerRef}
           className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 space-y-2"
           role="alert"
           data-testid="discard-confirm-banner"
         >
           <p className="text-xs font-bold text-foreground">
-            You have unsaved changes. A recovery copy stays on this device, but
-            leaving now closes the form. Discard and leave, or keep editing?
+            You have unsaved changes. Leaving now closes the form. A recovery
+            copy of this work stays on this device for your account, so you
+            can restore it when you come back. Leave, or keep editing?
           </p>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -1295,7 +1481,7 @@ function RecruiterOpportunityFormCore({
                 onBack();
               }}
             >
-              Discard and leave
+              Leave (recovery copy stays)
             </Button>
             <Button
               type="button"
@@ -1312,6 +1498,7 @@ function RecruiterOpportunityFormCore({
 
       {confirmUnpublish && (
         <div
+          ref={unpublishBannerRef}
           className="rounded-lg border border-warning/40 bg-warning/10 p-3 space-y-2"
           role="alert"
           data-testid="unpublish-confirm-banner"
@@ -1434,6 +1621,7 @@ function RecruiterOpportunityFormCore({
                 value={state.employment_model === 'unknown' ? null : state.employment_model}
                 options={EMPLOYMENT_OPTIONS}
                 onChange={(v) => setState((s) => applyEmploymentChange(s, v))}
+                onBlur={() => touchField('employment_model')}
                 testId="employment-arrangement"
               />
             </Field>
@@ -1442,6 +1630,7 @@ function RecruiterOpportunityFormCore({
                 value={state.team_configuration === 'unspecified' ? null : state.team_configuration}
                 options={TEAM_OPTIONS}
                 onChange={(v) => set('team_configuration', v)}
+                onBlur={() => touchField('team_configuration')}
                 testId="driving-configuration"
               />
             </Field>
@@ -1453,6 +1642,7 @@ function RecruiterOpportunityFormCore({
                 ariaLabel="Route Type"
                 value={state.route_type}
                 options={ROUTE_TYPE_VALUES as readonly string[]}
+                onBlur={() => touchField('route_type')}
                 onChange={(v) => set('route_type', v)}
               />
             </Field>
@@ -1461,6 +1651,7 @@ function RecruiterOpportunityFormCore({
                 ariaLabel="Trailer Type"
                 value={state.trailer_type}
                 options={TRAILER_TYPE_VALUES as readonly string[]}
+                onBlur={() => touchField('trailer_type')}
                 onChange={(v) => set('trailer_type', v)}
               />
             </Field>
@@ -1476,6 +1667,7 @@ function RecruiterOpportunityFormCore({
             onCityChange={(v) => set('hiring_city', v)}
             onStateChange={(v) => set('hiring_state', v.toUpperCase().slice(0, 2))}
             onStatesChange={(list) => set('hiring_states', list)}
+            onBlur={() => touchField('hiring_coverage')}
             error={showEssentialsError('hiring_coverage')}
           />
 
@@ -1496,6 +1688,7 @@ function RecruiterOpportunityFormCore({
                 value={state.pay_model === 'unknown' ? null : state.pay_model}
                 options={PAY_OPTIONS}
                 onChange={(v) => setState((s) => applyPayModelChange(s, v))}
+                onBlur={() => touchField('pay_model')}
                 testId="pay-model"
               />
             </Field>
@@ -1503,7 +1696,7 @@ function RecruiterOpportunityFormCore({
             {state.pay_model === 'cpm' && (
               <div className="mt-4 space-y-4" data-testid="cpm-required-fields">
                 <div>
-                  <NumField label="CPM Rate ($/mi)" required fieldKey="cpm" error={showEssentialsError('cpm')} onBlur={() => touchField('cpm')} value={state.cpm} onChange={(v) => set('cpm', v)} />
+                  <NumField label="CPM Rate ($/mi)" required fieldKey="cpm" step="0.0001" error={showEssentialsError('cpm')} onBlur={() => touchField('cpm')} value={state.cpm} onChange={(v) => set('cpm', v)} />
                   <p className="mt-1 text-xs text-muted-foreground">
                     Enter dollars per mile as a decimal: 75 cents = 0.75.
                   </p>
@@ -1523,6 +1716,7 @@ function RecruiterOpportunityFormCore({
                   <Field label="Deadhead Paid?" required fieldKey="deadhead_paid"
                     error={showEssentialsError('deadhead_paid')}>
                     <YesNoSelect ariaLabel="Deadhead Paid?" value={state.deadhead_paid}
+                      onBlur={() => touchField('deadhead_paid')}
                       onChange={(v) => set('deadhead_paid', v)} />
                   </Field>
                 </div>
@@ -1553,12 +1747,12 @@ function RecruiterOpportunityFormCore({
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <NumField label="Salary Amount ($)" required fieldKey="salary_amount" error={showEssentialsError('salary_amount')} onBlur={() => touchField('salary_amount')} value={state.salary_amount} onChange={(v) => set('salary_amount', v)} />
                 <Field label="Salary Pay Period" required fieldKey="salary_frequency" error={showEssentialsError('salary_frequency')}>
-                  <FreqSelect value={state.salary_frequency} onChange={(v) => set('salary_frequency', v)} ariaLabel="Salary Pay Period" />
+                  <FreqSelect value={state.salary_frequency} onChange={(v) => set('salary_frequency', v)} onBlur={() => touchField('salary_frequency')} ariaLabel="Salary Pay Period" />
                 </Field>
               </div>
             )}
             {state.pay_model === 'mixed' && (
-              <div className="mt-4" data-field-key="mixed_pay_components">
+              <div className="mt-4" data-field-key="mixed_pay_components" onBlur={() => touchField('mixed_pay_components')}>
                 <MixedComponentsEditor
                   components={state.mixed_pay_components}
                   onChange={(comps) => set('mixed_pay_components', comps)}
@@ -1654,6 +1848,8 @@ function RecruiterOpportunityFormCore({
                         onChange={(v) => set('estimated_weekly_miles', v)} />
                     )}
                     <NumField label="Loaded Miles" value={state.estimated_loaded_miles}
+                      fieldKey="estimated_loaded_miles"
+                      error={essentialsErrors.estimated_loaded_miles}
                       onChange={(v) => set('estimated_loaded_miles', v)} />
                     <NumField label="Deadhead Miles" value={state.estimated_deadhead_miles}
                       onChange={(v) => set('estimated_deadhead_miles', v)} />
@@ -1665,6 +1861,8 @@ function RecruiterOpportunityFormCore({
                     </Field>
                   )}
                   <NumField label="Recruiter-provided Weekly Gross ($)" value={state.recruiter_provided_weekly_gross}
+                    fieldKey="recruiter_provided_weekly_gross"
+                    error={essentialsErrors.recruiter_provided_weekly_gross}
                     onChange={(v) => set('recruiter_provided_weekly_gross', v)} />
                 </div>
               </AccordionContent>
@@ -1679,16 +1877,14 @@ function RecruiterOpportunityFormCore({
                   <p className="text-xs text-muted-foreground">
                     One-time incentives are displayed separately from weekly earnings. Never included in gross, net, or RPM.
                   </p>
-                  {controller.mode === 'owner' && !telegramDraft && (
-                    <p className="text-xs text-muted-foreground" data-testid="referral-bonus-pointer">
-                      Looking for the driver referral bonus? It is not a
-                      per-opportunity field. You set it once for your company
-                      (amount, payment trigger, and terms) in your recruiter
-                      profile under Driver Referral Bonus, and can update it
-                      later in Driver Referrals. Drivers see those terms when
-                      they refer another driver to this opportunity.
-                    </p>
-                  )}
+                  <p className="text-xs text-muted-foreground" data-testid="referral-bonus-pointer">
+                    Looking for the driver referral bonus? It is not a
+                    per-opportunity field. It is set once for the company
+                    (amount, payment trigger, and terms) in the recruiter
+                    profile under Driver Referral Bonus, and can be updated
+                    later in Driver Referrals. Drivers see those terms when
+                    they refer another driver to this opportunity.
+                  </p>
                 </div>
               </AccordionContent>
             </AccordionItem>
@@ -2038,11 +2234,12 @@ function StageNav({
 /* ---------------- hiring coverage ---------------- */
 
 function HiringCoverageEditor({
-  state, mode, onModeChange, onCityChange, onStateChange, onStatesChange, error,
+  state, mode, onModeChange, onCityChange, onStateChange, onStatesChange, error, onBlur,
 }: {
   state: State;
   mode: HiringCoverageMode | null;
   error?: string;
+  onBlur?: () => void;
   onModeChange: (m: HiringCoverageMode) => void;
   onCityChange: (v: string) => void;
   onStateChange: (v: string) => void;
@@ -2063,7 +2260,7 @@ function HiringCoverageEditor({
   };
 
   return (
-    <div className="space-y-3" data-testid="hiring-coverage">
+    <div className="space-y-3" data-testid="hiring-coverage" onBlur={onBlur}>
       <Field
         label="Hiring Coverage"
         required
@@ -2385,7 +2582,7 @@ function Field({
 }
 
 function NumField({
-  label, value, onChange, required, error, fieldKey, onBlur,
+  label, value, onChange, required, error, fieldKey, onBlur, step = '0.01',
 }: {
   label: string;
   value: string;
@@ -2394,22 +2591,24 @@ function NumField({
   error?: string;
   fieldKey?: string;
   onBlur?: () => void;
+  step?: string;
 }) {
   return (
     <Field label={label} required={required} error={error} fieldKey={fieldKey}>
-      <Input type="number" inputMode="decimal" min={0} step="0.01" aria-label={label}
+      <Input type="number" inputMode="decimal" min={0} step={step} aria-label={label}
         aria-required={required || undefined} aria-invalid={error ? true : undefined}
         value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} />
     </Field>
   );
 }
 
-function SelectField({ ariaLabel, value, options, onChange }: {
+function SelectField({ ariaLabel, value, options, onChange, onBlur }: {
   ariaLabel: string; value: string; options: readonly string[]; onChange: (v: string) => void;
+  onBlur?: () => void;
 }) {
   return (
     <Select value={value || 'unset'} onValueChange={(v) => onChange(v === 'unset' ? '' : v)}>
-      <SelectTrigger aria-label={ariaLabel}><SelectValue placeholder="Select…" /></SelectTrigger>
+      <SelectTrigger aria-label={ariaLabel} onBlur={onBlur}><SelectValue placeholder="Select…" /></SelectTrigger>
       <SelectContent>
         <SelectItem value="unset">Select…</SelectItem>
         {options.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
@@ -2418,12 +2617,13 @@ function SelectField({ ariaLabel, value, options, onChange }: {
   );
 }
 
-function YesNoSelect({ ariaLabel, value, onChange }: {
+function YesNoSelect({ ariaLabel, value, onChange, onBlur }: {
   ariaLabel: string; value: YesNoUnknown; onChange: (v: YesNoUnknown) => void;
+  onBlur?: () => void;
 }) {
   return (
     <Select value={value} onValueChange={(v) => onChange(v as YesNoUnknown)}>
-      <SelectTrigger aria-label={ariaLabel}><SelectValue /></SelectTrigger>
+      <SelectTrigger aria-label={ariaLabel} onBlur={onBlur}><SelectValue /></SelectTrigger>
       <SelectContent>
         <SelectItem value="unknown">Not disclosed</SelectItem>
         <SelectItem value="yes">Yes</SelectItem>
@@ -2433,12 +2633,13 @@ function YesNoSelect({ ariaLabel, value, onChange }: {
   );
 }
 
-function FreqSelect({ ariaLabel, value, onChange }: {
+function FreqSelect({ ariaLabel, value, onChange, onBlur }: {
   ariaLabel: string; value: RecurringFrequency | null; onChange: (v: RecurringFrequency | null) => void;
+  onBlur?: () => void;
 }) {
   return (
     <Select value={value ?? 'unset'} onValueChange={(v) => onChange(v === 'unset' ? null : (v as RecurringFrequency))}>
-      <SelectTrigger aria-label={ariaLabel}><SelectValue placeholder="Not disclosed" /></SelectTrigger>
+      <SelectTrigger aria-label={ariaLabel} onBlur={onBlur}><SelectValue placeholder="Not disclosed" /></SelectTrigger>
       <SelectContent>
         <SelectItem value="unset">Not disclosed</SelectItem>
         {FREQ_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
@@ -2447,14 +2648,15 @@ function FreqSelect({ ariaLabel, value, onChange }: {
   );
 }
 
-function ChipRow<T extends string>({ value, options, onChange, testId }: {
+function ChipRow<T extends string>({ value, options, onChange, testId, onBlur }: {
   value: T | null;
   options: Array<{ value: T; label: string }>;
   onChange: (v: T) => void;
   testId?: string;
+  onBlur?: () => void;
 }) {
   return (
-    <div className="flex flex-wrap gap-2" data-testid={testId}>
+    <div className="flex flex-wrap gap-2" data-testid={testId} onBlur={onBlur}>
       {options.map((o) => {
         const selected = value === o.value;
         return (

@@ -30,14 +30,18 @@ import {
   type ModerationAction,
 } from '@/lib/admin/adminAlignment';
 
+// Bert lock (Dec 21, 2026): a published opportunity goes live right away,
+// no approval step. This panel therefore opens on Active (live) listings,
+// with All next, so live work is visible immediately. Review-state filters
+// and the moderation controls on each listing stay available.
 const FILTERS: { value: ReviewFilter; label: string }[] = [
+  { value: 'active', label: 'Active (live)' },
+  { value: 'all', label: 'All' },
   { value: 'pending', label: 'Pending review' },
   { value: 'approved', label: 'Approved review' },
-  { value: 'rejected', label: 'Rejected review' },
   { value: 'flagged', label: 'Flagged review' },
-  { value: 'active', label: 'Active status' },
-  { value: 'removed', label: 'Removed status' },
-  { value: 'all', label: 'All' },
+  { value: 'rejected', label: 'Rejected review' },
+  { value: 'removed', label: 'Removed' },
 ];
 
 interface Props {
@@ -47,7 +51,7 @@ interface Props {
 }
 
 export function AdminOpportunitiesPanel({
-  initialFilter = 'pending',
+  initialFilter = 'active',
   initialSearch = '',
   onViewApplications,
 }: Props) {
@@ -61,7 +65,7 @@ export function AdminOpportunitiesPanel({
   const [detailId, setDetailId] = useState<string | null>(null);
   const {
     opportunities, total, truncated, aggregateTruncated, aggregateLimit,
-    isLoading, error, refetch, approve, reject, flag, remove,
+    filterCounts, isLoading, error, refetch, approve, reject, flag, remove,
   } = useAdminOpportunities(filter, scopedOpportunityId);
 
   const busy =
@@ -124,16 +128,27 @@ export function AdminOpportunitiesPanel({
 
   return (
     <div className="space-y-4">
+      <p className="text-xs text-muted-foreground" data-testid="admin-opportunities-live-note">
+        Published opportunities go live right away, with no approval step.
+        Active (live) listings show first; use All to see every listing.
+        Moderation controls stay on each listing.
+        {filterCounts
+          ? ` ${filterCounts.active ?? 0} active of ${filterCounts.all ?? 0} total.`
+          : ''}
+      </p>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Opportunity filters">
           {FILTERS.map((f) => (
             <Button
               key={f.value}
               size="sm"
               variant={filter === f.value ? 'default' : 'outline'}
+              aria-pressed={filter === f.value}
+              data-testid={`admin-opp-filter-${f.value}`}
               onClick={() => { setScopedOpportunityId(null); setSearch(''); setFilter(f.value); }}
             >
               {f.label}
+              {filterCounts ? ` · ${filterCounts[f.value] ?? 0}` : ''}
             </Button>
           ))}
         </div>

@@ -31,7 +31,7 @@ export type ReviewFilter =
 export const ADMIN_OPPORTUNITIES_LIMIT = 200;
 export const ADMIN_APPLICANT_AGGREGATE_LIMIT = 5000;
 
-export function useAdminOpportunities(filter: ReviewFilter = 'pending', opportunityId?: string | null) {
+export function useAdminOpportunities(filter: ReviewFilter = 'active', opportunityId?: string | null) {
   const { isAdmin } = useAdmin();
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -100,6 +100,34 @@ export function useAdminOpportunities(filter: ReviewFilter = 'pending', opportun
         aggregateTruncated,
         aggregateLimit: ADMIN_APPLICANT_AGGREGATE_LIMIT,
       };
+    },
+  });
+
+  // Exact counts for every filter button, so Active/All/Pending totals are
+  // visible before clicking. Head-only count queries; no rows loaded.
+  const countsQuery = useQuery({
+    queryKey: ['admin_opportunities', 'filter_counts'],
+    enabled: isAdmin,
+    queryFn: async (): Promise<Record<ReviewFilter, number | null>> => {
+      const countFor = async (apply: (q: any) => any): Promise<number | null> => {
+        const base = supabase
+          .from('opportunities')
+          .select('id', { count: 'exact', head: true });
+        const { count, error } = await apply(base);
+        if (error) throw error;
+        return count ?? null;
+      };
+      const [active, all, pending, approved, flagged, rejected, removed] =
+        await Promise.all([
+          countFor((q) => q.eq('status', 'active')),
+          countFor((q) => q),
+          countFor((q) => q.eq('admin_review_status', 'pending')),
+          countFor((q) => q.eq('admin_review_status', 'approved')),
+          countFor((q) => q.eq('admin_review_status', 'flagged')),
+          countFor((q) => q.eq('admin_review_status', 'rejected')),
+          countFor((q) => q.eq('status', 'removed')),
+        ]);
+      return { active, all, pending, approved, flagged, rejected, removed };
     },
   });
 
@@ -256,9 +284,10 @@ export function useAdminOpportunities(filter: ReviewFilter = 'pending', opportun
     truncated: query.data?.truncated ?? false,
     aggregateTruncated: query.data?.aggregateTruncated ?? false,
     aggregateLimit: query.data?.aggregateLimit ?? ADMIN_APPLICANT_AGGREGATE_LIMIT,
+    filterCounts: countsQuery.data ?? null,
     isLoading: query.isLoading,
     error: query.error,
-    refetch: query.refetch,
+    refetch: () => { void query.refetch(); void countsQuery.refetch(); },
     approve,
     reject,
     flag,

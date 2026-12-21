@@ -297,7 +297,7 @@ describe('S2/S5/S6/S7 rendered form', () => {
 
   it('recovery copy is offered after a refresh, never auto-applied (S7)', async () => {
     window.localStorage.setItem(
-      'htp-opp-form:staff:rp-1',
+      'htp-opp-form:v2:rp-1:staff-new',
       JSON.stringify({
         state: validCpm({ title: 'Recovered title' }),
         stage: 'essentials',
