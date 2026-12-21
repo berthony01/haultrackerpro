@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { formatAuditAction } from '@/hooks/useAssistantAudit';
 
-type Row={id:string;created_at:string;action:string;entity_type:string;entity_id:string|null;metadata:any;driver_email?:string|null;assistant_email?:string|null};
+type Row={id:string;created_at:string;action:string;entity_type:string;driver_email?:string|null;assistant_email?:string|null};
 export function ActivityPagedList({rows,total,page,setPage,entity,setEntity,days,setDays,who,person='',setPerson}:{rows:Row[];total:number;page:number;setPage:(n:number)=>void;entity:string;setEntity:(s:string)=>void;days:number;setDays:(n:number)=>void;who:'driver'|'assistant';person?:string;setPerson?:(s:string)=>void}){
  const [selected,setSelected]=useState<Row|null>(null); const pages=Math.max(1,Math.ceil(total/10));
  const pageNums=[...new Set([1,page-1,page,page+1,pages].filter(n=>n>=1&&n<=pages))].sort((a,b)=>a-b);

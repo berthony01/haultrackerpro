@@ -37,3 +37,8 @@ export function SafetyIncidents({recruiterId,canWrite}:{recruiterId:string;canWr
  {rows.length===0?<p className="text-sm text-muted-foreground">No incidents recorded.</p>:rows.map(r=><article key={r.id} className="rounded-xl border border-border/60 p-4"><div className="flex justify-between gap-2"><h3 className="font-bold">{r.driver_name} · {r.incident_type.replace('_',' ')}</h3><span className="text-xs font-bold uppercase">{r.status}</span></div><p className="text-sm">{r.incident_date}: {r.summary}</p>{r.follow_up_due&&<p className="text-sm text-muted-foreground">Follow up by {r.follow_up_due}</p>}{canWrite&&r.status==='open'&&<Button variant="outline" className="mt-2 min-h-11" onClick={()=>void resolve(r)}>Mark resolved</Button>}</article>)}
  </section>;
 }
+
+export function SafetyCancelNotes({recruiterId}:{recruiterId:string}){
+ const q=useQuery({queryKey:['safety-cancel-notes',recruiterId],queryFn:async()=>{const {data,error}=await (supabase as any).rpc('list_safety_cancel_notes',{_recruiter_id:recruiterId}); if(error) throw error; return data??[];}});
+ return <section className="premium-card p-5 space-y-3"><h3 className="font-semibold">Cancellation reasons</h3>{q.isLoading?<p className="text-sm text-muted-foreground">Loading…</p>:q.error?<p className="text-sm text-muted-foreground">Cancellation reasons could not load.</p>:!q.data?.length?<p className="text-sm text-muted-foreground">No safety cancellations recorded yet.</p>:q.data.map((n:any)=><div key={n.id} className="rounded-xl border border-border p-3 text-sm"><p>{n.reason}</p><p className="text-muted-foreground">{new Date(n.created_at).toLocaleString()}</p></div>)}</section>;
+}
