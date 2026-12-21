@@ -33,7 +33,7 @@ import { EXPORT_TABLES, EXPORT_SCOPE_NOTE, exportRowId, fetchAllRows, fetchAllBy
 import { useAdmin } from '@/hooks/useAdmin';
 import { useDriverProGrant } from '@/hooks/useDriverProGrant';
 import { DriverProGrantCard } from '@/components/billing/DriverProGrantCard';
-import { grantIsActive, grantIsClaimable } from '@/lib/driverProGrant';
+import { grantDisplayState } from '@/lib/driverProGrant';
 import { PAY_MODEL_VALUES, PAY_MODEL_LABELS, PAY_MODEL_DESCRIPTIONS, PayModel } from '@/lib/payModels';
 import { settingsSectionForHash } from '@/lib/dashboardControls';
 
@@ -108,8 +108,9 @@ export function SettingsView({ onBack }: SettingsViewProps) {
   const subscription = useSubscription();
   const isPro = subscription.isPro;
   const { grant: driverProGrant } = useDriverProGrant();
-  const grantActive = grantIsActive(driverProGrant);
-  const grantClaimable = grantIsClaimable(driverProGrant);
+  const grantDisplay = grantDisplayState(driverProGrant, subscription);
+  const grantActive = grantDisplay === 'active';
+  const grantClaimable = grantDisplay === 'claim';
 
   // Sync from loaded settings once. Runs in an effect (NOT during render)
   // to avoid React's "setState during render" warning. Guarded by

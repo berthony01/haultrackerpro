@@ -12,9 +12,11 @@ import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import {
   grantBlocksDriverTrial,
+  grantDisplayState,
   grantIsActive,
   grantIsClaimable,
   plainGrantError,
+  subscriptionBlocksGrantClaim,
   type DriverProGrant,
 } from '@/lib/driverProGrant';
 
@@ -22,6 +24,16 @@ const MIGRATION_SQL = fs.readFileSync(
   fileURLToPath(
     new URL(
       '../../supabase/migrations/20261220230000_existing_driver_pro_month.sql',
+      import.meta.url,
+    ),
+  ),
+  'utf8',
+);
+
+const FIX_MIGRATION_SQL = fs.readFileSync(
+  fileURLToPath(
+    new URL(
+      '../../supabase/migrations/20261221030000_driver_pro_grant_audit_fixes.sql',
       import.meta.url,
     ),
   ),
@@ -58,6 +70,36 @@ describe('driverProGrant client rules', () => {
     expect(grantBlocksDriverTrial({ ...base, status: 'converted' }, NOW)).toBe(true);
     expect(grantBlocksDriverTrial({ ...base, status: 'lapsed' }, NOW)).toBe(false);
     expect(grantBlocksDriverTrial(null, NOW)).toBe(false);
+  });
+  it('D-1: display state hides the claim offer from already-Pro holders', () => {
+    const free = { planKey: 'free', status: 'free', currentPeriodEnd: null, isLoading: false };
+    expect(grantDisplayState(base, free, NOW)).toBe('claim');
+    expect(grantDisplayState(base, { ...free, planKey: 'pro_monthly', status: 'active' }, NOW)).toBeNull();
+    expect(grantDisplayState(base, { ...free, planKey: 'pro_yearly', status: 'past_due' }, NOW)).toBeNull();
+    expect(grantDisplayState(base, { ...free, isLoading: true }, NOW)).toBeNull();
+    expect(subscriptionBlocksGrantClaim({ planKey: 'pro_monthly', status: 'active' })).toBe(true);
+    expect(subscriptionBlocksGrantClaim(free)).toBe(false);
+  });
+  it('D-2: display state never calls the month active without the grant row behind it', () => {
+    const active = { ...base, status: 'active' as const, ends_at: '2027-01-20T00:00:00Z' };
+    const grantRow = { planKey: 'pro_monthly', status: 'trialing', currentPeriodEnd: '2027-01-20T00:00:00Z', isLoading: false };
+    expect(grantDisplayState(active, grantRow, NOW)).toBe('active');
+    // Subscribe then cancel inside the window.
+    expect(grantDisplayState(active, { planKey: 'free', status: 'canceled', currentPeriodEnd: null, isLoading: false }, NOW)).toBeNull();
+    // Paid wins.
+    expect(grantDisplayState(active, { ...grantRow, status: 'active' }, NOW)).toBeNull();
+    // A different preview end is not the grant row.
+    expect(grantDisplayState(active, { ...grantRow, currentPeriodEnd: '2026-12-28T00:00:00Z' }, NOW)).toBeNull();
+  });
+  it('D-5: public copy carries the active-account and trial-ever qualifiers', () => {
+    const read = (rel: string) =>
+      fs.readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
+    for (const rel of ['../pages/FAQ.tsx', '../pages/Pricing.tsx', '../pages/HowToUseHaulTrackerPro.tsx', '../lib/docs/docsArticles.ts']) {
+      const text = read(rel).replace(/\s+/g, ' ');
+      expect(text, rel).toContain('active before');
+      expect(text, rel).toMatch(/not already on Pro/);
+      expect(text, rel).toMatch(/7-day Driver Pro trial/);
+    }
   });
   it('plain errors never leak server codes', () => {
     expect(plainGrantError(new Error('grant_claim_window_closed'))).toContain('claim window');
@@ -301,5 +343,180 @@ describe('existing driver pro month migration (PGlite)', () => {
       `SELECT status,stripe_subscription_id FROM public.subscriptions WHERE user_id='${U(6)}'`,
     );
     expect(s).toMatchObject({ status: 'active', stripe_subscription_id: 'sub_6' });
+  });
+});
+
+describe('driver pro grant audit fix migration D-2/D-3/D-4 (PGlite)', () => {
+  let db: AnyPGlite;
+  const asUser = async (n: number) =>
+    db.exec(`SELECT set_config('request.jwt.claim.sub','${U(n)}',false);`);
+  const one = async <T = Record<string, unknown>>(sql: string) =>
+    (await db.query<T>(sql)).rows[0];
+
+  beforeAll(async () => {
+    db = new PGlite() as unknown as AnyPGlite;
+    await db.exec(BOOTSTRAP);
+    await db.exec(seedSql());
+    // Extra eligible holders for the fix scenarios.
+    for (const n of [15, 16]) {
+      await db.exec(
+        `INSERT INTO auth.users VALUES ('${U(n)}','driver${n}@example.com','2026-12-20T21:08:59Z');
+         INSERT INTO public.profiles VALUES ('${U(n)}','Real Driver','free');
+         INSERT INTO public.subscriptions(user_id) VALUES ('${U(n)}');
+         INSERT INTO public.user_capabilities VALUES ('${U(n)}','driver','active');`,
+      );
+    }
+    await db.exec(MIGRATION_SQL);
+    // Simulate the live Supabase default privileges the audit found (D-4).
+    await db.exec('GRANT ALL ON public.driver_pro_grants TO authenticated;');
+    await db.exec(FIX_MIGRATION_SQL);
+  }, 240000);
+
+  it('fix migration contains no snapshot insert', () => {
+    expect(FIX_MIGRATION_SQL).not.toContain('INSERT INTO public.driver_pro_grants');
+    expect(FIX_MIGRATION_SQL).not.toContain('auth.users');
+  });
+
+  it('D-4: authenticated keeps SELECT only on driver_pro_grants', async () => {
+    const row = await one<Record<string, boolean>>(
+      `SELECT has_table_privilege('authenticated','public.driver_pro_grants','SELECT') AS sel,
+              has_table_privilege('authenticated','public.driver_pro_grants','INSERT') AS ins,
+              has_table_privilege('authenticated','public.driver_pro_grants','UPDATE') AS upd,
+              has_table_privilege('authenticated','public.driver_pro_grants','DELETE') AS del,
+              has_table_privilege('authenticated','public.driver_pro_grants','TRUNCATE') AS tru,
+              has_table_privilege('authenticated','public.driver_pro_grants','REFERENCES') AS ref,
+              has_table_privilege('authenticated','public.driver_pro_grants','TRIGGER') AS trg,
+              has_table_privilege('anon','public.driver_pro_grants','SELECT') AS anon_sel`,
+    );
+    expect(row).toEqual({
+      sel: true, ins: false, upd: false, del: false,
+      tru: false, ref: false, trg: false, anon_sel: false,
+    });
+  });
+
+  it('D-2 persona 12: subscribe then cancel inside the window settles converted', async () => {
+    await asUser(1);
+    await db.query('SELECT * FROM public.claim_my_driver_pro_grant()');
+    // Subscribe and cancel both land via webhook; no app load in between,
+    // grant ends_at still weeks in the future.
+    await db.exec(
+      `UPDATE public.subscriptions SET plan_key='free', status='canceled',
+       stripe_customer_id='cus_1', stripe_subscription_id='sub_1',
+       trial_start=NULL, trial_end=NULL, current_period_end=NULL
+       WHERE user_id='${U(1)}';`,
+    );
+    const rows = (await db.query<{ status: string }>(
+      'SELECT status FROM public.get_my_driver_pro_grant()',
+    )).rows;
+    expect(rows[0].status).toBe('converted');
+    const pro = await one<{ v: boolean }>(`SELECT public.driver_has_active_pro('${U(1)}') v`);
+    expect(pro.v).toBe(false);
+    // Subscription row untouched by the settle; trial stays blocked
+    // (converted grant, no stacking), it does not silently resume.
+    const s = await one<{ status: string; stripe_subscription_id: string }>(
+      `SELECT status,stripe_subscription_id FROM public.subscriptions WHERE user_id='${U(1)}'`,
+    );
+    expect(s).toMatchObject({ status: 'canceled', stripe_subscription_id: 'sub_1' });
+    await expect(db.query(`SELECT * FROM public.start_my_plan_trial('driver')`)).rejects.toThrow(
+      /driver_pro_grant_blocks_trial/,
+    );
+  });
+
+  it('D-2: subscribe inside the window (still paid, ends future) settles converted', async () => {
+    await asUser(11);
+    await db.query('SELECT * FROM public.claim_my_driver_pro_grant()');
+    await db.exec(
+      `UPDATE public.subscriptions SET status='active', stripe_customer_id='cus_11',
+       stripe_subscription_id='sub_11', current_period_end=now()+interval '30 days'
+       WHERE user_id='${U(11)}';`,
+    );
+    const rows = (await db.query<{ status: string }>(
+      'SELECT status FROM public.get_my_driver_pro_grant()',
+    )).rows;
+    expect(rows[0].status).toBe('converted');
+    const s = await one<{ status: string }>(
+      `SELECT status FROM public.subscriptions WHERE user_id='${U(11)}'`,
+    );
+    expect(s.status).toBe('active');
+  });
+
+  it('D-2 regression: untouched grant row stays active, then expires to Free', async () => {
+    await asUser(12);
+    await db.query('SELECT * FROM public.claim_my_driver_pro_grant()');
+    let rows = (await db.query<{ status: string }>(
+      'SELECT status FROM public.get_my_driver_pro_grant()',
+    )).rows;
+    expect(rows[0].status).toBe('active');
+    await db.exec(
+      `UPDATE public.driver_pro_grants SET ends_at=now()-interval '1 hour' WHERE user_id='${U(12)}';
+       UPDATE public.subscriptions SET trial_end=now()-interval '1 hour',
+       current_period_end=now()-interval '1 hour' WHERE user_id='${U(12)}';`,
+    );
+    rows = (await db.query<{ status: string }>(
+      'SELECT status FROM public.get_my_driver_pro_grant()',
+    )).rows;
+    expect(rows[0].status).toBe('expired');
+    const s = await one<{ plan_key: string; status: string }>(
+      `SELECT plan_key,status FROM public.subscriptions WHERE user_id='${U(12)}'`,
+    );
+    expect(s).toMatchObject({ plan_key: 'free', status: 'free' });
+  });
+
+  it('D-3: a stray 7-day trial expiry cannot cut the grant month short', async () => {
+    await asUser(15);
+    await db.query('SELECT * FROM public.claim_my_driver_pro_grant()');
+    // Race residue the audit described: a driver plan_trials row beside
+    // the active grant, its 7 days already over.
+    await db.exec(
+      `INSERT INTO public.plan_trials(user_id,family,plan_key,status,ends_at)
+       VALUES ('${U(15)}','driver','pro_monthly','active',now()-interval '1 hour');`,
+    );
+    await db.query('SELECT public.expire_my_plan_trials()');
+    const s = await one<{ plan_key: string; status: string; future: boolean }>(
+      `SELECT plan_key,status,(trial_end>now()) AS future FROM public.subscriptions WHERE user_id='${U(15)}'`,
+    );
+    expect(s).toMatchObject({ plan_key: 'pro_monthly', status: 'trialing', future: true });
+    const g = await one<{ status: string }>(
+      `SELECT status FROM public.driver_pro_grants WHERE user_id='${U(15)}'`,
+    );
+    expect(g.status).toBe('active');
+  });
+
+  it('D-3: driver trial start and claim serialize on the same advisory lock', async () => {
+    const defs = await one<{ trial_def: string; claim_def: string }>(
+      `SELECT pg_get_functiondef('public.start_my_plan_trial(text)'::regprocedure) AS trial_def,
+              pg_get_functiondef('public.claim_my_driver_pro_grant()'::regprocedure) AS claim_def`,
+    );
+    expect(defs.trial_def).toContain("|plan_trial");
+    expect(defs.trial_def).toContain("|driver_pro_grant");
+    expect(defs.claim_def).toContain("|driver_pro_grant");
+    // Sequential direction under the unified lock: claim first, the
+    // driver trial is rejected; no plan_trials row is created.
+    await asUser(16);
+    await db.query('SELECT * FROM public.claim_my_driver_pro_grant()');
+    await expect(db.query(`SELECT * FROM public.start_my_plan_trial('driver')`)).rejects.toThrow(
+      /driver_pro_grant_blocks_trial/,
+    );
+    const c = await one<{ n: number }>(
+      `SELECT count(*)::int n FROM public.plan_trials WHERE user_id='${U(16)}'`,
+    );
+    expect(c.n).toBe(0);
+  });
+
+  it('D-3 regression: a normal 7-day trial still expires to Free', async () => {
+    // User 2 joined at the cutoff: no grant, regular trial path.
+    await asUser(2);
+    await db.query(`SELECT * FROM public.start_my_plan_trial('driver')`);
+    await db.exec(
+      `UPDATE public.plan_trials SET ends_at=now()-interval '1 hour'
+       WHERE user_id='${U(2)}' AND family='driver';
+       UPDATE public.subscriptions SET trial_end=now()-interval '1 hour',
+       current_period_end=now()-interval '1 hour' WHERE user_id='${U(2)}';`,
+    );
+    await db.query('SELECT public.expire_my_plan_trials()');
+    const s = await one<{ plan_key: string; status: string }>(
+      `SELECT plan_key,status FROM public.subscriptions WHERE user_id='${U(2)}'`,
+    );
+    expect(s).toMatchObject({ plan_key: 'free', status: 'free' });
   });
 });

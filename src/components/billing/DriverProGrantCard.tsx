@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useDriverProGrant } from '@/hooks/useDriverProGrant';
+import { useSubscription } from '@/hooks/useSubscription';
 import {
   grantDaysRemaining,
-  grantIsActive,
-  grantIsClaimable,
+  grantDisplayState,
   plainGrantError,
 } from '@/lib/driverProGrant';
 
@@ -14,12 +14,18 @@ import {
  * Claim / active card for the existing-driver free Driver Pro month.
  * Renders nothing for accounts with no grant row, a lapsed grant, or a
  * finished grant, so the rest of the app looks exactly as before.
+ * Audit fixes D-1/D-2: also renders nothing when the holder already has
+ * Pro (no claim offer to an already-Pro driver) and never claims the
+ * free month is active once the subscription row is no longer the
+ * no-card grant row (subscribe then cancel inside the window).
  */
 export function DriverProGrantCard({ onClaimed }: { onClaimed?: () => void }) {
   const { grant, claimGrant, claiming } = useDriverProGrant();
+  const subscription = useSubscription();
   const [msg, setMsg] = useState<string | null>(null);
+  const display = grantDisplayState(grant, subscription);
 
-  if (grantIsActive(grant) && grant?.ends_at) {
+  if (display === 'active' && grant?.ends_at) {
     return (
       <Card className="flex h-full flex-col p-5 border-primary/40" data-testid="driver-pro-grant-active">
         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
@@ -42,7 +48,7 @@ export function DriverProGrantCard({ onClaimed }: { onClaimed?: () => void }) {
     );
   }
 
-  if (!grantIsClaimable(grant) || !grant) return null;
+  if (display !== 'claim' || !grant) return null;
 
   return (
     <Card className="flex h-full flex-col p-5 border-primary/30" data-testid="driver-pro-grant-claim">
