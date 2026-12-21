@@ -1,11 +1,14 @@
-import { useDriverAssistantAudit, formatAuditAction } from '@/hooks/useAssistantAudit';
+import { useState } from 'react';
+import { useDriverAssistantAuditPage } from '@/hooks/useAssistantAudit';
+import { ActivityPagedList } from './ActivityPagedList';
 import { Button } from '@/components/ui/button';
 import { CheckCircle2, Clock3 } from 'lucide-react';
 
 /** Driver-visible activity for direct assistants. */
 export function DriverAssistantActivityLog() {
-  const query = useDriverAssistantAudit(100);
-  const { data, isLoading } = query;
+  const [page,setPage]=useState(1); const [entity,setEntity]=useState(''); const [days,setDays]=useState(0); const [person,setPerson]=useState('');
+  const query = useDriverAssistantAuditPage(page,entity,days,person);
+  const data=query.data?.rows; const total=query.data?.total??0; const { isLoading } = query;
 
   if (isLoading) {
     return <div className="space-y-3" role="status" aria-label="Loading direct assistant activity">
@@ -20,7 +23,7 @@ export function DriverAssistantActivityLog() {
       <Button variant="outline" className="min-h-12" onClick={() => void query.refetch()}>Try again</Button>
     </div>;
   }
-  if (!data || data.length === 0) {
+  if ((!data || data.length === 0) && !entity && !days && !person) {
     return <div className="rounded-2xl border border-dashed border-border bg-muted/10 px-5 py-7 text-center">
       <CheckCircle2 className="mx-auto h-8 w-8 text-primary" aria-hidden="true" />
       <p className="mt-3 font-bold">No direct assistant activity yet</p>
@@ -30,20 +33,5 @@ export function DriverAssistantActivityLog() {
     </div>;
   }
 
-  return (
-    <div className="divide-y rounded-2xl border border-border/60">
-      {data.slice(0, 12).map((row) => (
-        <div key={row.id} className="flex items-start gap-3 p-3.5 text-sm">
-          <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <div className="min-w-0 flex-1">
-            <p className="leading-relaxed">
-              <span className="break-all font-bold">{row.assistant_email ?? 'Assistant'}</span>{' '}
-              <span className="text-muted-foreground">{formatAuditAction(row.action, row.entity_type)}</span>
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">{new Date(row.created_at).toLocaleString()}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+  return <ActivityPagedList rows={data??[]} total={total} page={page} setPage={setPage} entity={entity} setEntity={setEntity} days={days} setDays={setDays} who="assistant" person={person} setPerson={setPerson} />;
 }

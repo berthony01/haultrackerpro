@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { PageNav } from '@/components/layout/PageNav';
@@ -87,7 +88,9 @@ export default function AgencyDashboard() {
 
   // Notification deep-link: /agency?workItem=:id focuses the work queue tab.
   const focusedWorkItemId = new URLSearchParams(location.search).get('workItem');
-  const [activeTab, setActiveTab] = useState<string>('');
+  const [searchParams,setSearchParams]=useSearchParams();
+  const activeTab=searchParams.get('tab') ?? '';
+  const setActiveTab=(tab:string)=>{const n=new URLSearchParams(searchParams); n.set('tab',tab); setSearchParams(n);};
   const manageRef = useRef<HTMLDivElement>(null);
   const manageHeadingRef = useRef<HTMLHeadingElement>(null);
   // Every shortcut that changes the middle lane must also bring that lane
@@ -230,7 +233,7 @@ export default function AgencyDashboard() {
                   <h2 className="text-lg font-black">How clients come in</h2>
                   <p className="text-sm text-muted-foreground">Your agency funnel, in plain words. Nothing starts until the driver approves.</p>
                 </div>
-                <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+                <details><summary className="flex min-h-12 cursor-pointer items-center font-bold">Show the 5 steps</summary><ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
                   {[
                     ['Share with drivers who may hire you', 'Copy your link from Setup & Billing. Post it on TikTok or Facebook, send it on WhatsApp, or turn it into a QR code for a flyer or business card.'],
                     ['Driver picks a package', 'The driver opens your link, signs in, picks the help they want, and sends a request. Sending a request gives you no access to their account.'],
@@ -244,7 +247,7 @@ export default function AgencyDashboard() {
                       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{detail}</p>
                     </li>
                   ))}
-                </ol>
+                </ol></details>
                 {canViewClients && <AgencyClientSwitcher agencyId={agency.id} />}
                 <div className="flex flex-wrap gap-2">
                   {visibleTabValues.has('requests') && <Button variant="outline" className="min-h-11" onClick={() => openAgencyTab('requests')}>Open Requests</Button>}
@@ -262,9 +265,9 @@ export default function AgencyDashboard() {
                   <p className="text-sm text-muted-foreground">Requests, clients, packages, settlements, setup, activity, and team. Pick one; it opens right here.</p>
                 </div>
                 <Tabs value={safeActive} onValueChange={setActiveTab} className="space-y-4">
-                  <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 p-1" data-testid="agency-tabs">
+                  <TabsList className="sticky top-2 z-30 flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto rounded-2xl border border-border/60 bg-background/95 p-1 shadow-lg backdrop-blur" data-testid="agency-tabs">
                     {tabs.map((t) => (
-                      <TabsTrigger key={t.value} value={t.value} className="min-h-11 flex-1 px-3 sm:flex-none">{t.label}</TabsTrigger>
+                      <TabsTrigger key={t.value} value={t.value} className="min-h-12 shrink-0 rounded-xl px-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">{t.label}</TabsTrigger>
                     ))}
                   </TabsList>
               <TabsContent value="overview" className="space-y-4">
@@ -273,7 +276,7 @@ export default function AgencyDashboard() {
                 {isOwner && <TrialOfferCard family="agency" />}
                 {isOwner && <AgencyPlanLimitsCard agencyId={agency.id} />}
                 <AgencyOnboardingPanel agencyId={agency.id} />
-                <AgencyLifecycleActionsMount agencyId={agency.id} isOwner={isOwner} />
+                <AgencyLifecycleActionsMount agencyId={agency.id} agencyName={agency.name} ownerUserId={agency.owner_user_id} isOwner={isOwner} />
                 {!isOwner && (
                   <p className="text-xs text-muted-foreground">
                     Billing and plan limits are managed by the agency owner.
@@ -767,11 +770,13 @@ function Stat({
 }
 
 
-function AgencyLifecycleActionsMount({ agencyId, isOwner }: { agencyId: string; isOwner: boolean }) {
+function AgencyLifecycleActionsMount({ agencyId, agencyName, ownerUserId, isOwner }: { agencyId: string; agencyName: string; ownerUserId?: string; isOwner: boolean }) {
   const { data: members } = useAgencyMembers(agencyId);
   return (
     <AgencyLifecycleActions
       agencyId={agencyId}
+      agencyName={agencyName}
+      ownerUserId={ownerUserId}
       isOwner={isOwner}
       isMember={!!members?.length || isOwner}
       members={(members ?? []) as any}

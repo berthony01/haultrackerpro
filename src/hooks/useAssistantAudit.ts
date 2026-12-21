@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -123,4 +123,22 @@ export function formatAuditAction(action: string, entity_type: string): string {
     a === 'delete' ? 'deleted' :
     a.replace(/_/g, ' ');
   return entityWord ? `${verb} ${entityWord}` : verb;
+}
+
+export interface PagedAudit<T> { rows: T[]; total: number }
+export function useMyAssistantAuditPage(page=1, entity='', days=0, person='') {
+  const { user } = useAuth();
+  return useQuery({ queryKey:['my-assistant-audit-page',user?.id,page,entity,days,person], enabled:!!user, staleTime:30_000, placeholderData:keepPreviousData,
+    queryFn: async():Promise<PagedAudit<AssistantAuditRow>>=>{
+      const {data,error}=await (supabase as any).rpc('list_my_assistant_audit_page',{_limit:10,_offset:(page-1)*10,_entity:entity||null,_days:days||null,_person:person||null});
+      if(error) throw error; const rows=(data??[]) as any[]; return {rows,total:Number(rows[0]?.total_count??0)};
+    }});
+}
+export function useDriverAssistantAuditPage(page=1, entity='', days=0, person='') {
+  const { user } = useAuth();
+  return useQuery({ queryKey:['driver-assistant-audit-page',user?.id,page,entity,days,person], enabled:!!user, staleTime:30_000, placeholderData:keepPreviousData,
+    queryFn: async():Promise<PagedAudit<DriverAuditRow>>=>{
+      const {data,error}=await (supabase as any).rpc('list_driver_assistant_audit_page',{_limit:10,_offset:(page-1)*10,_entity:entity||null,_days:days||null,_person:person||null});
+      if(error) throw error; const rows=(data??[]) as any[]; return {rows,total:Number(rows[0]?.total_count??0)};
+    }});
 }

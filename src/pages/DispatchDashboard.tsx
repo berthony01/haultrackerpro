@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -14,13 +14,15 @@ import SEOHead from '@/components/SEOHead';
 import { AppShell } from '@/components/layout/AppShell';
 import { BrandedLoading } from '@/components/layout/BrandedLoading';
 import { PendingInvitations } from '@/components/invites/PendingInvitations';
+import { WorkspaceTabBar, TabPanel, useWorkspaceTab } from '@/components/layout/WorkspaceTabs';
 
 function ScopedDispatch({ recruiterId, companyName, owner, sharedText = '' }: { recruiterId: string; companyName: string; owner: boolean; sharedText?: string }) {
   const perms = useRecruiterStaffPermissions(recruiterId);
   const [searchParams] = useSearchParams();
   // Gate C post-hire handoff: /dispatch?connectEmail=<driver email>
   const connectEmail = searchParams.get('connectEmail') ?? '';
-  const [connectionsOpen, setConnectionsOpen] = useState(!!connectEmail);
+  const tabs = [{value:'loads',label:'Loads'}, ...(owner?[{value:'drivers',label:'Drivers'}]:[]), ...((owner||perms.canDispatchLoads||perms.canUpdateLoadStatus)?[{value:'proof',label:'Proof'}]:[]), ...((owner||perms.canDispatchLoads)?[{value:'rate',label:'Rate'}]:[])];
+  const {active, setActive} = useWorkspaceTab(tabs, connectEmail && owner ? 'drivers' : 'loads');
   if (perms.isLoading) return <p role="status" className="premium-card p-5 text-sm text-muted-foreground">Loading Dispatch permissions…</p>;
   if (perms.error || !perms.canViewLoads) return (
     <div role="alert">
@@ -42,18 +44,12 @@ function ScopedDispatch({ recruiterId, companyName, owner, sharedText = '' }: { 
               : 'The website and Telegram Mini App share assignments and load history. Enter the driver’s agreed pay when assigning a load.'}
           </p>
         </div>
-        {owner && (
-          <Button className="min-h-12" variant="outline" aria-expanded={connectionsOpen} onClick={() => setConnectionsOpen(open => !open)}>
-            {connectionsOpen ? 'Close driver connections' : 'Connect drivers'}
-          </Button>
-        )}
       </header>
-      {owner && connectionsOpen && <CompanyDriverConnectionsPanel recruiterId={recruiterId} initialEmail={connectEmail} />}
-      <div className="premium-card min-w-0 p-3 sm:p-5">
-        <DispatchWorkspace recruiterId={recruiterId} sharedText={sharedText} />
-      </div>
-      <DispatcherProofProfile recruiterId={recruiterId} />
-      {(owner || perms.canDispatchLoads) && <CompanyRateDriverPanel recruiterId={recruiterId} />}
+      <WorkspaceTabBar tabs={tabs} active={active} onChange={setActive} label="Dispatch sections" />
+      <TabPanel active={active} value="loads"><div className="premium-card min-w-0 p-3 sm:p-5"><DispatchWorkspace recruiterId={recruiterId} sharedText={sharedText} /></div></TabPanel>
+      {owner && <TabPanel active={active} value="drivers"><CompanyDriverConnectionsPanel recruiterId={recruiterId} initialEmail={connectEmail} /></TabPanel>}
+      {(owner||perms.canDispatchLoads||perms.canUpdateLoadStatus) && <TabPanel active={active} value="proof"><DispatcherProofProfile recruiterId={recruiterId} /></TabPanel>}
+      {(owner || perms.canDispatchLoads) && <TabPanel active={active} value="rate"><CompanyRateDriverPanel recruiterId={recruiterId} /></TabPanel>}
     </div>
   );
 }

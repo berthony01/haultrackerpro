@@ -49,9 +49,9 @@ export function LiveAssistantWorkQueue() {
 
 /** Agency archive / transfer / leave, wired to agency_lifecycle_action. */
 export function AgencyLifecycleActions({
-  agencyId, isOwner, isMember, members,
+  agencyId, agencyName='this agency', ownerUserId, isOwner, isMember, members,
 }: {
-  agencyId: string; isOwner: boolean; isMember: boolean;
+  agencyId: string; agencyName?: string; ownerUserId?: string; isOwner: boolean; isMember: boolean;
   members: { member_user_id: string; invite_email?: string | null; status?: string }[];
 }) {
   const { toast } = useToast();
@@ -59,6 +59,7 @@ export function AgencyLifecycleActions({
   const [busy, setBusy] = useState<string | null>(null);
   const [newOwner, setNewOwner] = useState('');
   const [confirming, setConfirming] = useState<'archive' | 'transfer' | 'leave' | null>(null);
+  const [typedName,setTypedName]=useState('');
   async function run(action: 'archive' | 'transfer' | 'leave') {
     setBusy(action);
     const { error } = await (supabase as any).rpc('agency_lifecycle_action', {
@@ -74,17 +75,19 @@ export function AgencyLifecycleActions({
     toast({ title: 'Done', description: `Agency ${action} completed. Records are kept.` });
     await qc.invalidateQueries({ queryKey: ['my-agency'] });
   }
-  const candidates = members.filter((m) => m.status === 'active');
+  const candidates = members.filter((m) => m.status === 'active' && m.member_user_id !== ownerUserId);
+  const recipient = candidates.find(m=>m.member_user_id===newOwner);
+  const typedOk = confirming==='leave' || typedName.trim().toLowerCase()===agencyName.trim().toLowerCase();
   return (
-    <section aria-label="Agency actions" className="rounded-2xl border p-4 space-y-3">
-      <h2 className="text-lg font-black">Agency actions</h2>
+    <section aria-label="Agency actions" className="premium-card border-destructive/40 p-5 space-y-3">
+      <h2 className="text-lg font-black text-destructive">Danger zone: agency actions</h2>
       <p className="text-sm text-muted-foreground">
         Owners can archive or transfer. Members can leave. Records are kept, never deleted here.
       </p>
       <div className="flex flex-wrap gap-2">
         {agencyActionAllowed('archive', isOwner, isMember) && (
           <button type="button" disabled={!!busy} onClick={() => setConfirming('archive')}
-            className={`${easeButtonClass} border`}>Archive agency</button>
+            className={`${easeButtonClass} border border-destructive/60 bg-destructive/10 text-foreground`}>Archive agency</button>
         )}
         {agencyActionAllowed('leave', isOwner, isMember) && (
           <button type="button" disabled={!!busy} onClick={() => setConfirming('leave')}
@@ -95,7 +98,7 @@ export function AgencyLifecycleActions({
         <div className="flex flex-wrap items-center gap-2">
           <label className="text-sm font-bold" htmlFor="agency-new-owner">Transfer to</label>
           <select id="agency-new-owner" value={newOwner} onChange={(e) => setNewOwner(e.target.value)}
-            className="min-h-[48px] rounded-xl border px-3 text-base">
+            className="min-h-[48px] rounded-xl border border-border bg-background px-3 text-base text-foreground">
             <option value="">Choose active member</option>
             {candidates.map((m) => (
               <option key={m.member_user_id} value={m.member_user_id}>
@@ -104,22 +107,23 @@ export function AgencyLifecycleActions({
             ))}
           </select>
           <button type="button" disabled={!!busy || !newOwner} onClick={() => setConfirming('transfer')}
-            className={`${easeButtonClass} border`}>Transfer ownership</button>
+            className={`${easeButtonClass} border border-destructive/60 bg-destructive/10 text-foreground`}>Transfer ownership</button>
         </div>
       )}
       {confirming && (
         <div role="group" aria-label="Confirm agency action" className="space-y-2 rounded-xl border border-primary/30 p-3">
           <p className="text-sm font-bold">
-            {confirming === 'archive' && 'Archive this agency? New work stops. Records are kept.'}
+            {confirming === 'archive' && `Archive ${agencyName}? New work stops and records are kept. Billing is NOT cancelled, you stay owner, personal deletion stays blocked, and there is no unarchive button here. Contact support to reopen.`}
             {confirming === 'leave' && 'Leave this agency? You lose access to its clients and work queue. Records are kept.'}
-            {confirming === 'transfer' && 'Transfer ownership to the selected member? They become the owner who controls billing and the team.'}
+            {confirming === 'transfer' && `Transfer ${agencyName} to ${recipient?.invite_email || recipient?.member_user_id || 'the selected member'}? They immediately become owner and control billing and the team. Stripe billing ownership does not move automatically; update billing with the new owner.`}
           </p>
+          {confirming!=='leave' && <label className="block text-sm font-bold">Type the agency name to confirm<input aria-label="Type agency name to confirm" value={typedName} onChange={e=>setTypedName(e.target.value)} placeholder="Agency name" className="mt-1 min-h-12 w-full rounded-xl border border-border bg-background px-3 text-base text-foreground" /></label>}
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={!!busy} onClick={() => void run(confirming)}
-              className={`${easeButtonClass} border`}>
+            <button type="button" disabled={!!busy || !typedOk} onClick={() => void run(confirming)}
+              className={`${easeButtonClass} border border-destructive/60 bg-destructive text-destructive-foreground`}>
               {busy ? 'Working...' : 'Yes, confirm'}
             </button>
-            <button type="button" disabled={!!busy} onClick={() => setConfirming(null)}
+            <button type="button" disabled={!!busy} onClick={() => {setConfirming(null);setTypedName('');}}
               className={`${easeButtonClass} border`}>Go back</button>
           </div>
         </div>
@@ -131,7 +135,7 @@ export function AgencyLifecycleActions({
 /** Admin scope note: per-action enforcement lives in admin-api + admin_can. */
 export function AdminScopeNote() {
   return (
-    <section aria-label="Admin scopes" className="rounded-2xl border p-4 space-y-2">
+    <section aria-label="Admin scopes" className="premium-card p-5 space-y-2">
       <h2 className="text-lg font-black">Admin scopes, enforced per action</h2>
       <p className="text-sm text-muted-foreground">
         Support views. Moderator moderates and can reveal a masked email only with a
@@ -170,7 +174,7 @@ export function AgencyBookkeepingPanel({ agencyId, agencyName }: { agencyId: str
     },
   });
   return (
-    <section aria-label="Agency bookkeeping" className="rounded-2xl border p-4 space-y-3">
+    <section aria-label="Agency bookkeeping" className="premium-card p-5 space-y-3">
       <h2 className="text-lg font-black">Bookkeeping with {agencyName}</h2>
       {capacity && <p className="text-sm font-bold">{capacity.label}</p>}
       <p className="text-sm text-muted-foreground">{AGENCY_OUTSIDE_PAYMENT_COPY}</p>
@@ -215,7 +219,7 @@ export function AgencyOnboardingPanel({ agencyId }: { agencyId: string }) {
   });
   if (!data) return null;
   return (
-    <section aria-label="Agency onboarding checklist" className="rounded-2xl border p-4 space-y-2">
+    <section aria-label="Agency onboarding checklist" className="premium-card p-5 space-y-2">
       <h2 className="text-lg font-black">Get your bookkeeping business ready</h2>
       {data.map((s) => (
         <p key={s.key} className="text-sm">{s.done ? 'Done: ' : 'Next: '}{s.label}</p>
@@ -232,7 +236,7 @@ import { REFERRAL_STAGES, REFERRAL_PRIVACY_COPY, weeklyMoneySummary, type Weekly
 
 export function ReferralStagesNote() {
   return (
-    <section aria-label="Referral stages and privacy" className="rounded-2xl border p-4 space-y-2">
+    <section aria-label="Referral stages and privacy" className="premium-card p-5 space-y-2">
       <h2 className="text-base font-black">How referrals work</h2>
       <ol className="flex flex-wrap gap-2 text-xs font-bold">
         {REFERRAL_STAGES.map((s, i) => <li key={s.key}>{i + 1}. {s.label}</li>)}
@@ -245,7 +249,7 @@ export function ReferralStagesNote() {
 export function WeeklyMoneySummary({ input }: { input: WeeklyMoneyInput }) {
   const s = weeklyMoneySummary(input);
   return (
-    <section aria-label="Weekly money summary" className="rounded-2xl border p-4 space-y-1">
+    <section aria-label="Weekly money summary" className="premium-card p-5 space-y-1">
       <h2 className="text-base font-black">Weekly money summary</h2>
       <p className="text-sm">{s.line}</p>
       <p className="text-xs text-muted-foreground">
@@ -268,14 +272,14 @@ export function PlatformReferralPanel() {
     if (!error) { setDone(true); setEmail(''); }
   }
   return (
-    <section aria-label="Invite and earn credit" className="rounded-2xl border p-4 space-y-3">
+    <section aria-label="Invite and earn credit" className="premium-card p-5 space-y-3">
       <h2 className="text-base font-black">Invite and earn credit</h2>
       <p className="text-sm text-muted-foreground">{PLATFORM_REFERRAL_COPY}</p>
       <div className="flex flex-wrap gap-2">
         <input aria-label="Referred email" value={email} onChange={(e) => setEmail(e.target.value)}
-          placeholder="Their email" className="min-h-[48px] flex-1 rounded-xl border px-3 text-base" />
+          placeholder="Their email" className="min-h-[48px] flex-1 rounded-xl border border-border bg-background px-3 text-base text-foreground" />
         <select aria-label="Plan family" value={family} onChange={(e) => setFamily(e.target.value)}
-          className="min-h-[48px] rounded-xl border px-3 text-base">
+          className="min-h-[48px] rounded-xl border border-border bg-background px-3 text-base text-foreground">
           <option value="driver">Driver</option>
           <option value="recruiter">Recruiter</option>
           <option value="agency">Agency</option>

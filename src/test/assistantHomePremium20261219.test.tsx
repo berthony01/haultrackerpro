@@ -57,7 +57,7 @@ vi.mock('@/hooks/useViewMode', () => ({
   useViewMode: () => ({ driverWorkspaceAllowed: true, isLoading: false, setViewMode: setViewModeMock }),
 }));
 vi.mock('@/hooks/useAssistantAudit', () => ({
-  useMyAssistantAudit: () => ({ data: state.activity, isLoading: false, isError: false, refetch: vi.fn() }),
+  useMyAssistantAuditPage: () => ({ data: {rows:state.activity,total:state.activity.length}, isLoading: false, isError: false, refetch: vi.fn() }),
   useMyPendingAssistantInvites: () => ({
     data: state.invites,
     isLoading: false,

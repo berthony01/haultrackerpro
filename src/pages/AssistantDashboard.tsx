@@ -37,10 +37,11 @@ import {
   type AssistantPermissionKey,
 } from '@/lib/assistantPermissions';
 import {
-  useMyAssistantAudit,
+  useMyAssistantAuditPage,
   useMyPendingAssistantInvites,
   formatAuditAction,
 } from '@/hooks/useAssistantAudit';
+import { ActivityPagedList } from '@/components/assistants/ActivityPagedList';
 import { useMyAgency } from '@/hooks/useAgency';
 import { ASSISTANT_AGENCY_PLANS } from '@/lib/agencyPlans';
 import { MyProfessionalProfileCard } from '@/components/profiles/ProfessionalProfileCard';
@@ -102,8 +103,8 @@ export default function AssistantDashboard() {
   const navigate = useNavigate();
   const invitesQuery = useMyPendingAssistantInvites();
   const { data: invites, refetch: refetchInvites, isFetching: invitesFetching } = invitesQuery;
-  const activityQuery = useMyAssistantAudit(20);
-  const { data: activity } = activityQuery;
+  const [activityPage,setActivityPage]=useState(1); const [activityEntity,setActivityEntity]=useState(""); const [activityDays,setActivityDays]=useState(0); const [activityPerson,setActivityPerson]=useState(""); const activityQuery = useMyAssistantAuditPage(activityPage,activityEntity,activityDays,activityPerson);
+  const activity = activityQuery.data?.rows; const activityTotal = activityQuery.data?.total ?? 0;
   const { data: agency } = useMyAgency();
   const qc = useQueryClient();
   const { toast } = useToast();
@@ -532,25 +533,12 @@ export default function AssistantDashboard() {
             <p className="font-bold">Activity could not load.</p>
             <Button variant="outline" className="min-h-12" onClick={() => void activityQuery.refetch()}>Try again</Button>
           </div>
-        ) : !activity || activity.length === 0 ? (
+        ) : !activity || (activity.length === 0 && !activityEntity && !activityDays && !activityPerson) ? (
           <p className="premium-card p-4 text-sm text-muted-foreground">
             Nothing yet. When you add or change something for a driver, it shows up here.
           </p>
         ) : (
-          <ul className="premium-card divide-y divide-border/60">
-            {activity.slice(0, 15).map((a) => (
-              <li key={a.id} className="flex items-start gap-3 p-4 text-sm">
-                <History className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
-                <div className="min-w-0">
-                  <p>
-                    You <span className="font-medium">{formatAuditAction(a.action, a.entity_type)}</span>{' '}
-                    for <span className="font-medium">{a.driver_email ?? 'driver'}</span>
-                  </p>
-                  <p className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleString()}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <ActivityPagedList rows={activity} total={activityTotal} page={activityPage} setPage={setActivityPage} entity={activityEntity} setEntity={setActivityEntity} days={activityDays} setDays={setActivityDays} who="driver" person={activityPerson} setPerson={setActivityPerson} />
         )}
       </section>
 
