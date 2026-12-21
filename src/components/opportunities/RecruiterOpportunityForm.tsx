@@ -312,7 +312,7 @@ function StructuredQualificationCriteria({
         <p className="text-xs font-black uppercase tracking-wider text-primary">
           Structured Criteria (optional)
         </p>
-        <p className="text-[11px] text-muted-foreground mt-1">
+        <p className="text-xs text-muted-foreground mt-1">
           HaulTracker compares these against Driver Work Profiles. Leave anything blank if you
           have no hard requirement. Every other rule belongs in Requirements below.
         </p>
@@ -528,6 +528,173 @@ export function optionalDetailsBlockers(
   return out;
 }
 
+
+/* ---------------- blocker dedupe (S9) ---------------- */
+
+/**
+ * Canonical validation and pay-transparency rules overlap by design (both
+ * guard home time, exact pay, trailer/equipment). Merging the two lists
+ * verbatim showed duplicate pairs and an inflated blocker count. Dedupe by
+ * field: when the canonical list already names the field, the transparency
+ * restatement of the same field is dropped. Transparency-only blockers
+ * (detention, layover, bait copy) always survive.
+ */
+export function dedupePublishBlockers(
+  canonical: string[],
+  transparency: string[],
+): string[] {
+  const has = (re: RegExp) => canonical.some((r) => re.test(r));
+  const drop = (msg: string): boolean => {
+    if (msg === 'Publish requires home time.') return has(/^Home time is required/);
+    if (msg.startsWith('Publish requires the exact CPM rate')) return has(/^CPM /);
+    if (msg.startsWith('Publish requires the exact flat weekly pay')) return has(/^Flat weekly pay /);
+    if (msg.startsWith('Publish requires the exact percentage rate')) return has(/^Percentage rate /);
+    if (msg.startsWith('Publish requires the exact salary amount')) return has(/^Salary amount /);
+    if (msg.startsWith('Publish requires the supported weekly gross')) return has(/^Supported weekly gross /);
+    if (msg.startsWith('Publish requires a selected pay model')) return has(/^Select a pay model/);
+    if (msg.startsWith('Publish requires equipment details')) return has(/^Select a trailer type/);
+    return false;
+  };
+  return Array.from(new Set([...canonical, ...transparency.filter((t) => !drop(t))]));
+}
+
+/* ---------------- essentials inline errors (S3) ---------------- */
+
+export type EssentialsFieldKey =
+  | 'title' | 'company_name' | 'employment_model' | 'team_configuration'
+  | 'route_type' | 'trailer_type' | 'hiring_coverage' | 'home_time'
+  | 'pay_model' | 'cpm' | 'estimated_weekly_miles' | 'deadhead_paid'
+  | 'percentage_rate' | 'percentage_basis_label'
+  | 'percentage_weekly_revenue_basis' | 'flat_weekly_pay' | 'salary_amount'
+  | 'salary_frequency' | 'mixed_pay_components' | 'other_pay_method_label'
+  | 'other_weekly_gross' | 'detention_pay' | 'layover_pay' | 'description';
+
+/** Field-keyed publish errors for everything that lives on Essentials. */
+export function essentialsFieldErrors(
+  state: State,
+  coverageMode: HiringCoverageMode | null,
+): Partial<Record<EssentialsFieldKey, string>> {
+  const e: Partial<Record<EssentialsFieldKey, string>> = {};
+  const num = (v: string) => {
+    const t = v.trim();
+    if (!t) return null;
+    const n = Number(t);
+    return Number.isFinite(n) ? n : NaN;
+  };
+  if (!state.title.trim()) e.title = 'Opportunity title is required.';
+  if (!state.company_name.trim()) e.company_name = 'Company name is required.';
+  if (state.employment_model === 'unknown') e.employment_model = 'Select an employment arrangement.';
+  if (state.team_configuration === 'unspecified') e.team_configuration = 'Select a driving configuration (Solo, Team, or Solo or Team).';
+  if (!(ROUTE_TYPE_VALUES as readonly string[]).includes(state.route_type)) e.route_type = 'Select a route type.';
+  if (!(TRAILER_TYPE_VALUES as readonly string[]).includes(state.trailer_type)) e.trailer_type = 'Select a trailer type.';
+  const hasCityState = !!state.hiring_city.trim() && !!state.hiring_state.trim();
+  if (!coverageMode) {
+    e.hiring_coverage = 'Choose how drivers find this job: Nationwide, Selected States, or Local / Metro Area.';
+  } else if (!hasCityState && state.hiring_states.length === 0) {
+    e.hiring_coverage = coverageMode === 'local'
+      ? 'Add the hiring city and state, or choose another coverage.'
+      : 'Select at least one hiring state.';
+  }
+  if (!state.home_time.trim()) e.home_time = 'Home time is required.';
+  if (state.pay_model === 'unknown') e.pay_model = 'Select a pay model.';
+  if (state.pay_model === 'cpm') {
+    const cpm = num(state.cpm);
+    if (cpm === null || !Number.isFinite(cpm) || cpm <= 0) e.cpm = 'CPM must be greater than zero.';
+    else if (cpm > 5) e.cpm = 'CPM must be entered in dollars per mile (example: 75 cents = 0.75).';
+    const total = num(state.estimated_weekly_miles);
+    if (total === null || !Number.isFinite(total) || total <= 0)
+      e.estimated_weekly_miles = 'Total weekly miles must be greater than zero for CPM pay.';
+    if (state.deadhead_paid === 'unknown')
+      e.deadhead_paid = 'Specify whether deadhead miles are paid (yes or no).';
+  } else if (state.pay_model === 'percentage') {
+    const rate = num(state.percentage_rate);
+    if (rate === null || !Number.isFinite(rate) || rate <= 0) e.percentage_rate = 'Percentage rate must be greater than zero.';
+    if (!state.percentage_basis_label.trim()) e.percentage_basis_label = 'Percentage basis label is required.';
+    const basis = num(state.percentage_weekly_revenue_basis);
+    if (basis === null || !Number.isFinite(basis) || basis <= 0)
+      e.percentage_weekly_revenue_basis = 'Percentage weekly revenue basis must be greater than zero.';
+  } else if (state.pay_model === 'flat_weekly') {
+    const flat = num(state.flat_weekly_pay);
+    if (flat === null || !Number.isFinite(flat) || flat <= 0) e.flat_weekly_pay = 'Flat weekly pay must be greater than zero.';
+  } else if (state.pay_model === 'salary') {
+    const amt = num(state.salary_amount);
+    if (amt === null || !Number.isFinite(amt) || amt <= 0) e.salary_amount = 'Salary amount must be greater than zero.';
+    if (!state.salary_frequency) e.salary_frequency = 'Salary pay period is required.';
+  } else if (state.pay_model === 'mixed') {
+    const complete = state.mixed_pay_components.filter(
+      (c) => c.label.trim() && num(c.amount) !== null && (num(c.amount) as number) >= 0 && !!c.frequency,
+    );
+    if (complete.length < 2)
+      e.mixed_pay_components = 'Mixed pay requires at least two complete components (label, amount, frequency).';
+  } else if (state.pay_model === 'other') {
+    if (!state.other_pay_method_label.trim()) e.other_pay_method_label = 'Pay method label is required for “Other”.';
+    const gross = num(state.other_weekly_gross);
+    if (gross === null || !Number.isFinite(gross) || gross <= 0)
+      e.other_weekly_gross = 'Supported weekly gross must be greater than zero for “Other”.';
+  }
+  if (!state.detention_pay.trim())
+    e.detention_pay = 'Write the detention rate, or None if detention is not paid.';
+  if (!state.layover_pay.trim())
+    e.layover_pay = 'Write the layover rate, or None if layover is not paid.';
+  if (!state.description.trim()) e.description = 'Description is required.';
+  return e;
+}
+
+/* ---------------- exact pay basis for preview (S4) ---------------- */
+
+/** The exact pay basis drivers will be paid, never just the model name. */
+export function exactPayBasisLabel(state: State): string | null {
+  const num = (v: string) => {
+    const n = Number(v.trim());
+    return v.trim() && Number.isFinite(n) && n > 0 ? n : null;
+  };
+  const money = (n: number) => `$${n.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+  switch (state.pay_model) {
+    case 'cpm': {
+      const cpm = num(state.cpm);
+      if (cpm === null) return 'CPM';
+      const parts = [`${money(cpm)}/mi CPM`];
+      const total = num(state.estimated_weekly_miles);
+      if (total !== null) parts.push(`${total.toLocaleString()} total mi/wk`);
+      if (state.deadhead_paid === 'yes') parts.push('deadhead paid');
+      if (state.deadhead_paid === 'no') parts.push('deadhead not paid');
+      return parts.join(' · ');
+    }
+    case 'percentage': {
+      const rate = num(state.percentage_rate);
+      if (rate === null) return 'Percentage';
+      const label = state.percentage_basis_label.trim();
+      const basis = num(state.percentage_weekly_revenue_basis);
+      return `${rate}%${label ? ` of ${label}` : ''}${basis !== null ? ` (basis ${money(basis)}/wk)` : ''}`;
+    }
+    case 'flat_weekly': {
+      const flat = num(state.flat_weekly_pay);
+      return flat === null ? 'Flat Weekly' : `${money(flat)}/wk flat`;
+    }
+    case 'salary': {
+      const amt = num(state.salary_amount);
+      if (amt === null) return 'Salary';
+      const per = state.salary_frequency
+        ? FREQ_OPTIONS.find((o) => o.value === state.salary_frequency)?.label.toLowerCase()
+        : null;
+      return `${money(amt)} salary${per ? ` (${per})` : ''}`;
+    }
+    case 'mixed': {
+      const parts = state.mixed_pay_components
+        .filter((c) => c.label.trim() && num(c.amount) !== null)
+        .map((c) => `${c.label.trim()} ${money(num(c.amount) as number)}${c.frequency ? `/${c.frequency}` : ''}`);
+      return parts.length ? `Mixed: ${parts.join(' + ')}` : 'Mixed';
+    }
+    case 'other': {
+      const gross = num(state.other_weekly_gross);
+      const label = state.other_pay_method_label.trim() || 'Other';
+      return gross === null ? label : `${label}: ${money(gross)}/wk supported gross`;
+    }
+    default:
+      return null;
+  }
+}
+
 /* ---------------- form ---------------- */
 
 /**
@@ -633,6 +800,7 @@ function RecruiterOpportunityFormCore({
   onSaved,
   controller,
   telegramDraftMode,
+  staffController,
 }: Props & { controller: OpportunityFormController }) {
   // Phase RB-3B-B — Telegram draft edit mode. Nothing here can create or
   // publish an opportunity; the only write target is the bot draft.
@@ -660,24 +828,131 @@ function RecruiterOpportunityFormCore({
   // from an empty state must open the state grid without pre-seeding hiring_states.
   // We initialise from the (possibly hydrated) canonical state and thereafter
   // update on explicit user selection or on paste-merge results that resolve it.
-  const initialMode = useMemo(
-    () => inferHiringCoverageMode(
-      initial ? normalizeOpportunityForAuthoring(initial) : EMPTY_AUTHORING_STATE,
-    ),
+  const initialMode = useMemo<HiringCoverageMode | null>(() => {
+    const start = initial
+      ? normalizeOpportunityForAuthoring(initial)
+      : EMPTY_AUTHORING_STATE;
+    // S5: never pre-select a coverage the recruiter did not choose. A new
+    // form (or a legacy row with no coverage data) starts unselected.
+    const hasCoverage =
+      start.hiring_states.length > 0 ||
+      (!!start.hiring_city.trim() && !!start.hiring_state.trim());
+    return hasCoverage ? inferHiringCoverageMode(start) : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
-  const [coverageMode, setCoverageMode] = useState<HiringCoverageMode>(initialMode);
+  }, []);
+  const [coverageMode, setCoverageMode] = useState<HiringCoverageMode | null>(initialMode);
   const [pasteOpen, setPasteOpen] = useState(false);
+  // S3: inline Essentials errors appear once a field is touched (blurred)
+  // or after a Continue attempt, never as a wall of red on first open.
+  const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
+  const [essentialsAttempted, setEssentialsAttempted] = useState(false);
+  const touchField = (key: string) =>
+    setTouchedFields((cur) => (cur.has(key) ? cur : new Set(cur).add(key)));
+  // S7: discard confirmation + unpublish confirmation are inline, never
+  // window.confirm (unreliable in embedded webviews).
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [confirmUnpublish, setConfirmUnpublish] = useState(false);
   const [rawText, setRawText] = useState('');
   const [extracting, setExtracting] = useState(false);
   const hydratedRef = useRef(!!initial);
+
+  // S7 draft safety: in-progress work is mirrored to localStorage so a
+  // refresh does not lose it. Recovery is offered, never auto-applied, and
+  // the stored copy is cleared on a successful save or explicit discard.
+  const storageKey = telegramDraft
+    ? `htp-opp-form:telegram:${telegramDraft.draftId}`
+    : initial?.id
+      ? `htp-opp-form:edit:${initial.id}`
+      : staffController
+        ? `htp-opp-form:staff:${staffController.recruiterId}`
+        : 'htp-opp-form:new';
+  const initialSnapshotRef = useRef<string>(
+    JSON.stringify(
+      initial ? normalizeOpportunityForAuthoring(initial) : EMPTY_AUTHORING_STATE,
+    ),
+  );
+  const [recovery, setRecovery] = useState<{
+    state: State;
+    stage: StageKey;
+    coverageMode: HiringCoverageMode | null;
+    rawText: string;
+    savedAt: string;
+  } | null>(null);
+  const recoveryCheckedRef = useRef(false);
+
+  const isDirty = useMemo(() => {
+    if (rawText.trim()) return true;
+    const snapshot = JSON.parse(initialSnapshotRef.current) as State;
+    const current: State = { ...state };
+    // Company-name autofill from the profile is not user work.
+    if (!initial && current.company_name === (controller.defaultCompanyName ?? '')) {
+      current.company_name = snapshot.company_name;
+    }
+    return JSON.stringify(current) !== initialSnapshotRef.current;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, rawText]);
+
+  useEffect(() => {
+    if (recoveryCheckedRef.current) return;
+    recoveryCheckedRef.current = true;
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as {
+        state: State;
+        stage: StageKey;
+        coverageMode: HiringCoverageMode | null;
+        rawText: string;
+        savedAt: string;
+      };
+      if (
+        parsed?.state &&
+        JSON.stringify(parsed.state) !== initialSnapshotRef.current
+      ) {
+        setRecovery(parsed);
+      }
+    } catch {
+      /* storage unavailable: recovery simply does not offer itself */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!isDirty) return;
+    try {
+      window.localStorage.setItem(
+        storageKey,
+        JSON.stringify({
+          state,
+          stage,
+          coverageMode,
+          rawText,
+          savedAt: new Date().toISOString(),
+        }),
+      );
+    } catch {
+      /* storage full/blocked: form keeps working without recovery */
+    }
+  }, [isDirty, state, stage, coverageMode, rawText, storageKey]);
+
+  const clearStoredDraft = () => {
+    try {
+      window.localStorage.removeItem(storageKey);
+    } catch {
+      /* ignore */
+    }
+  };
 
   useEffect(() => {
     if (initial && !hydratedRef.current) {
       const norm = normalizeOpportunityForAuthoring(initial);
       setState(norm);
-      setCoverageMode(inferHiringCoverageMode(norm));
+      setCoverageMode(
+        norm.hiring_states.length > 0 ||
+          (!!norm.hiring_city.trim() && !!norm.hiring_state.trim())
+          ? inferHiringCoverageMode(norm)
+          : null,
+      );
       hydratedRef.current = true;
       return;
     }
@@ -705,9 +980,17 @@ function RecruiterOpportunityFormCore({
       equipment_year: state.equipment_year, trailer_type: state.trailer_type,
       title: state.title, description: state.description,
     });
-    const blockingReasons = Array.from(new Set([...base.blockingReasons, ...transparency]));
+    const blockingReasons = dedupePublishBlockers(base.blockingReasons, transparency);
     return { ...base, blockingReasons, canPublish: base.canPublish && transparency.length === 0 };
   }, [state]);
+  const essentialsErrors = useMemo(
+    () => essentialsFieldErrors(state, coverageMode),
+    [state, coverageMode],
+  );
+  const showEssentialsError = (key: EssentialsFieldKey): string | undefined =>
+    essentialsAttempted || touchedFields.has(key)
+      ? essentialsErrors[key]
+      : undefined;
   const pending = controller.isPending;
 
   // Optional Details accordions are controlled so a group holding a publish
@@ -799,6 +1082,7 @@ function RecruiterOpportunityFormCore({
     }
     const payload = buildOpportunityPersistencePayload(state, mode);
     const onSuccess = () => {
+      clearStoredDraft();
       toast.success(mode === 'publish' ? 'Opportunity published — live to drivers now' : 'Draft saved');
       onSaved();
     };
@@ -819,13 +1103,35 @@ function RecruiterOpportunityFormCore({
 
 
 
+  const isActiveListing = initial?.status === 'active';
+  const saveDraftLabel = isActiveListing
+    ? 'Save as Draft (unpublishes this listing)'
+    : 'Save Draft';
+  const handleSaveDraft = () => {
+    if (isActiveListing && !confirmUnpublish) {
+      setConfirmUnpublish(true);
+      return;
+    }
+    setConfirmUnpublish(false);
+    void save('draft');
+  };
+  const handleBack = () => {
+    if (isDirty && !confirmDiscard) {
+      setConfirmDiscard(true);
+      return;
+    }
+    onBack();
+  };
+
   const handleExtracted = (data: ExtractedOpportunity) => {
     setState((cur) => {
       const merged = mergePasteIntoState(cur, data);
       // If the extractor resolved coverage information, reflect it in the
       // user-visible mode; otherwise leave the current selection alone.
-      const inferred = inferHiringCoverageMode(merged);
-      if (inferred !== inferHiringCoverageMode(cur)) setCoverageMode(inferred);
+      const hasCoverage =
+        merged.hiring_states.length > 0 ||
+        (!!merged.hiring_city.trim() && !!merged.hiring_state.trim());
+      if (hasCoverage) setCoverageMode(inferHiringCoverageMode(merged));
       return merged;
     });
   };
@@ -852,6 +1158,23 @@ function RecruiterOpportunityFormCore({
 
   const stageIndex = STAGES.findIndex((s) => s.key === stage);
   const goNext = () => {
+    if (stage === 'essentials') {
+      const firstKey = (Object.keys(essentialsErrors) as EssentialsFieldKey[])[0];
+      if (firstKey) {
+        // S3: stay on Essentials, reveal inline errors, focus the first
+        // invalid field. Stage tabs remain available for anyone who wants
+        // the full Review checklist instead.
+        setEssentialsAttempted(true);
+        requestAnimationFrame(() => {
+          const el = document.querySelector<HTMLElement>(
+            `[data-field-key="${firstKey}"] input, [data-field-key="${firstKey}"] textarea, [data-field-key="${firstKey}"] button, [data-field-key="${firstKey}"] [tabindex]`,
+          );
+          el?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+          el?.focus();
+        });
+        return;
+      }
+    }
     if (stageIndex < STAGES.length - 1) setStage(STAGES[stageIndex + 1].key);
   };
   const goPrev = () => {
@@ -863,8 +1186,8 @@ function RecruiterOpportunityFormCore({
       {/* Header */}
       <div className="flex flex-col gap-3 mb-2">
         <button
-          onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground self-start"
+          onClick={handleBack}
+          className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground self-start"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back
         </button>
@@ -906,6 +1229,122 @@ function RecruiterOpportunityFormCore({
         </div>
       </div>
 
+      {recovery && (
+        <div
+          className="rounded-lg border border-warning/40 bg-warning/10 p-3 space-y-2"
+          role="alert"
+          data-testid="draft-recovery-banner"
+        >
+          <p className="text-xs font-bold text-foreground">
+            Unsaved work from {new Date(recovery.savedAt).toLocaleString()} was recovered
+            on this device. Restore it, or discard it and keep what is on screen.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              data-testid="draft-recovery-restore"
+              onClick={() => {
+                setState(recovery.state);
+                setStage(
+                  telegramDraft && recovery.stage === 'write'
+                    ? 'essentials'
+                    : recovery.stage,
+                );
+                setCoverageMode(recovery.coverageMode);
+                setRawText(recovery.rawText ?? '');
+                setRecovery(null);
+              }}
+            >
+              Restore unsaved work
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              data-testid="draft-recovery-discard"
+              onClick={() => {
+                clearStoredDraft();
+                setRecovery(null);
+              }}
+            >
+              Discard recovered work
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {confirmDiscard && (
+        <div
+          className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 space-y-2"
+          role="alert"
+          data-testid="discard-confirm-banner"
+        >
+          <p className="text-xs font-bold text-foreground">
+            You have unsaved changes. A recovery copy stays on this device, but
+            leaving now closes the form. Discard and leave, or keep editing?
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="destructive"
+              data-testid="discard-confirm-yes"
+              onClick={() => {
+                setConfirmDiscard(false);
+                onBack();
+              }}
+            >
+              Discard and leave
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              data-testid="discard-confirm-no"
+              onClick={() => setConfirmDiscard(false)}
+            >
+              Keep editing
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {confirmUnpublish && (
+        <div
+          className="rounded-lg border border-warning/40 bg-warning/10 p-3 space-y-2"
+          role="alert"
+          data-testid="unpublish-confirm-banner"
+        >
+          <p className="text-xs font-bold text-foreground">
+            This listing is live. Saving as a draft unpublishes it: drivers
+            will no longer see it until you publish again.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              data-testid="unpublish-confirm-yes"
+              onClick={() => {
+                setConfirmUnpublish(false);
+                void save('draft');
+              }}
+            >
+              Yes, save as draft and unpublish
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              data-testid="unpublish-confirm-no"
+              onClick={() => setConfirmUnpublish(false)}
+            >
+              Keep it published
+            </Button>
+          </div>
+        </div>
+      )}
+
       <PasteOpportunityDialog
         open={pasteOpen}
         onOpenChange={setPasteOpen}
@@ -944,7 +1383,7 @@ function RecruiterOpportunityFormCore({
             />
           </Field>
           <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               We send only what you paste to the extractor. Nothing is published until you publish; Save Draft on Review saves a private draft.
             </p>
             <div className="flex flex-wrap gap-2">
@@ -975,17 +1414,22 @@ function RecruiterOpportunityFormCore({
           />
           {optionalBlockerNotice}
 
-          <Field label="Opportunity Title" required>
+          <Field label="Opportunity Title" required fieldKey="title"
+            error={showEssentialsError('title')}
+            helper={`${state.title.length}/100 characters`}>
             <Input value={state.title} onChange={(e) => set('title', e.target.value.slice(0, 100))}
+              onBlur={() => touchField('title')}
               placeholder="Regional Dry Van Driver" aria-label="Opportunity Title" />
           </Field>
-          <Field label="Company Name" required>
+          <Field label="Company Name" required fieldKey="company_name"
+            error={showEssentialsError('company_name')}>
             <Input value={state.company_name} onChange={(e) => set('company_name', e.target.value)}
+              onBlur={() => touchField('company_name')}
               placeholder="ABC Logistics LLC" aria-label="Company Name" />
           </Field>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Employment Arrangement" required>
+            <Field label="Employment Arrangement" required fieldKey="employment_model" error={showEssentialsError('employment_model')}>
               <ChipRow<CanonicalEmploymentModel>
                 value={state.employment_model === 'unknown' ? null : state.employment_model}
                 options={EMPLOYMENT_OPTIONS}
@@ -993,7 +1437,7 @@ function RecruiterOpportunityFormCore({
                 testId="employment-arrangement"
               />
             </Field>
-            <Field label="Driving Configuration" required>
+            <Field label="Driving Configuration" required fieldKey="team_configuration" error={showEssentialsError('team_configuration')}>
               <ChipRow<CanonicalTeamConfiguration>
                 value={state.team_configuration === 'unspecified' ? null : state.team_configuration}
                 options={TEAM_OPTIONS}
@@ -1004,7 +1448,7 @@ function RecruiterOpportunityFormCore({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Route Type" required>
+            <Field label="Route Type" required fieldKey="route_type" error={showEssentialsError('route_type')}>
               <SelectField
                 ariaLabel="Route Type"
                 value={state.route_type}
@@ -1012,7 +1456,7 @@ function RecruiterOpportunityFormCore({
                 onChange={(v) => set('route_type', v)}
               />
             </Field>
-            <Field label="Trailer Type" required>
+            <Field label="Trailer Type" required fieldKey="trailer_type" error={showEssentialsError('trailer_type')}>
               <SelectField
                 ariaLabel="Trailer Type"
                 value={state.trailer_type}
@@ -1032,11 +1476,14 @@ function RecruiterOpportunityFormCore({
             onCityChange={(v) => set('hiring_city', v)}
             onStateChange={(v) => set('hiring_state', v.toUpperCase().slice(0, 2))}
             onStatesChange={(list) => set('hiring_states', list)}
+            error={showEssentialsError('hiring_coverage')}
           />
 
 
-          <Field label="Home Time" required>
+          <Field label="Home Time" required fieldKey="home_time"
+            error={showEssentialsError('home_time')}>
             <Input value={state.home_time} onChange={(e) => set('home_time', e.target.value)}
+              onBlur={() => touchField('home_time')}
               placeholder="Home weekly, every 2 weeks…" aria-label="Home Time" />
           </Field>
 
@@ -1044,7 +1491,7 @@ function RecruiterOpportunityFormCore({
             <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">
               Main Pay Model
             </p>
-            <Field label="Pay Model" required>
+            <Field label="Pay Model" required fieldKey="pay_model" error={showEssentialsError('pay_model')}>
               <ChipRow<CanonicalPayModel>
                 value={state.pay_model === 'unknown' ? null : state.pay_model}
                 options={PAY_OPTIONS}
@@ -1056,7 +1503,7 @@ function RecruiterOpportunityFormCore({
             {state.pay_model === 'cpm' && (
               <div className="mt-4 space-y-4" data-testid="cpm-required-fields">
                 <div>
-                  <NumField label="CPM Rate ($/mi)" value={state.cpm} onChange={(v) => set('cpm', v)} />
+                  <NumField label="CPM Rate ($/mi)" required fieldKey="cpm" error={showEssentialsError('cpm')} onBlur={() => touchField('cpm')} value={state.cpm} onChange={(v) => set('cpm', v)} />
                   <p className="mt-1 text-xs text-muted-foreground">
                     Enter dollars per mile as a decimal: 75 cents = 0.75.
                   </p>
@@ -1066,12 +1513,15 @@ function RecruiterOpportunityFormCore({
                     live here in Essentials when CPM is selected, not in the
                     collapsed Optional mileage accordion. */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Field label="Total Weekly Miles" required>
+                  <Field label="Total Weekly Miles" required fieldKey="estimated_weekly_miles"
+                    error={showEssentialsError('estimated_weekly_miles')}>
                     <Input type="number" inputMode="decimal" min={0} step="0.01"
                       aria-label="Total Weekly Miles" value={state.estimated_weekly_miles}
+                      onBlur={() => touchField('estimated_weekly_miles')}
                       onChange={(e) => set('estimated_weekly_miles', e.target.value)} />
                   </Field>
-                  <Field label="Deadhead Paid?" required>
+                  <Field label="Deadhead Paid?" required fieldKey="deadhead_paid"
+                    error={showEssentialsError('deadhead_paid')}>
                     <YesNoSelect ariaLabel="Deadhead Paid?" value={state.deadhead_paid}
                       onChange={(v) => set('deadhead_paid', v)} />
                   </Field>
@@ -1080,43 +1530,58 @@ function RecruiterOpportunityFormCore({
             )}
             {state.pay_model === 'percentage' && (
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <NumField label="Percentage (%)" value={state.percentage_rate} onChange={(v) => set('percentage_rate', v)} />
-                <Field label="Percentage Basis Label" required>
+                <NumField label="Percentage (%)" required fieldKey="percentage_rate" error={showEssentialsError('percentage_rate')} onBlur={() => touchField('percentage_rate')} value={state.percentage_rate} onChange={(v) => set('percentage_rate', v)} />
+                <Field label="Percentage Basis Label" required fieldKey="percentage_basis_label"
+                  error={showEssentialsError('percentage_basis_label')}>
                   <Input value={state.percentage_basis_label} onChange={(e) => set('percentage_basis_label', e.target.value)}
+                    onBlur={() => touchField('percentage_basis_label')}
                     placeholder="Gross line-haul revenue" aria-label="Percentage Basis Label" />
                 </Field>
-                <NumField label="Weekly Revenue Basis ($)" value={state.percentage_weekly_revenue_basis}
+                <NumField label="Weekly Revenue Basis ($)" required fieldKey="percentage_weekly_revenue_basis"
+                  error={showEssentialsError('percentage_weekly_revenue_basis')}
+                  onBlur={() => touchField('percentage_weekly_revenue_basis')}
+                  value={state.percentage_weekly_revenue_basis}
                   onChange={(v) => set('percentage_weekly_revenue_basis', v)} />
               </div>
             )}
             {state.pay_model === 'flat_weekly' && (
               <div className="mt-4">
-                <NumField label="Flat Weekly Pay ($)" value={state.flat_weekly_pay} onChange={(v) => set('flat_weekly_pay', v)} />
+                <NumField label="Flat Weekly Pay ($)" required fieldKey="flat_weekly_pay" error={showEssentialsError('flat_weekly_pay')} onBlur={() => touchField('flat_weekly_pay')} value={state.flat_weekly_pay} onChange={(v) => set('flat_weekly_pay', v)} />
               </div>
             )}
             {state.pay_model === 'salary' && (
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <NumField label="Salary Amount ($)" value={state.salary_amount} onChange={(v) => set('salary_amount', v)} />
-                <Field label="Salary Pay Period" required>
+                <NumField label="Salary Amount ($)" required fieldKey="salary_amount" error={showEssentialsError('salary_amount')} onBlur={() => touchField('salary_amount')} value={state.salary_amount} onChange={(v) => set('salary_amount', v)} />
+                <Field label="Salary Pay Period" required fieldKey="salary_frequency" error={showEssentialsError('salary_frequency')}>
                   <FreqSelect value={state.salary_frequency} onChange={(v) => set('salary_frequency', v)} ariaLabel="Salary Pay Period" />
                 </Field>
               </div>
             )}
             {state.pay_model === 'mixed' && (
-              <div className="mt-4">
+              <div className="mt-4" data-field-key="mixed_pay_components">
                 <MixedComponentsEditor
                   components={state.mixed_pay_components}
                   onChange={(comps) => set('mixed_pay_components', comps)}
                 />
+                {showEssentialsError('mixed_pay_components') && (
+                  <p className="mt-2 text-xs text-destructive" role="alert" data-testid="field-error-mixed_pay_components">
+                    {showEssentialsError('mixed_pay_components')}
+                  </p>
+                )}
               </div>
             )}
             {state.pay_model === 'other' && (
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Field label="Pay Method Label" required>
+                <Field label="Pay Method Label" required fieldKey="other_pay_method_label"
+                  error={showEssentialsError('other_pay_method_label')}>
                   <Input value={state.other_pay_method_label} onChange={(e) => set('other_pay_method_label', e.target.value)}
+                    onBlur={() => touchField('other_pay_method_label')}
                     placeholder="Guarantee + activity bonuses" aria-label="Pay Method Label" />
                 </Field>
-                <NumField label="Supported Weekly Gross ($)" value={state.other_weekly_gross}
+                <NumField label="Supported Weekly Gross ($)" required fieldKey="other_weekly_gross"
+                  error={showEssentialsError('other_weekly_gross')}
+                  onBlur={() => touchField('other_weekly_gross')}
+                  value={state.other_weekly_gross}
                   onChange={(v) => set('other_weekly_gross', v)} />
               </div>
             )}
@@ -1131,24 +1596,41 @@ function RecruiterOpportunityFormCore({
               Required to publish
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Field label="Detention Pay" required>
+              <Field label="Detention Pay" required fieldKey="detention_pay"
+                error={showEssentialsError('detention_pay')}
+                helper="Write the rate, or None if detention is not paid.">
                 <Input value={state.detention_pay} onChange={(e) => set('detention_pay', e.target.value)}
+                  onBlur={() => touchField('detention_pay')}
                   placeholder="$25/hr after 2 hrs, or None" aria-label="Detention Pay" />
               </Field>
-              <Field label="Layover Pay" required>
+              <Field label="Layover Pay" required fieldKey="layover_pay"
+                error={showEssentialsError('layover_pay')}
+                helper="Write the rate, or None if layover is not paid.">
                 <Input value={state.layover_pay} onChange={(e) => set('layover_pay', e.target.value)}
+                  onBlur={() => touchField('layover_pay')}
                   placeholder="$150/day, or None" aria-label="Layover Pay" />
               </Field>
             </div>
-            <Field label="Description" required>
+            <Field label="Description" required fieldKey="description"
+              error={showEssentialsError('description')}
+              helper={`${state.description.length}/800 characters`}>
               <Textarea rows={4} value={state.description}
+                onBlur={() => touchField('description')}
                 onChange={(e) => set('description', e.target.value.slice(0, 800))}
                 placeholder="Briefly describe the role, lanes, and expectations."
                 aria-label="Description" />
             </Field>
           </div>
 
-          <StageNav onPrev={goPrev} onNext={goNext} isFirst={false} isLast={false} />
+          <StageNav
+            onPrev={goPrev}
+            onNext={goNext}
+            isFirst={false}
+            isLast={false}
+            onSaveDraft={telegramDraft ? undefined : handleSaveDraft}
+            saveDraftDisabled={pending || !readiness.canSaveDraft || !staffCanSaveDraft}
+            saveDraftLabel={saveDraftLabel}
+          />
         </Card>
       )}
 
@@ -1194,9 +1676,19 @@ function RecruiterOpportunityFormCore({
               <AccordionContent>
                 <div className="space-y-4 pt-2">
                   <NumField label="Sign-On Bonus ($)" value={state.sign_on_bonus} onChange={(v) => set('sign_on_bonus', v)} />
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     One-time incentives are displayed separately from weekly earnings. Never included in gross, net, or RPM.
                   </p>
+                  {controller.mode === 'owner' && !telegramDraft && (
+                    <p className="text-xs text-muted-foreground" data-testid="referral-bonus-pointer">
+                      Looking for the driver referral bonus? It is not a
+                      per-opportunity field. You set it once for your company
+                      (amount, payment trigger, and terms) in your recruiter
+                      profile under Driver Referral Bonus, and can update it
+                      later in Driver Referrals. Drivers see those terms when
+                      they refer another driver to this opportunity.
+                    </p>
+                  )}
                 </div>
               </AccordionContent>
             </AccordionItem>
@@ -1340,7 +1832,15 @@ function RecruiterOpportunityFormCore({
             </AccordionItem>
           </Accordion>
 
-          <StageNav onPrev={goPrev} onNext={goNext} isFirst={false} isLast={false} />
+          <StageNav
+            onPrev={goPrev}
+            onNext={goNext}
+            isFirst={false}
+            isLast={false}
+            onSaveDraft={telegramDraft ? undefined : handleSaveDraft}
+            saveDraftDisabled={pending || !readiness.canSaveDraft || !staffCanSaveDraft}
+            saveDraftLabel={saveDraftLabel}
+          />
         </Card>
       )}
 
@@ -1359,7 +1859,7 @@ function RecruiterOpportunityFormCore({
           </div>
 
           <Card className="p-5 sm:p-6 border-border/60 space-y-4">
-            <label className="flex items-start gap-3 cursor-pointer">
+            <label className="flex min-h-[44px] items-center gap-3 cursor-pointer">
               <Checkbox
                 checked={state.transparency_confirmed}
                 onCheckedChange={(v) => set('transparency_confirmed', !!v)}
@@ -1387,10 +1887,10 @@ function RecruiterOpportunityFormCore({
                 </Button>
               ) : (
                 <>
-                  <Button variant="outline" onClick={() => save('draft')}
+                  <Button variant="outline" onClick={handleSaveDraft}
                     data-testid="save-draft-opportunity"
                     disabled={pending || !readiness.canSaveDraft || !staffCanSaveDraft}>
-                    <Save className="h-4 w-4" /> Save Draft
+                    <Save className="h-4 w-4" /> {saveDraftLabel}
                   </Button>
                   <Button onClick={() => save('publish')}
                     data-testid="publish-opportunity"
@@ -1474,13 +1974,13 @@ function StageTabs({
             aria-current={active ? 'step' : undefined}
             onClick={() => onSelect(s.key)}
             data-testid={`stage-tab-${s.key}`}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors ${
+            className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors ${
               active
                 ? 'bg-primary text-primary-foreground border-primary'
                 : 'bg-card text-muted-foreground border-border/60 hover:border-primary/40 hover:text-foreground'
             }`}
           >
-            <span className="tabular-nums text-[10px] opacity-70 mr-1.5">{i + 1}</span>
+            <span className="tabular-nums text-xs opacity-70 mr-1.5">{i + 1}</span>
             {s.label}
           </button>
         );
@@ -1492,7 +1992,7 @@ function StageTabs({
 function StageHeader({ step, title, subtitle }: { step: number; title: string; subtitle: string }) {
   return (
     <div>
-      <p className="text-[10px] font-black uppercase tracking-widest text-primary">Step {step} of {STAGES.length}</p>
+      <p className="text-xs font-black uppercase tracking-widest text-primary">Step {step} of {STAGES.length}</p>
       <h2 className="text-lg font-black text-foreground mt-1">{title}</h2>
       <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>
     </div>
@@ -1500,16 +2000,37 @@ function StageHeader({ step, title, subtitle }: { step: number; title: string; s
 }
 
 function StageNav({
-  onPrev, onNext, isFirst, isLast,
-}: { onPrev: () => void; onNext: () => void; isFirst: boolean; isLast: boolean }) {
+  onPrev, onNext, isFirst, isLast, onSaveDraft, saveDraftDisabled, saveDraftLabel,
+}: {
+  onPrev: () => void;
+  onNext: () => void;
+  isFirst: boolean;
+  isLast: boolean;
+  onSaveDraft?: () => void;
+  saveDraftDisabled?: boolean;
+  saveDraftLabel?: string;
+}) {
   return (
     <div className="flex flex-col-reverse sm:flex-row sm:justify-between gap-3 pt-2">
       <Button type="button" variant="outline" onClick={onPrev} disabled={isFirst}>
         <ArrowLeft className="h-4 w-4" /> Back
       </Button>
-      <Button type="button" onClick={onNext} disabled={isLast}>
-        Continue <ArrowRight className="h-4 w-4" />
-      </Button>
+      <div className="flex flex-col-reverse sm:flex-row gap-3">
+        {onSaveDraft && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onSaveDraft}
+            disabled={saveDraftDisabled}
+            data-testid="save-draft-opportunity-early"
+          >
+            <Save className="h-4 w-4" /> {saveDraftLabel ?? 'Save Draft'}
+          </Button>
+        )}
+        <Button type="button" onClick={onNext} disabled={isLast}>
+          Continue <ArrowRight className="h-4 w-4" />
+        </Button>
+      </div>
     </div>
   );
 }
@@ -1517,10 +2038,11 @@ function StageNav({
 /* ---------------- hiring coverage ---------------- */
 
 function HiringCoverageEditor({
-  state, mode, onModeChange, onCityChange, onStateChange, onStatesChange,
+  state, mode, onModeChange, onCityChange, onStateChange, onStatesChange, error,
 }: {
   state: State;
-  mode: HiringCoverageMode;
+  mode: HiringCoverageMode | null;
+  error?: string;
   onModeChange: (m: HiringCoverageMode) => void;
   onCityChange: (v: string) => void;
   onStateChange: (v: string) => void;
@@ -1542,7 +2064,13 @@ function HiringCoverageEditor({
 
   return (
     <div className="space-y-3" data-testid="hiring-coverage">
-      <Field label="Hiring Coverage" required>
+      <Field
+        label="Hiring Coverage"
+        required
+        fieldKey="hiring_coverage"
+        error={error}
+        helper={mode === null ? 'Choose how drivers find this job.' : undefined}
+      >
         <div className="flex flex-wrap gap-2" data-testid="hiring-coverage-modes" role="radiogroup" aria-label="Hiring Coverage">
           {modeOptions.map((o) => {
             const active = o.value === mode;
@@ -1555,7 +2083,7 @@ function HiringCoverageEditor({
                 aria-pressed={active}
                 onClick={() => onModeChange(o.value)}
                 data-testid={`coverage-mode-${o.value}`}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors ${
+                className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors ${
                   active
                     ? 'bg-primary text-primary-foreground border-primary'
                     : 'bg-card text-muted-foreground border-border/60 hover:border-primary/40 hover:text-foreground'
@@ -1576,7 +2104,7 @@ function HiringCoverageEditor({
 
       {mode === 'selected' && (
         <div className="space-y-2" data-testid="coverage-selected">
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Choose one or more contiguous states. AK, HI, and DC are not eligible.
           </p>
           <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-2">
@@ -1590,7 +2118,7 @@ function HiringCoverageEditor({
                   aria-pressed={on}
                   aria-label={`Hiring state ${code}`}
                   data-testid={`coverage-state-${code}`}
-                  className={`px-2 py-1.5 rounded-md text-[11px] font-bold border transition-colors ${
+                  className={`min-h-[44px] px-2 py-1.5 rounded-md text-xs font-bold border transition-colors ${
                     on
                       ? 'bg-primary text-primary-foreground border-primary'
                       : 'bg-card text-muted-foreground border-border/60 hover:border-primary/40 hover:text-foreground'
@@ -1601,7 +2129,7 @@ function HiringCoverageEditor({
               );
             })}
           </div>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {state.hiring_states.length} state{state.hiring_states.length === 1 ? '' : 's'} selected.
           </p>
         </div>
@@ -1635,7 +2163,7 @@ function PublicationChecklist({
   return (
     <Card className="p-5 sm:p-6 border-border/60 space-y-4" data-testid="publication-checklist">
       <div>
-        <p className="text-[10px] font-black uppercase tracking-widest text-primary">Publication Checklist</p>
+        <p className="text-xs font-black uppercase tracking-widest text-primary">Publication Checklist</p>
         <p className="text-xs text-muted-foreground mt-1">
           Complete the required details before publishing. Warnings do not block publication.
         </p>
@@ -1649,7 +2177,7 @@ function PublicationChecklist({
           <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" />
           <div>
             <p className="text-xs font-bold text-foreground">Ready to publish</p>
-            <p className="text-[11px] text-muted-foreground mt-0.5">No required details are missing.</p>
+            <p className="text-xs text-muted-foreground mt-0.5">No required details are missing.</p>
           </div>
         </div>
       )}
@@ -1697,7 +2225,7 @@ function DriverPreview({
 }: {
   state: State;
   readiness: ReturnType<typeof validateOpportunityReadiness>;
-  coverageMode: HiringCoverageMode;
+  coverageMode: HiringCoverageMode | null;
 }) {
   const fe = readiness.financialEstimate;
   const rows: Array<{ label: string; value: string }> = [];
@@ -1712,7 +2240,9 @@ function DriverPreview({
       : null;
 
   const payDetails: string[] = [];
-  if (payLabel) payDetails.push(payLabel);
+  const exactPay = exactPayBasisLabel(state);
+  if (exactPay) payDetails.push(exactPay);
+  else if (payLabel) payDetails.push(payLabel);
   if (fe.recurringWeeklyGross != null && grossLabel) {
     payDetails.push(`$${Math.round(fe.recurringWeeklyGross).toLocaleString()}/wk (${grossLabel})`);
   }
@@ -1725,7 +2255,7 @@ function DriverPreview({
       ? state.hiring_states.length > 0
         ? `Selected states: ${state.hiring_states.join(', ')}`
         : ''
-      : state.hiring_city && state.hiring_state
+      : coverageMode === 'local' && state.hiring_city && state.hiring_state
         ? `${state.hiring_city}, ${state.hiring_state}`
         : '';
   if (coverageValue) rows.push({ label: 'Hiring coverage', value: coverageValue });
@@ -1779,7 +2309,7 @@ function DriverPreview({
   return (
     <Card className="p-5 sm:p-6 border-border/60 space-y-4" data-testid="driver-preview">
       <div>
-        <p className="text-[10px] font-black uppercase tracking-widest text-primary">Driver Preview</p>
+        <p className="text-xs font-black uppercase tracking-widest text-primary">Driver Preview</p>
         <p className="text-xs text-muted-foreground mt-1">
           This is how the populated opportunity details will appear to drivers.
         </p>
@@ -1805,7 +2335,7 @@ function DriverPreview({
               className="rounded-lg border border-border/60 bg-card/40 px-3 py-2"
               data-testid={`preview-row-${r.label.toLowerCase().replace(/[^a-z]+/g, '-')}`}
             >
-              <dt className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">
+              <dt className="text-xs uppercase tracking-wider font-semibold text-muted-foreground">
                 {r.label}
               </dt>
               <dd className="text-sm font-black text-foreground mt-0.5">{r.value}</dd>
@@ -1816,7 +2346,7 @@ function DriverPreview({
 
       {description && (
         <div className="pt-2 border-t border-border/40">
-          <p className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground mb-1">
+          <p className="text-xs uppercase tracking-wider font-semibold text-muted-foreground mb-1">
             About this role
           </p>
           <p className="text-sm text-foreground whitespace-pre-line">{description}</p>
@@ -1829,24 +2359,47 @@ function DriverPreview({
 /* ---------------- primitives ---------------- */
 
 function Field({
-  label, required, helper, children,
-}: { label: string; required?: boolean; helper?: string; children: React.ReactNode }) {
+  label, required, helper, error, fieldKey, children,
+}: {
+  label: string;
+  required?: boolean;
+  helper?: string;
+  error?: string;
+  fieldKey?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-1.5" data-field-key={fieldKey}>
       <Label className="text-xs font-semibold text-foreground">
         {label} {required && <span className="text-primary">*</span>}
       </Label>
       {children}
-      {helper && <p className="text-[11px] text-muted-foreground">{helper}</p>}
+      {helper && <p className="text-xs text-muted-foreground">{helper}</p>}
+      {error && (
+        <p className="text-xs text-destructive" role="alert" data-testid={`field-error-${fieldKey}`}>
+          {error}
+        </p>
+      )}
     </div>
   );
 }
 
-function NumField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+function NumField({
+  label, value, onChange, required, error, fieldKey, onBlur,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  required?: boolean;
+  error?: string;
+  fieldKey?: string;
+  onBlur?: () => void;
+}) {
   return (
-    <Field label={label}>
+    <Field label={label} required={required} error={error} fieldKey={fieldKey}>
       <Input type="number" inputMode="decimal" min={0} step="0.01" aria-label={label}
-        value={value} onChange={(e) => onChange(e.target.value)} />
+        aria-required={required || undefined} aria-invalid={error ? true : undefined}
+        value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} />
     </Field>
   );
 }
@@ -1909,7 +2462,7 @@ function ChipRow<T extends string>({ value, options, onChange, testId }: {
             key={o.value}
             type="button"
             onClick={() => onChange(o.value)}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors ${
+            className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors ${
               selected
                 ? 'bg-primary text-primary-foreground border-primary'
                 : 'bg-card text-muted-foreground border-border/60 hover:border-primary/40 hover:text-foreground'
@@ -1958,17 +2511,18 @@ function MixedComponentsEditor({ components, onChange }: {
       {components.map((c, i) => (
         <div key={i} className="grid grid-cols-1 sm:grid-cols-[1fr_140px_180px_auto] gap-2 items-end"
           data-testid={`mixed-component-${i}`}>
-          <Field label={`Component ${i + 1} label`}>
+          <Field label={`Component ${i + 1} label`} required>
             <Input value={c.label} onChange={(e) => update(i, { label: e.target.value })}
               placeholder="CPM base" aria-label={`Mixed component ${i + 1} label`} />
           </Field>
-          <NumField label="Amount ($)" value={c.amount}
+          <NumField label="Amount ($)" required value={c.amount}
             onChange={(v) => update(i, { amount: v })} />
-          <Field label="Frequency">
+          <Field label="Frequency" required>
             <FreqSelect ariaLabel={`Mixed component ${i + 1} frequency`} value={c.frequency}
               onChange={(v) => update(i, { frequency: v })} />
           </Field>
           <Button variant="outline" size="sm" type="button" onClick={() => remove(i)}
+            className="min-h-[44px] min-w-[44px]"
             aria-label={`Remove mixed component ${i + 1}`}>
             <Trash2 className="h-4 w-4" />
           </Button>

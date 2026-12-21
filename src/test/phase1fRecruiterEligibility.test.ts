@@ -20,6 +20,7 @@ function baseProfile(overrides: Partial<RecruiterProfile> = {}): RecruiterProfil
     recruiter_name: 'Alice Recruiter',
     company_name: 'Acme Freight',
     recruiter_email: 'alice@acme.example',
+    company_phone: '(713) 555-0142', // required since Dec 21, 2026 phone gate
     // Phase 1P-A1: company_type is now part of the canonical
     // completeness rule. The base fixture is a Carrier so DOT-only
     // profiles keep satisfying the authority requirement.

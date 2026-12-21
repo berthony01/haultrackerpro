@@ -40,7 +40,7 @@ const features = [
 ];
 
 const steps = [
-  { n: '1', title: 'Add recruiter workspace and complete required profile fields', desc: 'Add the recruiter workspace to your account and provide your recruiter name, company name, recruiter email, and company type. DOT/MC is required only for Carrier / Motor Carrier accounts.' },
+  { n: '1', title: 'Add recruiter workspace and complete required profile fields', desc: 'Add the recruiter workspace to your account and provide your recruiter name, company name, recruiter email, a valid company phone, and company type. A company website is optional. DOT/MC is required only for Carrier / Motor Carrier accounts.' },
   { n: '2', title: 'Accept posting terms and unlock standard posting', desc: 'Once your profile is complete, posting terms are accepted, and your account is active, standard posting is unlocked.' },
   { n: '3', title: 'Publish your first standard opportunity', desc: 'Enter lanes, pay, equipment, and deductions. Free Recruiter Standard allows 1 active listing at a time, plus unlimited drafts.' },
   { n: '4', title: 'Optionally request Verified Recruiter badge review', desc: 'The Verified Recruiter badge shown on driver listings is a separate trust-display review. Pending or rejected badge review does not by itself disable standard posting.' },

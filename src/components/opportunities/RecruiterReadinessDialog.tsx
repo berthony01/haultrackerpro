@@ -3,7 +3,8 @@
  *
  * Legacy recruiter accounts (created before company_type and the current
  * posting terms) can be missing recruiter name, company name, a valid
- * recruiter email, company type, DOT/MC (for carriers), and/or accepted
+ * recruiter email, a valid company phone, company type, DOT/MC (for
+ * carriers), and/or accepted
  * posting terms. This dialog surfaces exactly what is missing and lets the
  * recruiter correct those items in place, then resumes the interrupted
  * action (post/create/publish) via `onReady`.
@@ -52,6 +53,7 @@ import {
   RECRUITER_AGREEMENT_STATEMENTS,
   READINESS_MESSAGES,
   coerceCompanyType,
+  isValidCompanyPhone,
   resolveRecruiterReadiness,
   type CompanyType,
   type ReadinessToken,
@@ -75,6 +77,7 @@ type LocalForm = {
   recruiter_name: string;
   company_name: string;
   recruiter_email: string;
+  company_phone: string;
   company_type: CompanyType | '';
   dot_number: string;
   mc_number: string;
@@ -89,6 +92,7 @@ const CANONICAL_ORDER: ReadinessToken[] = [
   'company_name',
   'recruiter_email_missing',
   'recruiter_email_invalid',
+  'company_phone',
   'company_type',
   'dot_or_mc',
   'posting_terms',
@@ -106,6 +110,7 @@ function initialFromProfile(profile: RecruiterProfile | null): LocalForm {
     recruiter_name: (profile?.recruiter_name ?? '') as string,
     company_name: (profile?.company_name ?? '') as string,
     recruiter_email: (profile?.recruiter_email ?? '') as string,
+    company_phone: (profile?.company_phone ?? '') as string,
     company_type: coerceCompanyType(anyP.company_type) ?? '',
     dot_number: (profile?.dot_number ?? '') as string,
     mc_number: (profile?.mc_number ?? '') as string,
@@ -147,6 +152,7 @@ export function RecruiterReadinessDialog({
     if (open) {
       setForm(initialFromProfile(profile));
       setErrorText(null);
+      setPhoneError(null);
       readyFiredRef.current = false;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -172,6 +178,8 @@ export function RecruiterReadinessDialog({
   const needsEmailField =
     missingSet.has('recruiter_email_missing') ||
     missingSet.has('recruiter_email_invalid');
+  const needsCompanyPhone = missingSet.has('company_phone');
+  const [phoneError, setPhoneError] = useState<string | null>(null);
 
   const allAgreementsChecked = form.agree1 && form.agree2 && form.agree3;
 
@@ -230,6 +238,9 @@ export function RecruiterReadinessDialog({
     if (needsEmailField || form.recruiter_email.trim()) {
       base.recruiter_email = form.recruiter_email.trim() || base.recruiter_email;
     }
+    if (needsCompanyPhone || form.company_phone.trim()) {
+      base.company_phone = form.company_phone.trim() || base.company_phone;
+    }
     if (form.company_type) {
       base.company_type = form.company_type;
     }
@@ -241,6 +252,17 @@ export function RecruiterReadinessDialog({
 
   const handleSave = async () => {
     if (suspended || saving) return;
+    if (needsCompanyPhone && !isValidCompanyPhone(form.company_phone)) {
+      const msg =
+        'Add a valid company phone number. Drivers need a phone number to reach your company; a company website is optional.';
+      setPhoneError(msg);
+      setErrorText(msg);
+      document
+        .querySelector<HTMLInputElement>('[data-testid="rr-company-phone"]')
+        ?.focus();
+      return;
+    }
+    setPhoneError(null);
     if (termsMissing && !allAgreementsChecked) {
       setErrorText('Please confirm all three agreements before continuing.');
       return;
@@ -390,6 +412,34 @@ export function RecruiterReadinessDialog({
                     setForm((f) => ({ ...f, recruiter_email: e.target.value }))
                   }
                 />
+              </Field>
+            )}
+            {needsCompanyPhone && (
+              <Field label="Company Phone *" htmlFor="rr-company-phone">
+                <Input
+                  id="rr-company-phone"
+                  data-testid="rr-company-phone"
+                  type="tel"
+                  autoComplete="tel"
+                  aria-required="true"
+                  aria-invalid={phoneError ? true : undefined}
+                  placeholder="e.g. (713) 555-0142"
+                  value={form.company_phone}
+                  onChange={(e) => {
+                    setForm((f) => ({ ...f, company_phone: e.target.value }));
+                    if (phoneError) setPhoneError(null);
+                  }}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Required before posting. This is the phone number drivers
+                  can use to reach your company. A company website is
+                  optional.
+                </p>
+                {phoneError && (
+                  <p className="text-xs text-destructive" role="alert" data-testid="rr-company-phone-error">
+                    {phoneError}
+                  </p>
+                )}
               </Field>
             )}
             {needsCompanyTypeField && (

@@ -41,10 +41,12 @@ import {
   POSTING_TERMS_VERSION,
   hasAcceptedPostingTerms,
   getRecruiterTrustView,
+  describeRecruiterEligibility,
 } from '@/lib/opportunities/recruiterEligibility';
 import {
   COMPANY_TYPE_LABELS,
   RECRUITER_AGREEMENT_STATEMENTS,
+  isValidCompanyPhone,
   type CompanyType,
 } from '@/lib/opportunities/resolveRecruiterReadiness';
 import {
@@ -103,13 +105,9 @@ const splitList = (s: string): string[] =>
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 // Company phone is the required contact path (Dec 21, 2026, Bert): many
 // trucking companies have no website, so the website is optional and a
-// reachable company phone number is mandatory instead. Light format check:
-// common phone punctuation only, at least 7 digits (international-safe).
-const isPhoneish = (v: string) => {
-  const t = v.trim();
-  if (!/^[+()\-.\s\d]+$/.test(t)) return false;
-  return t.replace(/\D/g, '').length >= 7;
-};
+// reachable company phone number is mandatory instead. Validation is the
+// shared canonical rule (extension allowed, 10-digit US or +international),
+// mirrored server-side by public.is_valid_company_phone(text).
 const isUrlish = (v: string) => {
   if (!v.trim()) return true;
   try {
@@ -226,30 +224,57 @@ export function RecruiterOnboarding({ onBack }: Props) {
 
 
 
-  const set = <K extends keyof FormState>(k: K, v: FormState[K]) =>
+  const set = <K extends keyof FormState>(k: K, v: FormState[K]) => {
     setForm((f) => ({ ...f, [k]: v }));
+    setFieldErrors((cur) => {
+      if (!cur[k as string]) return cur;
+      const next = { ...cur };
+      delete next[k as string];
+      return next;
+    });
+  };
 
   const isEditMode = !!profile;
   const isRejected = profile?.verification_status === 'rejected';
   const allAgreed = agree1 && agree2 && agree3;
 
 
-  const validate = (): string | null => {
-    if (!form.recruiter_name.trim()) return 'Recruiter name is required.';
-    if (!form.company_name.trim()) return 'Company name is required.';
-    if (!form.recruiter_email.trim()) return 'Recruiter email is required.';
-    if (!isEmail(form.recruiter_email)) return 'Please enter a valid recruiter email.';
-    if (!form.company_type) return 'Please choose a company type.';
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const validate = (): { field: string; message: string } | null => {
+    if (!form.recruiter_name.trim())
+      return { field: 'recruiter_name', message: 'Recruiter name is required.' };
+    if (!form.company_name.trim())
+      return { field: 'company_name', message: 'Company name is required.' };
+    if (!form.recruiter_email.trim())
+      return { field: 'recruiter_email', message: 'Recruiter email is required.' };
+    if (!isEmail(form.recruiter_email))
+      return { field: 'recruiter_email', message: 'Please enter a valid recruiter email.' };
+    if (!form.company_type)
+      return { field: 'company_type', message: 'Please choose a company type.' };
     if (form.company_type === 'carrier' && !form.dot_number.trim() && !form.mc_number.trim())
-      return 'Carriers must provide at least a DOT or MC number.';
+      return { field: 'dot_number', message: 'Carriers must provide at least a DOT or MC number.' };
     if (!form.company_phone.trim())
-      return 'Company phone is required. Drivers need a phone number to reach your company; a company website is optional.';
-    if (!isPhoneish(form.company_phone))
-      return 'Please enter a valid company phone number.';
+      return {
+        field: 'company_phone',
+        message:
+          'Company phone is required. Drivers need a phone number to reach your company; a company website is optional.',
+      };
+    if (!isValidCompanyPhone(form.company_phone))
+      return {
+        field: 'company_phone',
+        message:
+          'Please enter a valid company phone number, for example (713) 555-0142. Extensions like x9 are allowed.',
+      };
     // Website is optional: blank always saves. Only validate when provided.
     if (form.company_website.trim() && !isUrlish(form.company_website))
-      return 'Please enter a valid company website, or leave it blank if your company has no website.';
-    if (!allAgreed) return 'Please confirm all agreements before submitting.';
+      return {
+        field: 'company_website',
+        message:
+          'Please enter a valid company website, or leave it blank if your company has no website.',
+      };
+    if (!allAgreed)
+      return { field: 'agreements', message: 'Please confirm all agreements before submitting.' };
     return null;
   };
 
@@ -264,9 +289,16 @@ export function RecruiterOnboarding({ onBack }: Props) {
     }
     const err = validate();
     if (err) {
-      toast.error(err);
+      setFieldErrors({ [err.field]: err.message });
+      toast.error(err.message);
+      const el = document.querySelector<HTMLElement>(
+        `[data-field-key="${err.field}"] input, [data-field-key="${err.field}"] button, [data-field-key="${err.field}"] [tabindex]`,
+      );
+      el?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      el?.focus();
       return;
     }
+    setFieldErrors({});
     const payload: RecruiterProfileUpsert = {
       recruiter_name: form.recruiter_name.trim(),
       recruiter_email: form.recruiter_email.trim() || null,
@@ -416,12 +448,12 @@ export function RecruiterOnboarding({ onBack }: Props) {
         <>
           {/* A. Recruiter Information */}
           <Section icon={User} title="Recruiter Information">
-            <Field label="Recruiter Name *">
+            <Field label="Recruiter Name *" fieldKey="recruiter_name" error={fieldErrors.recruiter_name}>
               <Input value={form.recruiter_name} onChange={(e) => set('recruiter_name', e.target.value)} />
             </Field>
-            <Field label="Recruiter Contact Email *">
+            <Field label="Recruiter Contact Email *" fieldKey="recruiter_email" error={fieldErrors.recruiter_email}>
               <Input type="email" value={form.recruiter_email} onChange={(e) => set('recruiter_email', e.target.value)} />
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Contact email drivers and recruiting workflows may use to reach you. Your sign-in / account email is managed separately in account settings.
               </p>
             </Field>
@@ -433,10 +465,10 @@ export function RecruiterOnboarding({ onBack }: Props) {
 
           {/* B. Company Information */}
           <Section icon={Building2} title="Company Information">
-            <Field label="Company Name *">
+            <Field label="Company Name *" fieldKey="company_name" error={fieldErrors.company_name}>
               <Input value={form.company_name} onChange={(e) => set('company_name', e.target.value)} />
             </Field>
-            <Field label="Company Type *">
+            <Field label="Company Type *" fieldKey="company_type" error={fieldErrors.company_type}>
               <Select
                 value={form.company_type || undefined}
                 onValueChange={(v) => set('company_type', v as CompanyType)}
@@ -455,15 +487,15 @@ export function RecruiterOnboarding({ onBack }: Props) {
                 </SelectContent>
               </Select>
             </Field>
-            <Field label="Company Website (optional)">
+            <Field label="Company Website (optional)" fieldKey="company_website" error={fieldErrors.company_website}>
               <Input placeholder="Optional — leave blank if you have no website" value={form.company_website} onChange={(e) => set('company_website', e.target.value)} />
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 No website? Leave this blank. It does not block posting.
               </p>
             </Field>
-            <Field label="Company Phone *">
+            <Field label="Company Phone *" fieldKey="company_phone" error={fieldErrors.company_phone}>
               <Input type="tel" autoComplete="tel" aria-required="true" placeholder="e.g. (713) 555-0142" value={form.company_phone} onChange={(e) => set('company_phone', e.target.value)} />
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Required. This is the phone number drivers can use to reach your company.
               </p>
             </Field>
@@ -480,7 +512,7 @@ export function RecruiterOnboarding({ onBack }: Props) {
 
           {/* C. Verification Information */}
           <Section icon={ShieldCheck} title="Verification Information">
-            <Field label={form.company_type === 'carrier' ? 'DOT Number *' : 'DOT Number'}>
+            <Field label={form.company_type === 'carrier' ? 'DOT Number *' : 'DOT Number'} fieldKey="dot_number" error={fieldErrors.dot_number}>
               <Input value={form.dot_number} onChange={(e) => set('dot_number', e.target.value)} />
             </Field>
             <Field label={form.company_type === 'carrier' ? 'MC Number *' : 'MC Number'}>
@@ -492,7 +524,7 @@ export function RecruiterOnboarding({ onBack }: Props) {
             >
               {form.company_type === 'carrier'
                 ? 'Carriers must provide at least one DOT or MC number to complete their recruiter profile. It is also used for Verified Recruiter badge review. Standard posting unlocks when the required profile fields and posting terms are complete; badge approval is separate.'
-                : 'DOT or MC numbers are optional for third-party recruiters, staffing agencies, and independent recruiters. Provide them if you have them — they help with Verified Recruiter badge review. Standard posting unlocks when the required profile fields and posting terms are complete.'}
+                : 'DOT or MC numbers are optional for third-party recruiters, staffing agencies, and independent recruiters; carriers must provide at least one. Provide them if you have them — they help with Verified Recruiter badge review. Standard posting unlocks when the required profile fields and posting terms are complete.'}
             </p>
           </Section>
 
@@ -664,8 +696,13 @@ export function RecruiterOnboarding({ onBack }: Props) {
           </Section>
 
           {/* E. Agreements */}
-          <Card className="p-5 border-border/60 space-y-3">
+          <Card className="p-5 border-border/60 space-y-3" data-field-key="agreements">
             <h3 className="text-sm font-bold text-foreground">Agreements</h3>
+            {fieldErrors.agreements && (
+              <p className="text-xs text-destructive" role="alert" data-testid="field-error-agreements">
+                {fieldErrors.agreements}
+              </p>
+            )}
             <Agreement checked={agree1} onChange={setAgree1} text={RECRUITER_AGREEMENT_STATEMENTS[0]} />
             <Agreement checked={agree2} onChange={setAgree2} text={RECRUITER_AGREEMENT_STATEMENTS[1]} />
             <Agreement checked={agree3} onChange={setAgree3} text={RECRUITER_AGREEMENT_STATEMENTS[2]} />
@@ -735,11 +772,31 @@ function Section({
   );
 }
 
-function Field({ label, full, children }: { label: string; full?: boolean; children: React.ReactNode }) {
+function Field({
+  label,
+  full,
+  fieldKey,
+  error,
+  children,
+}: {
+  label: string;
+  full?: boolean;
+  fieldKey?: string;
+  error?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className={full ? 'sm:col-span-2 space-y-1.5' : 'space-y-1.5'}>
+    <div
+      className={full ? 'sm:col-span-2 space-y-1.5' : 'space-y-1.5'}
+      data-field-key={fieldKey}
+    >
       <Label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">{label}</Label>
       {children}
+      {error && (
+        <p className="text-xs text-destructive" role="alert" data-testid={`field-error-${fieldKey}`}>
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -805,7 +862,7 @@ export function RecruiterOnboardingStatusCard({ profile }: { profile: RecruiterP
     view.state === 'suspended'
       ? 'Please contact support regarding your recruiter account. Standard posting is disabled until this is resolved.'
       : view.state === 'missing_profile' || view.state === 'incomplete_profile'
-      ? 'Standard posting is not enabled yet. Add your recruiter name, company name, a valid recruiter email, your company phone, your company type, and accept the posting terms. A company website is optional. Carrier accounts also need a DOT or MC number. Verification review runs separately.'
+      ? `Standard posting is not enabled yet. ${describeRecruiterEligibility(profile).body} Verification review runs separately.`
       : view.state === 'verified'
       ? 'Standard posting is enabled and drivers see a Verified Recruiter badge on your opportunities.'
       : profile?.verification_status === 'rejected'

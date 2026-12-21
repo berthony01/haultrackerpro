@@ -110,7 +110,7 @@ function makeProfile(overrides: Partial<RecruiterProfile> = {}): RecruiterProfil
     recruiter_email: 'alice@acme.example',
     recruiter_phone: null,
     company_website: null,
-    company_phone: null,
+    company_phone: '(713) 555-0142', // required since Dec 21, 2026 phone gate
     company_address: null,
     company_city: null,
     company_state: null,
@@ -796,7 +796,7 @@ describe('Phase 1J-C2 — RecruiterOnboarding rendered copy (production-mounted)
     // The form now discloses this conditional rule explicitly for the
     // three non-carrier company types.
     expect(container.textContent).toMatch(
-      /DOT or MC numbers are optional for third-party recruiters, staffing agencies, and independent recruiters\. Provide them if you have them — they help with Verified Recruiter badge review\. Standard posting unlocks when the required profile fields and posting terms are complete\./,
+      /DOT or MC numbers are optional for third-party recruiters, staffing agencies, and independent recruiters; carriers must provide at least one\. Provide them if you have them — they help with Verified Recruiter badge review\. Standard posting unlocks when the required profile fields and posting terms are complete\./,
     );
     // The old universal-requirement wording must no longer appear.
     expect(container.textContent).not.toMatch(

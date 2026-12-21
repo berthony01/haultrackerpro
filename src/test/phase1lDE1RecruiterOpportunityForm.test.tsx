@@ -76,7 +76,7 @@ function makeRecruiterProfile(
     company_city: null,
     company_name: 'Acme Trucking',
     company_type: 'carrier',
-    company_phone: null,
+    company_phone: '(713) 555-0142', // required since Dec 21, 2026 phone gate
     company_state: null,
     company_website: null,
     created_at: '2026-07-01T00:00:00Z',
@@ -249,7 +249,13 @@ function clickPublish() {
 }
 function clickSaveDraft() {
   gotoReview();
-  fireEvent.click(screen.getByRole('button', { name: 'Save Draft' }));
+  // Dec 21, 2026 S7: saving a draft over a live listing relabels the
+  // button and asks for an explicit unpublish confirmation first.
+  fireEvent.click(
+    screen.getByRole('button', { name: /save (as )?draft/i }),
+  );
+  const confirm = screen.queryByTestId('unpublish-confirm-yes');
+  if (confirm) fireEvent.click(confirm);
 }
 function chooseChip(testId: string, label: string) {
   const row = screen.getByTestId(testId);
@@ -753,7 +759,7 @@ describe('Phase 1O-A — draft / publish routing', () => {
     renderForm(makeOpportunity({ transparency_confirmed: true }));
     gotoReview();
     expect(screen.getByLabelText('Transparency confirmation')).toBeChecked();
-    fireEvent.click(screen.getByRole('button', { name: 'Save Draft' }));
+    clickSaveDraft();
     expect(updateArgs().data.transparency_confirmed).toBe(true);
   });
 
