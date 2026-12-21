@@ -33,49 +33,45 @@ function renderLanding() {
   );
 }
 
-describe('Homepage — audience-first front door with guided driver conversation', () => {
-  it('renders the driver conversation once, right after the hero and above secondary sections', () => {
+// Company redesign Dec 21, 2026 (Bert, audited plan): the full Find Work
+// chapter was removed from the frontpage. The guided conversation lives
+// on the Find Work page; the frontpage keeps the Find Work button and
+// route. The conversation component contracts below now assert its
+// absence from the homepage instead of its presence.
+describe('Homepage — audience-first front door, Find Work chapter removed Dec 21 2026', () => {
+  it('does not render the driver conversation chapter on the homepage', () => {
     renderLanding();
+    expect(screen.queryByTestId('home-conversation-surface')).toBeNull();
+    expect(screen.queryByTestId('how-it-works-section')).toBeNull();
+    expect(LANDING_SRC).not.toContain('HomeConversationHero');
+    // Hero carries the live calculator instead; money doors follow.
     const hero = screen.getByTestId('landing-hero');
-    expect(within(hero).queryByTestId('home-conversation-surface')).not.toBeInTheDocument();
-
-    const surface = screen.getByTestId('home-conversation-surface');
-    expect(within(surface).getByTestId('home-conversation-input')).toBeInTheDocument();
-    expect(within(surface).getByTestId('home-conversation-transcript')).toBeInTheDocument();
-
-    const seats = screen.getByTestId('role-doors');
+    expect(within(hero).getByTestId('hero-load-calculator')).toBeInTheDocument();
     expect(
-      seats.compareDocumentPosition(surface) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    const secondary = screen.getByTestId('secondary-tools-section');
-    expect(
-      surface.compareDocumentPosition(secondary) & Node.DOCUMENT_POSITION_FOLLOWING,
+      hero.compareDocumentPosition(screen.getByTestId('money-doors')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 
-  it('opens the driver conversation with a work question, not a signup CTA', () => {
+  it('hero opens with the money headline and calculator, not a signup wall', () => {
     renderLanding();
-    const transcript = screen.getByTestId('home-conversation-transcript');
-    expect(transcript).toHaveTextContent('What kind of trucking work are you looking for?');
-    expect(screen.queryByTestId('home-conversation-continue')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Gross pay is not profit');
+    expect(screen.getByTestId('hero-load-calculator')).toHaveTextContent('No account needed');
     expect(screen.queryByRole('button', { name: /Start Free as a Driver/i })).not.toBeInTheDocument();
   });
 
-  it('quick replies answer the question in place rather than navigating away', () => {
+  it('calculator answers in place rather than navigating away', () => {
     renderLanding();
-    fireEvent.click(screen.getByTestId('home-conversation-chip-regional'));
-    expect(screen.getByTestId('home-conversation-transcript')).toHaveTextContent('Regional');
+    fireEvent.change(screen.getByTestId('hero-calc-gross'), { target: { value: '3000' } });
+    expect(screen.getByTestId('hero-calc-net')).toHaveTextContent('$2,388.00');
     expect(navigateSpy).not.toHaveBeenCalled();
   });
 
-  it('send stays disabled until the driver types a reply', () => {
+  it('calculator guards invalid input instead of showing a wrong result', () => {
     renderLanding();
-    const send = screen.getByTestId('home-conversation-send');
-    expect(send).toBeDisabled();
-    fireEvent.change(screen.getByTestId('home-conversation-input'), {
-      target: { value: 'Regional flatbed out of Georgia' },
-    });
-    expect(send).toBeEnabled();
+    fireEvent.change(screen.getByTestId('hero-calc-loaded'), { target: { value: '-1' } });
+    expect(screen.getByTestId('hero-load-calculator')).toHaveTextContent('Enter numbers of 0 or more');
+    expect(screen.queryByTestId('hero-calc-net')).toBeNull();
   });
 
   it('seat doors carry the folded audience actions, five doors in order (Option B)', () => {
@@ -105,11 +101,12 @@ describe('Homepage — audience-first front door with guided driver conversation
     expect(screen.queryByTestId('hero-audience-paths')).toBeNull();
   });
 
-  it('Find Work focuses the conversation instead of routing to signup', () => {
+  it('Find Work opens the Find Work page instead of a homepage chapter', () => {
     renderLanding();
     fireEvent.click(screen.getByTestId('hero-path-find-work'));
-    expect(screen.getByTestId('home-conversation-input')).toHaveFocus();
-    expect(navigateSpy).not.toHaveBeenCalled();
+    expect(navigateSpy).toHaveBeenLastCalledWith('/find-work');
+    fireEvent.click(screen.getByTestId('hero-find-work'));
+    expect(navigateSpy).toHaveBeenLastCalledWith('/find-work');
   });
 
   it('header primary action is Start Free into signup, matching marketing pages', () => {
@@ -127,7 +124,7 @@ describe('Homepage — audience-first front door with guided driver conversation
       ['resources', '/resources'],
       ['telegram', '/telegram'],
     ] as const) {
-      fireEvent.click(within(section).getByTestId(`secondary-tool-${key}`));
+      fireEvent.click(within(section).getByTestId(`secondary-tool-cta-${key}`));
       expect(navigateSpy).toHaveBeenLastCalledWith(href);
     }
   });
@@ -167,9 +164,9 @@ describe('Homepage — audience-first front door with guided driver conversation
 });
 
 describe('public Find Work guide labeling', () => {
-  it('labels the embedded conversation as the Free Find Work Guide, not a second assistant', () => {
+  it('no embedded conversation or second assistant on the homepage', () => {
     renderLanding();
-    expect(screen.getByTestId('free-find-work-guide-label').textContent).toBe('Free Find Work Guide');
+    expect(screen.queryByTestId('free-find-work-guide-label')).toBeNull();
     expect(screen.queryByText(/Talk to HaulTracker/)).toBeNull();
     expect(screen.queryByTestId('assistant-launcher')).toBeNull();
   });

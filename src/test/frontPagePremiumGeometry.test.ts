@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 const read = (p: string) => readFileSync(resolve(process.cwd(), p), 'utf8');
 const landing = read('src/pages/Landing.tsx');
+const heroCalc = read('src/components/home/HeroLoadCalculator.tsx');
 
 // Option B update, Dec 21, 2026 (Bert-approved frontpage Option B, PR #300):
 // the repeated "Built around the work you do" audience chapter was removed
@@ -12,12 +13,19 @@ const landing = read('src/pages/Landing.tsx');
 // (lg:min-h-[106px]), the 6-tool grid (key: 'find-work', min-h-[146px]),
 // and the old hero cells (min-h-[96px]) are replaced below with the
 // Option B contracts as shipped. The removed structures must stay removed.
-describe('front page premium geometry (Bert Dec 18, Option B Dec 21 2026)', () => {
+//
+// Company redesign update, Dec 21, 2026 (Bert, audited plan): the static
+// hero sample mockup was replaced by a live dark Load Profit Calculator
+// (HeroLoadCalculator), sections became framed panels with one uniform
+// rhythm, and seat/tool grids tightened inside those frames. The sample
+// cells and 3x2 seat buttons are gone by design; the calculator 2x2
+// field grid and result panel are asserted below instead.
+describe('front page premium geometry (Bert Dec 18, Option B + company redesign Dec 21 2026)', () => {
   it('seat doors are equal columns with pinned body, entry, and CTA', () => {
     // One clean column on phone, 2 from 480px, 3 at tablet, 5 equal
     // columns at xl so all five seats sit in one even row.
     expect(landing).toContain(
-      'grid grid-cols-1 min-[480px]:grid-cols-2 items-stretch gap-2.5 md:grid-cols-3 lg:mt-6 lg:gap-4 xl:grid-cols-5',
+      'grid grid-cols-1 min-[480px]:grid-cols-2 items-stretch gap-3 md:grid-cols-3 lg:mt-6 lg:gap-4 xl:grid-cols-5',
     );
     for (const key of ['driver', 'recruiter', 'dispatch', 'safety', 'support']) {
       expect(landing).toContain(`key:'${key}'`);
@@ -42,51 +50,41 @@ describe('front page premium geometry (Bert Dec 18, Option B Dec 21 2026)', () =
     const section = tools.slice(0, tools.indexOf('data-testid="home-blunt-door"'));
     // 1 column phone, 2x2 from sm, one even row of 4 at xl.
     expect(section).toContain(
-      'grid grid-cols-1 items-stretch gap-2.5 sm:grid-cols-2 lg:mt-8 lg:gap-5 xl:grid-cols-4',
+      'grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 lg:mt-6 lg:gap-4 xl:grid-cols-4',
     );
     const keys = [...section.matchAll(/\{ key: '([a-z]+)', icon:/g)].map((m) => m[1]);
     expect(keys).toEqual(['calculators', 'reports', 'resources', 'telegram']);
-    expect(section).toContain('group flex h-full min-h-[44px]');
+    expect(section).toContain('flex h-full flex-col rounded-2xl border p-4 lg:p-5');
     // Removed duplicative tools stay removed from this grid.
     expect(section).not.toContain("key: 'find-work'");
     expect(section).not.toContain('min-h-[146px]');
   });
 
-  it('hero sample cells are three equal columns, seat buttons 3x2', () => {
-    // Compact sample as shipped: gross / all miles / expenses in one
-    // 3-column row, no tall min-height cells pushing money doors down.
-    expect(landing).toContain('<dl className="mt-2 grid grid-cols-3 gap-2 text-[13px]"');
-    expect(landing).toContain('<dt>Gross pay</dt>');
-    expect(landing).toContain('<dt>All miles</dt>');
-    expect(landing).toContain('<dt>Sample expenses</dt>');
-    expect(landing).toContain('1,000 mi');
-    // The loaded/empty split is a small sub-line inside the miles cell.
-    expect(landing).toContain('<dd className="text-xs">900 loaded + 100 empty</dd>');
+  it('hero calculator fields are a 2x2 grid with instant result panel', () => {
+    // Live calculator as shipped Dec 21, 2026: four fields in two equal
+    // columns at every width, 44px inputs, net/RPM result panel, and no
+    // static sample cells or seat-button grid pushing money doors down.
+    expect(landing).toContain('<HeroLoadCalculator />');
+    expect(heroCalc).toContain('grid grid-cols-2 gap-2 lg:mt-3 lg:gap-3');
+    expect(heroCalc).toContain('h-11 w-full rounded-lg border');
+    expect(heroCalc).toContain('hero-calc-net');
+    expect(heroCalc).toContain('hero-calc-net-rpm');
+    expect(heroCalc).toContain('hero-calc-gross-rpm');
+    expect(landing).not.toContain('Sample load: Atlanta to Miami');
+    expect(landing).not.toContain('grid-cols-3 gap-1.5');
     expect(landing).not.toContain('min-h-[96px]');
-    // Six seat buttons in an even 3-column grid, 44px targets.
-    expect(landing).toContain(
-      'grid grid-cols-3 gap-1.5 text-center text-xs font-bold leading-tight text-white lg:gap-2',
-    );
-    for (const label of ['Drivers', 'Recruiters', 'Dispatch', 'Safety', 'Assistants', 'Agencies']) {
-      expect(landing).toContain(`['${label}',`);
-    }
-    expect(landing).toContain('min-h-[44px] rounded-lg border px-1 py-2');
-    expect(landing).toContain('One platform. Every seat in trucking, driver-approved.');
+    expect(heroCalc).toContain('Every seat in trucking, driver-approved.');
   });
 
   it('uniform section rhythm', () => {
-    // Pre-existing failure, documented honestly Dec 21, 2026: this test
-    // used to assert 'py-16 sm:py-20', which was already absent before
-    // Option B (base bbaf682f used py-4 lg:py-20 / py-4 lg:py-16), so it
-    // failed at base and was not caused by Option B. The contract below
-    // is the rhythm as shipped, asserted exactly, not weakened: nine
-    // main sections share py-5 lg:py-12, and the money-doors strip is
-    // the one documented tighter exception so the doors reach the
-    // first screen.
+    // Company redesign Dec 21, 2026: every framed section below the hero
+    // shares one rhythm, py-4 lg:py-10, eight sections exactly (money
+    // doors, seats, connects, trust, starter kit, tools, blunt, closing).
+    // The old py-5 lg:py-12 / py-3 lg:py-8 split is gone by design.
     expect(landing).not.toContain('py-14 sm:py-20');
     expect(landing).not.toContain('py-16 sm:py-20');
-    expect(landing.match(/py-5 lg:py-12/g)).toHaveLength(9);
-    expect(landing.match(/py-3 lg:py-8/g)).toHaveLength(1);
+    expect(landing.match(/py-4 lg:py-10/g)).toHaveLength(8);
+    expect(landing).not.toContain('py-5 lg:py-12');
     expect(landing).not.toMatch(/py-\d+ (sm|md):py-\d+/);
   });
 });

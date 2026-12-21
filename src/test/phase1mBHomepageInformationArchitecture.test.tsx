@@ -36,7 +36,7 @@ function renderLanding() {
  * their dedicated routes — they are simply no longer competing with the hero.
  */
 describe('Phase 1M-B — Homepage information architecture', () => {
-  it('renders the problem-first hero headline and labeled sample visual', () => {
+  it('renders the problem-first hero headline and live calculator (company redesign Dec 21, 2026)', () => {
     renderLanding();
     const hero = screen.getByTestId('landing-hero');
     expect(
@@ -46,8 +46,9 @@ describe('Phase 1M-B — Homepage information architecture', () => {
       }),
     ).toBeInTheDocument();
     expect(screen.getByTestId('role-doors')).toHaveTextContent('Pick your seat. See your tools first.');
-    expect(within(hero).getByTestId('hero-product-visual')).toHaveTextContent('Sample numbers');
-    expect(hero).toHaveTextContent('One platform. Every seat in trucking');
+    expect(within(hero).getByTestId('hero-load-calculator')).toHaveTextContent('No account needed');
+    expect(within(hero).getByTestId('hero-load-calculator')).toHaveTextContent('Sample numbers prefilled');
+    expect(hero).toHaveTextContent('Every seat in trucking, driver-approved');
   });
 
   it('contains none of the forbidden phrases anywhere on the page', () => {
@@ -69,9 +70,10 @@ describe('Phase 1M-B — Homepage information architecture', () => {
     expect(agencyPlans).toHaveTextContent('See Agency Plans');
     expect(screen.getByTestId('role-door-cta-support')).toHaveTextContent('See back-office tools');
 
+    // Company redesign Dec 21, 2026: Find Work button opens the Find
+    // Work page; the full chapter no longer lives on the frontpage.
     fireEvent.click(findWork);
-    expect(screen.getByTestId('home-conversation-input')).toHaveFocus();
-    expect(navigateSpy).not.toHaveBeenCalled();
+    expect(navigateSpy).toHaveBeenLastCalledWith('/find-work');
 
     fireEvent.click(hire);
     expect(navigateSpy).toHaveBeenLastCalledWith('/auth?mode=signup&intent=recruiter');
@@ -83,19 +85,20 @@ describe('Phase 1M-B — Homepage information architecture', () => {
 
   it('renders exactly the locked hierarchy in order', () => {
     renderLanding();
-    // Dec 21, 2026 Option B story (Bert): hero, money doors, seats, calculator,
-    // how it connects, trust, Starter Kit, Find Work, tools, closing.
+    // Dec 21, 2026 company redesign story (Bert): hero with live
+    // calculator, money doors, seats, how it connects, trust, Starter
+    // Kit, tools, blunt, closing. Lower calculator and Find Work
+    // chapters removed from the frontpage.
     const order = [
       'landing-header',
       'landing-hero',
       'money-doors',
       'role-doors',
-      'home-calculator-section',
       'role-overview-section',
       'trust-section',
       'home-starter-kit-section',
-      'how-it-works-section',
       'secondary-tools-section',
+      'home-blunt-door',
       'closing-cta',
     ].map((id) => screen.getByTestId(id));
 
@@ -106,13 +109,17 @@ describe('Phase 1M-B — Homepage information architecture', () => {
     }
   });
 
-  it('how-it-works is a single four-step finding-work explanation', () => {
+  it('how-it-connects is a single four-step explanation; Find Work chapter is off the frontpage', () => {
+    // Company redesign Dec 21, 2026 (Bert): the four-step Find Work
+    // chapter was removed from the frontpage; the four connect steps
+    // remain and the Find Work button/page/route stay.
     renderLanding();
-    const section = screen.getByTestId('how-it-works-section');
+    expect(screen.queryByTestId('how-it-works-section')).toBeNull();
+    const section = screen.getByTestId('role-overview-section');
     expect(
-      within(section).getByRole('heading', { name: 'How finding work works.' }),
+      within(section).getByRole('heading', { name: 'How the work connects' }),
     ).toBeInTheDocument();
-    const steps = section.querySelectorAll('[data-testid^="how-it-works-step-"]');
+    const steps = section.querySelectorAll('[data-testid^="connect-step-"]');
     expect(steps.length).toBe(4);
   });
 
@@ -123,7 +130,7 @@ describe('Phase 1M-B — Homepage information architecture', () => {
     expect(door).toHaveTextContent('weekly closeouts');
     expect(door).toHaveTextContent('Free to start. Pro $19.99/month optional.');
     fireEvent.click(within(door).getByTestId('hero-path-find-work'));
-    expect(screen.getByTestId('home-conversation-input')).toHaveFocus();
+    expect(navigateSpy).toHaveBeenLastCalledWith('/find-work');
   });
 
   it('removes the workspace walkthrough, role sales cards, pricing preview, FAQ, founder story, and duplicate CTAs from the homepage', () => {
@@ -145,7 +152,7 @@ describe('Phase 1M-B — Homepage information architecture', () => {
     renderLanding();
     fireEvent.click(screen.getByTestId('landing-header-desktop-nav').querySelectorAll('button')[1]);
     expect(navigateSpy).toHaveBeenLastCalledWith('/pricing');
-    fireEvent.click(within(screen.getByTestId('secondary-tools-section')).getByTestId('secondary-tool-calculators'));
+    fireEvent.click(within(screen.getByTestId('secondary-tools-section')).getByTestId('secondary-tool-cta-calculators'));
     expect(navigateSpy).toHaveBeenLastCalledWith('/trucking-load-profit-calculator');
   });
 
@@ -153,10 +160,11 @@ describe('Phase 1M-B — Homepage information architecture', () => {
     const { container } = renderLanding();
     const text = container.textContent ?? '';
     const trust = screen.getByTestId('trust-section');
-    expect(trust).toHaveTextContent(/review your Find Work answers before saving your preferences/i);
+    // Company redesign Dec 21, 2026: trust copy is company proof now.
+    expect(trust).toHaveTextContent(/built on driver approval/i);
     expect(/driver approv/i.test(text)).toBe(true);
-    expect(trust).toHaveTextContent(/access requires driver approval/i);
-    expect(trust).toHaveTextContent(/limited to granted permissions/i);
+    expect(trust).toHaveTextContent(/granted by the driver/i);
+    expect(trust).toHaveTextContent(/limited to the permissions granted/i);
     expect(/does not process (service )?payments/i.test(text)).toBe(true);
     expect(trust).toHaveTextContent(/service payments.*arranged outside HaulTrackerPro/i);
     expect(/Verified recruiters post/i.test(text)).toBe(false);
