@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import HomeConversationHero, {
   HOME_CONVERSATION_NEXT_PATH,
 } from '@/components/home/HomeConversationHero';
@@ -66,6 +66,22 @@ function CollapseToggle({ testid, label, open, onToggle }: { testid: string; lab
 export default function Landing() {
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  // Tighten (Dec 21, 2026): sample detail collapses behind a tap on phone
+  // so the money doors reach the first screen; desktop shows it in full.
+  const [sampleOpen, setSampleOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [mobileMenuOpen]);
   // Homepage parity (Dec 21, 2026): one story on phone and desktop.
   // Phone may collapse a chapter behind a tap; it never deletes it.
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
@@ -152,14 +168,33 @@ export default function Landing() {
     { label: 'Resources', href: '/resources' },
   ];
 
-  const mobileNav: Array<{ label: string; kind: 'scroll' | 'link'; href?: string }> = [
-    { label: 'Features', kind: 'link', href: '/features' },
-    { label: 'Pricing', kind: 'link', href: '/pricing' },
-    { label: 'Resources', kind: 'link', href: '/resources' },
-    { label: 'For Recruiters', kind: 'link', href: '/recruiters' },
-    { label: 'Assistants & Agencies', kind: 'link', href: '/assistants-agencies' },
-    { label: 'Find Work', kind: 'link', href: '/find-work' },
-    { label: 'Sign In', kind: 'link', href: '/auth?mode=login' },
+  // Grouped menu (Dec 21, 2026): same links as before, plus Guide and the
+  // calculator, sorted so the phone menu is scannable instead of a flat list.
+  type MobileNavItem = { label: string; kind: 'scroll' | 'calculator' | 'link'; href?: string };
+  const mobileNavGroups: Array<{ title: string; items: MobileNavItem[] }> = [
+    {
+      title: 'Start here',
+      items: [
+        { label: 'Guide: How to use HaulTrackerPro', kind: 'link', href: '/how-to-use-haultrackerpro' },
+        { label: 'Check a load free', kind: 'calculator' },
+        { label: 'Find Work', kind: 'link', href: '/find-work' },
+      ],
+    },
+    {
+      title: 'Build a business',
+      items: [
+        { label: 'For Recruiters', kind: 'link', href: '/recruiters' },
+        { label: 'Assistants & Agencies', kind: 'link', href: '/assistants-agencies' },
+      ],
+    },
+    {
+      title: 'Explore',
+      items: [
+        { label: 'Features', kind: 'link', href: '/features' },
+        { label: 'Pricing', kind: 'link', href: '/pricing' },
+        { label: 'Resources', kind: 'link', href: '/resources' },
+      ],
+    },
   ];
 
   const audiences = [
@@ -280,6 +315,15 @@ export default function Landing() {
             ))}
             <Button
               variant="ghost"
+              data-testid="landing-header-guide"
+              onClick={() => navigate('/how-to-use-haultrackerpro')}
+              className="min-h-[44px] rounded-xl border text-sm font-bold px-3"
+              style={{ color: AMBER_BRIGHT, borderColor: NAVY_BORDER }}
+            >
+              <BookOpen className="mr-1.5 h-4 w-4" aria-hidden="true" /> Guide
+            </Button>
+            <Button
+              variant="ghost"
               onClick={() => navigate('/auth?mode=login')}
               className="min-h-[44px] text-sm px-2"
               style={{ color: TEXT_MUTED }}
@@ -306,10 +350,14 @@ export default function Landing() {
               Start Free
             </Button>
             <Button
+              ref={menuButtonRef}
               variant="ghost"
+              data-testid="landing-header-menu-button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="h-11 w-11 p-2 rounded-lg"
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="landing-mobile-menu"
               style={{ color: TEXT_MUTED }}
             >
               {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -318,29 +366,49 @@ export default function Landing() {
         </div>
         {mobileMenuOpen && (
           <div
-            className="lg:hidden border-t"
+            id="landing-mobile-menu"
+            className="lg:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto border-t"
             style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(220, 16%, 16%)' }}
             data-testid="landing-header-mobile-menu"
           >
-            <div className="flex flex-col px-4 py-3 space-y-1">
-              {mobileNav.map((item) => (
-                <Button
-                  variant="ghost"
-                  key={item.label}
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    if (item.kind === 'scroll') {
-                      focusConversation();
-                    } else {
-                      if (item.href) navigate(item.href);
-                    }
-                  }}
-                  className="w-full min-h-[44px] justify-start text-left px-3 py-3 rounded-lg text-sm font-medium"
-                  style={{ color: TEXT_MUTED }}
-                >
-                  {item.label}
-                </Button>
+            <div className="px-4 py-2">
+              {mobileNavGroups.map((group) => (
+                <div key={group.title} className="border-b py-2 last:border-b-0" style={{ borderColor: 'hsl(220, 16%, 16%)' }}>
+                  <p className="px-3 pb-1 pt-1 text-[11px] font-black uppercase tracking-widest" style={{ color: AMBER_BRIGHT }}>
+                    {group.title}
+                  </p>
+                  {group.items.map((item) => (
+                    <Button
+                      variant="ghost"
+                      key={item.label}
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        if (item.kind === 'scroll') {
+                          focusConversation();
+                        } else if (item.kind === 'calculator') {
+                          scrollToCalculator();
+                        } else if (item.href) {
+                          navigate(item.href);
+                        }
+                      }}
+                      className="w-full min-h-[48px] justify-start text-left px-3 py-2 rounded-lg text-[15px] font-semibold text-white"
+                    >
+                      {item.label}
+                    </Button>
+                  ))}
+                </div>
               ))}
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  navigate('/auth?mode=login');
+                }}
+                className="mt-2 mb-2 w-full min-h-[48px] justify-start rounded-xl border px-3 py-2 text-left text-[15px] font-bold"
+                style={{ color: AMBER_BRIGHT, borderColor: NAVY_BORDER }}
+              >
+                Sign In
+              </Button>
             </div>
           </div>
         )}
@@ -375,7 +443,7 @@ export default function Landing() {
                 className="mt-2 lg:mt-5 text-sm lg:text-lg leading-snug lg:leading-[1.7] max-w-xl"
                 style={{ color: TEXT_MUTED }}
               >
-                Drivers see real numbers after deadhead, fuel, and expenses. Every other seat connects only with driver approval.
+                Drivers: real profit after deadhead, fuel, and expenses. Recruiters, dispatch, safety, and assistants connect only with driver approval.
               </p>
               <div className="mt-3 lg:mt-7 flex flex-row gap-2 lg:gap-3">
                 <Button
@@ -394,9 +462,20 @@ export default function Landing() {
                   Find Work
                 </Button>
               </div>
-              <p className="mt-2 lg:mt-5 text-xs sm:text-sm" style={{ color: TEXT_DIM }}>
-                Pick your seat below. Drivers and recruiters start free. Dispatch and safety join by company invite.
-              </p>
+              <div className="mt-1 lg:mt-4 flex flex-wrap items-center gap-x-3 gap-y-0">
+                <p className="text-xs sm:text-sm" style={{ color: TEXT_DIM }}>
+                  Pick your seat below. Drivers and recruiters start free. Dispatch and safety join by company invite.
+                </p>
+                <button
+                  type="button"
+                  data-testid="hero-guide-link"
+                  onClick={() => navigate('/how-to-use-haultrackerpro')}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg text-sm font-bold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  style={{ color: AMBER_BRIGHT }}
+                >
+                  <BookOpen className="h-4 w-4" aria-hidden="true" /> New here? Read the Guide
+                </button>
+              </div>
             </div>
 
             <div
@@ -416,6 +495,23 @@ export default function Landing() {
                   Sample numbers
                 </span>
               </div>
+              <div className="mt-2 flex items-center justify-between gap-3 lg:hidden">
+                <p className="text-sm font-bold text-white">
+                  Sample net <span className="font-mono" style={{ color: AMBER_BRIGHT }}>$1,953.00</span>
+                  <span className="block text-xs font-semibold" style={{ color: TEXT_MUTED }}>$1.95 net / all miles, Atlanta to Miami</span>
+                </p>
+                <button
+                  type="button"
+                  data-testid="sample-toggle"
+                  aria-expanded={sampleOpen}
+                  onClick={() => setSampleOpen((v) => !v)}
+                  className="inline-flex min-h-[44px] shrink-0 items-center rounded-xl border px-3 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  style={{ borderColor: NAVY_BORDER, background: 'hsl(220, 20%, 9%)' }}
+                >
+                  {sampleOpen ? 'Hide sample' : 'See sample'}
+                </button>
+              </div>
+              <div className={sampleOpen ? 'block' : 'hidden lg:block'}>
               <div className="mt-2 lg:mt-4 rounded-xl border p-2.5 lg:p-4" style={{ background: 'hsl(220, 20%, 9%)', borderColor: NAVY_BORDER }}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="text-sm font-bold text-white">Sample load: Atlanta to Miami</p>
@@ -462,6 +558,7 @@ export default function Landing() {
               <p className="mt-2 text-xs lg:mt-3" style={{ color: TEXT_MUTED }}>
                 One platform. Every seat in trucking, connected by driver approval.
               </p>
+              </div>
             </div>
           </div>
         </section>
@@ -471,12 +568,12 @@ export default function Landing() {
         <section className="border-t" style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 10%)' }} data-testid="money-doors">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 lg:py-12">
             <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>Build a business around trucking</p>
-            <h2 className="mt-1 text-lg sm:text-3xl font-black tracking-tight text-white lg:mt-2">Three ways to earn here. Limits stated up front.</h2>
+            <h2 className="mt-1 text-lg sm:text-3xl font-black tracking-tight text-white lg:mt-2">Three money doors. Limits up front.</h2>
             <div className="mt-2 grid gap-1.5 lg:mt-6 lg:grid-cols-3 lg:gap-4">
               {[
-                { key: 'recruiting', label: 'Start a recruiting business', sub: 'No trucks or DOT/MC needed as an Independent Recruiter. First active opportunity free.', href: '/recruiters' },
-                { key: 'assistant', label: 'Driver-assistant or bookkeeping business', sub: 'Help drivers with records and paperwork, only with approval. Free for up to 3 drivers by invite.', href: '/assistants-agencies' },
-                { key: 'referral', label: 'Refer drivers to real opportunities', sub: 'If a recruiter offers a bonus, the recruiter pays it externally on their terms. No income is guaranteed.', href: '/recruiters' },
+                { key: 'recruiting', label: 'Start a recruiting business', sub: 'Post opportunities and hire. No trucks or DOT/MC needed. First active opportunity free.', href: '/recruiters' },
+                { key: 'assistant', label: 'Driver-assistant or bookkeeping business', sub: 'Keep driver records straight, only with approval. Free for up to 3 drivers by invite.', href: '/assistants-agencies' },
+                { key: 'referral', label: 'Refer drivers to real opportunities', sub: 'Send drivers to real openings. Any bonus: the recruiter pays it externally on their terms.', href: '/recruiters' },
               ].map((o) => (
                 <button key={o.key} type="button" data-testid={`money-door-${o.key}`} onClick={() => navigate(o.href)} className="min-h-[44px] rounded-2xl border px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:rounded-3xl lg:p-5" style={{ borderColor: NAVY_BORDER, background: NAVY_SURFACE }}>
                   <span className="block text-sm font-black text-white lg:text-base">{o.label}</span>
@@ -484,7 +581,7 @@ export default function Landing() {
                 </button>
               ))}
             </div>
-            <p className="mt-2 text-xs lg:mt-3" style={{ color: TEXT_DIM }}>Starting is free where stated. Plans and tools can cost money later, and no income is guaranteed.</p>
+            <p className="mt-2 text-xs lg:mt-3" style={{ color: TEXT_DIM }}>Starting is free where stated. Plans and tools can cost money later. No income is guaranteed.</p>
           </div>
         </section>
 
@@ -494,11 +591,11 @@ export default function Landing() {
             <h2 className="mt-1 text-xl sm:text-4xl font-black tracking-tight text-white lg:mt-2">Pick your seat. See your tools first.</h2>
             <div className="mt-2.5 grid grid-cols-2 items-stretch gap-1.5 lg:mt-8 lg:gap-4 xl:grid-cols-5">
               {[
-                { key:'driver', icon:Truck, title:'Drivers & Owner-Operators', body:'Know what every load really makes and find work that fits.', entry:'Free to start. Pro $19.99/month optional.', cta:'Check a load free', action:scrollToCalculator },
-                { key:'recruiter', icon:Users, title:'Recruiters & Carriers', body:'Post opportunities and manage driver inquiries in one queue.', entry:'First active opportunity free. Plans from $19/month.', cta:'See recruiting tools', action:()=>navigate('/recruiters') },
-                { key:'dispatch', icon:Radio, title:'Dispatchers', body:'Assign loads for connected drivers on web or Telegram.', entry:'Included in the authorized company Dispatch workspace. Invite only.', cta:'Dispatcher sign in', action:()=>navigate('/auth?mode=login&next=%2Fdispatch') },
-                { key:'safety', icon:ShieldCheck, title:'Safety Teams', body:'Watch active loads and follow up alerts.', entry:'Included with an authorized company workspace. Invite only.', cta:'Safety sign in', action:()=>navigate('/auth?mode=login&next=%2Fsafety') },
-                { key:'support', icon:Building2, title:'Assistants & Agencies', body:'Keep records and settlements organized, with driver approval.', entry:'Assistants free for up to 3 drivers by invite. Agency from $29/month.', cta:'See back-office tools', action:()=>navigate('/assistants-agencies') },
+                { key:'driver', icon:Truck, title:'Drivers & Owner-Operators', body:'Know what every load really makes. Find work that fits your numbers.', entry:'Free to start. Pro $19.99/month optional.', cta:'Check a load free', action:scrollToCalculator },
+                { key:'recruiter', icon:Users, title:'Recruiters & Carriers', body:'Post opportunities. Work every driver inquiry from one queue.', entry:'First active opportunity free. Plans from $19/month.', cta:'See recruiting tools', action:()=>navigate('/recruiters') },
+                { key:'dispatch', icon:Radio, title:'Dispatchers', body:'Assign loads to connected drivers, on web or Telegram.', entry:'Included in the authorized company Dispatch workspace. Invite only.', cta:'Dispatcher sign in', action:()=>navigate('/auth?mode=login&next=%2Fdispatch') },
+                { key:'safety', icon:ShieldCheck, title:'Safety Teams', body:'Watch active loads. Follow up alerts before they cost you.', entry:'Included with an authorized company workspace. Invite only.', cta:'Safety sign in', action:()=>navigate('/auth?mode=login&next=%2Fsafety') },
+                { key:'support', icon:Building2, title:'Assistants & Agencies', body:'Records, settlements, and bookkeeping straight, with driver approval.', entry:'Assistants free for up to 3 drivers by invite. Agency from $29/month.', cta:'See back-office tools', action:()=>navigate('/assistants-agencies') },
               ].map((door) => (
                 <article key={door.key} data-testid={`role-door-${door.key}`} className={`flex h-full flex-col rounded-2xl lg:rounded-3xl border p-2.5 lg:p-5 ${door.key === 'support' ? 'col-span-2 xl:col-span-1' : ''}`} style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
                   <door.icon className="h-4 w-4 lg:h-6 lg:w-6" style={{ color: AMBER_BRIGHT }} aria-hidden="true" />
