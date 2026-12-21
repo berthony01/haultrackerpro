@@ -120,6 +120,13 @@ export default defineConfig(({ mode }) => ({
     },
   },
   resolve: {
+    // CRITICAL (Dec 20, 2026 blank page): without dedupe, the feedback
+    // release bundled TWO copies of react/react-dom into vendor-react
+    // (301 kB vs 163 kB). The renderer's dispatcher belonged to one copy
+    // and component hooks to the other, so every route crashed with
+    // "Cannot read properties of null (reading 'useState')" and rendered
+    // blank. Dedupe forces one shared React instance. Do not remove.
+    dedupe: ["react", "react-dom", "react-router", "react-router-dom", "scheduler"],
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
