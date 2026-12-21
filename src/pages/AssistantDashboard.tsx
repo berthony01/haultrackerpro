@@ -202,7 +202,7 @@ export default function AssistantDashboard() {
       <PageNav home={{ label: 'Assistant', to: '/assistant' }} trail={[{ label: 'My drivers' }]} />
 
       {/* Verdict first: what this page is, in plain words. */}
-      <header className="premium-card space-y-3 p-4 lg:space-y-4 lg:p-5 sm:p-6">
+      <header data-mobile-role-home="assistant" className="premium-card space-y-3 p-4 lg:space-y-4 lg:p-5 sm:p-6">
         <div className="space-y-2">
           <p className="text-sm font-semibold text-primary">Assistant Access Center · My drivers home</p>
           <h1 className="text-2xl font-black tracking-tight lg:text-3xl">Who needs your help today?</h1>
@@ -247,7 +247,7 @@ export default function AssistantDashboard() {
       <PendingInvitations showAssistant={false} />
 
       {/* Summary strip + free-3 rule / Agency gate in one place. */}
-      <section aria-label="Your assistant summary" className="grid gap-3 sm:grid-cols-3">
+      <section aria-label="Your assistant summary" className="grid grid-cols-2 gap-2 lg:gap-3 sm:grid-cols-3">
         <StatCard icon={<Users className="h-5 w-5" />} label="Drivers you help" value={summaryLoading || summaryError ? '—' : activeCount} note={summaryLoading ? 'Checking' : summaryError ? 'Could not verify' : 'Approved drivers, active now'} />
         <StatCard icon={<Inbox className="h-5 w-5" />} label="Invitations waiting" value={summaryLoading || summaryError ? '—' : pendingCount} note={summaryLoading ? 'Checking' : summaryError ? 'Could not verify' : 'Pending invites. No access until you accept'} />
         <div

@@ -154,7 +154,7 @@ export default function AgencyDashboard() {
       <PageNav home={{ label: 'Agency', to: '/agency' }} trail={[{ label: 'Agency Console' }]} />
       {/* Fix Batch 5: the work queue is the first screen. Header explanation,
           lifecycle note, and tabs all sit below the day's work. */}
-      <header className="premium-card flex flex-wrap items-start justify-between gap-3 p-4 lg:gap-4 lg:p-5">
+      <header data-mobile-role-home="agency" className="premium-card flex flex-wrap items-start justify-between gap-3 p-4 lg:gap-4 lg:p-5">
         <div className="min-w-0 space-y-1">
           <p className="text-sm font-semibold text-primary">Agency Console</p>
           <h1 className="text-2xl font-black tracking-tight sm:text-3xl">What work needs doing today?</h1>

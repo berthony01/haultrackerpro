@@ -893,6 +893,7 @@ export default function FAQ() {
 
   const bestMatchId = filtered[0]?.id;
   const [openItem, setOpenItem] = useState<string | undefined>(undefined);
+  const [showAllFaqs, setShowAllFaqs] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -912,6 +913,7 @@ export default function FAQ() {
     }
 
     if (target) {
+      if (faqs.findIndex((f) => f.id === target) >= 24) setShowAllFaqs(true);
       setOpenItem(target);
       requestAnimationFrame(() => {
         const el = itemRefs.current[target];
@@ -979,8 +981,8 @@ export default function FAQ() {
         </div>
       </header>
 
-      <main className="px-4 py-6 max-w-2xl mx-auto">
-        <h2 className="text-2xl font-black font-heading mb-4">FAQ</h2>
+      <main className="px-4 py-4 lg:py-6 max-w-2xl mx-auto">
+        <h2 className="hidden text-2xl font-black font-heading mb-4 lg:block">FAQ</h2>
 
         <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
@@ -1024,18 +1026,18 @@ export default function FAQ() {
           <Accordion
             type="single"
             collapsible
-            className="space-y-2"
+            className="space-y-1.5 lg:space-y-2"
             value={openItem}
             onValueChange={(v) => setOpenItem(v || undefined)}
           >
-            {filtered.map((faq) => (
+            {filtered.map((faq, faqIndex) => (
               <AccordionItem
                 key={faq.id}
                 value={faq.id}
-                className="border rounded-xl px-4 bg-card shadow-card scroll-mt-20"
+                className={`border rounded-xl px-3 lg:px-4 bg-card shadow-card scroll-mt-20 ${!showAllFaqs && !query.trim() && faqIndex >= 24 ? 'hidden lg:block' : ''}`}
                 ref={(el) => { itemRefs.current[faq.id] = el as HTMLDivElement | null; }}
               >
-                <AccordionTrigger className="text-sm font-semibold text-left hover:no-underline">
+                <AccordionTrigger className="min-h-[44px] py-2.5 lg:py-4 text-sm font-semibold text-left hover:no-underline">
                   {faq.question}
                 </AccordionTrigger>
                 <AccordionContent className="text-sm text-muted-foreground leading-relaxed">
@@ -1046,7 +1048,12 @@ export default function FAQ() {
           </Accordion>
         )}
 
-        <div className="mt-8 rounded-2xl border border-primary/20 bg-primary/5 p-6 text-center space-y-3">
+        {!showAllFaqs && !query.trim() && filtered.length > 24 && (
+          <Button type="button" variant="outline" data-testid="faq-show-all" className="mt-4 min-h-12 w-full rounded-xl font-bold lg:hidden" onClick={() => setShowAllFaqs(true)}>
+            Show all {filtered.length} answers
+          </Button>
+        )}
+        <div className="mt-6 lg:mt-8 rounded-2xl border border-primary/20 bg-primary/5 p-4 lg:p-6 text-center space-y-3">
           <h3 className="text-lg font-black font-heading">Want a deeper breakdown?</h3>
           <p className="text-sm text-muted-foreground">
             Visit the HaulTrackerPro resource hub for guides on profit tracking, 1099 expenses, real RPM, contracts, referrals, and recruiter tools — or learn more about why we built it.

@@ -334,7 +334,7 @@ export default function Landing() {
             className="absolute inset-x-0 top-0 h-px pointer-events-none"
             style={{ background: 'linear-gradient(90deg, transparent, hsl(25, 95%, 53%, 0.5), transparent)' }}
           />
-          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-20 pb-8 sm:pb-20 grid gap-6 lg:gap-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:items-stretch">
+          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-5 lg:pt-20 pb-5 lg:pb-20 grid gap-4 lg:gap-6 lg:gap-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:items-stretch">
             <div className="flex flex-col justify-center text-left">
               <div
                 className="mb-4 inline-flex items-center gap-2 self-start rounded-full px-3 py-1.5 text-xs font-semibold"
@@ -346,12 +346,12 @@ export default function Landing() {
                 Gross pay is not profit. Know what every load really makes.
               </h1>
               <p
-                className="mt-5 text-base sm:text-lg leading-[1.7] max-w-xl"
+                className="mt-3 lg:mt-5 text-sm lg:text-lg leading-relaxed lg:leading-[1.7] max-w-xl"
                 style={{ color: TEXT_MUTED }}
               >
-                Drivers see the real numbers after deadhead, fuel, and expenses. Recruiters post real opportunities, dispatchers assign loads to connected drivers, safety watches the fleet, and approved assistants and agencies keep paperwork straight. Driver approval controls every connection.
+                Drivers see real numbers after deadhead, fuel, and expenses. Recruiters, dispatch, safety, assistants, and agencies connect only with driver approval.
               </p>
-              <div className="mt-7 flex flex-col sm:flex-row gap-3">
+              <div className="mt-4 lg:mt-7 flex flex-row gap-2 lg:gap-3">
                 <Button
                   onClick={scrollToCalculator}
                   data-testid="hero-primary-calculator"
@@ -368,16 +368,16 @@ export default function Landing() {
                   Find Work
                 </Button>
               </div>
-              <p className="mt-5 text-xs sm:text-sm" style={{ color: TEXT_DIM }}>
+              <p className="mt-3 lg:mt-5 text-xs sm:text-sm" style={{ color: TEXT_DIM }}>
                 Pick your seat below. Drivers and recruiters start free. Dispatch and safety join by company invite.
               </p>
-              <div className="mt-5 grid gap-2 lg:hidden" data-testid="mobile-opportunity-strip">
+              <div className="mt-3 grid gap-2 lg:hidden" data-testid="mobile-opportunity-strip">
                 {[
                   { label: 'Start a recruiting business', sub: 'No trucks or DOT/MC needed to post as an Independent Recruiter. First active opportunity free.', href: '/recruiters' },
                   { label: 'Driver-assistant or bookkeeping business', sub: 'Help drivers with records and paperwork, only with their approval. Assistants free for up to 3 drivers by invite.', href: '/assistants-agencies' },
                   { label: 'Refer drivers to real opportunities', sub: 'If a recruiter offers a bonus, the recruiter pays it externally on their terms. No income is guaranteed.', href: '/recruiters' },
                 ].map((o) => (
-                  <button key={o.label} type="button" onClick={() => navigate(o.href)} className="min-h-[44px] rounded-xl border px-4 py-3 text-left" style={{ borderColor: NAVY_BORDER, background: NAVY_SURFACE }}>
+                  <button key={o.label} type="button" onClick={() => navigate(o.href)} className="min-h-[44px] rounded-xl border px-3 py-2 text-left" style={{ borderColor: NAVY_BORDER, background: NAVY_SURFACE }}>
                     <span className="block text-sm font-black text-white">{o.label}</span>
                     <span className="mt-0.5 block text-xs leading-relaxed" style={{ color: TEXT_MUTED }}>{o.sub}</span>
                   </button>
@@ -386,10 +386,10 @@ export default function Landing() {
             </div>
 
             <div
-              className="flex h-full flex-col rounded-3xl border p-5 text-left shadow-2xl sm:p-6"
+              className="flex h-full flex-col rounded-2xl lg:rounded-3xl border p-3 lg:p-6 text-left shadow-2xl"
               style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}
               aria-label="Sample HaulTrackerPro dashboard with sample numbers"
-              data-testid="hero-product-visual"
+              id="profit-intelligence" data-testid="hero-product-visual"
             >
               <div className="flex items-center justify-between gap-3">
                 <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>
@@ -402,25 +402,25 @@ export default function Landing() {
                   Sample numbers
                 </span>
               </div>
-              <div className="mt-4 rounded-xl border p-4" style={{ background: 'hsl(220, 20%, 9%)', borderColor: NAVY_BORDER }}>
+              <div className="mt-3 lg:mt-4 rounded-xl border p-3 lg:p-4" style={{ background: 'hsl(220, 20%, 9%)', borderColor: NAVY_BORDER }}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="text-sm font-bold text-white">Sample load: Atlanta to Miami</p>
                   <p className="font-mono text-sm font-bold" style={{ color: AMBER_BRIGHT }}>$2.57 gross / all miles</p>
                 </div>
                 <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border text-sm" style={{ background: NAVY_BORDER, borderColor: NAVY_BORDER }}>
-                  <div className="flex min-h-[72px] flex-col justify-between p-3 lg:min-h-[96px] lg:p-4" style={{ background: 'hsl(220, 20%, 9%)' }}>
+                  <div className="flex min-h-[56px] flex-col justify-between p-2 lg:min-h-[96px] lg:p-4" style={{ background: 'hsl(220, 20%, 9%)' }}>
                     <dt style={{ color: TEXT_MUTED }}>Gross pay</dt>
                     <dd className="whitespace-nowrap font-mono text-lg font-black tabular-nums text-white">$2,565.00</dd>
                   </div>
-                  <div className="flex min-h-[72px] flex-col justify-between p-3 lg:min-h-[96px] lg:p-4" style={{ background: 'hsl(220, 20%, 9%)' }}>
+                  <div className="flex min-h-[56px] flex-col justify-between p-2 lg:min-h-[96px] lg:p-4" style={{ background: 'hsl(220, 20%, 9%)' }}>
                     <dt style={{ color: TEXT_MUTED }}>All miles</dt>
                     <dd className="whitespace-nowrap font-mono text-lg font-black tabular-nums text-white">1,000 mi<span className="block text-xs font-bold" style={{ color: TEXT_MUTED }}>900 loaded + 100 empty</span></dd>
                   </div>
-                  <div className="flex min-h-[72px] flex-col justify-between p-3 lg:min-h-[96px] lg:p-4" style={{ background: 'hsl(220, 20%, 9%)' }}>
+                  <div className="flex min-h-[56px] flex-col justify-between p-2 lg:min-h-[96px] lg:p-4" style={{ background: 'hsl(220, 20%, 9%)' }}>
                     <dt style={{ color: TEXT_MUTED }}>Sample expenses</dt>
                     <dd className="whitespace-nowrap font-mono text-lg font-black tabular-nums text-white">-$612.00</dd>
                   </div>
-                  <div className="flex min-h-[72px] flex-col justify-between p-3 lg:min-h-[96px] lg:p-4" style={{ background: 'hsl(220, 20%, 9%)' }}>
+                  <div className="flex min-h-[56px] flex-col justify-between p-2 lg:min-h-[96px] lg:p-4" style={{ background: 'hsl(220, 20%, 9%)' }}>
                     <dt style={{ color: TEXT_MUTED }}>Sample net</dt>
                     <dd className="font-mono text-2xl font-black tabular-nums" style={{ color: AMBER_BRIGHT }}>$1,953.00 <span className="block text-xs font-bold" style={{ color: TEXT_MUTED }}>($1.95 net / all miles)</span></dd>
                   </div>
@@ -435,7 +435,7 @@ export default function Landing() {
                     <span>24% sample expenses</span>
                   </div>
                 </div>
-                <p className="mt-3 text-xs leading-relaxed" style={{ color: TEXT_MUTED }}>
+                <p className="mt-2 lg:mt-3 text-xs leading-relaxed" style={{ color: TEXT_MUTED }}>
                   Sample only, not a real account and not a promise of earnings. Your dashboard
                   uses the loads, miles, and expenses you enter.
                 </p>
@@ -453,11 +453,11 @@ export default function Landing() {
         </section>
 
 
-        <section className="border-t" style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 10%)' }} data-testid="role-doors">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-16">
+        <section id="audiences" className="scroll-mt-20 border-t" style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 10%)' }} data-testid="role-doors">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 lg:py-16">
             <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>Who are you here as?</p>
             <h2 className="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-white">Pick your seat. See your tools first.</h2>
-            <div className="mt-5 grid items-stretch gap-3 lg:mt-8 lg:gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            <div className="mt-4 grid grid-cols-2 items-stretch gap-2 lg:mt-8 lg:gap-4 xl:grid-cols-5">
               {[
                 { key:'driver', icon:Truck, title:'Drivers & Owner-Operators', body:'Know what every load really makes and find work that fits your numbers.', entry:'Free to start. Pro $19.99/month optional.', cta:'Check a load free', action:scrollToCalculator },
                 { key:'recruiter', icon:Users, title:'Recruiters & Carriers', body:'Post structured opportunities and manage driver inquiries in one queue.', entry:'First active opportunity free. Plans from $19/month.', cta:'See recruiting tools', action:()=>navigate('/recruiters') },
@@ -465,12 +465,12 @@ export default function Landing() {
                 { key:'safety', icon:ShieldCheck, title:'Safety Teams', body:'Watch active loads, follow up alerts, and keep fleet records current.', entry:'Included with an authorized company workspace. Invite only.', cta:'Safety sign in', action:()=>navigate('/auth?mode=login&next=%2Fsafety') },
                 { key:'support', icon:Building2, title:'Assistants & Agencies', body:'Keep driver records, paperwork, and settlements organized with approval.', entry:'Assistants free for up to 3 drivers by invite. Agency from $29/month.', cta:'See back-office tools', action:()=>navigate('/assistants-agencies') },
               ].map((door) => (
-                <article key={door.key} data-testid={`role-door-${door.key}`} className="flex h-full flex-col rounded-3xl border p-4 lg:p-5" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
+                <article key={door.key} data-testid={`role-door-${door.key}`} className="flex h-full flex-col rounded-2xl lg:rounded-3xl border p-3 lg:p-5" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
                   <door.icon className="hidden h-6 w-6 lg:block" style={{ color: AMBER_BRIGHT }} aria-hidden="true" />
                   <h3 className="text-base font-black leading-snug text-white lg:mt-4 lg:min-h-[3rem]">{door.title}</h3>
                   <p className="mt-2 hidden flex-1 text-sm leading-relaxed lg:block" style={{ color: TEXT_MUTED }}>{door.body}</p>
                   <p className="mt-2 text-xs font-bold leading-relaxed lg:mt-4 lg:min-h-[2.5rem]" style={{ color: AMBER_BRIGHT }}>{door.entry}</p>
-                  <Button type="button" onClick={door.action} variant="secondary" className="mt-4 min-h-[48px] w-full whitespace-normal rounded-xl border border-sidebar-border font-bold">{door.cta} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>
+                  <Button type="button" onClick={door.action} variant="secondary" className="mt-2 lg:mt-4 min-h-[44px] lg:min-h-[48px] w-full whitespace-normal rounded-xl border border-sidebar-border text-sm lg:text-base font-bold px-2">{door.cta} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>
                 </article>
               ))}
             </div>
@@ -479,15 +479,11 @@ export default function Landing() {
 
         {/* Front door 1 — calculator result first, before any signup */}
         <section id="load-calculator" className="scroll-mt-20 border-t" style={{ borderColor: 'hsl(220, 16%, 14%)' }} data-testid="home-calculator-section">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-20 grid gap-6 lg:gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-12 lg:items-stretch">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-20 grid gap-4 lg:gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-12 lg:items-stretch">
             <div className="flex flex-col text-left">
               <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>Free load profit calculator</p>
               <h2 className="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-white">See what a load really makes. No account needed.</h2>
-              <p className="mt-3 text-sm sm:text-base leading-relaxed" style={{ color: TEXT_MUTED }}>
-                Enter the pay and miles, include deadhead, and get your real rate per mile and
-                estimated profit right here. The result comes first. Only if you want to keep it,
-                save this load to a free account and your numbers carry into your first load form.
-              </p>
+              <p className="mt-2 lg:mt-3 text-sm lg:text-base leading-relaxed" style={{ color: TEXT_MUTED }}>Enter pay and miles, include deadhead, and see your real rate per mile and estimated profit. Save it to a free account only if you want to keep it.</p>
               <ol className="mt-auto hidden space-y-0 pt-8 text-sm lg:block" style={{ color: TEXT_MUTED }}>
                 <li className="flex min-h-[52px] items-center border-t py-3 font-medium" style={{ borderColor: NAVY_BORDER }}>1. Check the load and see the result.</li>
                 <li className="flex min-h-[52px] items-center border-t py-3 font-medium" style={{ borderColor: NAVY_BORDER }}>2. Grab the free Starter Kit below.</li>
@@ -499,7 +495,7 @@ export default function Landing() {
         </section>
 
         {/* Front door 2 — Starter Kit second */}
-        <section className="border-t" style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 10%)' }} data-testid="home-starter-kit-section">
+        <section className="hidden border-t lg:block" style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 10%)' }} data-testid="home-starter-kit-section">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-20">
             <div className="flex flex-col gap-4 rounded-3xl border p-5 lg:gap-6 lg:p-6 sm:flex-row sm:items-stretch sm:justify-between sm:p-8" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
             <div className="text-left max-w-2xl">
@@ -601,7 +597,6 @@ export default function Landing() {
 
         {/* 3 — Audience showcase: three equal cards, pinned workflow + CTA */}
         <section
-          id="audiences"
           className="hidden lg:block"
           data-testid="hero-audience-paths"
           style={{ background: OFFWHITE }}
@@ -873,7 +868,7 @@ export default function Landing() {
         </section>
 
         {/* Closing call to action */}
-        <section className="border-t" style={{ borderColor: 'hsl(220, 16%, 14%)' }} data-testid="closing-cta">
+        <section className="hidden border-t lg:block" style={{ borderColor: 'hsl(220, 16%, 14%)' }} data-testid="closing-cta">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-20"><div className="rounded-3xl border px-5 py-8 text-center lg:px-6 lg:py-12 sm:px-10 sm:py-14" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
             <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>
               Built by a working Class A truck driver

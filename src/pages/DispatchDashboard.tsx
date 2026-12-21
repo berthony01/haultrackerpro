@@ -60,11 +60,11 @@ function ScopedDispatch({ recruiterId, companyName, owner, sharedText = '', back
     />
   );
   return (
-    <div className="space-y-3 lg:space-y-5">
+    <div className="space-y-3 lg:space-y-5" data-mobile-role-home="dispatch">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold nav-active-label">Company workspace</p>
-          <p className="break-words text-xl font-bold">{companyName}</p>
+          <h1 className="break-words text-xl font-bold">{companyName}</h1>
           <p className={`mt-2 max-w-xl text-sm text-muted-foreground ${viewOnly ? '' : 'hidden lg:block'}`}>
             {viewOnly
               ? 'You have view-only access. You can see loads and status, but cannot assign loads, change status, or see agreed pay.'

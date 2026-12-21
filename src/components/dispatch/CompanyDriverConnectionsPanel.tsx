@@ -138,14 +138,14 @@ export function DriverCompanyConnectionNotice() {
   const count = error ? 0 : (data?.invites.length ?? 0) + (data?.relationships.filter(row => row.status === 'invited').length ?? 0);
   if (!count) return null;
   return (
-    <div className="mb-4 flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4">
+    <div data-testid="driver-connection-notice" className="mb-3 lg:mb-4 flex min-w-0 flex-wrap items-center justify-between gap-2 lg:gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-3 lg:p-4">
       <div className="min-w-0">
         <p className="flex items-center gap-2 font-semibold">
           <Link2 className="h-5 w-5 shrink-0" />Company connection {count === 1 ? 'request' : 'requests'}
         </p>
         <p className="mt-1 text-sm text-muted-foreground">Review who can assign loads to your account.</p>
       </div>
-      <Button asChild className="min-h-12"><Link to="/driver/company-connections">Review requests ({count})</Link></Button>
+      <Button asChild className="min-h-11 lg:min-h-12"><Link to="/driver/company-connections">Review requests ({count})</Link></Button>
     </div>
   );
 }

@@ -112,7 +112,7 @@ export default function StarterKit() {
           className="absolute inset-0 pointer-events-none"
           style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, hsl(25, 95%, 53%, 0.08) 0%, transparent 70%)' }}
         />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-12 md:py-20 grid md:grid-cols-2 gap-10 items-start">
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-6 lg:py-20 grid md:grid-cols-2 gap-5 lg:gap-10 items-start">
           <div>
             <div
               className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-4"
@@ -128,7 +128,7 @@ export default function StarterKit() {
               guesswork.
             </p>
 
-            <ul className="mt-6 space-y-2.5" style={{ color: TEXT_BODY }}>
+            <ul className="mt-6 hidden space-y-2.5 lg:block" style={{ color: TEXT_BODY }}>
               {[
                 'CDL Study Companion + Test Day Checklist',
                 'New Driver Mistakes to Avoid',
@@ -228,17 +228,17 @@ export default function StarterKit() {
       </section>
 
       {/* What's included */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 border-t" style={{ borderColor: CARD_BORDER }}>
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-6 lg:py-12 border-t" style={{ borderColor: CARD_BORDER }}>
         <h2 className="text-2xl md:text-3xl font-black tracking-tight text-white">What's inside</h2>
         <p className="mt-2" style={{ color: TEXT_MUTED }}>Six concise, printable PDFs you can use today.</p>
-        <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="mt-4 lg:mt-6 grid grid-cols-2 lg:grid-cols-3 gap-2 lg:gap-4">
           {INCLUDED.map((item) => (
-            <div key={item.title} className="p-5 rounded-xl border" style={{ background: CARD_BG, borderColor: CARD_BORDER }}>
+            <div key={item.title} className="p-3 lg:p-5 rounded-xl border" style={{ background: CARD_BG, borderColor: CARD_BORDER }}>
               <div className="flex items-start gap-3">
                 <FileText className="w-5 h-5 shrink-0 mt-0.5" style={{ color: ORANGE }} />
                 <div>
                   <h3 className="text-white font-bold">{item.title}</h3>
-                  <p className="text-sm mt-1" style={{ color: TEXT_MUTED }}>{item.desc}</p>
+                  <p className="hidden text-sm mt-1 lg:block" style={{ color: TEXT_MUTED }}>{item.desc}</p>
                 </div>
               </div>
             </div>
@@ -247,7 +247,7 @@ export default function StarterKit() {
       </section>
 
       {/* Who it's for */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 border-t" style={{ borderColor: CARD_BORDER }}>
+      <section className="hidden max-w-6xl mx-auto px-4 sm:px-6 py-12 border-t lg:block" style={{ borderColor: CARD_BORDER }}>
         <h2 className="text-2xl md:text-3xl font-black tracking-tight text-white">Who it's for</h2>
         <div className="mt-5 grid md:grid-cols-3 gap-4">
           {[
@@ -264,7 +264,7 @@ export default function StarterKit() {
       </section>
 
       {/* Trust */}
-      <section className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
+      <section className="hidden max-w-3xl mx-auto px-4 sm:px-6 py-10 lg:block">
         <div className="p-5 rounded-xl border flex items-start gap-3" style={{ background: CARD_BG, borderColor: CARD_BORDER }}>
           <ShieldCheck className="w-5 h-5 shrink-0 mt-0.5" style={{ color: ORANGE }} />
           <p className="text-sm" style={{ color: TEXT_BODY }}>
@@ -275,7 +275,7 @@ export default function StarterKit() {
       </section>
 
       {/* HaulTrackerPro bridge */}
-      <section className="border-t" style={{ borderColor: CARD_BORDER, background: 'hsl(220, 20%, 6%)' }}>
+      <section className="hidden border-t lg:block" style={{ borderColor: CARD_BORDER, background: 'hsl(220, 20%, 6%)' }}>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 grid md:grid-cols-2 gap-8 items-center">
           <div>
             <h2 className="text-2xl md:text-3xl font-black tracking-tight text-white">
@@ -314,9 +314,9 @@ export default function StarterKit() {
       </section>
 
       {/* Standard 3-column footer (matches Landing) */}
-      <footer className="border-t py-8" style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 6%)' }}>
+      <footer className="border-t py-4 lg:py-8" style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 6%)' }}>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
             <div className="min-w-0 text-left">
               <p className="text-xs font-bold uppercase tracking-wider mb-3" style={{ color: 'hsl(220, 10%, 62%)' }}>Product</p>
               <div className="flex flex-wrap gap-x-4 sm:block">
@@ -331,7 +331,7 @@ export default function StarterKit() {
                 ))}
               </div>
             </div>
-            <div className="min-w-0 text-left">
+            <div className="hidden min-w-0 text-left lg:block">
               <p className="text-xs font-bold uppercase tracking-wider mb-3" style={{ color: 'hsl(220, 10%, 62%)' }}>Resources</p>
               <div className="grid grid-cols-2 gap-x-4 sm:block">
                 {[

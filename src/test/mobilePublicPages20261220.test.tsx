@@ -31,7 +31,7 @@ describe('mobile public pages value-first cut (phase 2)', () => {
   it('auth: capability chips above form on phone', () => {
     const s = src('pages/Auth.tsx');
     expect(s).toContain('<aside className="order-1');
-    expect(s).toContain('grid grid-cols-2 gap-2');
+    expect(s).toContain('grid grid-cols-4 gap-1.5 lg:grid-cols-2');
     expect(s).toContain('hidden text-xs leading-snug lg:block');
   });
   it('calculator: tool first, explanation desktop-only', () => {

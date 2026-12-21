@@ -434,7 +434,7 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
       </div>
 
       {/* Existing-driver free Pro month: renders only for grant holders. */}
-      <DriverProGrantCard />
+      <div data-testid="driver-grant-slot"><DriverProGrantCard /></div>
 
       {/* Phase DA-1 — self-only tier-up detection (signed-in user's own state) */}
 
@@ -480,7 +480,16 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
           </div>
           {showPersonalWidgets && onNavigate && (
             <div className="space-y-2">
-              <Button className="w-full h-14 gap-2 rounded-xl text-base font-black shadow-primary active:scale-[0.99] transition-all" onClick={() => onNavigate('add')}>
+              {shortLoads.length > 0 ? (
+                <Button data-testid="driver-primary-action" className="w-full h-14 gap-2 rounded-xl text-base font-black shadow-primary active:scale-[0.99] transition-all lg:hidden" onClick={() => onNavigate('loads')}>
+                  Check short pay ({formatCurrency(shortTotal)})
+                </Button>
+              ) : pendingLoads.length > 0 ? (
+                <Button data-testid="driver-primary-action" className="w-full h-14 gap-2 rounded-xl text-base font-black shadow-primary active:scale-[0.99] transition-all lg:hidden" onClick={() => onNavigate('loads', { filter: 'missing_pay' })}>
+                  Review pending pay ({formatCurrency(pendingTotal)})
+                </Button>
+              ) : null}
+              <Button data-testid="driver-add-load" className={`w-full gap-2 rounded-xl font-black shadow-primary active:scale-[0.99] transition-all ${(shortLoads.length > 0 || pendingLoads.length > 0) ? 'h-11 text-sm lg:h-14 lg:text-base' : 'h-14 text-base'}`} onClick={() => onNavigate('add')}>
                 <Plus className="h-5 w-5" /> Add load
               </Button>
               <div className="hidden lg:grid grid-cols-2 gap-2">
