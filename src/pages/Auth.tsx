@@ -365,7 +365,7 @@ export default function Auth() {
                   >
                     <div className="flex flex-col items-center gap-1 lg:flex-row lg:gap-2">
                       <c.Icon className="h-4 w-4" style={{ color: active ? AMBER : TEXT_MUTED }} />
-                      <span className="font-bold text-[10px] leading-tight lg:text-sm text-white">{c.label}</span>
+                      <span className="font-bold text-xs leading-tight lg:text-sm text-white">{c.label}</span>
                     </div>
                     <p className="mt-1.5 hidden text-xs leading-snug lg:block" style={{ color: TEXT_MUTED }}>
                       {c.blurb}
@@ -600,12 +600,12 @@ export default function Auth() {
                 {mode === 'login' ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
               </button>
             </div>
-            <p className="mt-2 lg:mt-4 text-center text-xs leading-relaxed" style={{ color: TEXT_MUTED }}>
-              By continuing you agree to our{' '}
-              <a href="/terms" className="font-semibold text-white underline underline-offset-2">Terms</a>
-              {' '}and{' '}
-              <a href="/privacy" className="font-semibold text-white underline underline-offset-2">Privacy Policy</a>.
-              We do not sell your data.
+            <p className="mt-1 lg:mt-4 flex flex-wrap items-center justify-center gap-x-1 text-center text-xs leading-relaxed" style={{ color: TEXT_MUTED }}>
+              <span>By continuing you agree to our</span>
+              <a href="/terms" className="inline-flex min-h-[44px] items-center px-1 font-semibold text-white underline underline-offset-2">Terms</a>
+              <span>and</span>
+              <a href="/privacy" className="inline-flex min-h-[44px] items-center px-1 font-semibold text-white underline underline-offset-2">Privacy Policy</a>
+              <span>. We do not sell your data.</span>
             </p>
           </div>
         </div>

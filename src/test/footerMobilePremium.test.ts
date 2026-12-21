@@ -48,7 +48,7 @@ describe('shared footer mobile layout', () => {
   });
 
   it('keeps the bottom bar on one wrapped row on phones with safe-area padding', () => {
-    expect(footer).toContain('flex flex-row flex-wrap items-center gap-x-4');
+    expect(footer).toContain('flex flex-row flex-wrap items-center gap-x-3');
     expect(footer).toContain('lg:justify-between');
     expect(footer).toContain('env(safe-area-inset-bottom)');
     expect(footer).toContain('All rights reserved');
