@@ -131,7 +131,7 @@ export default function DispatchDashboard() {
   } else content = (
     <div>
       <h1 className="text-2xl font-bold">No Dispatch workspace connected</h1>
-      <p className="mt-2 text-muted-foreground">Ask your company owner to invite you as a team member with Dispatch permissions. If they already invited this exact email, the invitation appears above under Pending invitations and in your email. Drivers receive assigned loads in their own Driver dashboard.</p>
+      <p className="mt-2 text-muted-foreground">Ask your company owner to invite you as a team member with Dispatch permissions. If they already invited this exact email, the invitation appears below under Pending invitations and in your email. Drivers receive assigned loads in their own Driver dashboard.</p>
     </div>
   );
 
@@ -143,13 +143,15 @@ export default function DispatchDashboard() {
     // empty fragment keeps AppShell bottom clearance. Every other state
     // (loading, access required, choose workspace) gets the generic nav.
     <AppShell mobileNav={scopedNav && !access.isLoading && !acting.isLoadingManagedDrivers && !acting.isActingAsAssistant ? <></> : <SignedInMobileNav />}>
-    <main className="mx-auto w-full min-w-0 max-w-5xl space-y-6 px-4 py-6">
+    <main className="mx-auto w-full min-w-0 max-w-5xl space-y-3 px-4 py-4 lg:space-y-6 lg:py-6">
       <SEOHead title="Dispatch | HaulTrackerPro" description="Your company Dispatch workspace." path="/dispatch" noindex />
       <Button asChild variant="outline" className="hidden min-h-12 lg:inline-flex">
         <Link to={access.recruiterHubAllowed ? '/dashboard?page=recruiter-access' : '/dashboard'}>Back to Recruiter</Link>
       </Button>
-      <PendingInvitations onAccepted={() => window.location.reload()} />
       {content}
+      {/* Dec 21, 2026 role-first: today's loads first; invitations sit
+          below the work, never before it. */}
+      <PendingInvitations onAccepted={() => window.location.reload()} />
     </main>
     </AppShell>
   );
