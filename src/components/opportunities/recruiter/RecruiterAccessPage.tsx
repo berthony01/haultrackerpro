@@ -52,6 +52,7 @@ import { RecruiterTeamPanel } from '@/components/recruiter/RecruiterTeamPanel';
 import { useNavigate } from 'react-router-dom';
 import RecruiterJobSearchCards from '@/components/jobSearch/RecruiterJobSearchCards';
 import { OnboardingChecklistCard } from '@/components/OnboardingChecklistCard';
+import { WorkspaceTabBar, useWorkspaceTab } from '@/components/layout/WorkspaceTabs';
 
 
 // Phase 1F-A.2.2: presentation state derived from the canonical eligibility
@@ -176,6 +177,10 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
   // Phase CF-1B: owner Conversation Inbox mounts on demand only — same
   // low-risk pattern as settlements/team. Server RPC authority remains final.
   const readiness = resolveRecruiterReadiness(profile);
+  const recruiterTabs=[{value:'home',label:'Home'},{value:'jobs',label:'Jobs'},{value:'drivers',label:'Drivers',badge:snapshot.newReq},{value:'money',label:'Money'},{value:'team',label:'Team'},{value:'more',label:'More'}];
+  const {active:tab,setActive:setTab}=useWorkspaceTab(recruiterTabs,'home');
+  const isActiveState=state==='active_billing'||state==='active_no_billing';
+  const show=(...v:string[])=>!isActiveState||v.includes(tab);
 
   const handlePost = () => {
     if (state === 'suspended') {
@@ -227,7 +232,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
     node.focus({ preventScroll: true });
   }, [billingFocusNonce]);
 
-  const openBilling = () => setBillingFocusNonce((n) => n + 1);
+  const openBilling = () => { setTab('money'); setBillingFocusNonce((n) => n + 1); };
 
 
 
@@ -265,6 +270,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
         </p>
       </div>
 
+      {isActiveState && <WorkspaceTabBar tabs={recruiterTabs} active={tab} onChange={setTab} label="Recruiter sections" />}
       {(state === 'none' || state === 'incomplete') && (
         <div ref={onboardingRef} data-testid="recruiter-step1-profile">
           <Card className="p-5 border-primary/40 bg-gradient-to-br from-primary/10 via-card to-card">
@@ -283,7 +289,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
       {/* Fix Batch 2: task-first recruiter home. Drivers waiting on a
           response and the hiring pipeline come before tools, billing, and
           any marketing copy. No hero stands between a recruiter and work. */}
-      <section aria-label="Hiring pipeline and response" data-testid="recruiter-pipeline-first" className="space-y-4">
+      {show('home') && <section aria-label="Hiring pipeline and response" data-testid="recruiter-pipeline-first" className="space-y-4">
         <Card className="premium-card p-5 border-primary/30">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
@@ -346,18 +352,18 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
             { key: 'dispatch', label: 'Connect a driver for dispatch, only if you assign loads', done: false, optional: true, actionLabel: 'Open dispatch', onAction: () => navigate('/dispatch') },
           ]}
         />
-      </section>
+      </section>}
 
       <div className="flex flex-wrap gap-2">
         {onBack && <Button variant="ghost" size="sm" onClick={onBack} className="min-h-11">
           <ArrowLeft className="h-4 w-4" /> Back to Driver Dashboard
         </Button>}
-        <Button variant="ghost" size="sm" onClick={() => scrollTo(howRef)} className="min-h-11">
+        <Button variant="ghost" size="sm" onClick={() => isActiveState ? setTab('more') : scrollTo(howRef)} className="min-h-11">
           <HelpCircle className="h-4 w-4" /> How It Works
         </Button>
       </div>
 
-      <Card className="p-5 border-border/60" data-testid="recruiter-company-context">
+      {show('home') && <><Card className="p-5 border-border/60" data-testid="recruiter-company-context">
         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Current company workspace</p>
         <h2 className="mt-1 text-lg font-black text-foreground">{profile?.company_name || 'Your recruiter company'}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -372,7 +378,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
         profile={profile}
         onOpenOnboarding={() => { onboardingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); onOpenOnboarding(); }}
         onChoosePlan={openBilling}
-      />
+      /></>}
 
       {/* Approved layout: equal columns, even bottom (Bert Dec 18 2026).
           Left Tools matches right Billing + Next Steps stack height;
@@ -380,7 +386,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
       {(state === 'active_billing' || state === 'active_no_billing') && (
         <div className="space-y-6" data-testid="recruiter-hub-layout">
           <div className="grid items-stretch gap-6 lg:grid-cols-[1.5fr_1fr]">
-            <div className="min-w-0">
+            {show('jobs','more') && <div className="min-w-0">
           <ToolsGrid
             canPost={canPost}
             newRequests={snapshot.newReq}
@@ -388,17 +394,17 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
             onManage={onManage}
             onApplications={onApplications}
             settlementsOpen={settlementsOpen}
-            onToggleSettlements={() => setSettlementsOpen((v) => !v)}
+            onToggleSettlements={() => {setSettlementsOpen(true);setTab('money');}}
             teamOpen={teamOpen}
-            onToggleTeam={() => setTeamOpen((v) => !v)}
+            onToggleTeam={() => {setTeamOpen(true);setTab('team');}}
             onOpenConversations={() => navigate('/conversations?workspace=recruiter')}
             onOpenDispatch={() => navigate('/dispatch')}
             analyticsOpen={analyticsOpen}
-            onToggleAnalytics={() => setAnalyticsOpen((v) => !v)}
+            onToggleAnalytics={() => {setAnalyticsOpen(true);setTab('team');}}
             onOpenContracts={() => navigate('/dashboard?page=contracts')}
           />
-            </div>
-            <div className="flex min-w-0 flex-col gap-6">
+            </div>}
+            {show('home','money') && <div className="flex min-w-0 flex-col gap-6">
               <div className="flex-1 [&>*]:h-full">
           <BillingSummary
             loading={billingLoading}
@@ -431,16 +437,19 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
             onApplications={onApplications}
           />
               </div>
-            </div>
+            </div>}
           </div>
-          <RecentPosts
+          {show('home','jobs') && <RecentPosts
             loading={oppsLoading}
             posts={recentPosts}
             onManage={onManage}
             onPost={handlePost}
             canPost={canPost}
-          />
-          {settlementsOpen && (
+          />}
+          {tab==='drivers' && <Card className="premium-card space-y-3 p-5"><h2 className="text-lg font-black">Drivers</h2><p className="text-sm text-muted-foreground">{snapshot.newReq} driver request{snapshot.newReq===1?'':'s'} waiting.</p><div className="flex flex-wrap gap-2"><Button className="min-h-12" onClick={onApplications}>Review driver requests</Button><Button variant="outline" className="min-h-12" onClick={() => navigate('/conversations?workspace=recruiter')}>Conversations</Button></div></Card>}
+          {tab==='money' && !settlementsOpen && <Button variant="outline" className="min-h-12" onClick={()=>setSettlementsOpen(true)}>Open Driver Settlements</Button>}
+          {tab==='team' && <div className="flex flex-wrap gap-2">{!teamOpen&&<Button className="min-h-12" onClick={()=>setTeamOpen(true)}>Open Team</Button>}{!analyticsOpen&&<Button variant="outline" className="min-h-12" onClick={()=>setAnalyticsOpen(true)}>Open Analytics</Button>}</div>}
+          {show('money') && settlementsOpen && (
             <div
               ref={settlementsRef}
               tabIndex={-1}
@@ -450,16 +459,16 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
               <CarrierSettlementsPanel onManagePlan={openBilling} />
             </div>
           )}
-          {profile?.status === 'active' && profile.verification_status === 'approved' && canPost && <div className="space-y-4">
+          {show('drivers') && profile?.status === 'active' && profile.verification_status === 'approved' && canPost && <div className="space-y-4">
             <Button variant="outline" onClick={() => setDriverCardsOpen(v => !v)}><Users className="mr-2 h-4 w-4" />{driverCardsOpen ? 'Close available drivers' : 'Find available drivers'}</Button>
             {driverCardsOpen && <RecruiterJobSearchCards recruiterId={profile.id} />}
           </div>}
-          {analyticsOpen && (
+          {show('team') && analyticsOpen && (
             <div ref={analyticsRef} tabIndex={-1} data-testid="recruiter-analytics-anchor" className="scroll-mt-24 outline-none">
               <RecruiterAnalyticsPanel apps={apps} opportunities={opportunities} onApplications={onApplications} onManage={onManage} />
             </div>
           )}
-          {teamOpen && profile?.id && (
+          {show('team') && teamOpen && profile?.id && (
             <div ref={teamRef} tabIndex={-1} data-testid="recruiter-team-anchor" className="scroll-mt-24 outline-none">
               <RecruiterTeamPanel
                 recruiterId={profile.id}
@@ -474,7 +483,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
       )}
 
       {/* Full billing panel (anchor) */}
-      {(state === 'active_billing' || state === 'active_no_billing') && (
+      {(state === 'active_billing' || state === 'active_no_billing') && tab==='money' && (
         <div ref={billingRef} tabIndex={-1} data-testid="recruiter-billing-anchor" className="scroll-mt-24 space-y-3 outline-none">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -490,9 +499,9 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
       )}
 
       {/* How it works */}
-      <div ref={howRef} className="scroll-mt-6">
+      {show('more') && <div ref={howRef} className="scroll-mt-6">
         <HowItWorks />
-      </div>
+      </div>}
     </div>
   );
 }

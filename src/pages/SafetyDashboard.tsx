@@ -16,6 +16,9 @@ import { useViewMode } from '@/hooks/useViewMode';
 import { useRecruiterProfile } from '@/hooks/opportunities/useRecruiterProfile';
 import { dispatchRpc, useDispatchWorkspace } from '@/hooks/useDispatchWorkspace';
 const SafetyFleetAssets = lazyWithRetry(() => import('@/components/safety/SafetyFleetAssets').then((m) => ({ default: m.SafetyFleetAssets })), 'SafetyFleetAssets');
+import { WorkspaceTabBar, TabPanel, useWorkspaceTab } from '@/components/layout/WorkspaceTabs';
+import { SafetyDriverExpiry, SafetyIncidents } from '@/components/safety/SafetyRecords';
+import { supabase } from '@/integrations/supabase/client';
 import { localDispatchDate, validDeliveryDate, type DispatchLoad } from '@/lib/dispatchWorkspace';
 
 /**
@@ -62,6 +65,9 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
   const [confirming, setConfirming] = useState<{ loadId: string; status: 'completed' | 'cancelled' } | null>(null);
   const [deliveryDates, setDeliveryDates] = useState<Record<string, string>>({});
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [cancelReason,setCancelReason]=useState('');
+  const safetyTabs=[{value:'today',label:'Today'},{value:'loads',label:'Loads'},{value:'drivers',label:'Drivers'},{value:'fleet',label:'Fleet & Docs'},{value:'incidents',label:'Incidents'},{value:'more',label:'More'}];
+  const {active:tab,setActive:setTab}=useWorkspaceTab(safetyTabs,'today');
 
   const allLoads = workspace.page?.loads ?? [];
   const today0 = localDispatchDate();
@@ -113,7 +119,7 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
     if (result.error || !(result.data as { id?: string } | null)?.id) {
       setFeedback('Status was not confirmed. Refresh and try again; no success is assumed.');
     } else {
-      setFeedback(status === 'completed' ? 'Delivery confirmed.' : 'Cancellation confirmed.');
+      if(status==='cancelled'){ const note=await (supabase as any).rpc('record_safety_cancel_note',{_recruiter_id:recruiterId,_load_id:load.id,_reason:cancelReason.trim()}); setFeedback(note.error?'Cancellation confirmed, but the reason note was not saved. Tell your owner.':`Cancellation confirmed. Reason saved: ${cancelReason.trim()}`); setCancelReason(''); } else setFeedback('Delivery confirmed.');
     }
     void workspace.refresh(true);
   }
@@ -157,7 +163,7 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
               state. With nothing waiting, Refresh is the only action. */}
           {alerts.length > 0 ? (
             <Button className="min-h-11" data-testid="safety-primary-action" onClick={() => {
-              document.getElementById(`safety-load-${alerts[0].load.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              setTab('loads'); requestAnimationFrame(()=>document.getElementById(`safety-load-${alerts[0].load.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
             }}>
               Review {alerts.length} alert{alerts.length === 1 ? '' : 's'} on this page
             </Button>
@@ -174,9 +180,10 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
         </div>
       </header>
 
+      <WorkspaceTabBar tabs={safetyTabs.map(t=>t.value==='today'?{...t,badge:alerts.length}:t)} active={tab} onChange={setTab} label="Safety sections" />
       {feedback && <p role="status" className="premium-card p-4 text-sm font-semibold">{feedback}</p>}
 
-      <section id="safety-alerts" aria-label="Safety alerts" className="premium-card space-y-3 p-5">
+      {tab==='today' && <section id="safety-alerts" aria-label="Safety alerts" className="premium-card space-y-3 p-5">
         <h2 className="flex items-center gap-2 text-lg font-bold">
           <AlertTriangle className="h-5 w-5 text-primary" /> Alerts on this page ({alerts.length})
         </h2>
@@ -194,15 +201,15 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
           alerts.map(({ load, reason }) => (
             <button key={`${load.id}-${reason}`} type="button" data-testid="safety-alert-row"
               className="block min-h-11 w-full rounded-xl border border-border/60 p-3 text-left hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              onClick={() => document.getElementById(`safety-load-${load.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+              onClick={() => {setTab('loads'); requestAnimationFrame(()=>document.getElementById(`safety-load-${load.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));}}>
               <p className="text-sm font-bold">{load.load_reference || 'Reference not supplied'} · {load.display_name}</p>
               <p className="text-sm text-muted-foreground">{reason}. {load.pickup_location} to {load.dropoff_location}. Tap to open this load.</p>
             </button>
           ))
         )}
-      </section>
+      </section>}
 
-      <section aria-label="Fleet controls" className="premium-card space-y-3 p-4">
+      {tab==='loads' && <><section aria-label="Fleet controls" className="premium-card space-y-3 p-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1">
             <Label htmlFor="safety-search">Search this page</Label>
@@ -249,14 +256,16 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
             Next <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
-      </section>
+      </section></>}
 
-      {/* Fleet records are safety records. Write follows the safety status grant, not dispatch create. */}
+      {tab==='fleet' && <>{/* Fleet records are safety records. Write follows the safety status grant, not dispatch create. */}
       <Suspense fallback={<div className="premium-card h-32 animate-pulse motion-reduce:animate-none" aria-label="Loading fleet records" />}>
         <SafetyFleetAssets recruiterId={recruiterId} canWrite={workspace.permissions.status} />
-      </Suspense>
+      </Suspense></>}
+      {tab==='drivers' && <SafetyDriverExpiry recruiterId={recruiterId} canWrite={workspace.permissions.status} />}
+      {tab==='incidents' && <SafetyIncidents recruiterId={recruiterId} canWrite={workspace.permissions.status} />}
 
-      <section aria-label="Active loads" className="space-y-3">
+      {tab==='loads' && <section aria-label="Active loads" className="space-y-3">
         <h2 className="text-lg font-bold">Active loads ({workspace.page?.total ?? loads.length})</h2>
         {loads.length === 0 ? (
           <div className="premium-card p-6 text-center">
@@ -306,10 +315,11 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
                       <p className="text-sm font-semibold">
                         {confirming.status === 'completed'
                           ? `Confirm delivery on ${deliveryDates[load.id] ?? today}?`
-                          : 'Confirm cancelling this load?'}
+                          : 'Confirm cancelling this load? A reason is required.'}
                       </p>
+                      {confirming.status==='cancelled' && <Input aria-label="Cancellation reason" placeholder="Reason for cancelling" className="min-h-12" value={cancelReason} onChange={e=>setCancelReason(e.target.value)} />}
                       <div className="flex flex-wrap gap-2">
-                        <Button className="min-h-11 flex-1" disabled={busyId === load.id}
+                        <Button className="min-h-11 flex-1" disabled={busyId === load.id || (confirming.status==='cancelled' && cancelReason.trim().length<3)}
                           onClick={() => { const st = confirming.status; setConfirming(null); void updateStatus(load, st); }}>
                           <Check className="h-4 w-4" /> Yes, confirm
                         </Button>
@@ -333,9 +343,9 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
             </article>
           ))
         )}
-      </section>
+      </section>}
 
-      <OnboardingChecklistCard
+      {tab==='more' && <OnboardingChecklistCard
         title="Safety setup checklist"
         testId="safety-onboarding-checklist"
         items={[
@@ -344,7 +354,7 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
           { key: 'loads', label: 'Active loads are visible below', done: loads.length > 0 },
           { key: 'alerts', label: 'Check your notification preferences for load alerts', done: false, optional: true, actionLabel: 'Notification settings', onAction: () => navigate('/dashboard?page=settings#settings-notifications') },
         ]}
-      />
+      />}
 
     </div>
   );
