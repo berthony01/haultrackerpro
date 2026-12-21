@@ -260,7 +260,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
 
 
       {/* Page header */}
-      <div>
+      <div data-mobile-recruiter-block="1-header">
         <p className="text-sm font-semibold text-primary">Your recruiter home</p>
         <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground mb-1">
           {snapshot.newReq > 0 ? 'Who is waiting on you?' : 'Ready to post your next opportunity?'}
@@ -292,8 +292,8 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
       {/* Fix Batch 2: task-first recruiter home. Drivers waiting on a
           response and the hiring pipeline come before tools, billing, and
           any marketing copy. No hero stands between a recruiter and work. */}
-      {show('home') && <section aria-label="Hiring pipeline and response" data-testid="recruiter-pipeline-first" className="space-y-4">
-        <Card className="premium-card p-5 border-primary/30">
+      {show('home') && <section aria-label="Hiring pipeline and response" data-testid="recruiter-pipeline-first" data-mobile-recruiter-block="2-waiting" className="space-y-4">
+        <Card className="premium-card p-4 lg:p-5 border-primary/30">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="text-lg font-black text-foreground">
@@ -357,7 +357,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
         /></div>
       </section>}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="hidden flex-wrap gap-2 lg:flex">
         {onBack && <Button variant="ghost" size="sm" onClick={onBack} className="min-h-11">
           <ArrowLeft className="h-4 w-4" /> Back to Driver Dashboard
         </Button>}
@@ -375,13 +375,23 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
         </p>
       </Card>
 
-      {/* State-specific status bar */}
+      {/* State-specific status bar: mobile block 3 (plan truth). */}
+      <div data-mobile-recruiter-block="3-plan">
+      {state === 'active_billing' && (
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card p-4 lg:hidden" data-testid="recruiter-plan-strip">
+          <div className="min-w-0">
+            <p className="text-sm font-black text-foreground">{RECRUITER_PLAN_LABELS[effectiveRecruiterPlan]} plan</p>
+            <p className="text-xs text-muted-foreground">Premium tools {hasPremiumAccess ? 'active' : 'off'}. Your plan sets active limits; drafts are unlimited.</p>
+          </div>
+          <Button variant="outline" className="min-h-11 shrink-0" onClick={openBilling}>Plan</Button>
+        </div>
+      )}
       <StateCard
         state={state}
         profile={profile}
         onOpenOnboarding={() => { onboardingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); onOpenOnboarding(); }}
         onChoosePlan={openBilling}
-      /></>}
+      /></div></>}
 
       {/* Approved layout: equal columns, even bottom (Bert Dec 18 2026).
           Left Tools matches right Billing + Next Steps stack height;
@@ -408,7 +418,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
           />
             </div>}
             {show('home','money') && <div className="flex min-w-0 flex-col gap-6">
-              <div className="flex-1 [&>*]:h-full">
+              <div className={`flex-1 [&>*]:h-full ${tab === 'home' ? 'hidden lg:block' : ''}`}>
           <BillingSummary
             loading={billingLoading}
             plan={plan}
@@ -428,7 +438,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
             onManagePlan={openBilling}
           />
               </div>
-              <div className="flex-1 [&>*]:h-full">
+              <div className="hidden flex-1 [&>*]:h-full lg:block">
           <NextSteps
             state={state}
             hasPosts={opportunities.length > 0}
@@ -442,13 +452,20 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
               </div>
             </div>}
           </div>
-          {show('home','jobs') && <RecentPosts
+          {show('home','jobs') && <div data-mobile-recruiter-block="4-recent-posts"><RecentPosts
             loading={oppsLoading}
             posts={recentPosts}
             onManage={onManage}
             onPost={handlePost}
             canPost={canPost}
-          />}
+          /></div>}
+          {show('home') && (
+            <nav aria-label="Recruiter tools" data-testid="recruiter-door-row" data-mobile-recruiter-block="5-door-row" className="grid grid-cols-4 gap-2 lg:hidden">
+              {[{v:'jobs',l:'Jobs'},{v:'drivers',l:'Drivers'},{v:'money',l:'Money'},{v:'more',l:'More'}].map((d) => (
+                <Button key={d.v} variant="outline" className="min-h-[44px] px-1 rounded-xl text-xs font-bold" onClick={() => setTab(d.v)}>{d.l}</Button>
+              ))}
+            </nav>
+          )}
           {tab==='drivers' && <Card className="premium-card space-y-3 p-5"><h2 className="text-lg font-black">Drivers</h2><p className="text-sm text-muted-foreground">{snapshot.newReq} driver request{snapshot.newReq===1?'':'s'} waiting.</p><div className="flex flex-wrap gap-2"><Button className="min-h-12" onClick={onApplications}>Review driver requests</Button><Button variant="outline" className="min-h-12" onClick={() => navigate('/conversations?workspace=recruiter')}>Conversations</Button></div></Card>}
           {tab==='money' && !settlementsOpen && <Button variant="outline" className="min-h-12" onClick={()=>setSettlementsOpen(true)}>Open Driver Settlements</Button>}
           {tab==='team' && <div className="flex flex-wrap gap-2">{!teamOpen&&<Button className="min-h-12" onClick={()=>setTeamOpen(true)}>Open Team</Button>}{!analyticsOpen&&<Button variant="outline" className="min-h-12" onClick={()=>setAnalyticsOpen(true)}>Open Analytics</Button>}</div>}
@@ -807,8 +824,8 @@ function RecentPosts({
   canPost: boolean;
 }) {
   return (
-    <Card className="p-5 border-border/60">
-      <div className="flex items-center justify-between mb-4">
+    <Card className="p-4 lg:p-5 border-border/60">
+      <div className="flex items-center justify-between mb-3 lg:mb-4">
         <h3 className="text-base font-bold text-foreground">Recent Opportunity Posts</h3>
         {posts.length > 0 && (
           <Button size="sm" variant="ghost" onClick={onManage}>
@@ -822,7 +839,7 @@ function RecentPosts({
           <Skeleton className="h-16 w-full" />
         </div>
       ) : posts.length === 0 ? (
-        <div className="text-center py-8">
+        <div className="text-center py-4 lg:py-8">
           <div className="mx-auto mb-3 inline-flex rounded-2xl bg-muted/40 p-3">
             <Briefcase className="h-6 w-6 text-muted-foreground" />
           </div>
@@ -833,7 +850,7 @@ function RecentPosts({
           </Button>
         </div>
       ) : (
-        <div className="grid gap-2 lg:grid-cols-2">
+        <div className="grid gap-2 lg:grid-cols-2 [&>*:nth-child(n+4)]:hidden lg:[&>*:nth-child(n+4)]:flex">
           {posts.map((o) => (
             <div key={o.id} className="rounded-lg border border-border/60 bg-card/60 p-3 flex items-center gap-3 flex-wrap">
               <div className="min-w-0 flex-1">
@@ -848,10 +865,10 @@ function RecentPosts({
                 </p>
               </div>
               <div className="flex gap-1.5">
-                <Button size="sm" variant="ghost" onClick={onManage} title="Manage this post" aria-label={`Manage ${o.title}`}>
+                <Button size="sm" variant="ghost" onClick={onManage} title="View this post" aria-label={`View ${o.title}`}>
                   <Eye className="h-3.5 w-3.5" />
                 </Button>
-                <Button size="sm" variant="ghost" onClick={onManage} title="Manage this post" aria-label={`Manage ${o.title}`}>
+                <Button size="sm" variant="ghost" onClick={onManage} title="Edit this post" aria-label={`Edit ${o.title}`}>
                   <Edit className="h-3.5 w-3.5" />
                 </Button>
               </div>
@@ -1034,7 +1051,7 @@ function BillingSummary({
         <div className="space-y-2 text-sm">
           <Row label="Recruiter plan" value={RECRUITER_PLAN_LABELS[effectiveRecruiterPlan]} />
           <Row label="Agency plan" value={agencyLabel} />
-          <Row label="Standard posting" value="Unlimited on your recruiter account" />
+          <Row label="Standard posting" value="1 active, unlimited drafts" />
           <Row
             label="Premium tools"
             value="Included through your agency entitlement"
@@ -1070,7 +1087,7 @@ function BillingSummary({
               : status
           }
         />
-        <Row label="Standard posting" value="Unlimited on your recruiter account" />
+        <Row label="Standard posting" value="1 active, unlimited drafts" />
         <Row label="Premium tools" value="Based on your current plan" />
         <Row label="Priority placement" value={priorityPlacement} />
       </div>

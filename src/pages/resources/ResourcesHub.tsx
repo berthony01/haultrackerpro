@@ -25,7 +25,7 @@ export const RESOURCE_GUIDES = [
   { to: '/recruiter/guide#proof-scores', title: 'Proof Profiles, PDF & Live QR', desc: 'Private-until-shared proof, dated PDF snapshots, and conditional live QR.', icon: ShieldCheck },
   { to: '/how-to-use-haultrackerpro#company-connections', title: 'Driver Report Card & Reviews', desc: 'Driver-owned ratings, disputes, verified reviews, and no secret blacklist.', icon: FileText },
   { to: '/recruiter/guide#dispatch', title: 'Telegram Dispatch & /status', desc: 'Pinned Active Load card, visible /status reply, Checked time, reminders, and privacy-mode caveat.', icon: Truck },
-  { to: '/faq', title: 'Facility Memory', desc: 'Company-private facility notes and do-not-send-again warnings.', icon: BookOpen },
+  { to: '/faq', title: 'Facility Memory FAQ', desc: 'Company-private facility notes and do-not-send-again warnings.', icon: BookOpen },
 ];
 
 export default function ResourcesHub() {
@@ -65,37 +65,37 @@ export default function ResourcesHub() {
 
       <MarketingHeader />
 
-      <main className="mx-auto max-w-6xl space-y-12 px-4 py-12 sm:px-6 sm:py-16">
-        <section className="text-center space-y-4 py-4">
-          <div className="flex justify-center">
+      <main className="mx-auto max-w-6xl space-y-6 lg:space-y-12 px-4 py-6 lg:py-16 sm:px-6">
+        <section className="text-center space-y-3 lg:space-y-4 py-2 lg:py-4">
+          <div className="hidden justify-center lg:flex">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl" style={{ background: 'hsl(25, 95%, 53%, 0.12)' }}><BookOpen className="h-6 w-6" style={{ color: MARKETING.amber }} /></div>
           </div>
-          <h1 className="mx-auto max-w-3xl text-4xl font-black leading-tight tracking-tight sm:text-5xl">
+          <h1 className="mx-auto max-w-3xl text-3xl lg:text-5xl font-black leading-tight tracking-tight">
             Trucking Resources for Profit, Expenses, Contracts, Referrals, and Recruiting
           </h1>
-          <p className="mx-auto max-w-2xl leading-relaxed" style={{ color: MARKETING.textMuted }}>
+          <p className="hidden mx-auto max-w-2xl leading-relaxed lg:block" style={{ color: MARKETING.textMuted }}>
             Practical guides to help truck drivers and recruiters understand trucking business workflows — from load profit and real RPM to expenses, contracts and referral tracking.
           </p>
         </section>
 
-        <section className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="grid grid-cols-2 items-stretch gap-2 lg:gap-4 lg:grid-cols-4">
           {RESOURCE_GUIDES.map((g) => {
             const Icon = g.icon;
             return (
               <Link
                 key={g.to}
                 to={g.to}
-                className="group flex h-full flex-col rounded-3xl border p-5 transition hover:border-orange-500/60" style={{ background: MARKETING.surface, borderColor: MARKETING.border }}
+                className="group flex h-full flex-col rounded-2xl lg:rounded-3xl border p-3 lg:p-5 transition hover:border-orange-500/60" style={{ background: MARKETING.surface, borderColor: MARKETING.border }}
               >
-                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl" style={{ background: 'hsl(25, 95%, 53%, 0.12)' }}><Icon className="h-5 w-5" style={{ color: MARKETING.amber }} /></div>
-                <div className="flex-1"><div className="min-h-12 font-black leading-snug text-white">{g.title}</div><div className="mt-2 text-sm leading-relaxed" style={{ color: MARKETING.textMuted }}>{g.desc}</div></div><span className="mt-4 inline-flex items-center gap-1 text-xs font-black" style={{ color: MARKETING.amberBright }}>Read guide <ArrowRight className="h-3.5 w-3.5" /></span>
+                <div className="mb-2 lg:mb-4 flex h-8 w-8 lg:h-10 lg:w-10 items-center justify-center rounded-xl" style={{ background: 'hsl(25, 95%, 53%, 0.12)' }}><Icon className="h-5 w-5" style={{ color: MARKETING.amber }} /></div>
+                <div className="flex-1"><div className="text-sm lg:min-h-12 lg:text-base font-black leading-snug text-white">{g.title}</div><div className="mt-2 hidden text-sm leading-relaxed lg:block" style={{ color: MARKETING.textMuted }}>{g.desc}</div></div><span className="mt-2 lg:mt-4 inline-flex items-center gap-1 text-xs font-black" style={{ color: MARKETING.amberBright }}>Read guide <ArrowRight className="h-3.5 w-3.5" /></span>
               </Link>
             );
           })}
         </section>
 
         {dynamicArticles.length > 0 && (
-          <section className="space-y-3 border-t border-white/10 pt-6">
+          <section className="hidden space-y-3 border-t border-white/10 pt-6 lg:block">
             <h3 className="font-black font-heading text-lg text-center">More trucking articles</h3>
             <p className="mx-auto max-w-2xl text-center text-sm text-white/70">Additional resource articles may be published from the admin article manager. Those articles are database-managed, not stored in the code repository, so their claims must be audited from the live published article records before they are treated as verified guide content.</p>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -115,8 +115,8 @@ export default function ResourcesHub() {
 
 
 
-        <section className="grid items-stretch gap-4 sm:grid-cols-2">
-          <div className="flex h-full flex-col rounded-3xl border border-orange-500/30 bg-orange-500/[0.06] p-6 text-center">
+        <section className="grid grid-cols-2 items-stretch gap-2 lg:gap-4">
+          <div className="flex h-full flex-col rounded-2xl lg:rounded-3xl border border-orange-500/30 bg-orange-500/[0.06] p-3 lg:p-6 text-center">
             <Truck className="h-8 w-8 text-orange-400 mx-auto" />
             <h3 className="font-black font-heading">For Drivers</h3>
             <p className="text-sm text-white/70">Track loads, fuel, expenses, and real RPM in one place.</p>
@@ -125,7 +125,7 @@ export default function ResourcesHub() {
               <Button size="sm" variant="outline" className="rounded-xl" onClick={() => navigate('/pricing')}>View Pricing</Button>
             </div>
           </div>
-          <div className="flex h-full flex-col rounded-3xl border border-orange-500/30 bg-orange-500/[0.06] p-6 text-center">
+          <div className="flex h-full flex-col rounded-2xl lg:rounded-3xl border border-orange-500/30 bg-orange-500/[0.06] p-3 lg:p-6 text-center">
             <Briefcase className="h-8 w-8 text-orange-400 mx-auto" />
             <h3 className="font-black font-heading">For Recruiters</h3>
             <p className="text-sm text-white/70">Recruiter tools after profile completion, applicants, referral tracking, and premium tools. The Verified badge is a separate trust review.</p>
@@ -136,7 +136,7 @@ export default function ResourcesHub() {
           </div>
         </section>
 
-        <section className="space-y-3 border-t border-white/10 pt-6">
+        <section className="hidden space-y-3 border-t border-white/10 pt-6 lg:block">
           <h3 className="font-black font-heading text-lg text-center">Compare trucking profit tracking options</h3>
           <div className="grid items-stretch gap-4 sm:grid-cols-3">
             {[
@@ -152,7 +152,7 @@ export default function ResourcesHub() {
           </div>
         </section>
 
-        <nav aria-label="More about HaulTrackerPro" className="border-t border-white/10 pt-6 text-center space-y-3">
+        <nav aria-label="More about HaulTrackerPro" className="hidden border-t border-white/10 pt-6 text-center space-y-3 lg:block">
           <p className="text-sm text-white/70">More about HaulTrackerPro</p>
           <div className="flex flex-wrap justify-center gap-2">
             <Button size="sm" variant="outline" className="rounded-xl" onClick={() => navigate('/about')}>About</Button>

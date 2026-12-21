@@ -15,9 +15,9 @@ describe('mobile role homes value-first (phase 3)', () => {
     expect(s).toContain("viewOnly ? '' : 'hidden lg:block'");
     expect(s).toContain('cannot assign loads, change status, or see agreed pay');
   });
-  it('safety explanation desktop-only; no CDL image or number fields added', () => {
+  it('safety pay truth visible on phone; no CDL image or number fields added', () => {
     const s = src('pages/SafetyDashboard.tsx');
-    expect(s).toContain('hidden max-w-xl text-sm text-muted-foreground lg:block');
+    expect(s).toContain('Pay and settlements are not shown here and cannot be edited from safety access.');
     expect(s.toLowerCase()).not.toContain('cdl_number');
     expect(s.toLowerCase()).not.toContain('cdl_image');
   });

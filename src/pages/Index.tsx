@@ -33,6 +33,7 @@ import { DashboardView } from '@/components/DashboardView';
 import { AddActionModal } from '@/components/AddActionModal';
 import { Onboarding } from '@/components/Onboarding';
 import { SmartReminders } from '@/components/SmartReminders';
+import { TaxReminderBanner } from '@/components/TaxReminderBanner';
 import { MilestoneNudges } from '@/components/MilestoneNudges';
 import { WhatsNewCard } from '@/components/WhatsNewCard';
 import { useDriverOpportunityProfile } from '@/hooks/opportunities/useDriverOpportunityProfile';
@@ -1307,6 +1308,30 @@ const Index = () => {
             )}
             {page === 'dashboard' && (
               <>
+                {!isRecruiterView && (
+                  <details data-testid="driver-notices-strip" className="mb-3 rounded-2xl border border-border bg-card lg:hidden">
+                    <summary className="flex min-h-[52px] cursor-pointer items-center justify-between gap-3 px-4 py-2">
+                      <span>
+                        <span className="block text-sm font-black">Notices &amp; next steps</span>
+                        <span className="block text-xs text-muted-foreground">Reminders, contracts, milestones, tax, and what&apos;s new in one place.</span>
+                      </span>
+                      <span className="shrink-0 text-xs font-bold text-primary">Open</span>
+                    </summary>
+                    <div className="space-y-3 px-3 pb-3">
+                      <SmartReminders loads={allLoadsQuery.loads} onNavigate={handleNavigate} onDismiss={(key) => setDismissedReminders(prev => new Set(prev).add(key))} dismissed={dismissedReminders} />
+                      {releaseReady && !hasSeenLatest && <WhatsNewCard onOpen={() => setShowWhatsNew(true)} onDismiss={() => markSeen()} />}
+                      <ContractActionsCard role="driver" onOpen={() => handleNavigate('contracts')} />
+                      {!subscription.isLoading && <MilestoneNudges loadsCount={allLoadsQuery.loads.length} expensesCount={allExpensesQuery.expenses.length} isPro={isPro} onUpgrade={handleUpgrade} onNavigate={handleNavigate} />}
+                      <TaxReminderBanner settings={settings} isPro={isPro} />
+                      {!isActingAsAssistant && allLoadsQuery.loads.length <= 3 && (
+                        <div className="grid grid-cols-2 gap-2">
+                          <Button variant="outline" className="min-h-11" onClick={() => { setEditingLoad(null); setPage('add'); }}>Track Profit</Button>
+                          <Button variant="outline" className="min-h-11" onClick={() => openOpportunitiesView(hasCompletedDriverProfile ? 'list' : 'driver-profile')}>{hasCompletedDriverProfile ? 'Find Opportunities' : 'Set Opportunity Preferences'}</Button>
+                        </div>
+                      )}
+                    </div>
+                  </details>
+                )}
                 {releaseReady && !hasSeenLatest && (
                   <div className="hidden lg:block"><WhatsNewCard
                     onOpen={() => setShowWhatsNew(true)}

@@ -297,18 +297,18 @@ export default function Auth() {
   const helper = helpers[capability];
 
   return (
-    <div className="min-h-dvh px-4 py-4 lg:py-8" style={{ background: NAVY_BG }}>
+    <div className="min-h-dvh px-3 py-2 lg:px-4 lg:py-8" style={{ background: NAVY_BG }}>
       <SEOHead title="Sign in | HaulTrackerPro" description="Sign in to HaulTrackerPro." path="/auth" noindex />
       <div className="max-w-5xl mx-auto">
         <button
           onClick={() => navigate('/')}
-          className="flex min-h-[44px] items-center gap-1.5 text-xs font-medium mb-2 lg:mb-6"
+          className="flex min-h-[44px] items-center gap-1.5 text-xs font-medium mb-1 lg:mb-6"
           style={{ color: TEXT_DIM }}
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back to home
         </button>
 
-        <div className="grid md:grid-cols-[1fr_minmax(0,440px)] gap-4 lg:gap-8 items-start">
+        <div className="grid md:grid-cols-[1fr_minmax(0,440px)] gap-2 lg:gap-8 items-start">
           {/* Side panel */}
           <aside className="order-1 space-y-3 md:order-1 lg:space-y-6">
             <div className="hidden items-center gap-2 lg:flex">
@@ -328,7 +328,7 @@ export default function Auth() {
               capability that matches what you want to do today — you can use more than one over time.
             </p>
 
-            <div className="grid grid-cols-2 gap-2 lg:gap-3">
+            <div className="grid grid-cols-4 gap-1.5 lg:grid-cols-2 lg:gap-3">
               {CAPABILITIES.map((c) => {
                 const active = capability === c.id;
                 return (
@@ -354,7 +354,7 @@ export default function Auth() {
                     aria-pressed={active}
                     aria-label={`Select ${c.label} capability`}
                     className={cn(
-                      'min-h-[44px] text-left rounded-xl border p-3 lg:p-4 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F1115]',
+                      'min-h-[52px] lg:min-h-[44px] text-center lg:text-left rounded-xl border p-2 lg:p-4 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F1115]',
                       active ? 'ring-2' : 'hover:border-white/20',
                     )}
                     style={{
@@ -363,9 +363,9 @@ export default function Auth() {
                       boxShadow: active ? `0 0 0 3px hsl(25 95% 53% / 0.15)` : undefined,
                     }}
                   >
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-col items-center gap-1 lg:flex-row lg:gap-2">
                       <c.Icon className="h-4 w-4" style={{ color: active ? AMBER : TEXT_MUTED }} />
-                      <span className="font-bold text-sm text-white">{c.label}</span>
+                      <span className="font-bold text-[10px] leading-tight lg:text-sm text-white">{c.label}</span>
                     </div>
                     <p className="mt-1.5 hidden text-xs leading-snug lg:block" style={{ color: TEXT_MUTED }}>
                       {c.blurb}
@@ -388,14 +388,14 @@ export default function Auth() {
 
           {/* Auth card */}
           <div
-            className="order-2 w-full rounded-2xl border p-4 sm:p-8 shadow-2xl backdrop-blur md:order-2"
+            className="order-2 w-full rounded-2xl border p-3 lg:p-8 shadow-2xl backdrop-blur md:order-2"
             style={{
               background: NAVY_CARD,
               borderColor: NAVY_BORDER,
               boxShadow: '0 30px 80px -20px rgba(0,0,0,0.6)',
             }}
           >
-            <div className="space-y-1 mb-3 lg:mb-5">
+            <div className="space-y-0.5 mb-2 lg:mb-5">
               <h2 className="text-lg font-bold text-white text-center">{title}</h2>
               <p className="text-xs text-center" style={{ color: TEXT_MUTED }}>
                 {helper}
@@ -456,7 +456,7 @@ export default function Auth() {
               {googleLoading ? 'Connecting...' : 'Continue with Google'}
             </Button>
 
-            <div className="relative my-4">
+            <div className="relative my-2.5 lg:my-4">
               <div className="absolute inset-0 flex items-center">
                 <span className="w-full border-t" style={{ borderColor: NAVY_BORDER }} />
               </div>
@@ -467,7 +467,7 @@ export default function Auth() {
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-2.5 lg:space-y-4">
               {mode === 'signup' && (
                 <div>
                   <Label htmlFor="name" className="flex items-center gap-1.5 text-white/90">
@@ -549,7 +549,7 @@ export default function Auth() {
                 />
                 {mode === 'signup' && (
                   <p className="mt-1.5 text-xs" style={{ color: TEXT_MUTED }}>
-                    Use at least 6 characters. A longer password with a mix of letters, numbers, and symbols is stronger.
+                    Use at least 6 characters. Longer is stronger.
                   </p>
                 )}
               </div>
@@ -600,7 +600,7 @@ export default function Auth() {
                 {mode === 'login' ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
               </button>
             </div>
-            <p className="mt-4 text-center text-xs leading-relaxed" style={{ color: TEXT_MUTED }}>
+            <p className="mt-2 lg:mt-4 text-center text-xs leading-relaxed" style={{ color: TEXT_MUTED }}>
               By continuing you agree to our{' '}
               <a href="/terms" className="font-semibold text-white underline underline-offset-2">Terms</a>
               {' '}and{' '}

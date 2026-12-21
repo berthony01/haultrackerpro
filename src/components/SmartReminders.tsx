@@ -58,7 +58,7 @@ export function SmartReminders({ loads, onNavigate, onDismiss, dismissed }: Smar
               {b.actionLabel}
             </Button>
           )}
-          <button onClick={() => onDismiss(b.key)} className="opacity-40 hover:opacity-100 transition-opacity">
+          <button type="button" aria-label="Dismiss reminder" onClick={() => onDismiss(b.key)} className="flex min-h-[44px] min-w-[44px] items-center justify-center opacity-60 hover:opacity-100 transition-opacity">
             <X className="h-3 w-3" />
           </button>
         </div>

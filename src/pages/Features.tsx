@@ -13,7 +13,10 @@ const CATEGORY_ANCHORS: Record<string, string> = {
   'Tax Planning': 'tax-planning',
   'Reports & Exports': 'reports-exports',
   'Team & Agency Workflow': 'team-agency',
+  'Contract Protection': 'contract-protection',
 };
+const categoryAnchor = (category: string) =>
+  CATEGORY_ANCHORS[category] ?? category.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 export default function Features() {
   const navigate = useNavigate();
@@ -22,8 +25,12 @@ export default function Features() {
   // SPA fragment links do not scroll natively after client-side navigation.
   useEffect(() => {
     if (!location.hash) return;
-    const el = document.getElementById(location.hash.slice(1));
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const id = location.hash.slice(1);
+    const candidates = document.querySelectorAll(`[data-feature-anchor="${id}"]`);
+    const el = [...candidates].find((c) => (c as HTMLElement).offsetParent !== null) ?? candidates[0];
+    if (!el) return;
+    if (el instanceof HTMLDetailsElement) el.open = true;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [location.hash]);
 
   return (
@@ -85,7 +92,7 @@ export default function Features() {
       {/* Phone: collapsed categories, tap to open. Nothing expanded by default. */}
       <section className="mx-auto max-w-6xl space-y-2 px-4 pb-8 lg:hidden" data-testid="features-mobile-categories">
         {featureList.map((cat) => (
-          <details key={cat.category} className="rounded-2xl border" style={{ background: 'hsl(220, 20%, 9%)', borderColor: 'hsl(220, 16%, 15%)' }}>
+          <details key={cat.category} data-feature-anchor={categoryAnchor(cat.category)} className="scroll-mt-24 rounded-2xl border" style={{ background: 'hsl(220, 20%, 9%)', borderColor: 'hsl(220, 16%, 15%)' }}>
             <summary className="flex min-h-[52px] cursor-pointer items-center justify-between gap-3 px-4 py-3">
               <span className="text-sm font-black text-white">{cat.category}</span>
               <span className="shrink-0 text-xs font-bold" style={{ color: 'hsl(220, 12%, 58%)' }}>{cat.features.length} tools</span>
@@ -105,7 +112,7 @@ export default function Features() {
       {/* Feature Categories */}
       <section className="mx-auto hidden max-w-6xl space-y-6 px-4 pb-16 sm:px-6 lg:block">
         {featureList.map((cat) => (
-          <div key={cat.category} id={CATEGORY_ANCHORS[cat.category] ?? cat.category.toLowerCase().replace(/[^a-z0-9]+/g,'-')} className="scroll-mt-24 rounded-3xl border p-4 sm:p-7" style={{ background: 'hsl(220, 20%, 9%)', borderColor: 'hsl(220, 16%, 15%)' }}>
+          <div key={cat.category} id={categoryAnchor(cat.category)} data-feature-anchor={categoryAnchor(cat.category)} className="scroll-mt-24 rounded-3xl border p-4 sm:p-7" style={{ background: 'hsl(220, 20%, 9%)', borderColor: 'hsl(220, 16%, 15%)' }}>
             <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
               <h2 className="text-xl font-black tracking-tight text-white sm:text-2xl">{cat.category}</h2>
               <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'hsl(220, 12%, 58%)' }}>{cat.features.length} tools</span>

@@ -47,9 +47,9 @@ describe('shared footer mobile layout', () => {
     expect(footer).not.toContain('min-h-[40px]');
   });
 
-  it('stacks the bottom bar on phones with safe-area padding', () => {
-    expect(footer).toContain('flex flex-col gap-3 border-t');
-    expect(footer).toContain('sm:flex-row');
+  it('keeps the bottom bar on one wrapped row on phones with safe-area padding', () => {
+    expect(footer).toContain('flex flex-row flex-wrap items-center gap-x-4');
+    expect(footer).toContain('lg:justify-between');
     expect(footer).toContain('env(safe-area-inset-bottom)');
     expect(footer).toContain('All rights reserved');
     expect(footer).toContain('Always verify financial and tax information');

@@ -27,7 +27,7 @@ export function DriverProGrantCard({ onClaimed }: { onClaimed?: () => void }) {
 
   if (display === 'active' && grant?.ends_at) {
     return (
-      <Card className="flex h-full flex-col p-5 border-primary/40" data-testid="driver-pro-grant-active">
+      <Card className="flex h-full flex-col p-4 lg:p-5 border-primary/40" data-testid="driver-pro-grant-active">
         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
           Thank you for being here early
         </p>
@@ -51,7 +51,7 @@ export function DriverProGrantCard({ onClaimed }: { onClaimed?: () => void }) {
   if (display !== 'claim' || !grant) return null;
 
   return (
-    <Card className="flex h-full flex-col p-5 border-primary/30" data-testid="driver-pro-grant-claim">
+    <Card className="flex h-full flex-col p-4 lg:p-5 border-primary/30" data-testid="driver-pro-grant-claim">
       <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
         Thank you for being here early
       </p>

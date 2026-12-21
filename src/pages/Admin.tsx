@@ -936,7 +936,7 @@ export default function Admin() {
           {/* OVERVIEW */}
           <TabsContent value="overview" className="space-y-4">
             <div>
-              <h1 className="text-2xl font-black">Platform health</h1>
+              <h1 data-mobile-role-home="admin" className="text-2xl font-black">Platform health</h1>
               <p className="hidden text-sm text-muted-foreground lg:block">
                 What needs attention first: moderation, feedback, applications, then the numbers.
                 Counts below come from live records. Service uptime is not independently monitored here.
