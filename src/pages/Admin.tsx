@@ -937,7 +937,7 @@ export default function Admin() {
           <TabsContent value="overview" className="space-y-4">
             <div>
               <h1 className="text-2xl font-black">Platform health</h1>
-              <p className="text-sm text-muted-foreground">
+              <p className="hidden text-sm text-muted-foreground lg:block">
                 What needs attention first: moderation, feedback, applications, then the numbers.
                 Counts below come from live records. Service uptime is not independently monitored here.
               </p>
@@ -965,9 +965,9 @@ export default function Admin() {
             ) : (
               <AdminOverviewPremium overview={overview} onGoToTab={goToTab} />
             )}
-            <OwnerQaModePanel />
-            <AdminOversightNote />
-            <AdminScopeNote />
+            <div className="hidden lg:block"><OwnerQaModePanel /></div>
+            <div className="hidden lg:block"><AdminOversightNote /></div>
+            <div className="hidden lg:block"><AdminScopeNote /></div>
           </TabsContent>
 
 

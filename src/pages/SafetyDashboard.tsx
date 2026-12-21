@@ -151,13 +151,13 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
   }
 
   return (
-    <div className="space-y-5" data-testid="safety-home">
+    <div className="space-y-3 lg:space-y-5" data-testid="safety-home">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold nav-active-label">Safety workspace</p>
           <h1 className="break-words text-2xl font-black">Which loads need follow-up?</h1>
           <p className="text-sm font-semibold">{companyName}</p>
-          <p className="mt-1 max-w-xl text-sm text-muted-foreground">
+          <p className="mt-1 hidden max-w-xl text-sm text-muted-foreground lg:block">
             Watch active loads, follow up on alerts, and update status. Pay and settlements
             are not shown here and cannot be edited from safety access.
           </p>
