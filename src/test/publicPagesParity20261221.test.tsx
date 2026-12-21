@@ -46,6 +46,15 @@ describe('public pages parity + less crowded (Dec 21, 2026)', () => {
     expect(f).toContain('grid grid-cols-2 gap-2 lg:mt-10');
     expect(f).toContain('Want a deeper breakdown?');
     expect(f).not.toContain('mx-auto hidden px-4');
+    // Audit FAIL fix: both category intros come from one shared source and
+    // render in the phone details and the desktop grid (2 render sites).
+    expect(f).toContain('const CATEGORY_INTROS');
+    expect(f).toContain('private operating system for trucking back-office services');
+    expect(f).toContain('does not replace reading the full agreement or speaking with a qualified attorney');
+    expect(f.split('CATEGORY_INTROS[cat.category]').length - 1).toBeGreaterThanOrEqual(2);
+    // Phone category titles are real headings, same outline as desktop.
+    expect(f).toContain('<h2 className="text-sm font-black text-white">{cat.category}</h2>');
+    expect(f).toContain('<h3 className="inline text-sm font-bold text-white">{f.title}</h3>');
     const d = src('pages/Docs.tsx');
     expect(d).toContain('{entry.description}');
     expect(d).not.toContain('hidden text-sm leading-relaxed lg:block');
@@ -76,5 +85,6 @@ describe('public pages parity + less crowded (Dec 21, 2026)', () => {
     const g = src('pages/HowToUseHaulTrackerPro.tsx');
     expect(g).toContain('Public pages: same story on phone and computer');
     expect(g).toContain('no chapter, description, or key link is removed');
+    expect(g).toContain('collapsed categories with each category intro and its tools inside');
   });
 });

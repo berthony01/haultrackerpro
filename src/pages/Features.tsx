@@ -18,6 +18,21 @@ const CATEGORY_ANCHORS: Record<string, string> = {
 const categoryAnchor = (category: string) =>
   CATEGORY_ANCHORS[category] ?? category.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
+// Category intros render from this one source on phone and desktop, so the
+// collapsed phone categories carry the exact same words as the desktop grid.
+const CATEGORY_INTROS: Record<string, { text: string; className: string; color: string }> = {
+  'Team & Agency Workflow': {
+    text: 'Use HaulTrackerPro as a private operating system for trucking back-office services. Drivers stay in control while assistants and agencies manage only what they are approved to manage. Submitting an agency request never grants account access — a driver must explicitly approve each delegation.',
+    className: 'text-sm',
+    color: 'hsl(220, 10%, 60%)',
+  },
+  'Contract Protection': {
+    text: 'Review recruiter-sent contracts before you approve an opportunity, sign, or get marked hired. Contract checks are rule-based and informational only and does not replace reading the full agreement or speaking with a qualified attorney.',
+    className: 'text-xs',
+    color: 'hsl(220, 10%, 50%)',
+  },
+};
+
 export default function Features() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -94,13 +109,18 @@ export default function Features() {
         {featureList.map((cat) => (
           <details key={cat.category} data-feature-anchor={categoryAnchor(cat.category)} className="scroll-mt-24 rounded-2xl border" style={{ background: 'hsl(220, 20%, 9%)', borderColor: 'hsl(220, 16%, 15%)' }}>
             <summary className="flex min-h-[52px] cursor-pointer items-center justify-between gap-3 px-4 py-3">
-              <span className="text-sm font-black text-white">{cat.category}</span>
+              <h2 className="text-sm font-black text-white">{cat.category}</h2>
               <span className="shrink-0 text-xs font-bold" style={{ color: 'hsl(220, 12%, 58%)' }}>{cat.features.length} tools</span>
             </summary>
+            {CATEGORY_INTROS[cat.category] && (
+              <p className={`${CATEGORY_INTROS[cat.category].className} px-4 pb-3 leading-relaxed`} style={{ color: CATEGORY_INTROS[cat.category].color }}>
+                {CATEGORY_INTROS[cat.category].text}
+              </p>
+            )}
             <ul className="space-y-3 px-4 pb-4">
               {cat.features.map((f) => (
                 <li key={f.title}>
-                  <p className="text-sm font-bold text-white">{f.title} <span className="text-[10px] font-black uppercase tracking-wider" style={{ color: f.pro ? 'hsl(25, 95%, 60%)' : 'hsl(152, 60%, 55%)' }}>{f.pro ? 'Driver Pro' : 'See plan'}</span></p>
+                  <h3 className="inline text-sm font-bold text-white">{f.title}</h3> <span className="text-[10px] font-black uppercase tracking-wider" style={{ color: f.pro ? 'hsl(25, 95%, 60%)' : 'hsl(152, 60%, 55%)' }}>{f.pro ? 'Driver Pro' : 'See plan'}</span>
                   <p className="mt-0.5 text-sm leading-relaxed" style={{ color: 'hsl(220, 14%, 68%)' }}>{f.description}</p>
                 </li>
               ))}
@@ -117,14 +137,9 @@ export default function Features() {
               <h2 className="text-xl font-black tracking-tight text-white sm:text-2xl">{cat.category}</h2>
               <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'hsl(220, 12%, 58%)' }}>{cat.features.length} tools</span>
             </div>
-            {cat.category === 'Team & Agency Workflow' && (
-              <p className="text-sm mb-5 max-w-3xl" style={{ color: 'hsl(220, 10%, 60%)' }}>
-                Use HaulTrackerPro as a private operating system for trucking back-office services. Drivers stay in control while assistants and agencies manage only what they are approved to manage. Submitting an agency request never grants account access — a driver must explicitly approve each delegation.
-              </p>
-            )}
-            {cat.category === 'Contract Protection' && (
-              <p className="text-xs mb-5 max-w-3xl" style={{ color: 'hsl(220, 10%, 50%)' }}>
-                Review recruiter-sent contracts before you approve an opportunity, sign, or get marked hired. Contract checks are rule-based and informational only and does not replace reading the full agreement or speaking with a qualified attorney.
+            {CATEGORY_INTROS[cat.category] && (
+              <p className={`${CATEGORY_INTROS[cat.category].className} mb-5 max-w-3xl`} style={{ color: CATEGORY_INTROS[cat.category].color }}>
+                {CATEGORY_INTROS[cat.category].text}
               </p>
             )}
             <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
