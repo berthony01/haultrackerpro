@@ -228,7 +228,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-4 animate-fade-in" data-testid="driver-settings">
       {/* Header */}
       <div className="flex items-center gap-3">
         <Button variant="ghost" size="icon" className="rounded-xl h-11 w-11 shrink-0" onClick={onBack} aria-label="Go back">
@@ -236,20 +236,20 @@ export function SettingsView({ onBack }: SettingsViewProps) {
         </Button>
         <div>
           <h1 className="text-2xl font-black font-heading">Settings</h1>
-          <p className="text-sm text-muted-foreground">Smart defaults are already on. Open only what you want to change.</p>
+          <p className="text-sm text-muted-foreground">What do you need to change? Smart defaults are already on, so open only that group.</p>
         </div>
       </div>
 
-      <div className="premium-card p-4 space-y-2" data-testid="settings-smart-defaults">
-        <p className="text-sm font-black flex items-center gap-2"><CheckCircle className="h-4 w-4 text-success" /> You are set up</p>
-        <p className="text-xs text-muted-foreground leading-relaxed">You do not need to fill in every setting. New loads use your pay defaults, money stays private by default, and assistants and Telegram only get access you grant. Change a group below only when your pay, company, or preferences change.</p>
+      <div className="premium-card p-4" data-testid="settings-smart-defaults">
+        <p className="text-sm font-black flex items-center gap-2"><CheckCircle className="h-4 w-4 shrink-0 text-success" /> You are set up</p>
+        <p className="mt-1 text-xs text-muted-foreground leading-relaxed">New loads use your pay defaults and your money stays private unless you grant access. Change a group below only when your pay, company, or preferences change.</p>
       </div>
       <SettingsSectionsNav />
-      <Accordion type="multiple" value={openSections} onValueChange={setOpenSections} className="space-y-3">
+      <Accordion type="multiple" value={openSections} onValueChange={setOpenSections} className="space-y-2" data-testid="settings-groups">
 
       <div id="settings-profile" />
       <AccordionItem value="account" className="border-none">
-        <AccordionTrigger className="relative px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
+        <AccordionTrigger className="relative min-h-[56px] px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
           <span className="flex items-center gap-2 text-sm font-bold"><User className="h-4 w-4 text-primary" /> Profile</span><span className="absolute left-10 bottom-1.5 text-[11px] font-normal text-muted-foreground">Your sign-in email</span>
         </AccordionTrigger>
         <AccordionContent className="pb-0 pt-3 space-y-3">
@@ -273,7 +273,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
       <div id="settings-pay" />
       <AccordionItem value="defaults" className="border-none">
-        <AccordionTrigger className="relative px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
+        <AccordionTrigger className="relative min-h-[56px] px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
           <span className="flex items-center gap-2 text-sm font-bold"><DollarSign className="h-4 w-4 text-primary" /> Pay defaults</span><span className="absolute left-10 bottom-1.5 text-[11px] font-normal text-muted-foreground">Optional. Used to pre-fill new loads</span>
         </AccordionTrigger>
         <AccordionContent className="pb-0 pt-3 space-y-3">
@@ -443,7 +443,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
       <div id="settings-taxes" />
       <AccordionItem value="taxes" className="border-none">
-        <AccordionTrigger className="relative px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
+        <AccordionTrigger className="relative min-h-[56px] px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
           <span className="flex items-center gap-2 text-sm font-bold"><Calculator className="h-4 w-4 text-primary" /> Reports & taxes</span><span className="absolute left-10 bottom-1.5 text-[11px] font-normal text-muted-foreground">Optional tax set-aside and reminders</span>
         </AccordionTrigger>
         <AccordionContent className="pb-0 pt-3 space-y-3">
@@ -479,7 +479,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
       <div id="settings-privacy" />
       <AccordionItem value="support" className="border-none">
-        <AccordionTrigger className="relative px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
+        <AccordionTrigger className="relative min-h-[56px] px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
           <span className="flex items-center gap-2 text-sm font-bold"><LifeBuoy className="h-4 w-4 text-primary" /> Help, privacy & legal</span><span className="absolute left-10 bottom-1.5 text-[11px] font-normal text-muted-foreground">Guide, support, terms and privacy</span>
         </AccordionTrigger>
         <AccordionContent className="pb-0 pt-3 space-y-3">
@@ -537,7 +537,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
       <div id="settings-connections" />
       <AccordionItem value="assistants" className="border-none">
-        <AccordionTrigger className="relative px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
+        <AccordionTrigger className="relative min-h-[56px] px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
           <span className="flex items-center gap-2 text-sm font-bold"><Users className="h-4 w-4 text-primary" /> Telegram & assistants</span><span className="absolute left-10 bottom-1.5 text-[11px] font-normal text-muted-foreground">Only people and tools you approve</span>
         </AccordionTrigger>
         <AccordionContent className="pb-0 pt-3 space-y-3">
@@ -562,7 +562,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
       <div id="settings-notifications" />
       <AccordionItem value="notifications" className="border-none">
-        <AccordionTrigger className="relative px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
+        <AccordionTrigger className="relative min-h-[56px] px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
           <span className="flex items-center gap-2 text-sm font-bold"><Bell className="h-4 w-4 text-primary" /> Notifications</span><span className="absolute left-10 bottom-1.5 text-[11px] font-normal text-muted-foreground">Choose what reaches you</span>
         </AccordionTrigger>
         <AccordionContent className="pb-0 pt-3 space-y-3">
@@ -618,7 +618,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
 <div id="settings-billing" />
       <AccordionItem value="billing" className="border-none">
-        <AccordionTrigger className="relative px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
+        <AccordionTrigger className="relative min-h-[56px] px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
           <span className="flex items-center gap-2 text-sm font-bold"><CreditCard className="h-4 w-4 text-primary" /> Plan & billing</span><span className="absolute left-10 bottom-1.5 text-[11px] font-normal text-muted-foreground">Free or Pro, invoices and referral</span>
         </AccordionTrigger>
         <AccordionContent className="pb-0 pt-3 space-y-3">
@@ -733,7 +733,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
       <div id="settings-data" />
       <AccordionItem value="data" className="border-none">
-        <AccordionTrigger className="relative px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
+        <AccordionTrigger className="relative min-h-[56px] px-4 pt-3 pb-6 rounded-xl bg-card hover:no-underline data-[state=open]:rounded-b-none border border-border/60">
           <span className="flex items-center gap-2 text-sm font-bold"><Database className="h-4 w-4 text-primary" /> Your data</span><span className="absolute left-10 bottom-1.5 text-[11px] font-normal text-muted-foreground">Import, export or delete</span>
         </AccordionTrigger>
         <AccordionContent className="pb-0 pt-3 space-y-3">

@@ -49,9 +49,9 @@ export function AssistantWorkQueue({ input, onAction }: { input: WorkQueueInput;
 
 export function SettingsSectionsNav() {
   return (
-    <nav aria-label="Settings sections" className="flex flex-wrap gap-2">
+    <nav aria-label="Settings sections" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" data-testid="settings-sections-nav">
       {SETTINGS_SECTIONS.map((s) => (
-        <a key={s.hash} href={`#${s.hash}`} className={`${easeButtonClass} inline-flex items-center border min-h-[44px]`}>{s.label}</a>
+        <a key={s.hash} href={`#${s.hash}`} className={`${easeButtonClass} inline-flex shrink-0 items-center border min-h-[44px]`}>{s.label}</a>
       ))}
     </nav>
   );
