@@ -84,12 +84,9 @@ interface Props {
   onOpenOnboarding: () => void;
   onManage: () => void;
   onApplications: () => void;
-  /** Step 5 (Dec 21 2026): report the new-request count up so the one
-   *  phone bottom bar can carry the badge on Applicants. */
-  onNewRequestsChange?: (count: number) => void;
 }
 
-export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onApplications, onNewRequestsChange }: Props) {
+export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onApplications }: Props) {
   const navigate = useNavigate();
   const { profile, isLoading: profileLoading } = useRecruiterProfile();
   const billing = useRecruiterBilling();
@@ -237,9 +234,6 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
 
   const openBilling = () => { setTab('money'); setBillingFocusNonce((n) => n + 1); };
 
-  useEffect(() => {
-    onNewRequestsChange?.(snapshot.newReq);
-  }, [onNewRequestsChange, snapshot.newReq]);
 
 
 
@@ -337,71 +331,27 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
               )}
             </div>
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6 [&>*:nth-child(n+5)]:hidden lg:[&>*:nth-child(n+5)]:block">
-            <SnapshotStat label="New Driver Requests" value={snapshot.newReq} loading={isLoadingRecruiter} />
+          {/* Step 5 fix loop (audit D2/D4): phone shows exactly four stats,
+              Response Rate among them, exactly once. The waiting count is
+              not repeated here on a phone: the Applicants badge in the one
+              bottom bar is its keeper. On desktop the stat stays, beside
+              the Drivers tab badge. Active Opportunities stays desktop-only
+              as before. */}
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+            <SnapshotStat className="hidden lg:block" label="New Driver Requests" value={snapshot.newReq} loading={isLoadingRecruiter} />
             <SnapshotStat label="Drivers Contacted" value={snapshot.contacted} loading={isLoadingRecruiter} />
             <SnapshotStat label="Interviews Scheduled" value={snapshot.interviews} loading={isLoadingRecruiter} />
             <SnapshotStat label="Drivers Hired" value={snapshot.hired} loading={isLoadingRecruiter} />
-            <SnapshotStat label="Active Opportunities" value={snapshot.activeOpps} loading={oppsLoading} />
             <SnapshotStat label="Response Rate" value={`${snapshot.responseRate}%`} loading={isLoadingRecruiter} />
+            <SnapshotStat className="hidden lg:block" label="Active Opportunities" value={snapshot.activeOpps} loading={oppsLoading} />
           </div>
           <p className="mt-2 text-[10px] text-muted-foreground">
             Driver interest and hiring outcomes are not guaranteed.
           </p>
         </Card>
-        <details data-testid="recruiter-home-details" className="rounded-2xl border border-border/60 bg-card">
-          <summary className="flex min-h-11 cursor-pointer items-center px-4 py-2 text-sm font-bold text-foreground">Pipeline stages and setup checklist</summary>
-          <div className="space-y-4 px-4 pb-4">
-        <PipelineSummary pipeline={pipeline} onApplications={onApplications} />
-        <OnboardingChecklistCard
-          title="Recruiter setup checklist"
-          testId="recruiter-onboarding-checklist"
-          items={[
-            { key: 'profile', label: 'Complete your recruiter profile', done: state === 'active_billing' || state === 'active_no_billing', actionLabel: 'Finish profile', onAction: onOpenOnboarding },
-            { key: 'post', label: 'Post your first opportunity', done: opportunities.length > 0, actionLabel: 'Post an opportunity', onAction: handlePost },
-            { key: 'respond', label: 'Respond to your first driver request', done: snapshot.totalApps > 0 && snapshot.newReq < snapshot.totalApps, actionLabel: 'Review requests', onAction: onApplications },
-            { key: 'dispatch', label: 'Connect a driver for dispatch, only if you assign loads', done: false, optional: true, actionLabel: 'Open dispatch', onAction: () => navigate('/dispatch') },
-          ]}
-        />
-          </div>
-        </details>
       </section>}
 
-      <div className="hidden flex-wrap gap-2 lg:flex">
-        {onBack && <Button variant="ghost" size="sm" onClick={onBack} className="min-h-11">
-          <ArrowLeft className="h-4 w-4" /> Back to Driver Dashboard
-        </Button>}
-        <Button variant="ghost" size="sm" onClick={() => isActiveState ? setTab('more') : scrollTo(howRef)} className="min-h-11">
-          <HelpCircle className="h-4 w-4" /> How It Works
-        </Button>
-      </div>
 
-      {show('home') && <><details data-testid="recruiter-company-details" className="rounded-2xl border border-border/60 bg-card"><summary className="flex min-h-11 cursor-pointer items-center px-4 py-2 text-sm font-bold text-foreground">Company workspace</summary><Card className="border-0 p-4 pt-0 shadow-none" data-testid="recruiter-company-context">
-        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Current company workspace</p>
-        <h2 className="mt-1 text-lg font-black text-foreground">{profile?.company_name || 'Your recruiter company'}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Jobs, applicants, contracts, conversations, team permissions, and billing in this view belong to this company only.
-          One login can own one recruiter company today. The same login can be invited as staff or admin to other companies and switch between those staff workspaces; each company keeps its own data and permissions.
-        </p>
-      </Card></details>
-
-      {/* State-specific status bar: mobile block 3 (plan truth). */}
-      <div data-mobile-recruiter-block="3-plan">
-      {state === 'active_billing' && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card p-4 lg:hidden" data-testid="recruiter-plan-strip">
-          <div className="min-w-0">
-            <p className="text-sm font-black text-foreground">{RECRUITER_PLAN_LABELS[effectiveRecruiterPlan]} plan</p>
-            <p className="text-xs text-muted-foreground">Premium tools {hasPremiumAccess ? 'active' : 'off'}. Your plan sets active limits; drafts are unlimited.</p>
-          </div>
-          <Button variant="outline" className="min-h-11 shrink-0" onClick={openBilling}>Plan</Button>
-        </div>
-      )}
-      <StateCard
-        state={state}
-        profile={profile}
-        onOpenOnboarding={() => { onboardingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); onOpenOnboarding(); }}
-        onChoosePlan={openBilling}
-      /></div></>}
 
       {/* Step 5 (Dec 21 2026): Home is pipeline plus next action, then
           the first real job rows. Plan and next-steps detail sits behind
@@ -409,7 +359,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
           the approved equal-column Tools layout (Bert Dec 18 2026). */}
       {(state === 'active_billing' || state === 'active_no_billing') && (
         <div className="space-y-4 lg:space-y-6" data-testid="recruiter-hub-layout">
-          {show('home','jobs') && <div data-mobile-recruiter-block="4-recent-posts"><RecentPosts
+          {show('home','jobs') && <div data-mobile-recruiter-block="3-recent-posts"><RecentPosts
             loading={oppsLoading}
             posts={recentPosts}
             onManage={onManage}
@@ -508,6 +458,65 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
         </div>
       )}
 
+      {/* Step 5 fix loop (audit D3): recent job rows sit directly after
+          the pipeline card and next action. Pipeline stages, company
+          workspace, and the plan strip/upsell sit below them, behind
+          taps where they already were, same phone and desktop. */}
+      <div className="hidden flex-wrap gap-2 lg:flex">
+        {onBack && <Button variant="ghost" size="sm" onClick={onBack} className="min-h-11">
+          <ArrowLeft className="h-4 w-4" /> Back to Driver Dashboard
+        </Button>}
+        <Button variant="ghost" size="sm" onClick={() => isActiveState ? setTab('more') : scrollTo(howRef)} className="min-h-11">
+          <HelpCircle className="h-4 w-4" /> How It Works
+        </Button>
+      </div>
+
+      {show('home') && (
+        <details data-testid="recruiter-home-details" className="rounded-2xl border border-border/60 bg-card">
+          <summary className="flex min-h-11 cursor-pointer items-center px-4 py-2 text-sm font-bold text-foreground">Pipeline stages and setup checklist</summary>
+          <div className="space-y-4 px-4 pb-4">
+        <PipelineSummary pipeline={pipeline} onApplications={onApplications} />
+        <OnboardingChecklistCard
+          title="Recruiter setup checklist"
+          testId="recruiter-onboarding-checklist"
+          items={[
+            { key: 'profile', label: 'Complete your recruiter profile', done: state === 'active_billing' || state === 'active_no_billing', actionLabel: 'Finish profile', onAction: onOpenOnboarding },
+            { key: 'post', label: 'Post your first opportunity', done: opportunities.length > 0, actionLabel: 'Post an opportunity', onAction: handlePost },
+            { key: 'respond', label: 'Respond to your first driver request', done: snapshot.totalApps > 0 && snapshot.newReq < snapshot.totalApps, actionLabel: 'Review requests', onAction: onApplications },
+            { key: 'dispatch', label: 'Connect a driver for dispatch, only if you assign loads', done: false, optional: true, actionLabel: 'Open dispatch', onAction: () => navigate('/dispatch') },
+          ]}
+        />
+          </div>
+        </details>
+      )}
+
+      {show('home') && <><details data-testid="recruiter-company-details" className="rounded-2xl border border-border/60 bg-card"><summary className="flex min-h-11 cursor-pointer items-center px-4 py-2 text-sm font-bold text-foreground">Company workspace</summary><Card className="border-0 p-4 pt-0 shadow-none" data-testid="recruiter-company-context">
+        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Current company workspace</p>
+        <h2 className="mt-1 text-lg font-black text-foreground">{profile?.company_name || 'Your recruiter company'}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Jobs, applicants, contracts, conversations, team permissions, and billing in this view belong to this company only.
+          One login can own one recruiter company today. The same login can be invited as staff or admin to other companies and switch between those staff workspaces; each company keeps its own data and permissions.
+        </p>
+      </Card></details>
+
+      {/* State-specific status bar: mobile block 3 (plan truth). */}
+      <div data-mobile-recruiter-block="4-plan">
+      {state === 'active_billing' && (
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card p-4 lg:hidden" data-testid="recruiter-plan-strip">
+          <div className="min-w-0">
+            <p className="text-sm font-black text-foreground">{RECRUITER_PLAN_LABELS[effectiveRecruiterPlan]} plan</p>
+            <p className="text-xs text-muted-foreground">Premium tools {hasPremiumAccess ? 'active' : 'off'}. Your plan sets active limits; drafts are unlimited.</p>
+          </div>
+          <Button variant="outline" className="min-h-11 shrink-0" onClick={openBilling}>Plan</Button>
+        </div>
+      )}
+      <StateCard
+        state={state}
+        profile={profile}
+        onOpenOnboarding={() => { onboardingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); onOpenOnboarding(); }}
+        onChoosePlan={openBilling}
+      /></div></>}
+
       {/* Full billing panel (anchor) */}
       {(state === 'active_billing' || state === 'active_no_billing') && tab==='money' && (
         <div ref={billingRef} tabIndex={-1} data-testid="recruiter-billing-anchor" className="scroll-mt-24 space-y-3 outline-none">
@@ -544,9 +553,9 @@ function HomeDetailWrap({ collapsed, label, children }: { collapsed: boolean; la
   );
 }
 
-function SnapshotStat({ label, value, loading }: { label: string; value: number | string; loading?: boolean }) {
+function SnapshotStat({ label, value, loading, className = '' }: { label: string; value: number | string; loading?: boolean; className?: string }) {
   return (
-    <div className="rounded-lg border border-border/60 bg-card/60 p-3">
+    <div className={`rounded-lg border border-border/60 bg-card/60 p-3 ${className}`}>
       <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold leading-tight">{label}</p>
       {loading ? (
         <Skeleton className="h-6 w-10 mt-1" />

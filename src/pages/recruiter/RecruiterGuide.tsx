@@ -80,7 +80,7 @@ export default function RecruiterGuide() {
             From workspace setup to hired driver, with separate company Dispatch and Telegram Mini App guidance.
           </p>
           <p className="mx-auto mt-4 max-w-2xl text-sm text-muted-foreground">
-            Signed in, recruiter home answers who is ready to hire and what job needs attention: pipeline numbers and your next hiring action first, then recent job posts, with pipeline stages, setup checklist, company workspace, and plan detail behind one tap, the same on phone and computer. On a phone, one bottom bar, Home, Dispatch, Postings, Applicants with a red badge for new driver requests, and More, does all the moving around.
+            Signed in, recruiter home answers who is ready to hire and what job needs attention: pipeline numbers and your next hiring action first, then recent job posts, with pipeline stages, setup checklist, company workspace, and plan detail behind one tap, the same on phone and computer. On a phone, one bottom bar, Home, Dispatch, Postings, Applicants with a red badge for new driver requests, and More, does all the moving around. The badge is there even when you open Postings, Applicants, or Reports first, and it updates as requests arrive and as you handle them.
           </p>
         </div>
       </section>

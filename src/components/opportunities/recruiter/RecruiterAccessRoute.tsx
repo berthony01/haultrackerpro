@@ -67,7 +67,6 @@ interface Props {
   recruiterAccessKind?: 'capability' | 'staff' | null;
   selectedStaffWorkspace?: RecruiterStaffWorkspace | null;
   onChangeStaffWorkspace?: () => void;
-  onNewRequestsChange?: (count: number) => void;
 }
 
 /**
@@ -424,7 +423,6 @@ export function RecruiterAccessRoute({
   recruiterAccessKind = null,
   selectedStaffWorkspace = null,
   onChangeStaffWorkspace,
-  onNewRequestsChange,
 }: Props) {
   const navigate = useNavigate();
 
@@ -530,7 +528,6 @@ export function RecruiterAccessRoute({
       onOpenOnboarding={() => setViewSafe('onboarding')}
       onManage={() => setViewSafe('manager')}
       onApplications={() => setViewSafe('applications')}
-      onNewRequestsChange={onNewRequestsChange}
     />
   );
 }
