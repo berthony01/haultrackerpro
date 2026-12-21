@@ -81,14 +81,23 @@ describe('Gate B: premium surfaces in source', () => {
     expect(src).toContain('Free to start. No credit card required.');
     expect(src).toContain('supabase.auth.resend');
   });
-  it('homepage has labeled sample visual, driver-built proof, closing CTA', () => {
+  it('homepage has live hero calculator, company voice, closing CTA', () => {
+    // Updated Dec 21, 2026 (Bert frontpage company redesign): the static
+    // sample mockup became a live Load Profit Calculator, personal
+    // driver-built proof was removed for company voice, and the full
+    // Find Work chapter left the frontpage (button/page/route stay).
     const src = read('src/pages/Landing.tsx');
-    expect(src).toContain('hero-product-visual');
-    expect(src).toContain('Sample numbers');
-    expect(src).toContain('not a real account');
-    expect(src).toContain('Built by a working Class A truck driver');
+    const calc = read('src/components/home/HeroLoadCalculator.tsx');
+    expect(src).toContain('HeroLoadCalculator');
+    expect(calc).toContain('hero-load-calculator');
+    expect(calc).toContain('No account needed');
+    expect(calc).toContain('Sample numbers prefilled');
+    expect(src).not.toContain('hero-product-visual');
+    expect(src).not.toContain('Built by a working Class A truck driver');
+    expect(src).not.toContain('how-it-works-section');
     expect(src).toContain('closing-cta');
-    expect(src.indexOf('how-it-works-section')).toBeLessThan(src.indexOf('secondary-tools-section'));
+    expect(src.indexOf('money-doors')).toBeLessThan(src.indexOf('role-doors'));
+    expect(src.indexOf('role-doors')).toBeLessThan(src.indexOf('secondary-tools-section'));
   });
   it('one brand spelling and plain nav vocabulary', () => {
     for (const p of ['src/pages/Landing.tsx', 'src/pages/About.tsx', 'src/pages/AssistantsAgencies.tsx']) {

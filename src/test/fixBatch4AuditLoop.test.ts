@@ -178,14 +178,18 @@ describe('Fix Batch 4 audit loop', () => {
   });
 
   it('Front door: calculator first, Starter Kit second, save load, Blunt separate', () => {
+    // Company redesign Dec 21, 2026 (Bert): calculator moved into the
+    // hero (live, no account), duplicate lower calculator chapter and
+    // full Find Work chapter removed from the frontpage. The shared
+    // calculator card with save-load stays on the calculator pages.
     const home = read('src/pages/Landing.tsx');
-    const calc = home.indexOf('home-calculator-section');
+    const calc = home.indexOf('HeroLoadCalculator');
     const starter = home.indexOf('home-starter-kit-section');
-    const findWork = home.indexOf('how-it-works-section');
     expect(calc).toBeGreaterThan(0);
     expect(calc).toBeLessThan(starter);
-    expect(starter).toBeLessThan(findWork);
-    expect(home).toContain('LoadProfitCalculatorCard');
+    expect(home).not.toContain('home-calculator-section');
+    expect(home).not.toContain('how-it-works-section');
+    expect(home).toContain('hero-find-work');
     expect(home).toContain('hero-primary-calculator');
     expect(home).toContain('https://bluntnuncut.com');
     expect(home).toContain('no shared');

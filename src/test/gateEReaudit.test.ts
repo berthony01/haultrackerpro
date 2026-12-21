@@ -12,11 +12,15 @@ describe('Gate E strict re-audit fixes', () => {
     expect(auth).toContain('Did you mean');
   });
 
-  it('homepage sample labels gross and net per mile honestly', () => {
-    const landing = read('src/pages/Landing.tsx');
-    expect(landing).toContain('$2.57 gross / all miles');
-    expect(landing).toContain('$1.95 net / all miles');
-    expect(landing).toContain('Sample only, not a real account');
+  it('homepage calculator labels gross and net per mile honestly', () => {
+    // Company redesign Dec 21, 2026: static sample became the live hero
+    // calculator; gross/net per mile on all miles stay labeled, sample
+    // defaults stay labeled, estimate disclaimer stays.
+    const calc = read('src/components/home/HeroLoadCalculator.tsx');
+    expect(calc).toContain('Net per mile (all miles)');
+    expect(calc).toContain('Gross per mile (all miles)');
+    expect(calc).toContain('Sample numbers prefilled');
+    expect(calc).toContain('Estimate only, not a promise of earnings');
   });
 
   it('agency and assistant panels show a spinner, not bare loading text', () => {

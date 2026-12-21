@@ -17,13 +17,16 @@ const src = readFileSync(`${process.cwd()}/src/pages/Landing.tsx`, 'utf8');
 // Bert, Dec 21 2026: one homepage story on phone and desktop, same order.
 // Option B (later Dec 21): same default setup both screens, repeated
 // chapters cut on both, what remains shows in full with no Show taps.
+// Company redesign (later Dec 21, Bert): live hero calculator replaces the
+// sample mockup and lower calculator chapter; full Find Work chapter
+// removed, Find Work button/page/route stay.
 describe('homepage content parity (Dec 21, 2026)', () => {
   it('renders the unified story in the locked order', () => {
     renderLanding();
     const order = [
-      'landing-hero', 'money-doors', 'role-doors', 'home-calculator-section',
+      'landing-hero', 'money-doors', 'role-doors',
       'role-overview-section', 'trust-section', 'home-starter-kit-section',
-      'how-it-works-section', 'secondary-tools-section',
+      'secondary-tools-section',
       'home-blunt-door', 'closing-cta',
     ].map((id) => screen.getByTestId(id));
     for (let i = 1; i < order.length; i += 1) {
@@ -44,7 +47,7 @@ describe('homepage content parity (Dec 21, 2026)', () => {
     expect(doors.textContent ?? '').not.toMatch(/spend no money|no money needed|guaranteed income/i);
     // Not phone-only or desktop-only.
     expect(doors.className).not.toMatch(/hidden|lg:hidden/);
-    fireEvent.click(within(doors).getByTestId('money-door-recruiting'));
+    fireEvent.click(within(doors).getByTestId('money-door-cta-recruiting'));
     expect(navigateSpy).toHaveBeenLastCalledWith('/recruiters');
   });
 
@@ -64,8 +67,8 @@ describe('homepage content parity (Dec 21, 2026)', () => {
 
   it('no homepage chapter is hidden by screen width and no Show toggles remain (Option B)', () => {
     renderLanding();
-    for (const id of ['money-doors', 'role-doors', 'home-calculator-section', 'role-overview-section',
-      'trust-section', 'home-starter-kit-section', 'how-it-works-section',
+    for (const id of ['money-doors', 'role-doors', 'role-overview-section',
+      'trust-section', 'home-starter-kit-section',
       'secondary-tools-section', 'home-blunt-door', 'closing-cta']) {
       expect(screen.getByTestId(id).className, id).not.toMatch(/(^|\s)hidden(\s|$)|lg:hidden/);
     }
@@ -87,7 +90,7 @@ describe('homepage content parity (Dec 21, 2026)', () => {
     }
     expect(screen.getByTestId('trust-section')).toHaveTextContent('Your data. Your decisions.');
     expect(screen.getByTestId('closing-cta')).toHaveTextContent('Pick your seat. Start in minutes.');
-    expect(screen.getByTestId('home-starter-kit-section')).toHaveTextContent('Get the free Starter Kit');
+    expect(screen.getByTestId('home-starter-kit-section')).toHaveTextContent('Get free Starter Kit');
   });
 
   it('footer carries the same key link columns on the homepage', () => {

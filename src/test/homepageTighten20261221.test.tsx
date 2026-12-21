@@ -20,11 +20,13 @@ describe('homepage tighten + grouped menu (Dec 21, 2026)', () => {
     renderLanding();
     const hero = screen.getByTestId('landing-hero');
     expect(within(hero).getByRole('heading', { level: 1 })).toHaveTextContent('Gross pay is not profit');
-    expect(hero).toHaveTextContent('Drivers: real profit after deadhead, fuel, and expenses');
-    expect(hero).toHaveTextContent('connects only with driver approval');
+    // Company redesign Dec 21, 2026: subline speaks to every seat.
+    expect(hero).toHaveTextContent('Drivers see real profit after deadhead, fuel, and expenses');
+    expect(hero).toHaveTextContent('Recruiters hire');
+    expect(hero).toHaveTextContent('Driver approval starts every connection');
     expect(screen.getByTestId('hero-primary-calculator')).toHaveTextContent('Check a load free');
     expect(screen.getByTestId('hero-guide-link')).toHaveTextContent('Read the Guide');
-    expect(screen.getByTestId('hero-guide-link').className).toContain('min-h-[44px]');
+    expect(screen.getByTestId('hero-guide-link').className).toContain('min-h-[48px]');
     fireEvent.click(screen.getByTestId('hero-guide-link'));
     expect(navigateSpy).toHaveBeenLastCalledWith('/how-to-use-haultrackerpro');
     // Money doors come right after the hero, before pick-your-seat.
@@ -33,16 +35,20 @@ describe('homepage tighten + grouped menu (Dec 21, 2026)', () => {
     expect(doors.compareDocumentPosition(screen.getByTestId('role-doors')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('sample shows in full by default on both screens, no tap (Option B)', () => {
+  it('live calculator shows in full by default on both screens, no tap (company redesign)', () => {
+    // Dec 21, 2026: static sample mockup replaced by the live calculator
+    // with labeled sample defaults; seat quick-buttons removed, seats are
+    // in Pick your seat right below the money doors.
     renderLanding();
     expect(screen.queryByTestId('sample-toggle')).toBeNull();
-    const visual = screen.getByTestId('hero-product-visual');
-    expect(visual).toHaveTextContent('Sample net');
-    expect(visual).toHaveTextContent('Sample numbers');
-    expect(visual).toHaveTextContent('Gross pay');
-    expect(visual).toHaveTextContent('One platform. Every seat in trucking');
-    for (const seat of ['Drivers', 'Recruiters', 'Dispatch', 'Safety', 'Assistants', 'Agencies']) {
-      expect(within(visual).getByRole('button', { name: seat }).className).toContain('min-h-[44px]');
+    const calc = screen.getByTestId('hero-load-calculator');
+    expect(calc).toHaveTextContent('Load Profit Calculator');
+    expect(calc).toHaveTextContent('No account needed');
+    expect(calc).toHaveTextContent('Sample numbers prefilled');
+    expect(calc).toHaveTextContent('Sample net profit');
+    expect(calc).toHaveTextContent('Every seat in trucking, driver-approved');
+    for (const id of ['hero-calc-gross', 'hero-calc-loaded', 'hero-calc-empty', 'hero-calc-expenses']) {
+      expect(screen.getByTestId(id).className).toContain('h-11');
     }
   });
 

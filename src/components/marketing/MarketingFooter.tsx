@@ -56,7 +56,7 @@ export function MarketingFooter({ onLinkClick, parityLinks = true }: MarketingFo
               <span className="flex h-8 w-8 lg:h-10 lg:w-10 shrink-0 items-center justify-center rounded-xl border" style={{ borderColor: MARKETING.borderStrong, background: MARKETING.surface }}><Truck className="h-5 w-5" style={{ color: MARKETING.amber }} /></span>
               <span className="text-sm lg:text-lg font-black tracking-tight text-white">HaulTrackerPro</span>
             </Link>
-            <p className="mt-2 max-w-xl text-[13px] leading-relaxed lg:mt-3 lg:text-sm" style={{ color: MARKETING.textMuted }}>Built by a working truck driver. Drivers, recruiters, dispatch, safety, assistants, and agencies, connected by driver approval.</p>
+            <p className="mt-2 max-w-xl text-[13px] leading-relaxed lg:mt-3 lg:text-sm" style={{ color: MARKETING.textMuted }}>One platform for drivers, recruiters, dispatch, safety, assistants, and agencies, connected by driver approval.</p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2 lg:gap-3">
             <Link to="/auth?mode=signup" onClick={() => onLinkClick?.('/auth?mode=signup')} className="inline-flex min-h-[44px] lg:min-h-[48px] items-center gap-1.5 lg:gap-2 rounded-xl px-3 lg:px-5 text-[13px] lg:text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" style={{ background: MARKETING.amber, color: MARKETING.ctaInk }}>Start Free <ArrowRight className="h-4 w-4" /></Link>

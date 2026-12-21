@@ -24,9 +24,11 @@ describe('frontpage Option B same default setup (Dec 21, 2026)', () => {
   it('section order is the shortened story, audience chapter gone', () => {
     renderLanding();
     const order = [
-      'landing-hero', 'money-doors', 'role-doors', 'home-calculator-section',
+      // Company redesign Dec 21, 2026: lower calculator chapter and full
+      // Find Work chapter removed; calculator now lives in the hero.
+      'landing-hero', 'money-doors', 'role-doors',
       'role-overview-section', 'trust-section', 'home-starter-kit-section',
-      'how-it-works-section', 'secondary-tools-section', 'home-blunt-door', 'closing-cta',
+      'secondary-tools-section', 'home-blunt-door', 'closing-cta',
     ].map((id) => screen.getByTestId(id));
     for (let i = 1; i < order.length; i += 1) {
       expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -45,11 +47,12 @@ describe('frontpage Option B same default setup (Dec 21, 2026)', () => {
     expect(src.match(/hidden lg:flex/g)).toHaveLength(1);
     expect(src.match(/lg:hidden/g)).toHaveLength(2);
     expect(src).not.toMatch(/hidden lg:(block|grid)/);
-    // Trust, Find Work, Blunt detail present by default.
-    expect(screen.getByTestId('trust-section')).toHaveTextContent('Company connections');
+    // Trust and Blunt detail present by default. Find Work chapter was
+    // removed Dec 21, 2026 (company redesign); its button stays.
+    expect(screen.getByTestId('trust-section')).toHaveTextContent('Driver approval first');
     expect(screen.getByTestId('trust-section')).toHaveTextContent('does not process service payments');
-    expect(screen.getByTestId('how-it-works-section')).toHaveTextContent('How finding work works.');
-    expect(screen.getByTestId('home-conversation-input')).toBeInTheDocument();
+    expect(screen.queryByTestId('how-it-works-section')).toBeNull();
+    expect(screen.getByTestId('hero-find-work')).toHaveTextContent('Find Work');
     const blunt = screen.getByTestId('home-blunt-link');
     expect(blunt).toHaveTextContent('Visit Blunt N Uncut');
     expect(blunt.className).toContain('inline-flex');
