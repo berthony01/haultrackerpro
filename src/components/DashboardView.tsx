@@ -1,6 +1,6 @@
 import { useState, useMemo, type ReactNode } from 'react';
 import { Load } from '@/hooks/useLoads';
-import { getEffectiveDate } from '@/lib/loadUtils';
+import { getEffectiveDate, formatLocation } from '@/lib/loadUtils';
 import {
   sumExpectedPay,
   sumActualPay,
@@ -8,6 +8,7 @@ import {
   sumDeadheadMiles,
   sumOperatingMiles,
   fleetDeadheadPct,
+  getLoadExpectedPay,
 } from '@/lib/loadMetrics';
 import { excludeCancelled, onlyFinanciallyCompleted, summarizeFinancialPeriod, FINANCIAL_TOOLTIPS } from '@/lib/financialCalculations';
 import { Expense } from '@/hooks/useExpenses';
@@ -415,11 +416,21 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
   const shortLoads = allCompleted.filter(l => l.actual_pay_received != null && Number(l.actual_pay_received) < sumExpectedPay([l]) - 0.005);
   const shortTotal = shortLoads.reduce((sum, l) => sum + (sumExpectedPay([l]) - Number(l.actual_pay_received)), 0);
 
+  // Mobile driver home block 2: the next load needing action. Earliest
+  // scheduled (future) load wins; otherwise the most recent in-progress
+  // load. Completed and cancelled loads never count as next.
+  const todayKey = format(new Date(), 'yyyy-MM-dd');
+  const openLoads = loads.filter(l => (l.status ?? 'completed') !== 'cancelled' && l.status !== 'completed' && l.actual_pay_received == null);
+  const nextLoad =
+    openLoads.filter(l => getEffectiveDate(l) >= todayKey).sort((a, b) => getEffectiveDate(a).localeCompare(getEffectiveDate(b)))[0] ??
+    [...openLoads].sort((a, b) => getEffectiveDate(b).localeCompare(getEffectiveDate(a)))[0] ??
+    null;
+
   return (
     <div className="space-y-5 animate-fade-in">
       <div className="space-y-1">
         <h2 className="text-xl font-black font-heading">Your money this week</h2>
-        <p className="text-sm text-muted-foreground">Week net first, then money still owed to you. Add each load as it happens.</p>
+        <p className="hidden lg:block text-sm text-muted-foreground">Week net first, then money still owed to you. Add each load as it happens.</p>
       </div>
 
       {/* Existing-driver free Pro month: renders only for grant holders. */}
@@ -430,7 +441,7 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
 
       {/* === MONEY FIRST: week net, pending, short flags, one primary action === */}
       {!isLoading && (
-        <section className="space-y-3" aria-label="Your money this week" data-testid="money-first-home">
+        <section className="space-y-3" aria-label="Your money this week" data-testid="money-first-home" data-mobile-home-block="1-money-verdict">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3" data-testid="money-cards-compact">
             <div className="premium-card p-3 sm:p-4 col-span-2 sm:col-span-1" data-testid="week-net">
               <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Net this week</p>
@@ -452,12 +463,27 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
               <p className="text-[11px] text-muted-foreground mt-1">{shortLoads.length === 0 ? 'No load paid less than agreed.' : `${shortLoads.length} load${shortLoads.length === 1 ? '' : 's'} paid less than agreed. Tap to check.`}</p>
             </button>
           </div>
+          <div className="lg:hidden premium-card p-4" data-testid="mobile-next-load" data-mobile-home-block="2-next-load">
+            <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Next load</p>
+            {nextLoad ? (
+              <>
+                <p className="mt-1 text-sm font-bold leading-snug">{formatLocation(nextLoad.pickup_location)} → {formatLocation(nextLoad.dropoff_location)}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {(() => { try { return format(parseISO(getEffectiveDate(nextLoad)), 'MMM d, yyyy'); } catch { return getEffectiveDate(nextLoad); } })()}
+                  {' \u00b7 '}Est. pay {formatCurrency(getLoadExpectedPay(nextLoad))}
+                  {getEffectiveDate(nextLoad) >= todayKey ? ' \u00b7 Scheduled' : ' \u00b7 In progress'}
+                </p>
+              </>
+            ) : (
+              <p className="mt-1 text-sm text-muted-foreground">No load scheduled or in progress. Add your next load to keep your money current.</p>
+            )}
+          </div>
           {showPersonalWidgets && onNavigate && (
             <div className="space-y-2">
               <Button className="w-full h-14 gap-2 rounded-xl text-base font-black shadow-primary active:scale-[0.99] transition-all" onClick={() => onNavigate('add')}>
                 <Plus className="h-5 w-5" /> Add load
               </Button>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="hidden lg:grid grid-cols-2 gap-2">
                 <Button variant="outline" className="h-12 gap-2 rounded-xl font-bold active:scale-[0.99] transition-all" onClick={() => onNavigate('add_expense')}>
                   <Receipt className="h-4 w-4" /> Add expense
                 </Button>
@@ -465,7 +491,7 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
                   <Fuel className="h-4 w-4" /> Add fuel
                 </Button>
               </div>
-              <Button variant="outline" data-testid="check-settlement-home" className="w-full h-12 gap-2 rounded-xl border-primary/30 text-primary font-bold active:scale-[0.99] transition-all" onClick={() => onNavigate('settlements')}>
+              <Button variant="outline" data-testid="check-settlement-home" className="hidden lg:flex w-full h-12 gap-2 rounded-xl border-primary/30 text-primary font-bold active:scale-[0.99] transition-all" onClick={() => onNavigate('settlements')}>
                 <ReceiptText className="h-4 w-4" /> Check settlement
               </Button>
               {loads.length === 0 && (
@@ -479,6 +505,7 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
       {/* Fix Batch 2: guided first tasks, mounted on the driver home until
           the core steps are done. Done state comes from real records. */}
       {!isLoading && showPersonalWidgets && onNavigate && (
+        <div className="hidden lg:block">
         <OnboardingChecklistCard
           title="Get set up in a few steps"
           testId="driver-onboarding-checklist"
@@ -501,10 +528,13 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
             },
           }))}
         />
+        </div>
       )}
 
-      {/* Selected period — the date controls scope every total in this region */}
-      <div className="space-y-2">
+      {/* Selected period — the date controls scope every total in this region.
+          Phone home is the 5-block cut; period detail stays on desktop and
+          in Reports, so the selector is desktop-only here. */}
+      <div className="hidden lg:block space-y-2">
         <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Selected period</p>
         <div className="flex flex-wrap gap-1.5">
           {presets.map(p => (
@@ -539,7 +569,7 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
 
       {/* === PRIMARY FINANCIALS (scoped to the selected period) === */}
       {!isLoading && (
-        <>
+        <div className="hidden lg:block space-y-5">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <TooltipProvider>
               <Tooltip><TooltipTrigger asChild><div data-testid="dashboard-gross-revenue" data-value={grossRevenue}><PremiumKpiCard label="Gross Revenue" value={formatCurrency(grossRevenue)} icon={DollarSign} trendPct={trendRevenue} trendLabel={trendSuffix} delay={0} /></div></TooltipTrigger><TooltipContent side="bottom" className="max-w-[260px] text-xs">{FINANCIAL_TOOLTIPS.grossRevenue} Calculated from your records; not proof that money was received.</TooltipContent></Tooltip>
@@ -571,12 +601,19 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
               <p className="text-[11px] text-muted-foreground -mt-2">{footnote}</p>
             ) : null;
           })()}
-        </>
+        </div>
       )}
 
       {/* === ALERTS === */}
-      {!isLoading && showPersonalWidgets && <TaxReminderBanner settings={settings} isPro={isPro} />}
+      {!isLoading && showPersonalWidgets && (<div className="hidden lg:block"><TaxReminderBanner settings={settings} isPro={isPro} /></div>)}
+      {!isLoading && showPersonalWidgets && smartAlerts && smartAlerts.alerts.length === 0 && (
+        <div className="lg:hidden premium-card p-4" data-testid="mobile-money-alerts-clear" data-mobile-home-block="3-money-alerts">
+          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Money Alerts</p>
+          <p className="mt-1 text-sm text-muted-foreground">All clear. No money alert needs you right now.</p>
+        </div>
+      )}
       {!isLoading && showPersonalWidgets && smartAlerts && (
+        <div data-mobile-home-block="3-money-alerts">
         <SmartAlertsCard
           alerts={smartAlerts.alerts}
           onDismiss={(key) => smartAlerts.dismissAlert.mutate(key)}
@@ -584,16 +621,40 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
           onViewAll={onNavigate ? () => onNavigate('alerts') : undefined}
           isPro={isPro}
         />
+        </div>
+      )}
+
+      {/* Mobile home blocks 4-5: recent loads, then one door row. Desktop
+          keeps Recent Loads inside the period grid below. */}
+      {!isLoading && (
+        <div className="lg:hidden" data-mobile-home-block="4-recent-loads">
+          <RecentLoadsPanel loads={loads} onViewAll={showPersonalWidgets && onNavigate ? () => onNavigate('loads') : undefined} />
+        </div>
+      )}
+      {!isLoading && showPersonalWidgets && onNavigate && (
+        <nav aria-label="Driver tools" data-testid="mobile-door-row" data-mobile-home-block="5-door-row" className="lg:hidden grid grid-cols-4 gap-2">
+          {[
+            { page: 'reports', label: 'Reports' },
+            { page: 'settlements', label: 'Settlements' },
+            { page: 'expenses', label: 'Expenses' },
+            { page: 'more', label: 'More tools' },
+          ].map((door) => (
+            <Button key={door.page} variant="outline" className="min-h-[44px] px-1 rounded-xl text-xs font-bold" onClick={() => onNavigate(door.page)}>
+              {door.label}
+            </Button>
+          ))}
+        </nav>
       )}
 
       {/* Embedded guided Find Work conversation — Index supplies the collapsed
           wrapper (native details, child stays mounted while closed) only for
           the canonical self-driver dashboard. */}
-      {!isLoading && embeddedChat}
+      {!isLoading && embeddedChat && <div className="hidden lg:block">{embeddedChat}</div>}
 
-      {/* === PERIOD DETAIL (charts, score, recent loads) === */}
+      {/* === PERIOD DETAIL (charts, score, recent loads) — desktop only;
+          charts and insights live off the phone home (Reports on phone). */}
       {!isLoading && (
-        <>
+        <div className="hidden lg:block space-y-5">
           {filteredLoads.length === 0 && (
             <Card className="border-dashed border-muted-foreground/20 shadow-card">
               <CardContent className="py-6 text-center">
@@ -639,14 +700,14 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
           {filteredLoads.length > 0 && (
             <ProfitByLoadTable loads={filteredLoads} expenses={filteredExpenses} onViewAll={showPersonalWidgets && onNavigate ? () => onNavigate('loads') : undefined} />
           )}
-        </>
+        </div>
       )}
 
-      {!isLoading && <WeeklyFocusCard loads={loads} />}
+      {!isLoading && (<div className="hidden lg:block"><WeeklyFocusCard loads={loads} /></div>)}
 
       {/* === ZONE 4 · QUICK SHORTCUTS === */}
       {!isLoading && showPersonalWidgets && (
-        <HomeTimeDashboardCard isPro={isPro} onNavigate={onNavigate} />
+        <div className="hidden lg:block"><HomeTimeDashboardCard isPro={isPro} onNavigate={onNavigate} /></div>
       )}
 
 
@@ -658,7 +719,7 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
           ))}
         </div>
       ) : (
-        <>
+        <div className="hidden lg:block space-y-5">
           {/* === ZONE 5 · BUSINESS METRICS (secondary tiles, non-duplicated) === */}
           {(() => {
             // Cost Profile projection (only when user has set up a usable profile)
@@ -869,7 +930,7 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
             </div>
           </div>
 
-        </>
+        </div>
       )}
     </div>
   );
