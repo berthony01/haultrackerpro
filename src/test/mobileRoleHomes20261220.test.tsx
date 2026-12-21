@@ -21,14 +21,16 @@ describe('mobile role homes value-first (phase 3)', () => {
     expect(s.toLowerCase()).not.toContain('cdl_number');
     expect(s.toLowerCase()).not.toContain('cdl_image');
   });
-  it('assistant steps and limits desktop-only, verdict stays', () => {
+  it('assistant steps and limits behind a tap on phone and desktop, verdict stays (Dec 21 2026 Step 4)', () => {
     const s = src('pages/AssistantDashboard.tsx');
-    expect(s).toContain('hidden gap-2 text-sm sm:grid-cols-3 lg:grid');
+    expect(s).toContain('How helping works');
+    expect(s).not.toContain('hidden gap-2 text-sm sm:grid-cols-3 lg:grid');
     expect(s).toContain('Who needs your help today?');
   });
-  it('agency funnel desktop-only, work queue stays', () => {
+  it('agency funnel below work on phone and desktop, work queue first (Dec 21 2026 Step 4)', () => {
     const s = src('pages/AgencyDashboard.tsx');
-    expect(s).toContain('premium-card hidden space-y-3 p-5 lg:block');
+    expect(s).not.toContain('premium-card hidden space-y-3 p-5 lg:block');
+    expect(s.indexOf('<WorkQueueSection')).toBeLessThan(s.indexOf('data-testid="agency-funnel"'));
     expect(s).toContain('<WorkQueueSection');
   });
   it('admin notes desktop-only, platform health stays', () => {

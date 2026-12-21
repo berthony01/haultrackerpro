@@ -94,7 +94,7 @@ export function ClientListSection({
             {clients.map((c) => (
               <div
                 key={c.delegation_id}
-                className="flex flex-wrap items-center justify-between gap-3 p-3 text-sm"
+                className="flex flex-wrap items-center justify-between gap-3 p-3 text-sm" data-row="agency-client-row"
               >
                 <div className="min-w-0 flex-1">
                   <p className="font-medium truncate">
@@ -109,6 +109,7 @@ export function ClientListSection({
                   {c.member_user_id === user?.id ? (
                     <Button
                       size="sm"
+                      className="min-h-11"
                       disabled={openingId === c.delegation_id}
                       onClick={() => void openDriverRecords(c.driver_user_id, c.delegation_id)}
                     >
@@ -153,7 +154,7 @@ function RevokeClientButton({
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="ghost" size="sm" className="text-destructive" disabled={busy}>
+        <Button variant="ghost" size="sm" className="min-h-11 text-destructive" disabled={busy}>
           End access
         </Button>
       </AlertDialogTrigger>

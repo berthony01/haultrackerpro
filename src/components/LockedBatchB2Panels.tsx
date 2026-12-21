@@ -13,26 +13,26 @@ export function AssistantWorkQueue({ input, onAction }: { input: WorkQueueInput;
     document.getElementById('assistant-managed-drivers')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   return (
-    <section aria-label="Work queue" className="premium-card space-y-4 p-5">
+    <section aria-label="Work queue" className="premium-card space-y-3 p-4 lg:p-5" data-testid="assistant-work-queue">
       <div>
         <h2 className="text-xl font-black">Work queue: what needs doing</h2>
         <p className="text-sm text-muted-foreground" role="status">
           {q.items.length === 0
             ? q.emptyText
-            : `${q.total} item${q.total === 1 ? '' : 's'} across the drivers you help. Pick the driver above, then open the area they allowed.`}
+            : `${q.total} item${q.total === 1 ? '' : 's'} across the drivers you help. Pick the driver below, then open the area they allowed.`}
         </p>
       </div>
       {q.items.length > 0 && (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="divide-y overflow-hidden rounded-2xl border bg-background/60" data-testid="assistant-work-queue-rows">
           {q.items.map((i) => (
-            <li key={i.key} className="flex flex-col gap-3 rounded-2xl border bg-background/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <li key={i.key} className="flex flex-wrap items-center justify-between gap-3 p-3" data-row="assistant-work-queue-row">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-xl font-black tabular-nums text-primary" aria-hidden>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-xl font-black tabular-nums text-primary" aria-hidden>
                   {i.count}
                 </span>
                 <p className="text-sm font-bold leading-snug">{i.label}</p>
               </div>
-              <button type="button" className={`${easeButtonClass} w-full shrink-0 border sm:w-auto`} onClick={() => handleAction(i.key)}>
+              <button type="button" className={`${easeButtonClass} shrink-0 border`} onClick={() => handleAction(i.key)}>
                 {i.action}: pick a driver
               </button>
             </li>

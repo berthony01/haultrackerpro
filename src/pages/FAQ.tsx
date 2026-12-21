@@ -708,7 +708,7 @@ const faqs: Faq[] = [
   {
     id: 'assistant-control-my-drivers',
     question: 'How do Assistant control and My drivers work?',
-    answer: 'Drivers open Assistant control to see pending invites, active assistants, and past assistants; the verdict says Checking while it loads and never claims nobody has access before the check finishes. Invite by exact email with a preset or exact permissions and an expiry; cancel stops a pending invite and revoke ends active access right away. Assistants land on My drivers home with pending invitations first and a work queue; Not now on an invite accepts nothing and leaves it waiting until it expires or the driver cancels it. Guided Help (free) on those pages is built-in rules help, not paid AI; Optional AI is off and not available yet.',
+    answer: 'Drivers open Assistant control to see pending invites, active assistants, and past assistants; the verdict says Checking while it loads and never claims nobody has access before the check finishes. Invite by exact email with a preset or exact permissions and an expiry; cancel stops a pending invite and revoke ends active access right away. Assistants land on My drivers home with today\'s work queue first, driver rows next, and pending invitations below; Not now on an invite accepts nothing and leaves it waiting until it expires or the driver cancels it. Guided Help (free) on those pages is built-in rules help, not paid AI; Optional AI is off and not available yet.',
     keywords: 'assistant control my drivers not now checking invite revoke guided help free optional ai',
   },
   {

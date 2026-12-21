@@ -7,15 +7,15 @@ const packages = readFileSync('src/components/agency/ServicePackagesSection.tsx'
 const requests = readFileSync('src/components/agency/ClientRequestsSection.tsx', 'utf8');
 
 describe('agency console layout Dec 18 2026', () => {
-  it('setup checklist is first, then work queue, funnel, manage lane', () => {
+  it('work queue first, then manage lane, checklist, funnel (Dec 21 2026 Step 4 supersedes Dec 18 checklist-first)', () => {
     const checklist = dash.indexOf('<AgencySetupChecklist');
     const work = dash.indexOf('<WorkQueueSection');
     const funnel = dash.indexOf('data-testid="agency-funnel"');
     const manage = dash.indexOf('data-testid="agency-manage"');
     expect(checklist).toBeGreaterThan(-1);
-    expect(checklist).toBeLessThan(work);
-    expect(work).toBeLessThan(funnel);
-    expect(funnel).toBeLessThan(manage);
+    expect(work).toBeLessThan(manage);
+    expect(manage).toBeLessThan(checklist);
+    expect(checklist).toBeLessThan(funnel);
     // The old duplicated bottom header is gone. Switch Workspace appears
     // twice in source (desktop header + phone bottom-bar More) but the
     // header copy is desktop-only, so only one is ever visible.

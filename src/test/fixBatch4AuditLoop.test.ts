@@ -72,10 +72,10 @@ describe('Fix Batch 4 audit loop', () => {
     expect(safety.indexOf('Active loads')).toBeLessThan(safety.indexOf('safety-onboarding-checklist'));
   });
 
-  it('Audit2: assistant invites/managed first, agency queue first, admin numbers first', () => {
+  it('Audit2: assistant work queue first then drivers, invitations below (Dec 21 2026 Step 4), agency queue first, admin numbers first', () => {
     const assistant = read('src/pages/AssistantDashboard.tsx');
-    expect(assistant.indexOf('Pending invitations')).toBeLessThan(assistant.indexOf('<LiveAssistantWorkQueue'));
-    expect(assistant.indexOf('Managed drivers')).toBeLessThan(assistant.indexOf('<LiveAssistantWorkQueue'));
+    expect(assistant.indexOf('<LiveAssistantWorkQueue')).toBeLessThan(assistant.indexOf('Managed drivers'));
+    expect(assistant.indexOf('Managed drivers')).toBeLessThan(assistant.indexOf('Pending invitations'));
     const agency = read('src/pages/AgencyDashboard.tsx');
     expect(agency.indexOf('<Tabs value={safeActive}')).toBeLessThan(agency.indexOf('<AgencySetupChecklist'));
     expect(agency).toContain('agency-tabs');

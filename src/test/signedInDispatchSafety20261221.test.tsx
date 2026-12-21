@@ -124,6 +124,6 @@ describe('Guide matches Step 3', () => {
   it('guide describes loads-first dispatch, safety filter chips, invitations below work', () => {
     expect(guide).toContain("Dispatch opens on today\\'s loads with one Add Load action");
     expect(guide).toContain('behind one Filter button, with active filters shown as chips');
-    expect(guide).toContain('Pending invitations sit below the work in Dispatch and Safety');
+    expect(guide).toContain('Pending invitations sit below the work in Dispatch, Safety, and Assistant');
   });
 });
