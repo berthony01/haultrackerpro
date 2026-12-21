@@ -14,6 +14,7 @@ const TRIAL_ERROR_MESSAGES: Record<string,string> = {
   business_plan_already_active: 'You already have a paid business plan (Recruiter or Agency). One paid business plan covers this account, so this trial cannot start.',
   trial_already_used: 'You have already used this 7-day trial. Your data is preserved; continue at the regular price when ready.',
   business_trial_already_active: 'A business trial is already running on this account. Recruiter and Agency trials cannot run at the same time.',
+  driver_pro_grant_blocks_trial: 'Your free Driver Pro month replaces the 7-day trial on this account. Claim it from your dashboard or Settings.',
   driver_workspace_required: 'Turn on Driver tools first, then start the Driver Pro trial.',
   complete_recruiter_profile_first: 'Finish your recruiter profile first (Step 1), then start the Recruiter Starter trial.',
   invalid_trial_family: 'That trial is not available. Refresh and try again.',

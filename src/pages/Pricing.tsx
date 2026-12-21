@@ -707,6 +707,12 @@ function DriverView({
                 className="text-xs mb-4 max-w-2xl mx-auto text-center"
                 style={{ color: 'hsl(220, 10%, 50%)' }}
               >
+                Drivers whose accounts were created before our Dec 20, 2026 domain
+                move: sign in and claim one free month (30 days) of Driver Pro, no
+                card required, from your dashboard or Settings by Mar 20, 2027.
+                It starts when you claim it and returns to Free automatically.
+                New accounts keep the regular 7-day no-card trial.
+                <br />
                 Contract Protection (view, smart risk flags, decisions, and signature record) is
                 available on every driver plan. Driver Pro adds the Plain-English Clause Rewrite
                 tool. Additional tools like contract history, downloadable records, version

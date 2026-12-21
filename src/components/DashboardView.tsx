@@ -17,6 +17,7 @@ import { useCostProfile, computeCostProfileCPM, profileHasUsableData } from '@/h
 import { formatCurrency, formatNumber, weekStartDayToNumber } from '@/lib/loadUtils';
 import { StatCard, StatCardSkeleton } from '@/components/StatCard';
 import { WeeklyFocusCard } from '@/components/WeeklyFocusCard';
+import { DriverProGrantCard } from '@/components/billing/DriverProGrantCard';
 // PerformanceTrends + PerformanceCharts removed (duplicated by premium ProfitOverviewChart)
 // ProfitOverview removed (duplicated by premium ProfitOverviewChart + KPI row)
 import { ProInsightCard } from '@/components/ProInsightCard';
@@ -420,6 +421,9 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
         <h2 className="text-xl font-black font-heading">Your money this week</h2>
         <p className="text-sm text-muted-foreground">Week net first, then money still owed to you. Add each load as it happens.</p>
       </div>
+
+      {/* Existing-driver free Pro month: renders only for grant holders. */}
+      <DriverProGrantCard />
 
       {/* Phase DA-1 — self-only tier-up detection (signed-in user's own state) */}
 
