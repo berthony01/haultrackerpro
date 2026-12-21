@@ -6,6 +6,7 @@ import { isProStatus, PlanKey } from '@/lib/billing/plans';
 import { useOwnerQaPersona } from '@/hooks/useOwnerQaPersona';
 import { driverQaOverlay } from '@/lib/billing/ownerQaPersona';
 import { driverProState } from '@/lib/planTrials';
+import { DRIVER_PRO_GRANT_CLAIMED_EVENT } from '@/lib/driverProGrant';
 
 
 export interface SubscriptionState {
@@ -69,6 +70,9 @@ export function useSubscription(): SubscriptionState {
     try {
       // Read from subscriptions table (canonical source)
       await (supabase as any).rpc('get_my_plan_trials');
+      // Settles an expired/lapsed free-month grant before the row is read,
+      // so a finished grant returns the driver to Free on this load.
+      await (supabase as any).rpc('get_my_driver_pro_grant');
       const { data: sub } = await supabase
         .from('subscriptions')
         .select('plan_key, status, cancel_at_period_end, current_period_end, trial_end')
@@ -124,9 +128,12 @@ export function useSubscription(): SubscriptionState {
       fetchSubscription();
     };
 
+    const onGrantClaimed = () => { fetchSubscription(); };
+    window.addEventListener(DRIVER_PRO_GRANT_CLAIMED_EVENT, onGrantClaimed);
     window.addEventListener('focus', maybeRefetch);
     document.addEventListener('visibilitychange', maybeRefetch);
     return () => {
+      window.removeEventListener(DRIVER_PRO_GRANT_CLAIMED_EVENT, onGrantClaimed);
       window.removeEventListener('focus', maybeRefetch);
       document.removeEventListener('visibilitychange', maybeRefetch);
     };

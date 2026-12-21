@@ -3,6 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { usePlanTrials } from '@/hooks/usePlanTrials';
+import { useDriverProGrant } from '@/hooks/useDriverProGrant';
+import { DriverProGrantCard } from '@/components/billing/DriverProGrantCard';
+import { grantBlocksDriverTrial, grantIsActive, grantIsClaimable } from '@/lib/driverProGrant';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -23,8 +26,24 @@ import {
 export function TrialOfferCard({ family, onStarted }: { family: TrialFamily; onStarted?: () => void }) {
   const offer = TRIAL_OFFERS[family];
   const { trials, startTrial, starting } = usePlanTrials();
+  const { grant } = useDriverProGrant();
   const trial = trials.find((t) => t.family === family);
   const [msg, setMsg] = useState<string | null>(null);
+  // Existing-driver free month replaces the 7-day driver trial: never
+  // offer the trial to a driver whose grant is claimable, running, or used.
+  if (family === 'driver' && grantBlocksDriverTrial(grant)) {
+    if (grantIsClaimable(grant) || grantIsActive(grant)) {
+      return <DriverProGrantCard onClaimed={onStarted} />;
+    }
+    return (
+      <Card className="flex h-full flex-col p-5" data-testid="driver-pro-grant-used">
+        <h3 className="font-black">Driver Pro free month used</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Your data is preserved. Continue at {offer.price} when ready.
+        </p>
+      </Card>
+    );
+  }
   if (trial?.status === 'active') {
     return (
       <Card className="flex h-full flex-col p-5 border-primary/40" data-testid={`trial-active-${family}`}>
@@ -97,6 +116,7 @@ export function PlanTrialsSection(props: PlanTrialsSectionProps) {
   const { user } = useAuth();
   const sub = useSubscription();
   const { trials, isLoading: trialsLoading } = usePlanTrials();
+  const { grant } = useDriverProGrant();
   const recruiterBilling = useQuery({
     queryKey: ['plan-trials-recruiter-billing', user?.id],
     enabled: !!user && props.recruiterStatus === 'active',
@@ -156,15 +176,24 @@ export function PlanTrialsSection(props: PlanTrialsSectionProps) {
     agencyTrialActive,
   });
 
-  if (families.length === 0) return null;
+  const visibleFamilies = families.filter(
+    (family) => family !== 'driver' || !grantBlocksDriverTrial(grant),
+  );
+  const showGrantCard = grantIsClaimable(grant) || grantIsActive(grant);
+  if (visibleFamilies.length === 0 && !showGrantCard) return null;
   return (
     <section aria-label="Plan trials" data-testid="plan-trials" className="mt-10">
-      <h2 className="text-lg font-black text-white">Plan trials</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Try a paid plan free for 7 days. No card upfront, and your data stays if the trial ends.
-      </p>
+      <h2 className="text-lg font-black text-white">
+        {visibleFamilies.length > 0 ? 'Plan trials' : 'Your free Driver Pro month'}
+      </h2>
+      {visibleFamilies.length > 0 && (
+        <p className="mt-1 text-sm text-muted-foreground">
+          Try a paid plan free for 7 days. No card upfront, and your data stays if the trial ends.
+        </p>
+      )}
       <div className="mt-3 grid gap-4 md:grid-cols-3">
-        {families.map((family) => (
+        {showGrantCard && <DriverProGrantCard />}
+        {visibleFamilies.map((family) => (
           <TrialOfferCard key={family} family={family} />
         ))}
       </div>

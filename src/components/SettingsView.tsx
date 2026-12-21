@@ -31,6 +31,9 @@ import { SettingsSectionsNav, SupportDoor } from '@/components/LockedBatchB2Pane
 import { supabase } from '@/integrations/supabase/client';
 import { EXPORT_TABLES, EXPORT_SCOPE_NOTE, exportRowId, fetchAllRows, fetchAllByIds } from '@/lib/fullDataExport';
 import { useAdmin } from '@/hooks/useAdmin';
+import { useDriverProGrant } from '@/hooks/useDriverProGrant';
+import { DriverProGrantCard } from '@/components/billing/DriverProGrantCard';
+import { grantIsActive, grantIsClaimable } from '@/lib/driverProGrant';
 import { PAY_MODEL_VALUES, PAY_MODEL_LABELS, PAY_MODEL_DESCRIPTIONS, PayModel } from '@/lib/payModels';
 import { settingsSectionForHash } from '@/lib/dashboardControls';
 
@@ -104,6 +107,9 @@ export function SettingsView({ onBack }: SettingsViewProps) {
   const { isAdmin, isLoading: isAdminLoading } = useAdmin();
   const subscription = useSubscription();
   const isPro = subscription.isPro;
+  const { grant: driverProGrant } = useDriverProGrant();
+  const grantActive = grantIsActive(driverProGrant);
+  const grantClaimable = grantIsClaimable(driverProGrant);
 
   // Sync from loaded settings once. Runs in an effect (NOT during render)
   // to avoid React's "setState during render" warning. Guarded by
@@ -615,6 +621,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           <span className="flex items-center gap-2 text-sm font-bold"><CreditCard className="h-4 w-4 text-primary" /> Plan & billing</span><span className="absolute left-10 bottom-1.5 text-[11px] font-normal text-muted-foreground">Free or Pro, invoices and referral</span>
         </AccordionTrigger>
         <AccordionContent className="pb-0 pt-3 space-y-3">
+      {grantClaimable && !isAdmin && <DriverProGrantCard />}
       {/* Billing */}
       <div className="premium-card p-4 space-y-3">
           <p className="text-label flex items-center gap-1.5">
@@ -622,6 +629,23 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           </p>
           {isAdmin ? (
             <p className="text-xs text-muted-foreground">Pro access granted via admin role. No billing required.</p>
+          ) : grantActive && driverProGrant?.ends_at ? (
+            <>
+              <p className="text-xs text-muted-foreground">
+                Your free Driver Pro month is active until{' '}
+                {format(parseISO(driverProGrant.ends_at), 'PPP')}. No card is on
+                file for this month, nothing renews, and nothing will be
+                charged. After that date you return to the Free plan and your
+                data stays, unless you choose to subscribe.
+              </p>
+              <Button
+                variant="outline"
+                className="w-full h-11 rounded-xl font-bold gap-2"
+                onClick={() => navigate('/pricing')}
+              >
+                <Crown className="h-4 w-4" /> See Driver Pro pricing
+              </Button>
+            </>
           ) : isPro ? (
             <>
               <p className="text-xs text-muted-foreground">Manage your subscription, update payment method, or view invoices.</p>
