@@ -159,6 +159,9 @@ const Index = () => {
   const [editingFuelLog, setEditingFuelLog] = useState<FuelLog | null>(null);
   const [dismissedReminders, setDismissedReminders] = useState<Set<string>>(new Set());
   const [showFeedback, setShowFeedback] = useState(false);
+  // Step 5 (Dec 21 2026): recruiter new-request badge for the one phone
+  // bottom bar, reported up from the recruiter home.
+  const [recruiterNewRequests, setRecruiterNewRequests] = useState(0);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showOnboardingModal, setShowOnboardingModal] = useState(false);
   const [suppressOnboardingForAddDeepLink, setSuppressOnboardingForAddDeepLink] = useState(false);
@@ -1569,6 +1572,7 @@ const Index = () => {
                 recruiterWorkspaceStatus={recruiterWorkspaceStatus}
                 recruiterAccessKind={recruiterAccessKind}
                 selectedStaffWorkspace={selectedStaffWorkspace}
+                onNewRequestsChange={setRecruiterNewRequests}
                 onChangeStaffWorkspace={() => {
                   clearStaffWorkspaceSelection();
                   navigate('/recruiter');
@@ -1600,6 +1604,7 @@ const Index = () => {
           workspaceLoading={workspaceShellBlocked}
           recruiterCapabilityStatus={recruiterWorkspaceStatus}
           recruiterOperationsAllowed={recruiterOperationsAllowed}
+          recruiterNewRequests={recruiterNewRequests}
           assistantPermissions={isActingAsAssistant ? actingPermissions : null}
         />
       </div>

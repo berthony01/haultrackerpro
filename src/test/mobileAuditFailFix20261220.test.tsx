@@ -36,10 +36,10 @@ describe('mobile audit FAIL fix (Dec 20 2026)', () => {
     expect(features).toContain('data-feature-anchor={categoryAnchor(cat.category)}');
     expect(features).toContain('el.open = true');
   });
-  it('signed recruiter home: exactly five marked mobile blocks in order', () => {
+  it('signed recruiter home: marked mobile blocks in order (Step 5 Dec 21 2026: door row removed, one bottom bar)', () => {
     const s = src('components/opportunities/recruiter/RecruiterAccessPage.tsx');
     const blocks = [...s.matchAll(/data-mobile-recruiter-block="([^"]+)"/g)].map((m) => m[1]);
-    expect(blocks).toEqual(['1-header', '2-waiting', '3-plan', '4-recent-posts', '5-door-row']);
+    expect(blocks).toEqual(['1-header', '2-waiting', '3-plan', '4-recent-posts']);
     expect(s).toContain('1 active, unlimited drafts');
     expect(s).not.toContain('Unlimited on your recruiter account');
   });
@@ -68,7 +68,7 @@ describe('mobile audit FAIL fix (Dec 20 2026)', () => {
     const g = src('pages/HowToUseHaulTrackerPro.tsx');
     expect(g).toContain('Notices & next steps strip');
     expect(g).toContain('Starter $19/month on the first screen');
-    expect(g).toContain('Recruiter home is five blocks');
+    expect(g).toContain('who is ready to hire and what job needs attention');
     expect(g).toContain('Check short pay or Review pending pay');
   });
 });

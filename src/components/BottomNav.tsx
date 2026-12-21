@@ -50,6 +50,9 @@ interface BottomNavProps {
   workspaceLoading?: boolean;
   recruiterCapabilityStatus?: UserCapabilityStatus | null;
   recruiterOperationsAllowed?: boolean;
+  /** Step 5 (Dec 21 2026): new driver requests waiting, shown as the
+   *  badge on Applicants in the one phone bottom bar. */
+  recruiterNewRequests?: number;
   /** When set, this user is acting as an assistant for a driver and nav items
    *  are filtered to the keys the driver has granted. */
   assistantPermissions?: AssistantPermissions | null;
@@ -84,6 +87,7 @@ export function BottomNav(props: BottomNavProps) {
     roleLoading,
     workspaceLoading,
     recruiterOperationsAllowed = false,
+    recruiterNewRequests = 0,
     assistantPermissions,
   } = props;
   const [moreOpen, setMoreOpen] = useState(false);
@@ -178,6 +182,8 @@ export function BottomNav(props: BottomNavProps) {
     { label: 'Safety', icon: Truck, onClick: () => goHref('/safety'), description: 'Watch loads, alerts, and status. No pay editing.' },
     { label: 'Money', icon: ReceiptText, onClick: () => goHref('/dashboard?page=recruiter-access&tab=money'), description: 'Billing, settlements, and plan.' },
     { label: 'Team', icon: Users, onClick: () => goHref('/dashboard?page=recruiter-access&tab=team'), description: 'Dispatch and safety team access.' },
+    { label: 'Jobs and tools', icon: ClipboardList, onClick: () => goHref('/dashboard?page=recruiter-access&tab=jobs'), description: 'Post, manage postings, settlements, team, and analytics tools.' },
+    { label: 'How recruiting works', icon: Sparkles, onClick: () => goHref('/dashboard?page=recruiter-access&tab=more'), description: 'The hiring steps, in plain words.' },
     { label: 'Conversations', icon: MessageSquare, onClick: () => goHref('/conversations?workspace=recruiter') },
     { label: 'Guided Help', icon: Sparkles, onClick: openAssistant, description: 'Step-by-step help. Free.' },
     { label: 'Reports', icon: BarChart3, onClick: () => go('recruiter-access:reports'), description: 'Activity & Pipeline reports (PDF + CSV).' },
@@ -309,19 +315,25 @@ export function BottomNav(props: BottomNavProps) {
             );
           }
 
+          const badge = item.id === 'recruiter-access:applications' && recruiterNewRequests > 0 ? recruiterNewRequests : 0;
           return (
             <button
               key={item.id}
               onClick={() => item.id === 'nav:dispatch' ? goHref('/dispatch') : onNavigate(item.id)}
-              aria-label={item.label}
+              aria-label={badge ? `${item.label}, ${badge} new driver request${badge === 1 ? '' : 's'} waiting` : item.label}
               aria-current={isActive ? 'page' : undefined}
-              className={`flex flex-col items-center gap-1 min-w-[48px] sm:min-w-[64px] min-h-[48px] justify-center rounded-xl px-1 py-2 sm:px-3 transition-all duration-200 active:scale-90 ${
+              className={`relative flex flex-col items-center gap-1 min-w-[48px] sm:min-w-[64px] min-h-[48px] justify-center rounded-xl px-1 py-2 sm:px-3 transition-all duration-200 active:scale-90 ${
                 isActive
                   ? 'nav-active-label'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               <item.icon className={`h-5 w-5 transition-transform duration-200 ${isActive ? 'scale-110' : ''}`} />
+              {badge > 0 && (
+                <span aria-hidden="true" data-testid="recruiter-new-request-badge" className="absolute right-1 top-0.5 min-w-5 rounded-full bg-destructive px-1 py-0.5 text-center text-[10px] font-bold leading-none text-destructive-foreground">
+                  {badge > 99 ? '99+' : badge}
+                </span>
+              )}
               <span className={`text-[11px] font-semibold transition-colors duration-200 ${isActive ? 'nav-active-label' : ''}`}>
                 {item.label}
               </span>
