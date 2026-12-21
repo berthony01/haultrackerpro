@@ -2,11 +2,14 @@
   "name": "HaulTrackerPro",
   "short_name": "HaulTrackerPro",
   "description": "Professional load, expense, and profit tracking for owner-operators and lease drivers.",
+  "id": "/",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#070B14",
   "theme_color": "#070B14",
   "orientation": "portrait-primary",
+  "lang": "en",
   "icons": [
     {
       "src": "/pwa-icon-192.png",

@@ -37,42 +37,42 @@ const TILES: Tile[] = [
   {
     id: 'driver',
     label: 'Driver Dashboard',
-    blurb: 'Loads, expenses, fuel logs, reports, and real profit.',
+    blurb: 'See if a load really pays: net, pending, and short money.',
     Icon: Truck,
     to: '/dashboard',
   },
   {
     id: 'recruiter',
     label: 'Recruiter home',
-    blurb: 'Post structured driver opportunities and manage your hiring workflow.',
+    blurb: 'See who is ready to hire and what job needs attention.',
     Icon: Briefcase,
     to: '/recruiter',
   },
   {
     id: 'agency',
     label: 'Agency Console',
-    blurb: 'Manage approved driver clients, service packages, and your team.',
+    blurb: 'See which driver clients need paperwork or follow-up.',
     Icon: Building2,
     to: '/agency',
   },
   {
     id: 'assistant',
     label: 'Assistant Access Center',
-    blurb: 'Manage records for drivers who invited and approved you.',
+    blurb: 'See which driver needs paperwork or follow-up right now.',
     Icon: Users,
     to: '/assistant',
   },
   {
     id: 'dispatch',
     label: 'Dispatch Board',
-    blurb: 'Assign loads to connected drivers and manage status. A company owner invites you to this seat.',
+    blurb: 'See what loads move today and who is on them. A company owner invites you to this seat.',
     Icon: Radio,
     to: '/dispatch',
   },
   {
     id: 'safety',
     label: 'Safety Workspace',
-    blurb: 'Watch active loads, follow up alerts, and update status. No dispatch, no pay editing. A company owner invites you to this seat.',
+    blurb: 'See what expires or needs attention first. Expiry dates and status only, no pay editing. A company owner invites you to this seat.',
     Icon: ShieldCheck,
     to: '/safety',
   },
@@ -221,25 +221,28 @@ export default function CapabilityLauncher() {
   };
 
   const blurbFor = (t: Tile): string => {
-    if (ownerSeat && t.id === 'dispatch') return 'Assign loads to connected drivers and manage status for your company.';
-    if (ownerSeat && t.id === 'safety') return 'Watch active loads, follow up alerts, and update status for your company.';
+    if (ownerSeat && t.id === 'dispatch') return 'See what loads move today and who is on them, for your company.';
+    if (ownerSeat && t.id === 'safety') return 'See what expires or needs attention first for your company. Expiry dates and status only.';
     return t.blurb;
   };
 
+  // Step 6: compact rows, same order, labels, and story on phone and
+  // computer. One row per workspace: name, one plain line for the problem
+  // it solves, the included or plan state, and the one next action.
   const tileShell = (t: Tile, chip: string, blurb: string, cta?: string) => (
     <>
-      <div className="flex items-center justify-between">
-        <div className="inline-flex items-center justify-center rounded-xl p-2.5" style={{ background: 'rgba(249,115,22,0.12)' }}>
-          <t.Icon className="h-5 w-5" style={{ color: AMBER }} />
-        </div>
-        {cta && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" style={{ color: TEXT_DIM }} />}
-      </div>
-      <div className="mt-4 font-bold text-base text-white">{t.label}</div>
-      <p className="mt-1 text-xs font-bold" style={{ color: AMBER }}>{chip}</p>
-      <p className="mt-1 text-xs leading-snug" style={{ color: TEXT_MUTED }}>{blurb}</p>
+      <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ background: 'rgba(249,115,22,0.12)' }}>
+        <t.Icon className="h-5 w-5" style={{ color: AMBER }} />
+      </span>
+      <span className="min-w-0 flex-1 basis-[220px]">
+        <span className="block font-bold text-base leading-snug text-white">{t.label}</span>
+        <span className="mt-0.5 block text-sm leading-snug" style={{ color: TEXT_MUTED }}>{blurb}</span>
+        <span className="mt-1 block text-xs font-bold leading-snug" style={{ color: AMBER }}>{chip}</span>
+      </span>
       {cta && (
-        <span className="mt-auto inline-flex min-h-11 items-center pt-3 text-xs font-bold" style={{ color: AMBER }}>
+        <span aria-hidden="true" className="ml-auto inline-flex shrink-0 items-center gap-1 text-xs font-bold" style={{ color: AMBER }}>
           {cta}
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
         </span>
       )}
     </>
@@ -253,7 +256,8 @@ export default function CapabilityLauncher() {
           key={t.id}
           data-capability="driver"
           data-driver-status={driverStatus}
-          className="flex h-full flex-col text-left rounded-2xl border p-5"
+          data-workspace-row="driver"
+          className="flex w-full flex-wrap items-center gap-3 text-left rounded-2xl border px-4 py-3"
           style={{ background: NAVY_CARD, borderColor: NAVY_BORDER }}
         >
           {tileShell(
@@ -266,12 +270,12 @@ export default function CapabilityLauncher() {
                 : 'Track your own loads, expenses and fuel. Turn this on only if you drive.',
           )}
           {driverNeedsOptIn && (
-            <div className="mt-auto pt-3">
+            <div className="w-full sm:w-auto">
               <button
                 type="button"
                 onClick={enableDriver}
                 disabled={caps.activateDriverWorkspacePending}
-                className="min-h-11 rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-60"
+                className="min-h-11 w-full sm:w-auto rounded-lg px-4 py-2 text-sm font-bold disabled:opacity-60"
                 style={{ background: AMBER, color: NAVY_BG }}
               >
                 {caps.activateDriverWorkspacePending ? 'Turning on…' : 'Enable Driver tools'}
@@ -279,7 +283,7 @@ export default function CapabilityLauncher() {
             </div>
           )}
           {driverMsg && (
-            <p role="status" className="mt-2 text-xs" style={{ color: TEXT_MUTED }}>
+            <p role="status" className="w-full text-xs" style={{ color: TEXT_MUTED }}>
               {driverMsg}
             </p>
           )}
@@ -299,7 +303,8 @@ export default function CapabilityLauncher() {
           data-capability={t.id}
           data-tile-state="muted"
           aria-disabled="true"
-          className="flex h-full flex-col text-left rounded-2xl border p-5 opacity-70"
+          data-workspace-row={t.id}
+          className="flex w-full min-h-[72px] items-center gap-3 text-left rounded-2xl border px-4 py-3 opacity-70"
           style={{ background: NAVY_CARD, borderColor: NAVY_BORDER }}
         >
           {tileShell(
@@ -330,12 +335,14 @@ export default function CapabilityLauncher() {
       <button
         key={t.id}
         data-capability={t.id}
+        data-workspace-row={t.id}
+        aria-label={`${cta}: ${t.label}`}
         onClick={() => {
           if (t.id === 'driver' || t.id === 'recruiter') exitActingAs();
           recordWorkspaceIntent(t.id);
           navigate(t.to);
         }}
-        className="group flex h-full flex-col text-left rounded-2xl border p-5 transition-all hover:border-white/20"
+        className="group flex w-full min-h-[72px] flex-wrap items-center gap-x-3 gap-y-1 text-left rounded-2xl border px-4 py-3 transition-all hover:border-white/20"
         style={{ background: NAVY_CARD, borderColor: NAVY_BORDER }}
       >
         {tileShell(t, chipFor(t), blurbFor(t), cta)}
@@ -345,16 +352,16 @@ export default function CapabilityLauncher() {
 
   const skeleton = (
     <div data-testid="start-loading" aria-busy="true">
-      <h2 className="mt-8 text-lg font-black text-white">Your workspaces</h2>
-      <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4" aria-hidden="true">
+      <h2 className="mt-6 text-lg font-black text-white">Your workspaces</h2>
+      <div className="mt-3 space-y-2" aria-hidden="true">
         {[0, 1, 2].map((n) => (
-          <div key={n} className="h-44 animate-pulse rounded-2xl border border-white/10 bg-white/5" />
+          <div key={n} className="h-[72px] animate-pulse rounded-2xl border border-white/10 bg-white/5" />
         ))}
       </div>
-      <h2 className="mt-10 text-lg font-black text-white">Add a workspace</h2>
-      <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4" aria-hidden="true">
+      <h2 className="mt-8 text-lg font-black text-white">Add a workspace</h2>
+      <div className="mt-3 space-y-2" aria-hidden="true">
         {[0, 1, 2].map((n) => (
-          <div key={n} className="h-44 animate-pulse rounded-2xl border border-white/10 bg-white/5" />
+          <div key={n} className="h-[72px] animate-pulse rounded-2xl border border-white/10 bg-white/5" />
         ))}
       </div>
       <p className="sr-only" role="status">Checking your workspaces…</p>
@@ -368,30 +375,29 @@ export default function CapabilityLauncher() {
       : agencyEnt.entitlement.status;
 
   return (
-    <div className="app-shell min-h-dvh px-4 py-10 pt-[calc(2.5rem+env(safe-area-inset-top))] app-bottom-clearance" style={{ background: NAVY_BG }}>
+    <div className="app-shell min-h-dvh px-4 py-6 pt-[calc(1.5rem+env(safe-area-inset-top))] app-bottom-clearance" style={{ background: NAVY_BG }}>
       <SEOHead
         title="Choose your workspace | HaulTrackerPro"
         description="Pick how you want to use HaulTrackerPro."
         path="/start"
         noindex
       />
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-3xl mx-auto">
         <button
           onClick={() => navigate('/dashboard')}
-          className="flex min-h-11 items-center gap-1.5 text-xs font-medium mb-6"
+          className="flex min-h-11 items-center gap-1.5 text-xs font-medium mb-3"
           style={{ color: TEXT_DIM }}
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back
         </button>
 
-        <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
           Choose a workspace
         </h1>
         <p className="mt-2 text-sm" style={{ color: TEXT_MUTED }}>
-          A single HaulTrackerPro account can hold multiple workspaces. Open the one you
-          need right now — you can switch at any time.
+          What do you need to do right now? Open that workspace. You can switch at any time.
         </p>
-        <div className="mt-6">
+        <div className="mt-4">
           <PendingInvitations onAccepted={() => window.location.reload()} />
         </div>
 
@@ -399,15 +405,15 @@ export default function CapabilityLauncher() {
           skeleton
         ) : (
           <>
-            <h2 className="mt-8 text-lg font-black text-white">Your workspaces</h2>
+            <h2 className="mt-6 text-lg font-black text-white">Your workspaces</h2>
             {yourTiles.length ? (
-              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">{yourTiles.map(renderTile)}</div>
+              <div className="mt-3 space-y-2" data-testid="your-workspace-rows">{yourTiles.map(renderTile)}</div>
             ) : (
               <p className="mt-2 text-sm" style={{ color: TEXT_MUTED }}>No workspace is active yet. Add one below.</p>
             )}
-            <h2 className="mt-10 text-lg font-black text-white">Add a workspace</h2>
+            <h2 className="mt-8 text-lg font-black text-white">Add a workspace</h2>
             <p className="mt-1 text-sm" style={{ color: TEXT_MUTED }}>Price is shown before any form. Paid plans start with a 7-day trial, no card upfront.</p>
-            <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">{addTiles.map(renderTile)}</div>
+            <div className="mt-3 space-y-2" data-testid="add-workspace-rows">{addTiles.map(renderTile)}</div>
             <PlanTrialsSection
               driverStatus={driverStatus === 'unknown' ? null : driverStatus}
               recruiterStatus={recruiterStatus === 'unknown' ? null : recruiterStatus}

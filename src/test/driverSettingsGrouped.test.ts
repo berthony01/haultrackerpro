@@ -14,7 +14,7 @@ describe('driver Settings grouped smart defaults', () => {
   it('opens calm with every group closed and defaults explained', () => {
     expect(settings).toContain('useState<string[]>([])');
     expect(settings).toContain('settings-smart-defaults');
-    expect(settings).toContain('You do not need to fill in every setting');
+    expect(settings).toContain('What do you need to change? Smart defaults are already on');
   });
   it('keeps one Plan & billing group and one pay save', () => {
     expect(settings).not.toContain('value="pro"');

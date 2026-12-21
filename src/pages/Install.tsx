@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Download, Share, MoreVertical, Plus, ArrowLeft } from "lucide-react";
+import { Download, Share, MoreVertical, ArrowLeft, CheckCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import SEOHead from '@/components/SEOHead';
 
@@ -40,20 +40,20 @@ const Install = () => {
   return (
     <div className="min-h-dvh bg-background p-4 max-w-lg mx-auto">
       <SEOHead title="Install | HaulTrackerPro" description="Install the app." path="/install" noindex />
-      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-muted-foreground mb-6 text-sm">
+      <button onClick={() => navigate(-1)} className="flex min-h-11 items-center gap-1 text-muted-foreground mb-4 text-sm">
         <ArrowLeft className="w-4 h-4" /> Back
       </button>
 
       <div className="text-center mb-8">
         <img src="/pwa-icon-192.png" alt="HaulTrackerPro" className="w-20 h-20 mx-auto rounded-2xl shadow-lg mb-4" />
         <h1 className="text-2xl font-bold text-foreground">Install HaulTrackerPro</h1>
-        <p className="text-muted-foreground mt-2">Add to your home screen for quick access — works offline like a native app.</p>
+        <p className="text-muted-foreground mt-2">Add HaulTrackerPro to your home screen for quick access. It opens like an app and needs an internet connection, so your loads and money stay up to date. When you are signed in, the icon opens your dashboard.</p>
       </div>
 
       {isInstalled ? (
         <Card className="border-primary/30 bg-primary/5">
           <CardContent className="pt-6 text-center">
-            <p className="text-primary font-semibold">✅ App is already installed!</p>
+            <p className="text-primary font-semibold flex items-center justify-center gap-2"><CheckCircle className="w-5 h-5" /> App is already installed</p>
             <p className="text-sm text-muted-foreground mt-1">Open it from your home screen.</p>
           </CardContent>
         </Card>

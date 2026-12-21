@@ -101,10 +101,12 @@ describe('gating/start launcher fixture', () => {
       expect(el.getAttribute('data-tile-state')).toBe('muted');
       expect(el.textContent).not.toContain('Included');
     }
-    // App-shell theme + wide equal-height grid.
+    // App-shell theme + Step 6 compact rows (same list phone and computer).
     expect(container.querySelector('.app-shell')).not.toBeNull();
-    expect(container.querySelector('.max-w-6xl')).not.toBeNull();
-    expect(container.querySelector('.md\\:grid-cols-3')).not.toBeNull();
+    expect(container.querySelector('.max-w-3xl')).not.toBeNull();
+    expect(container.querySelector('[data-testid="your-workspace-rows"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="your-workspace-rows"] .md\\:grid-cols-3')).toBeNull();
+    expect(container.querySelector('[data-testid="add-workspace-rows"]')).not.toBeNull();
   });
 
   it('suspended recruiter and disabled agency are never Included and not buttons', () => {
