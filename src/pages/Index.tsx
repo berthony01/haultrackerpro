@@ -1224,21 +1224,6 @@ const Index = () => {
             <Button variant="outline" className="min-h-11" onClick={() => void allLoadsQuery.refetch()}>Refresh loads</Button>
           </div>
         )}
-        {page === 'dashboard' && effectiveRole === 'driver' && !isActingAsAssistant && (
-          <div className="hidden lg:block"><Suspense fallback={null}><DriverCompanyConnectionNotice /></Suspense></div>
-        )}
-        {/* Smart Reminders */}
-        {!showOnboarding && page === 'dashboard' && !isRecruiterView && (
-          <div className="mb-4 hidden lg:block">
-            <SmartReminders
-              loads={allLoadsQuery.loads}
-              onNavigate={handleNavigate}
-              onDismiss={(key) => setDismissedReminders(prev => new Set(prev).add(key))}
-              dismissed={dismissedReminders}
-            />
-          </div>
-        )}
-
         {showOnboarding ? (
           <Onboarding onGetStarted={() => { setEditingLoad(null); setPage('add'); }} />
         ) : isActingAsAssistant && !isAssistantPageAllowed(page, actingPermissions) ? (
@@ -1309,6 +1294,33 @@ const Index = () => {
             )}
             {page === 'dashboard' && (
               <>
+                <DashboardView
+                  loads={allLoadsQuery.loads}
+                  expenses={allExpensesQuery.expenses}
+                  fuelLogs={allFuelLogsQuery.fuelLogs}
+                  isLoading={allLoadsQuery.isLoading}
+                  onNavigate={handleNavigate}
+                  smartAlerts={smartAlerts}
+                  isPro={isPro}
+                  settingsOverride={isActingAsAssistant ? driverReportSettings ?? null : null}
+                  isAssistantView={isActingAsAssistant}
+                  showRecommendedOpportunity={!isActingAsAssistant && effectiveRole === 'driver' && driverWorkspaceAllowed}
+                  desktopNotices={(<>
+        {page === 'dashboard' && effectiveRole === 'driver' && !isActingAsAssistant && (
+          <div className="hidden lg:block"><Suspense fallback={null}><DriverCompanyConnectionNotice /></Suspense></div>
+        )}
+        {/* Smart Reminders */}
+        {!showOnboarding && page === 'dashboard' && !isRecruiterView && (
+          <div className="mb-4 hidden lg:block">
+            <SmartReminders
+              loads={allLoadsQuery.loads}
+              onNavigate={handleNavigate}
+              onDismiss={(key) => setDismissedReminders(prev => new Set(prev).add(key))}
+              dismissed={dismissedReminders}
+            />
+          </div>
+        )}
+
                 {releaseReady && !hasSeenLatest && (
                   <div className="hidden lg:block"><WhatsNewCard
                     onOpen={() => setShowWhatsNew(true)}
@@ -1360,17 +1372,7 @@ const Index = () => {
                     </div>
                   </div>
                 )}
-                <DashboardView
-                  loads={allLoadsQuery.loads}
-                  expenses={allExpensesQuery.expenses}
-                  fuelLogs={allFuelLogsQuery.fuelLogs}
-                  isLoading={allLoadsQuery.isLoading}
-                  onNavigate={handleNavigate}
-                  smartAlerts={smartAlerts}
-                  isPro={isPro}
-                  settingsOverride={isActingAsAssistant ? driverReportSettings ?? null : null}
-                  isAssistantView={isActingAsAssistant}
-                  showRecommendedOpportunity={!isActingAsAssistant && effectiveRole === 'driver' && driverWorkspaceAllowed}
+                  </>)}
                   mobileNotices={!isRecruiterView ? (
                   <details data-testid="driver-notices-strip" className="rounded-2xl border border-border bg-card lg:hidden">
                     <summary className="flex min-h-[52px] cursor-pointer items-center justify-between gap-3 px-4 py-2">

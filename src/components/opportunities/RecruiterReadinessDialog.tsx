@@ -294,7 +294,7 @@ export function RecruiterReadinessDialog({
   return (
     <Dialog open={open} onOpenChange={(v) => (v ? onOpenChange(true) : handleCancel())}>
       <DialogContent
-        className="max-w-md sm:max-w-lg max-h-[85vh] overflow-y-auto overflow-x-hidden"
+        className="sm:max-w-lg sm:max-h-[85vh] overflow-y-auto overflow-x-hidden"
         data-testid="recruiter-readiness-dialog"
         data-state-suspended={suspended ? 'true' : 'false'}
         data-state-ready={readiness.ready ? 'true' : 'false'}

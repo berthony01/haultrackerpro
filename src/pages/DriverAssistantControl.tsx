@@ -417,7 +417,7 @@ function AssistantRow({ row }: { row: AssistantWithSourceRow }) {
             {isAgency ? 'End agency access' : pending ? 'Cancel invite' : 'Revoke access'}
           </Button>
         </AlertDialogTrigger>
-        <AlertDialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg">
+        <AlertDialogContent className="sm:max-w-lg">
           <AlertDialogHeader>
             <AlertDialogTitle>{isAgency ? 'End agency access?' : pending ? 'Cancel this invite?' : 'Revoke this assistant?'}</AlertDialogTitle>
             <AlertDialogDescription>

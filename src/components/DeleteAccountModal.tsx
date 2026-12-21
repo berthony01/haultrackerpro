@@ -41,7 +41,7 @@ export function DeleteAccountModal({ open, onOpenChange }: DeleteAccountModalPro
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md rounded-2xl">
+      <DialogContent className="sm:max-w-md sm:rounded-2xl">
         <DialogHeader className="text-center">
           <div className="mx-auto mb-2 inline-flex items-center justify-center rounded-2xl bg-destructive/10 p-4">
             <AlertTriangle className="h-8 w-8 text-destructive" />

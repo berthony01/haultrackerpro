@@ -647,7 +647,7 @@ export default function ResourceArticlesAdmin() {
 
       {/* Editor */}
       <Dialog open={editorOpen} onOpenChange={(open) => { setEditorOpen(open); if (!open) resetEditorTransient(); }}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-3xl sm:max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editing.id ? 'Edit article' : 'New article draft'}</DialogTitle>
           </DialogHeader>
@@ -911,7 +911,7 @@ export default function ResourceArticlesAdmin() {
 
       {/* AI dialog */}
       <Dialog open={aiOpen} onOpenChange={setAiOpen}>
-        <DialogContent className="max-w-xl">
+        <DialogContent className="sm:max-w-xl">
           <DialogHeader><DialogTitle>Generate AI draft</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <p className="text-xs text-muted-foreground">

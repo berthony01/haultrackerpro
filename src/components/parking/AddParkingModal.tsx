@@ -109,7 +109,7 @@ export function AddParkingModal({ open, onOpenChange }: AddParkingModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Save a parking spot</DialogTitle>
           <DialogDescription>Save a spot you trust. Only you see it.</DialogDescription>

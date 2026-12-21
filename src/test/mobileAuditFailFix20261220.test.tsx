@@ -59,7 +59,10 @@ describe('mobile audit FAIL fix (Dec 20 2026)', () => {
     expect(dash).toContain('Check short pay');
     expect(dash).toContain('Review pending pay');
     expect(dash).toContain('data-testid="driver-grant-slot"');
-    expect(dash).toContain('data-testid="driver-grant-slot" className="hidden lg:block"');
+    // D3 (Dec 21): grant slot sits below the money block inside the
+    // desktop-only notices container, so money comes first on desktop too.
+    expect(dash).toContain('data-testid="desktop-notices-below-money" className="hidden lg:flex');
+    expect(dash.indexOf('data-testid="driver-grant-slot"')).toBeGreaterThan(dash.indexOf('data-testid="money-first-home"'));
   });
   it('guide tells the phone truth', () => {
     const g = src('pages/HowToUseHaulTrackerPro.tsx');
