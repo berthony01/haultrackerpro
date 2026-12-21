@@ -15,15 +15,15 @@ const renderLanding = () => render(<MemoryRouter initialEntries={['/']}><Landing
 const src = readFileSync(`${process.cwd()}/src/pages/Landing.tsx`, 'utf8');
 
 // Bert, Dec 21 2026: one homepage story on phone and desktop, same order.
-// Phone may collapse detail behind a tap; it may not delete a chapter,
-// and desktop may not hide the money doors.
+// Option B (later Dec 21): same default setup both screens, repeated
+// chapters cut on both, what remains shows in full with no Show taps.
 describe('homepage content parity (Dec 21, 2026)', () => {
   it('renders the unified story in the locked order', () => {
     renderLanding();
     const order = [
       'landing-hero', 'money-doors', 'role-doors', 'home-calculator-section',
       'role-overview-section', 'trust-section', 'home-starter-kit-section',
-      'how-it-works-section', 'hero-audience-paths', 'secondary-tools-section',
+      'how-it-works-section', 'secondary-tools-section',
       'home-blunt-door', 'closing-cta',
     ].map((id) => screen.getByTestId(id));
     for (let i = 1; i < order.length; i += 1) {
@@ -53,7 +53,7 @@ describe('homepage content parity (Dec 21, 2026)', () => {
     for (const key of ['driver', 'recruiter', 'dispatch', 'safety', 'support']) {
       const door = screen.getByTestId(`role-door-${key}`);
       expect(door.textContent?.length).toBeGreaterThan(60);
-      expect(within(door).getByRole('button')).toBeInTheDocument();
+      expect(within(door).getAllByRole('button').length).toBeGreaterThan(0);
     }
     expect(screen.getByTestId('role-door-driver')).toHaveTextContent('Know what every load really makes');
     expect(screen.getByTestId('role-door-driver')).toHaveTextContent('Free to start. Pro $19.99/month optional.');
@@ -62,23 +62,21 @@ describe('homepage content parity (Dec 21, 2026)', () => {
     expect(src).not.toContain('hidden flex-1 text-sm leading-relaxed lg:block');
   });
 
-  it('no homepage chapter is hidden by screen width; collapse toggles exist instead', () => {
+  it('no homepage chapter is hidden by screen width and no Show toggles remain (Option B)', () => {
     renderLanding();
     for (const id of ['money-doors', 'role-doors', 'home-calculator-section', 'role-overview-section',
-      'trust-section', 'home-starter-kit-section', 'how-it-works-section', 'hero-audience-paths',
+      'trust-section', 'home-starter-kit-section', 'how-it-works-section',
       'secondary-tools-section', 'home-blunt-door', 'closing-cta']) {
       expect(screen.getByTestId(id).className, id).not.toMatch(/(^|\s)hidden(\s|$)|lg:hidden/);
     }
     expect(src).not.toContain('mobile-opportunity-strip');
     expect(src).not.toContain('hidden border-t lg:block');
     expect(src).not.toContain('hidden lg:block border-t');
-    for (const id of ['trust-toggle', 'find-work-toggle', 'audience-toggle', 'tools-toggle', 'blunt-toggle']) {
-      const toggle = screen.getByTestId(id);
-      expect(toggle.className).toContain('min-h-[44px]');
-      expect(toggle).toHaveAttribute('aria-expanded', 'false');
-      fireEvent.click(toggle);
-      expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    for (const id of ['sample-toggle', 'trust-toggle', 'find-work-toggle', 'audience-toggle', 'tools-toggle', 'blunt-toggle']) {
+      expect(screen.queryByTestId(id), id).toBeNull();
     }
+    expect(screen.queryByTestId('hero-audience-paths')).toBeNull();
+    expect(src).not.toContain('Built around the work you do');
   });
 
   it('how-it-connects and trust keep the same words; closing CTA present', () => {

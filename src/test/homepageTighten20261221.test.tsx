@@ -21,7 +21,7 @@ describe('homepage tighten + grouped menu (Dec 21, 2026)', () => {
     const hero = screen.getByTestId('landing-hero');
     expect(within(hero).getByRole('heading', { level: 1 })).toHaveTextContent('Gross pay is not profit');
     expect(hero).toHaveTextContent('Drivers: real profit after deadhead, fuel, and expenses');
-    expect(hero).toHaveTextContent('connect only with driver approval');
+    expect(hero).toHaveTextContent('connects only with driver approval');
     expect(screen.getByTestId('hero-primary-calculator')).toHaveTextContent('Check a load free');
     expect(screen.getByTestId('hero-guide-link')).toHaveTextContent('Read the Guide');
     expect(screen.getByTestId('hero-guide-link').className).toContain('min-h-[44px]');
@@ -33,19 +33,17 @@ describe('homepage tighten + grouped menu (Dec 21, 2026)', () => {
     expect(doors.compareDocumentPosition(screen.getByTestId('role-doors')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('sample detail collapses behind a phone tap, summary stays, nothing deleted', () => {
+  it('sample shows in full by default on both screens, no tap (Option B)', () => {
     renderLanding();
-    const toggle = screen.getByTestId('sample-toggle');
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(toggle.className).toContain('min-h-[44px]');
-    expect(screen.getByTestId('hero-product-visual')).toHaveTextContent('Sample net');
-    expect(screen.getByTestId('hero-product-visual')).toHaveTextContent('Sample numbers');
-    // Detail exists in DOM (desktop shows it; phone opens it), not removed.
-    expect(screen.getByTestId('hero-product-visual')).toHaveTextContent('Gross pay');
-    expect(screen.getByTestId('hero-product-visual')).toHaveTextContent('One platform. Every seat in trucking');
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(toggle).toHaveTextContent('Hide sample');
+    expect(screen.queryByTestId('sample-toggle')).toBeNull();
+    const visual = screen.getByTestId('hero-product-visual');
+    expect(visual).toHaveTextContent('Sample net');
+    expect(visual).toHaveTextContent('Sample numbers');
+    expect(visual).toHaveTextContent('Gross pay');
+    expect(visual).toHaveTextContent('One platform. Every seat in trucking');
+    for (const seat of ['Drivers', 'Recruiters', 'Dispatch', 'Safety', 'Assistants', 'Agencies']) {
+      expect(within(visual).getByRole('button', { name: seat }).className).toContain('min-h-[44px]');
+    }
   });
 
   it('money doors and seat benefits are punchy, limits and entry/price unchanged', () => {
@@ -60,15 +58,15 @@ describe('homepage tighten + grouped menu (Dec 21, 2026)', () => {
     expect(doors.textContent ?? '').not.toMatch(/spend no money|no money needed|guaranteed income/i);
     const seats: Record<string, string[]> = {
       driver: ['Know what every load really makes', 'Free to start. Pro $19.99/month optional.', 'Check a load free'],
-      recruiter: ['one queue', 'First active opportunity free. Plans from $19/month.', 'See recruiting tools'],
+      recruiter: ['one queue', 'First active opportunity free. Plans $19 to $149/month.', 'See recruiting tools'],
       dispatch: ['connected drivers', 'Invite only', 'Dispatcher sign in'],
       safety: ['active loads', 'Invite only', 'Safety sign in'],
-      support: ['bookkeeping straight, with driver approval', 'Assistants free for up to 3 drivers by invite. Agency from $29/month.', 'See back-office tools'],
+      support: ['bookkeeping straight for each client', 'Assistants free for up to 3 drivers by invite. Agency from $29/month.', 'See back-office tools'],
     };
     for (const [key, texts] of Object.entries(seats)) {
       const door = screen.getByTestId(`role-door-${key}`);
       for (const t of texts) expect(door, key).toHaveTextContent(t);
-      expect(within(door).getByRole('button').className).toContain('min-h-[44px]');
+      for (const b of within(door).getAllByRole('button')) expect(b.className).toMatch(/min-h-\[(44|48)px\]/);
     }
   });
 

@@ -81,7 +81,7 @@ describe('public pages parity + less crowded (Dec 21, 2026)', () => {
   it('footer parity is the default on public pages; guide updated', () => {
     const f = src('components/marketing/MarketingFooter.tsx');
     expect(f).toContain('parityLinks = true');
-    expect(f).toContain('aria-expanded={!!openCols[col.title]}');
+    expect(f).not.toContain('openCols'); // Option B: footer full both screens
     const g = src('pages/HowToUseHaulTrackerPro.tsx');
     expect(g).toContain('Public pages: same story on phone and computer');
     expect(g).toContain('no chapter, description, or key link is removed');

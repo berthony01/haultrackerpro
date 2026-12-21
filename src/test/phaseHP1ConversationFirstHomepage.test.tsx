@@ -43,9 +43,9 @@ describe('Homepage — audience-first front door with guided driver conversation
     expect(within(surface).getByTestId('home-conversation-input')).toBeInTheDocument();
     expect(within(surface).getByTestId('home-conversation-transcript')).toBeInTheDocument();
 
-    const showcase = screen.getByTestId('hero-audience-paths');
+    const seats = screen.getByTestId('role-doors');
     expect(
-      surface.compareDocumentPosition(showcase) & Node.DOCUMENT_POSITION_FOLLOWING,
+      seats.compareDocumentPosition(surface) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     const secondary = screen.getByTestId('secondary-tools-section');
     expect(
@@ -78,35 +78,31 @@ describe('Homepage — audience-first front door with guided driver conversation
     expect(send).toBeEnabled();
   });
 
-  it('orders four primary actions within exactly three substantial audience articles after the chat', () => {
+  it('seat doors carry the folded audience actions, five doors in order (Option B)', () => {
     renderLanding();
-    const paths = screen.getByTestId('hero-audience-paths');
+    const paths = screen.getByTestId('role-doors');
     const ids = Array.from(paths.querySelectorAll('[data-testid^="hero-path-"]')).map((el) =>
       el.getAttribute('data-testid'),
     );
     expect(ids).toEqual([
       'hero-path-find-work',
-      'hero-path-my-trucking',
       'hero-path-hire-drivers',
-      'hero-path-recruiter-tools',
-      'hero-path-assistants-agencies',
       'hero-path-agency-pricing',
     ]);
     const articles = within(paths).getAllByRole('article');
-    expect(articles).toHaveLength(3);
-    const audienceEyebrows = [
+    expect(articles).toHaveLength(5);
+    const seatTitles = [
       'Drivers & Owner-Operators',
-      'Carriers & Recruiters',
+      'Recruiters & Carriers',
+      'Dispatchers',
+      'Safety Teams',
       'Assistants & Agencies',
     ];
-    const chat = screen.getByTestId('home-conversation-surface');
     articles.forEach((article, index) => {
       expect(within(article).getAllByRole('heading')).toHaveLength(1);
-      expect(article).toHaveTextContent(audienceEyebrows[index]);
-      expect(within(article).getByText('How it works')).toBeInTheDocument();
-      expect(chat.compareDocumentPosition(article) & Node.DOCUMENT_POSITION_FOLLOWING)
-        .toBeTruthy();
+      expect(article).toHaveTextContent(seatTitles[index]);
     });
+    expect(screen.queryByTestId('hero-audience-paths')).toBeNull();
   });
 
   it('Find Work focuses the conversation instead of routing to signup', () => {
@@ -126,9 +122,10 @@ describe('Homepage — audience-first front door with guided driver conversation
     renderLanding();
     const section = screen.getByTestId('secondary-tools-section');
     for (const [key, href] of [
-      ['assistants', '/assistants-agencies'],
       ['calculators', '/trucking-load-profit-calculator'],
+      ['reports', '/features#reports-exports'],
       ['resources', '/resources'],
+      ['telegram', '/telegram'],
     ] as const) {
       fireEvent.click(within(section).getByTestId(`secondary-tool-${key}`));
       expect(navigateSpy).toHaveBeenLastCalledWith(href);
