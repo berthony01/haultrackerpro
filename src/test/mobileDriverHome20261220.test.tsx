@@ -60,6 +60,6 @@ describe('mobile driver home 5-block cut (step 3)', () => {
   it('guide explains the phone home and desktop is unchanged', () => {
     const guide = src('pages/HowToUseHaulTrackerPro.tsx');
     expect(guide).toContain('Driver home on your phone: five blocks');
-    expect(guide).toContain('On a computer, the full dashboard stays exactly as before');
+    expect(guide).toContain('the same money-first order and the same big next-action button come first');
   });
 });

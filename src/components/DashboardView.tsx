@@ -437,7 +437,7 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
     <div className="space-y-5 animate-fade-in">
       <div className="space-y-1">
         <h2 className="text-xl font-black font-heading">Your money this week</h2>
-        <p className="hidden lg:block text-sm text-muted-foreground">Week net first, then money still owed to you. Add each load as it happens.</p>
+        <p data-testid="driver-home-promise" className="text-sm text-muted-foreground">Am I making money on this load, and where is my pay? Your net, pending pay, and paid-short money come first. Add each load as it happens.</p>
       </div>
 
       {/* Existing-driver free Pro month: renders only for grant holders.
@@ -490,15 +490,15 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
           {showPersonalWidgets && onNavigate && (
             <div className="space-y-2">
               {shortLoads.length > 0 ? (
-                <Button data-testid="driver-primary-action" className="w-full h-14 gap-2 rounded-xl text-base font-black shadow-primary active:scale-[0.99] transition-all lg:hidden" onClick={() => onNavigate('loads')}>
-                  Check short pay ({formatCurrency(shortTotal)})
+                <Button data-testid="driver-primary-action" className="w-full h-14 gap-2 rounded-xl text-base font-black shadow-primary active:scale-[0.99] transition-all" onClick={() => onNavigate('loads')}>
+                  Check short pay
                 </Button>
               ) : pendingLoads.length > 0 ? (
-                <Button data-testid="driver-primary-action" className="w-full h-14 gap-2 rounded-xl text-base font-black shadow-primary active:scale-[0.99] transition-all lg:hidden" onClick={() => onNavigate('loads', { filter: 'missing_pay' })}>
-                  Review pending pay ({formatCurrency(pendingTotal)})
+                <Button data-testid="driver-primary-action" className="w-full h-14 gap-2 rounded-xl text-base font-black shadow-primary active:scale-[0.99] transition-all" onClick={() => onNavigate('loads', { filter: 'missing_pay' })}>
+                  Review pending pay
                 </Button>
               ) : null}
-              <Button data-testid="driver-add-load" className={`w-full gap-2 rounded-xl font-black shadow-primary active:scale-[0.99] transition-all ${(shortLoads.length > 0 || pendingLoads.length > 0) ? 'h-11 text-sm lg:h-14 lg:text-base' : 'h-14 text-base'}`} onClick={() => onNavigate('add')}>
+              <Button data-testid="driver-add-load" variant={(shortLoads.length > 0 || pendingLoads.length > 0) ? 'outline' : 'default'} className={`w-full gap-2 rounded-xl font-black active:scale-[0.99] transition-all ${(shortLoads.length > 0 || pendingLoads.length > 0) ? 'h-11 text-sm' : 'h-14 text-base shadow-primary'}`} onClick={() => onNavigate('add')}>
                 <Plus className="h-5 w-5" /> Add load
               </Button>
               <div className="hidden lg:grid grid-cols-2 gap-2">
