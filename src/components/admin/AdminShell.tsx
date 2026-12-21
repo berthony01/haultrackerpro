@@ -40,7 +40,7 @@ export function AdminShell({ value, onChange, onSearchUsers, role, email, childr
 
         <main className="min-w-0 flex-1">
           {/* Top bar */}
-          <header className="sticky top-0 z-20 border-b border-white/5 bg-background/85 backdrop-blur-xl">
+          <header className="sticky top-0 z-20 border-b border-white/5 bg-background/85 backdrop-blur-xl safe-area-top">
             <div className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
               <Button
                 variant="ghost"
@@ -84,7 +84,7 @@ export function AdminShell({ value, onChange, onSearchUsers, role, email, childr
 
           <div className="p-4 sm:p-6">{children}</div>
           {mobileNav && (
-            <div className="sticky bottom-0 z-20 border-t border-white/10 bg-card/95 px-4 py-3 backdrop-blur-xl lg:hidden" data-testid="admin-mobile-nav-bottom">
+            <div className="sticky bottom-0 z-40 border-t border-white/10 bg-card/95 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden" data-testid="admin-mobile-nav-bottom">
               {mobileNav}
             </div>
           )}

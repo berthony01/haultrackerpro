@@ -13,6 +13,7 @@ import { PlanTrialsSection } from '@/components/billing/TrialOfferCard';
 import { PendingInvitations } from '@/components/invites/PendingInvitations';
 import { useRecruiterStaffWorkspace } from '@/hooks/recruiter/useRecruiterStaffWorkspace';
 import { useRecruiterStaffPermissions } from '@/hooks/recruiter/useRecruiterStaffPermissions';
+import { SignedInMobileNav } from '@/components/layout/MobileBottomNav';
 
 const AMBER = MARKETING.amber;
 const NAVY_BG = MARKETING.bg;
@@ -367,7 +368,7 @@ export default function CapabilityLauncher() {
       : agencyEnt.entitlement.status;
 
   return (
-    <div className="app-shell min-h-dvh px-4 py-10" style={{ background: NAVY_BG }}>
+    <div className="app-shell min-h-dvh px-4 py-10 pt-[calc(2.5rem+env(safe-area-inset-top))] app-bottom-clearance" style={{ background: NAVY_BG }}>
       <SEOHead
         title="Choose your workspace | HaulTrackerPro"
         description="Pick how you want to use HaulTrackerPro."
@@ -423,6 +424,7 @@ export default function CapabilityLauncher() {
           between drivers and assistants or agencies.
         </p>
       </div>
+      <SignedInMobileNav />
     </div>
   );
 }

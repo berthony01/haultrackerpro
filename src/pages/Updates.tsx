@@ -25,7 +25,7 @@ export default function Updates() {
   const { role, isAdmin } = useUserRole();
 
   return (
-    <AppShell className="pb-24">
+    <AppShell mobileNav={<BottomNav active="dashboard" onNavigate={() => navigate('/dashboard')} role={role} />}>
       <SEOHead
         title="What's New | HaulTrackerPro"
         description="Recent updates and improvements to HaulTrackerPro."
@@ -99,7 +99,6 @@ export default function Updates() {
         ))}
       </div>
 
-      <BottomNav active="dashboard" onNavigate={() => navigate('/dashboard')} role={role} />
     </AppShell>
   );
 }

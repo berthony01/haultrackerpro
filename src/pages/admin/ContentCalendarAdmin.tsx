@@ -61,7 +61,7 @@ export default function ContentCalendarAdmin() {
         noindex
       />
 
-      <header className="sticky top-0 z-40 bg-background border-b border-border">
+      <header className="sticky top-0 z-40 bg-background border-b border-border safe-area-top">
         <div className="flex items-center gap-3 px-4 py-3 max-w-6xl mx-auto">
           <Button variant="ghost" size="icon" className="rounded-xl" onClick={() => navigate('/admin')} aria-label="Go back">
             <ArrowLeft className="h-5 w-5" />

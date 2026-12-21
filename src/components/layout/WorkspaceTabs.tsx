@@ -14,10 +14,10 @@ export function useWorkspaceTab(tabs: WorkspaceTab[], fallback?: string) {
   };
   return { active, setActive };
 }
-export function WorkspaceTabBar({ tabs, active, onChange, label }: { tabs: WorkspaceTab[]; active: string; onChange: (v: string) => void; label: string }) {
+export function WorkspaceTabBar({ tabs, active, onChange, label, className }: { tabs: WorkspaceTab[]; active: string; onChange: (v: string) => void; label: string; className?: string }) {
   if (tabs.length < 2) return null;
   return (
-    <Tabs value={active} onValueChange={onChange} className="sticky top-2 z-30">
+    <Tabs value={active} onValueChange={onChange} className={`sticky-workspace-tabs ${className ?? ''}`}>
       <TabsList aria-label={label} className="flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto rounded-2xl border border-border/60 bg-background/95 p-1 shadow-lg backdrop-blur">
         {tabs.map(t => (
           <TabsTrigger key={t.value} value={t.value} className="min-h-12 shrink-0 rounded-xl px-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">

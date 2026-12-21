@@ -50,6 +50,9 @@ import { OnboardingChecklistCard } from '@/components/OnboardingChecklistCard';
 import { openHaulTrackerAssistant } from '@/components/assistant/HaulTrackerAssistantLauncher';
 import { PendingInvitations } from '@/components/invites/PendingInvitations';
 import { FeedbackButton } from '@/components/FeedbackButton';
+import { MobileBottomNav, openGuidedHelpOrGuide } from '@/components/layout/MobileBottomNav';
+import { WorkspaceTabBar, useWorkspaceTab } from '@/components/layout/WorkspaceTabs';
+import { BookOpen, LogOut, Sparkles, UserRound } from 'lucide-react';
 
 /** Plain words a driver and assistant both understand. Server keys unchanged. */
 export const PLAIN_PERMISSION_LABELS: Record<AssistantPermissionKey, string> = {
@@ -92,7 +95,9 @@ function PermissionChips({ perms }: { perms: Record<string, boolean> | null | un
 }
 
 export default function AssistantDashboard() {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
+  const assistantTabs = [{ value: 'drivers', label: 'Drivers' }, { value: 'activity', label: 'Activity' }, { value: 'more', label: 'More' }];
+  const { active: tab, setActive: setTab } = useWorkspaceTab(assistantTabs, 'drivers');
   const {
     managedDrivers,
     isLoadingManagedDrivers,
@@ -192,7 +197,7 @@ export default function AssistantDashboard() {
         : 'No driver has approved you yet. When one invites you, the invitation shows up here first.';
 
   return (
-    <AppShell>
+    <AppShell mobileNav={<></>}>
     <div className="container mx-auto max-w-6xl px-4 py-6 space-y-6">
       <PageNav home={{ label: 'Assistant', to: '/assistant' }} trail={[{ label: 'My drivers' }]} />
 
@@ -220,6 +225,24 @@ export default function AssistantDashboard() {
         <div><FeedbackButton source={{ role: 'assistant', workspaceId: agency?.id ?? null, companyName: agency?.name ?? null }} /></div>
       </header>
 
+      <WorkspaceTabBar tabs={assistantTabs.map((t) => t.value === 'drivers' ? { ...t, badge: pendingCount } : t)} active={tab} onChange={setTab} label="Assistant sections" className="hidden lg:block" />
+      <MobileBottomNav
+        label="Assistant"
+        items={[
+          { id: 'drivers', label: 'Drivers', icon: Users, badge: pendingCount, active: tab === 'drivers', onClick: () => setTab('drivers') },
+          { id: 'activity', label: 'Activity', icon: History, active: tab === 'activity', onClick: () => setTab('activity') },
+        ]}
+        moreActive={tab === 'more'}
+        moreItems={[
+          { label: 'My tools & profile', icon: UserRound, active: tab === 'more', onClick: () => setTab('more') },
+          { label: 'Switch Workspace', icon: ArrowLeftRight, description: 'Choose a different workspace on this account.', onClick: () => navigate('/start') },
+          { label: 'Guided Help', icon: Sparkles, description: 'Step-by-step help. Free.', onClick: () => openGuidedHelpOrGuide(navigate) },
+          { label: 'Read the assistant guide', icon: BookOpen, onClick: () => navigate('/docs/roles-access-relationships') },
+          { label: 'Sign Out', icon: LogOut, onClick: () => void signOut() },
+        ]}
+      />
+
+      {tab === 'drivers' && (<>
       {/* Company workspace (Dispatch/Safety) invites for this exact email. */}
       <PendingInvitations showAssistant={false} />
 
@@ -477,6 +500,9 @@ export default function AssistantDashboard() {
 
       {/* Work queue right after the drivers it belongs to. */}
       <LiveAssistantWorkQueue />
+      </>)}
+
+      {tab === 'more' && (<>
 
       {/* Your tools: switch workspace or get plain help. */}
       <section className="premium-card flex flex-wrap items-center justify-between gap-3 p-5" aria-label="Your assistant tools">
@@ -516,6 +542,9 @@ export default function AssistantDashboard() {
       />
 
       <MyProfessionalProfileCard context="assistant" />
+      </>)}
+
+      {tab === 'activity' && (<>
 
       {/* Your recent work, so you can prove what you did. */}
       <section aria-labelledby="assistant-activity-heading" className="space-y-3">
@@ -544,6 +573,9 @@ export default function AssistantDashboard() {
         )}
       </section>
 
+      </>)}
+
+      {tab === 'more' && (<>
       {/* Agency path, stated once at the end. */}
       <section data-testid="assistant-agency-cta" className="premium-card flex flex-wrap items-center justify-between gap-3 border-dashed p-5">
         <div className="min-w-0 space-y-1">
@@ -564,6 +596,7 @@ export default function AssistantDashboard() {
           <ArrowRight className="ml-1.5 h-4 w-4" />
         </Button>
       </section>
+      </>)}
     </div>
     </AppShell>
   );

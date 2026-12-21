@@ -147,8 +147,11 @@ describe('Assistant home premium', () => {
     expect(within(card).getByText(/Always private: billing, plan, and account settings/)).toBeInTheDocument();
     expect(within(card).getByText(/can remove you anytime; access ends right away/)).toBeInTheDocument();
     expect(within(card).getByText(/Opens Maria Driver.s workspace, not yours/)).toBeInTheDocument();
+    // Activity lives behind its own tab in the mobile app shell.
+    fireEvent.click(screen.getByRole('button', { name: 'Activity' }));
     expect(screen.getByText(/added an expense/)).toBeInTheDocument();
-    fireEvent.click(within(card).getByRole('button', { name: 'See settlements' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Drivers' }));
+    fireEvent.click(within(screen.getByTestId('assistant-driver-card')).getByRole('button', { name: 'See settlements' }));
     expect(beginActingAsMock).toHaveBeenCalledWith('driver-1');
     expect(navigateMock).toHaveBeenCalledWith('/dashboard?page=settlements');
   });

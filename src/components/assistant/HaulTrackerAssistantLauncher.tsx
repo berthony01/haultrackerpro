@@ -133,7 +133,7 @@ function LauncherBody({ pathname, navKey, isAgency, hidden }: { pathname: string
             type="button"
             aria-label={`Open ${ASSISTANT_NAME}`}
             data-testid="assistant-launcher"
-            className="fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:bottom-6"
+            className="fixed bottom-6 right-4 z-40 hidden h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:flex"
           >
             <MessageCircle className="h-6 w-6" aria-hidden />
           </button>

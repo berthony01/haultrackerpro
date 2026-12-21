@@ -535,8 +535,36 @@ details[open] > summary::after { transform: rotate(225deg); }
   /* Safe areas now work with viewport-fit=cover */
   .safe-area-bottom { padding-bottom: max(env(safe-area-inset-bottom, 0px), 0px); }
   .safe-area-top { padding-top: env(safe-area-inset-top, 0px); }
+
+  /* Mobile app shell tokens (step 1 foundations, Dec 20 2026).
+     One source for top bar height, bottom nav height, and the content
+     clearance under the fixed bottom nav. Every shell (dashboard,
+     AppShell workspaces, Admin, /start) uses these instead of hand-typed
+     pb-24 / bottom-24 values that ignored the iPhone home indicator. */
+  :root {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --app-topbar-h: 3.5rem;
+    --bottomnav-h: 72px;
+    --shell-bottom-clearance: calc(var(--bottomnav-h) + var(--safe-bottom) + 1rem);
+    --sticky-tabs-top: calc(var(--app-topbar-h) + var(--safe-top) + 0.5rem);
+  }
 }
 @layer utilities {
+  /* Content clearance under the fixed mobile bottom nav. Desktop shells
+     use the sidebar / top tabs, so no clearance is reserved there.
+     Utilities layer so it wins over a page's own py-* bottom padding. */
+  .app-bottom-clearance { padding-bottom: var(--shell-bottom-clearance); }
+  @media (min-width: 1024px) {
+    .app-bottom-clearance { padding-bottom: 0; }
+  }
+  /* Workspace tab bars stick BELOW the sticky shell header, never under
+     it. Header z-40, tabs z-30 (see WorkspaceTabs). */
+  .sticky-workspace-tabs {
+    position: sticky;
+    top: var(--sticky-tabs-top);
+    z-index: 30;
+  }
   /* Hero money: big, tabular, calm. One per role home. */
   .money-hero { @apply text-4xl font-black tracking-tight tabular-nums; }
   .money-value { @apply font-bold tabular-nums; }

@@ -16,8 +16,11 @@ describe('agency console layout Dec 18 2026', () => {
     expect(checklist).toBeLessThan(work);
     expect(work).toBeLessThan(funnel);
     expect(funnel).toBeLessThan(manage);
-    // The old duplicated bottom header is gone.
-    expect(dash.match(/Switch Workspace/g)).toHaveLength(1);
+    // The old duplicated bottom header is gone. Switch Workspace appears
+    // twice in source (desktop header + phone bottom-bar More) but the
+    // header copy is desktop-only, so only one is ever visible.
+    expect(dash.match(/Switch Workspace/g)).toHaveLength(2);
+    expect(dash).toContain('hidden min-h-11 lg:inline-flex');
   });
 
   it('every shortcut scrolls to and focuses the manage lane', () => {

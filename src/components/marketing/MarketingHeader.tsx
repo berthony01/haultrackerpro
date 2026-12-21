@@ -46,7 +46,7 @@ export function MarketingHeader({ primaryCta }: MarketingHeaderProps) {
   return (
     <nav
       data-testid="marketing-header"
-      className="sticky top-0 z-50 border-b"
+      className="sticky top-0 z-50 border-b safe-area-top"
       style={{ background: NAVY_BG, borderColor: NAVY_BORDER }}
     >
       <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 h-16">

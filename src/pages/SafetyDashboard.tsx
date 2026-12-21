@@ -2,7 +2,8 @@ import { Suspense, useMemo, useState } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Check, ChevronLeft, ChevronRight, RefreshCw, Search, ShieldCheck, Truck, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowLeftRight, CalendarClock, Check, ChevronLeft, ChevronRight, ClipboardList, FileWarning, FolderOpen, LogOut, RefreshCw, Search, ShieldCheck, Sparkles, Truck, Users, X } from 'lucide-react';
+import { MobileBottomNav, SignedInMobileNav, openGuidedHelpOrGuide } from '@/components/layout/MobileBottomNav';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -62,6 +63,7 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
   );
   const workspace = useDispatchWorkspace(recruiterId, query);
   const navigate = useNavigate();
+  const { signOut } = useAuth();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<{ loadId: string; status: 'completed' | 'cancelled' } | null>(null);
   const [deliveryDates, setDeliveryDates] = useState<Record<string, string>>({});
@@ -125,7 +127,7 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
     void workspace.refresh(true);
   }
 
-  if (workspace.loading && !workspace.page) return <SafetySkeleton />;
+  if (workspace.loading && !workspace.page) return <><SafetySkeleton /><SignedInMobileNav /></>;
   if (workspace.error) {
     return (
       <div role="alert" className="premium-card space-y-3 p-5">
@@ -143,6 +145,7 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
           Your company owner controls safety access: view loads, update status, and get alerts.
           Safety access never includes dispatching loads or editing pay.
         </p>
+        <SignedInMobileNav />
       </div>
     );
   }
@@ -182,7 +185,27 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
         </div>
       </header>
 
-      <WorkspaceTabBar tabs={safetyTabs.map(t=>t.value==='today'?{...t,badge:alerts.length}:t)} active={tab} onChange={setTab} label="Safety sections" />
+      <WorkspaceTabBar tabs={safetyTabs.map(t=>t.value==='today'?{...t,badge:alerts.length}:t)} active={tab} onChange={setTab} label="Safety sections" className="hidden lg:block" />
+      {/* Phone bottom nav: Today/Loads/Drivers + More. Fleet, incidents,
+          and setup live in More. Drivers stays expiry dates only. */}
+      <MobileBottomNav
+        label="Safety"
+        items={[
+          { id: 'today', label: 'Today', icon: CalendarClock, badge: alerts.length, active: tab === 'today', onClick: () => setTab('today') },
+          { id: 'loads', label: 'Loads', icon: Truck, active: tab === 'loads', onClick: () => setTab('loads') },
+          { id: 'drivers', label: 'Drivers', icon: Users, active: tab === 'drivers', onClick: () => setTab('drivers') },
+        ]}
+        moreActive={['fleet', 'incidents', 'more'].includes(tab)}
+        moreItems={[
+          { label: 'Fleet & Docs', icon: FolderOpen, active: tab === 'fleet', onClick: () => setTab('fleet') },
+          { label: 'Incidents', icon: FileWarning, active: tab === 'incidents', onClick: () => setTab('incidents') },
+          { label: 'Safety setup', icon: ClipboardList, active: tab === 'more', onClick: () => setTab('more') },
+          { label: 'Back to Recruiter', icon: ArrowLeft, onClick: () => navigate('/dashboard') },
+          { label: 'Switch Workspace', icon: ArrowLeftRight, description: 'Choose a different workspace on this account.', onClick: () => navigate('/start') },
+          { label: 'Guided Help', icon: Sparkles, description: 'Step-by-step help. Free.', onClick: () => openGuidedHelpOrGuide(navigate) },
+          { label: 'Sign Out', icon: LogOut, onClick: () => void signOut() },
+        ]}
+      />
       {feedback && <p role="status" className="premium-card p-4 text-sm font-semibold">{feedback}</p>}
 
       {tab==='today' && <section id="safety-alerts" aria-label="Safety alerts" className="premium-card space-y-3 p-5">
@@ -421,11 +444,16 @@ export default function SafetyDashboard() {
       </div>
     );
   }
+  const scopedNav =
+    (access.recruiterAccessKind === 'capability' && access.recruiterCapabilityStatus === 'active' && access.recruiterOperationsAllowed) ||
+    (access.recruiterAccessKind === 'staff' && !!access.selectedStaffWorkspace);
   return (
-    <AppShell>
+    // SafetyWorkspace renders its own bottom nav; the empty fragment keeps
+    // AppShell bottom clearance. Other states get the generic nav.
+    <AppShell mobileNav={scopedNav && !access.isLoading ? <></> : <SignedInMobileNav />}>
       <main className="mx-auto w-full min-w-0 max-w-5xl space-y-6 px-4 py-6">
         <SEOHead title="Safety | HaulTrackerPro" description="Your company safety workspace." path="/safety" noindex />
-        <div className="flex flex-wrap gap-2">
+        <div className="hidden flex-wrap gap-2 lg:flex">
           <Button asChild variant="outline" className="min-h-11">
             <Link to="/dashboard">Back to Recruiter</Link>
           </Button>

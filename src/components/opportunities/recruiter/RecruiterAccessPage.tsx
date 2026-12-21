@@ -270,7 +270,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
         </p>
       </div>
 
-      {isActiveState && <WorkspaceTabBar tabs={recruiterTabs} active={tab} onChange={setTab} label="Recruiter sections" />}
+      {isActiveState && <WorkspaceTabBar tabs={recruiterTabs} active={tab} onChange={setTab} label="Recruiter sections" className="hidden lg:block" />}
       {(state === 'none' || state === 'incomplete') && (
         <div ref={onboardingRef} data-testid="recruiter-step1-profile">
           <Card className="p-5 border-primary/40 bg-gradient-to-br from-primary/10 via-card to-card">
