@@ -17,7 +17,7 @@ import { useRecruiterProfile } from '@/hooks/opportunities/useRecruiterProfile';
 import { dispatchRpc, useDispatchWorkspace } from '@/hooks/useDispatchWorkspace';
 const SafetyFleetAssets = lazyWithRetry(() => import('@/components/safety/SafetyFleetAssets').then((m) => ({ default: m.SafetyFleetAssets })), 'SafetyFleetAssets');
 import { WorkspaceTabBar, TabPanel, useWorkspaceTab } from '@/components/layout/WorkspaceTabs';
-import { SafetyDriverExpiry, SafetyIncidents } from '@/components/safety/SafetyRecords';
+import { SafetyDriverExpiry, SafetyIncidents, SafetyCancelNotes } from '@/components/safety/SafetyRecords';
 import { supabase } from '@/integrations/supabase/client';
 import { localDispatchDate, validDeliveryDate, type DispatchLoad } from '@/lib/dispatchWorkspace';
 
@@ -119,7 +119,7 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
     if (result.error || !(result.data as { id?: string } | null)?.id) {
       setFeedback('Status was not confirmed. Refresh and try again; no success is assumed.');
     } else {
-      if(status==='cancelled'){ const note=await (supabase as any).rpc('record_safety_cancel_note',{_recruiter_id:recruiterId,_load_id:load.id,_reason:cancelReason.trim()}); setFeedback(note.error?'Cancellation confirmed, but the reason note was not saved. Tell your owner.':`Cancellation confirmed. Reason saved: ${cancelReason.trim()}`); setCancelReason(''); } else setFeedback('Delivery confirmed.');
+      if(status==='cancelled'){ const note=await (supabase as any).rpc('record_safety_cancel_note',{_recruiter_id:recruiterId,_load_id:load.id,_reason:cancelReason.trim()}); if(note.error){setFeedback(`Cancellation confirmed, but the reason note was not saved. Your reason is kept below: ${cancelReason.trim()}`);}else{setFeedback(`Cancellation confirmed. Reason saved: ${cancelReason.trim()}`);setCancelReason('');} } else setFeedback('Delivery confirmed.');
     }
     void workspace.refresh(true);
   }
@@ -263,7 +263,7 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
         <SafetyFleetAssets recruiterId={recruiterId} canWrite={workspace.permissions.status} />
       </Suspense></>}
       {tab==='drivers' && <SafetyDriverExpiry recruiterId={recruiterId} canWrite={workspace.permissions.status} />}
-      {tab==='incidents' && <SafetyIncidents recruiterId={recruiterId} canWrite={workspace.permissions.status} />}
+      {tab==='incidents' && <><SafetyIncidents recruiterId={recruiterId} canWrite={workspace.permissions.status} /><SafetyCancelNotes recruiterId={recruiterId} /></>}
 
       {tab==='loads' && <section aria-label="Active loads" className="space-y-3">
         <h2 className="text-lg font-bold">Active loads ({workspace.page?.total ?? loads.length})</h2>

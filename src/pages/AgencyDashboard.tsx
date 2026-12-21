@@ -89,7 +89,7 @@ export default function AgencyDashboard() {
   // Notification deep-link: /agency?workItem=:id focuses the work queue tab.
   const focusedWorkItemId = new URLSearchParams(location.search).get('workItem');
   const [searchParams,setSearchParams]=useSearchParams();
-  const activeTab=searchParams.get('tab') ?? '';
+  const activeTab=searchParams.get('tab') ?? ((searchParams.get('plan')||searchParams.get('billing')) ? 'overview' : '');
   const setActiveTab=(tab:string)=>{const n=new URLSearchParams(searchParams); n.set('tab',tab); setSearchParams(n);};
   const manageRef = useRef<HTMLDivElement>(null);
   const manageHeadingRef = useRef<HTMLHeadingElement>(null);
