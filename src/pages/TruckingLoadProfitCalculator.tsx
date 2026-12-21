@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import SEOHead from '@/components/SEOHead';
 import RelatedGuidesSection from '@/components/RelatedGuidesSection';
 import { LoadProfitCalculatorCard } from '@/components/calculators/SharedCalculators';
+import { MobileCollapse } from '@/components/marketing/PublicCollapse';
 
 export default function TruckingLoadProfitCalculator() {
   const navigate = useNavigate();
@@ -40,8 +41,9 @@ export default function TruckingLoadProfitCalculator() {
 
         <LoadProfitCalculatorCard variant="gross" source="trucking-load-profit-calculator" allowVariantToggle />
 
-        {/* Example */}
-        <section className="hidden space-y-3 lg:block">
+        {/* Example: same section both screens; phone collapses the detail. */}
+        <MobileCollapse label="the example calculation" testid="calculator-example-toggle" tone="light">
+        <section className="space-y-3 pt-3 lg:pt-0">
           <h2 className="text-2xl font-black font-heading">Example Calculation</h2>
           <Card>
             <CardContent className="p-5 space-y-3">
@@ -61,9 +63,11 @@ export default function TruckingLoadProfitCalculator() {
             </CardContent>
           </Card>
         </section>
+        </MobileCollapse>
 
         {/* Explanation */}
-        <section className="hidden space-y-3 lg:block">
+        <MobileCollapse label="why this matters" testid="calculator-why-toggle" tone="light">
+        <section className="space-y-3 pt-3 lg:pt-0">
           <h2 className="text-2xl font-black font-heading">Why This Matters</h2>
           <p className="text-muted-foreground leading-relaxed">
             Most drivers evaluate loads based on rate per mile alone, but that number means nothing without knowing your real cost per mile. A $3.00/mile load can lose money if your operating costs are $3.10/mile. Knowing your true expenses — fuel, insurance, maintenance, truck payments, and incidentals — is the only way to determine whether a load puts money in your pocket or takes it out.
@@ -85,6 +89,7 @@ export default function TruckingLoadProfitCalculator() {
             ))}
           </div>
         </section>
+        </MobileCollapse>
 
         {/* CTA */}
         <section className="rounded-xl border border-primary/20 bg-primary/5 p-6 text-center space-y-3">
@@ -97,7 +102,7 @@ export default function TruckingLoadProfitCalculator() {
           </Button>
         </section>
 
-        <div className="hidden lg:block"><RelatedGuidesSection currentPath="/trucking-load-profit-calculator" /></div>
+        <MobileCollapse label="related guides" testid="calculator-related-toggle" tone="light"><div className="pt-3 lg:pt-0"><RelatedGuidesSection currentPath="/trucking-load-profit-calculator" /></div></MobileCollapse>
       </div>
     </div>
   );

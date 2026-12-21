@@ -982,7 +982,7 @@ export default function FAQ() {
       </header>
 
       <main className="px-4 py-4 lg:py-6 max-w-2xl mx-auto">
-        <h2 className="hidden text-2xl font-black font-heading mb-4 lg:block">FAQ</h2>
+        <h2 className="mb-3 text-xl font-black font-heading lg:mb-4 lg:text-2xl">FAQ</h2>
 
         <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />

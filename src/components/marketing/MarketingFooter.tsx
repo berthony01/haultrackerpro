@@ -43,8 +43,8 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
 
 export interface MarketingFooterProps { onLinkClick?: (href: string) => void; parityLinks?: boolean; }
 
-export function MarketingFooter({ onLinkClick, parityLinks = false }: MarketingFooterProps = {}) {
-  // Homepage parity: same key links on phone and desktop; phone collapses
+export function MarketingFooter({ onLinkClick, parityLinks = true }: MarketingFooterProps = {}) {
+  // Public-pages parity: same key links on phone and desktop; phone collapses
   // each column behind its title instead of deleting columns or links.
   const [openCols, setOpenCols] = useState<Record<string, boolean>>({});
   return (

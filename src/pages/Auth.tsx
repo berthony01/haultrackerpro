@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { isInternalTestEmail } from '@/lib/internalTestAccounts';
 import { sanitizeNextPath, getCapabilityFromNext, resolveInitialAuthMode, type Capability } from '@/lib/authNavigation';
 import { MARKETING } from '@/lib/marketingTokens';
+import { MobileCollapse } from '@/components/marketing/PublicCollapse';
 
 type AuthRole = 'driver' | 'recruiter';
 
@@ -320,13 +321,22 @@ export default function Auth() {
               </div>
               <span className="text-2xl font-black tracking-tight text-white">HaulTrackerPro</span>
             </div>
-            <h1 className="hidden text-3xl sm:text-4xl font-black tracking-tight text-white leading-tight lg:block">
+            <h1 className="text-xl font-black leading-tight tracking-tight text-white sm:text-4xl lg:text-3xl">
               Choose how you want to start.
             </h1>
-            <p className="hidden text-sm lg:block" style={{ color: TEXT_MUTED }}>
-              HaulTrackerPro serves drivers, recruiters, driver assistants, and back-office agencies. Pick the
-              capability that matches what you want to do today — you can use more than one over time.
-            </p>
+            <MobileCollapse label="who each choice is for" testid="auth-who-toggle">
+              <p className="pt-2 text-sm lg:pt-0" style={{ color: TEXT_MUTED }}>
+                HaulTrackerPro serves drivers, recruiters, driver assistants, and back-office agencies. Pick the
+                capability that matches what you want to do today — you can use more than one over time.
+              </p>
+              <ul className="space-y-2 pt-3 lg:hidden">
+                {CAPABILITIES.map((c) => (
+                  <li key={c.id} className="text-xs leading-snug" style={{ color: TEXT_MUTED }}>
+                    <span className="font-bold text-white">{c.label}: </span>{c.blurb}
+                  </li>
+                ))}
+              </ul>
+            </MobileCollapse>
 
             <div className="grid grid-cols-4 gap-1.5 lg:grid-cols-2 lg:gap-3">
               {CAPABILITIES.map((c) => {
@@ -594,7 +604,7 @@ export default function Auth() {
               <button
                 type="button"
                 onClick={() => { setConfirmationEmail(null); setMode((m) => (m === 'login' ? 'signup' : 'login')); }}
-                className="text-sm font-semibold hover:underline"
+                className="inline-flex min-h-[44px] items-center text-sm font-semibold hover:underline"
                 style={{ color: AMBER }}
               >
                 {mode === 'login' ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}

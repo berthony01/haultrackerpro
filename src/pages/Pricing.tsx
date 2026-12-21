@@ -25,6 +25,7 @@ import {
 } from '@/lib/analytics';
 import MarketingHeader from '@/components/marketing/MarketingHeader';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
+import { MobileCollapse } from '@/components/marketing/PublicCollapse';
 import { PlanStory } from '@/components/LockedBatchB2Panels';
 import {
   ASSISTANT_AGENCY_PLANS,
@@ -356,7 +357,7 @@ export default function Pricing() {
             <span style={{ color: 'hsl(25, 95%, 53%)' }}>how you work.</span>
           </h1>
           <p
-            className="mt-4 hidden text-base sm:text-lg max-w-2xl mx-auto lg:block"
+            className="mt-3 text-sm leading-relaxed sm:text-lg max-w-2xl mx-auto lg:mt-4"
             style={{ color: 'hsl(220, 10%, 60%)' }}
           >
             Whether you're a driver tracking your own trucking business, a
@@ -397,7 +398,7 @@ export default function Pricing() {
                   {AUDIENCE_LABEL[a]}
                 </div>
                 <div
-                  className="mt-1 hidden text-xs leading-snug lg:block"
+                  className="mt-1 text-[11px] leading-snug lg:text-xs"
                   style={{
                     color: active ? 'hsl(220, 20%, 10%, 0.85)' : 'hsl(220, 10%, 60%)',
                   }}
@@ -410,8 +411,8 @@ export default function Pricing() {
         </div>
       </div>
 
-      <p className="mx-auto hidden max-w-3xl px-4 pb-5 text-center text-sm lg:block" style={{ color: 'hsl(220, 10%, 62%)' }}>Dispatchers and safety staff join by invitation inside a carrier or agency workspace. They are not charged personally.</p>
-      <div className="mx-auto hidden max-w-5xl px-4 pb-10 lg:block"><PlanStory /></div>
+      <p className="mx-auto max-w-3xl px-4 pb-4 text-center text-xs leading-relaxed lg:pb-5 lg:text-sm" style={{ color: 'hsl(220, 10%, 62%)' }}>Dispatchers and safety staff join by invitation inside a carrier or agency workspace. They are not charged personally.</p>
+      <div className="mx-auto max-w-5xl px-4 pb-6 lg:pb-10"><MobileCollapse label="how the plans connect" testid="pricing-plan-story-toggle"><div className="pt-3 lg:pt-0"><PlanStory /></div></MobileCollapse></div>
 
       {audience === 'driver' && (
         <DriverView
@@ -445,7 +446,7 @@ export default function Pricing() {
             Not sure which tools you need?{' '}
             <button
               onClick={() => navigate('/resources')}
-              className="font-semibold hover:underline"
+              className="inline-flex min-h-[44px] items-center font-semibold hover:underline"
               style={{ color: 'hsl(25, 95%, 60%)' }}
             >
               Explore trucking resources →
@@ -491,7 +492,7 @@ function DriverView({
           <button
             type="button"
             onClick={() => setAnnual(false)}
-            className="px-4 py-2 rounded-lg text-sm font-bold transition-all"
+            className="min-h-[44px] px-4 py-2 rounded-lg text-sm font-bold transition-all"
             style={{
               background: !annual ? 'hsl(25, 95%, 53%)' : 'transparent',
               color: !annual ? 'hsl(220, 20%, 10%)' : 'hsl(220, 10%, 60%)',
@@ -502,7 +503,7 @@ function DriverView({
           <button
             type="button"
             onClick={() => setAnnual(true)}
-            className="px-4 py-2 rounded-lg text-sm font-bold transition-all"
+            className="min-h-[44px] px-4 py-2 rounded-lg text-sm font-bold transition-all"
             style={{
               background: annual ? 'hsl(25, 95%, 53%)' : 'transparent',
               color: annual ? 'hsl(220, 20%, 10%)' : 'hsl(220, 10%, 60%)',
@@ -538,7 +539,7 @@ function DriverView({
             <Button
               onClick={onAuth}
               variant="outline"
-              className="w-full rounded-xl font-bold mb-6"
+              className="mb-6 min-h-[48px] w-full shrink-0 rounded-xl font-bold"
               style={{
                 borderColor: 'hsl(220, 16%, 22%)',
                 color: 'hsl(220, 10%, 70%)',
@@ -547,7 +548,8 @@ function DriverView({
             >
               Start Tracking Free
             </Button>
-            <ul className="space-y-3">
+            <MobileCollapse label="everything in Free" testid="pricing-free-features-toggle">
+            <ul className="space-y-3 pt-3 lg:pt-0">
               {freeFeatures.map((f) => (
                 <li
                   key={f}
@@ -559,6 +561,7 @@ function DriverView({
                 </li>
               ))}
             </ul>
+            </MobileCollapse>
           </div>
 
           {/* Pro */}
@@ -599,7 +602,7 @@ function DriverView({
             <Button
               onClick={onUpgrade}
               disabled={loading}
-              className="w-full rounded-xl font-bold mb-6 gap-2"
+              className="mb-6 min-h-[48px] w-full shrink-0 gap-2 rounded-xl font-bold"
               style={{
                 background: 'hsl(25, 95%, 53%)',
                 color: 'hsl(220, 20%, 10%)',
@@ -629,7 +632,7 @@ function DriverView({
               data-testid="driver-pro-details"
             >
               <summary
-                className="cursor-pointer select-none px-3 py-2 text-xs font-bold uppercase tracking-wider"
+                className="flex min-h-[44px] cursor-pointer select-none items-center px-3 py-2 text-xs font-bold uppercase tracking-wider"
                 style={{ color: 'hsl(25, 95%, 60%)' }}
               >
                 View all Pro features
@@ -652,15 +655,16 @@ function DriverView({
       </section>
 
       {/* Why Go Pro — driver only */}
-      <section className="hidden lg:block py-16 sm:py-24" style={{ background: 'hsl(220, 20%, 6%)' }}>
+      <section className="py-8 lg:py-24" style={{ background: 'hsl(220, 20%, 6%)' }}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <h2
-            className="text-2xl sm:text-3xl font-black tracking-tight text-center mb-12"
+            className="text-2xl sm:text-3xl font-black tracking-tight text-center mb-4 lg:mb-12"
             style={{ color: 'hsl(0, 0%, 100%)' }}
           >
             Why Go <span style={{ color: 'hsl(25, 95%, 53%)' }}>Pro?</span>
           </h2>
-          <div className="grid sm:grid-cols-2 gap-6">
+          <MobileCollapse label="why drivers go Pro" testid="pricing-why-pro-toggle">
+          <div className="grid gap-3 pt-3 sm:grid-cols-2 lg:gap-6 lg:pt-0">
             {whyProPoints.map((p, i) => (
               <div
                 key={i}
@@ -684,11 +688,12 @@ function DriverView({
               </div>
             ))}
           </div>
+          </MobileCollapse>
         </div>
       </section>
 
       {/* Comparison disclosure — driver only */}
-      <section className="hidden lg:block py-12 sm:py-16" style={{ background: '#070B14' }}>
+      <section className="py-6 lg:py-16" style={{ background: '#070B14' }}>
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
           <details
             className="rounded-2xl border overflow-hidden"
@@ -696,7 +701,7 @@ function DriverView({
             data-testid="driver-comparison-details"
           >
             <summary
-              className="cursor-pointer select-none px-5 py-4 text-sm font-bold flex items-center gap-2"
+              className="flex min-h-[48px] cursor-pointer select-none items-center gap-2 px-5 py-4 text-sm font-bold"
               style={{ color: 'hsl(0, 0%, 100%)' }}
             >
               <BarChart3 className="h-4 w-4" style={{ color: 'hsl(25, 95%, 53%)' }} />
@@ -803,7 +808,7 @@ function DriverView({
       </section>
 
       {/* Driver final CTA */}
-      <section className="hidden lg:block py-20 sm:py-28 relative overflow-hidden">
+      <section className="relative overflow-hidden py-10 lg:py-28">
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
@@ -829,7 +834,7 @@ function DriverView({
           <Button
             onClick={onAuth}
             size="lg"
-            className="text-base font-bold rounded-xl h-13 px-10 gap-2"
+            className="text-base font-bold rounded-xl min-h-[52px] px-10 gap-2"
             style={{
               background: 'hsl(25, 95%, 53%)',
               color: 'hsl(220, 20%, 10%)',
@@ -841,7 +846,7 @@ function DriverView({
           <div className="pt-6 flex flex-wrap justify-center gap-2">
             <a
               href="/haultrackerpro-vs-spreadsheets"
-              className="text-xs font-medium underline"
+              className="inline-flex min-h-[44px] items-center text-xs font-medium underline"
               style={{ color: 'hsl(220, 10%, 60%)' }}
             >
               Compare vs Spreadsheets
@@ -849,7 +854,7 @@ function DriverView({
             <span style={{ color: 'hsl(220, 10%, 30%)' }}>·</span>
             <a
               href="/haultrackerpro-vs-quickbooks"
-              className="text-xs font-medium underline"
+              className="inline-flex min-h-[44px] items-center text-xs font-medium underline"
               style={{ color: 'hsl(220, 10%, 60%)' }}
             >
               Compare vs QuickBooks
