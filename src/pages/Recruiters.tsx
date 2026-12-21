@@ -6,6 +6,7 @@ import { buildBreadcrumbSchema } from '@/lib/breadcrumbSchema';
 import { useAuth } from '@/hooks/useAuth';
 import MarketingHeader from '@/components/marketing/MarketingHeader';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
+import { MobileCollapse } from '@/components/marketing/PublicCollapse';
 
 
 export default function Recruiters() {
@@ -94,7 +95,7 @@ export default function Recruiters() {
           <p data-testid="recruiter-price-first" className="mx-auto mt-4 max-w-xl rounded-xl border px-4 py-3 text-sm font-bold text-white" style={{ borderColor: 'hsl(25, 95%, 53%, 0.45)', background: 'hsl(25, 95%, 53%, 0.10)' }}>
             First active opportunity free. Starter $19/month for up to 5 active opportunities.
           </p>
-          <p className="hidden text-[11px] mt-6 max-w-xl mx-auto lg:block" style={{ color: 'hsl(220, 10%, 62%)' }}>
+          <p className="mx-auto mt-4 max-w-xl text-[11px] leading-relaxed lg:mt-6" style={{ color: 'hsl(220, 10%, 62%)' }}>
             Profile completion and posting terms are required to unlock standard posting. Verified Recruiter badge review is separate. Pay and match details shown to drivers are estimates based on recruiter-provided data — no job or income is guaranteed.
           </p>
         </div>
@@ -111,7 +112,7 @@ export default function Recruiters() {
         <p className="text-sm max-w-2xl mx-auto mb-2" style={{ color: 'hsl(220, 10%, 70%)' }}>
           Starting an independent trucking recruiting business? You do not need trucks or a DOT/MC number to post standard opportunities as an Independent Recruiter.
         </p>
-        <button type="button" onClick={() => navigate('/recruiter/guide')} className="underline text-sm font-bold" style={{ color: 'hsl(25, 95%, 60%)' }}>
+        <button type="button" onClick={() => navigate('/recruiter/guide')} className="inline-flex min-h-[44px] items-center underline text-sm font-bold" style={{ color: 'hsl(25, 95%, 60%)' }}>
           Read the Recruiter Business Starter Guide
         </button>
       </section>
@@ -122,17 +123,19 @@ export default function Recruiters() {
           <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-center mb-5 lg:mb-10" style={{ color: 'hsl(0, 0%, 100%)' }}>
             Why Recruiters Use HaulTrackerPro
           </h2>
-          <div className="grid grid-cols-2 items-stretch gap-2 lg:gap-5">
+          <MobileCollapse label="why recruiters use HaulTrackerPro" testid="recruiters-why-toggle">
+          <div className="grid grid-cols-2 items-stretch gap-2 pt-3 lg:gap-5 lg:pt-0">
             {why.map((w) => (
               <div key={w.title} className="flex h-full flex-col rounded-2xl border p-3 lg:p-5" style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(220, 16%, 16%)' }}>
                 <div className="hidden h-10 w-10 lg:flex rounded-lg items-center justify-center mb-3" style={{ background: 'hsl(25, 95%, 53%, 0.12)' }}>
                   <w.icon className="h-5 w-5" style={{ color: 'hsl(25, 95%, 53%)' }} />
                 </div>
                 <h3 className="mb-2 text-sm lg:min-h-12 lg:text-base font-black leading-snug text-white">{w.title}</h3>
-                <p className="hidden text-sm leading-relaxed lg:block" style={{ color: 'hsl(220, 10%, 55%)' }}>{w.desc}</p>
+                <p className="text-xs leading-relaxed lg:text-sm" style={{ color: 'hsl(220, 10%, 55%)' }}>{w.desc}</p>
               </div>
             ))}
           </div>
+          </MobileCollapse>
         </div>
       </section>
 
@@ -159,7 +162,7 @@ export default function Recruiters() {
           <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-center mb-2" style={{ color: 'hsl(0, 0%, 100%)' }}>
             Recruiter Plans
           </h2>
-          <p className="hidden text-center text-sm mb-10 max-w-2xl mx-auto lg:block" style={{ color: 'hsl(220, 10%, 55%)' }}>
+          <p className="mx-auto mb-5 max-w-2xl text-center text-xs leading-relaxed lg:mb-10 lg:text-sm" style={{ color: 'hsl(220, 10%, 55%)' }}>
             Complete, active recruiter workspaces can keep 1 standard opportunity active for free, with unlimited drafts. Paid plans increase active limits: Starter 5, Growth 15; Fleet 25 for existing or included access only. New standalone Fleet checkout is unavailable.
           </p>
           <div className="grid grid-cols-2 items-stretch gap-2 lg:gap-5 lg:grid-cols-4">
@@ -203,7 +206,7 @@ export default function Recruiters() {
               What Drivers See
             </h2>
           </div>
-          <p className="hidden text-center text-sm mb-8 max-w-xl mx-auto lg:block" style={{ color: 'hsl(220, 10%, 55%)' }}>
+          <p className="mx-auto mb-5 max-w-xl text-center text-xs leading-relaxed lg:mb-8 lg:text-sm" style={{ color: 'hsl(220, 10%, 55%)' }}>
             Each opportunity is rendered with the same profit-first context drivers use to evaluate any load.
           </p>
           <div className="mx-auto grid max-w-2xl grid-cols-2 items-stretch gap-2 lg:gap-3">
@@ -262,7 +265,7 @@ export default function Recruiters() {
           </div>
           <p className="text-sm mt-5" style={{ color: 'hsl(220, 10%, 55%)' }}>
             Want the full breakdown?{' '}
-            <button onClick={() => navigate('/resources/trucking-recruiter-tools')} className="font-semibold hover:underline" style={{ color: 'hsl(25, 95%, 60%)' }}>
+            <button onClick={() => navigate('/resources/trucking-recruiter-tools')} className="inline-flex min-h-[44px] items-center font-semibold hover:underline" style={{ color: 'hsl(25, 95%, 60%)' }}>
               Read the trucking recruiter tools guide →
             </button>
           </p>

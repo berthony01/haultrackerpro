@@ -7,6 +7,7 @@ import { buildBreadcrumbSchema } from '@/lib/breadcrumbSchema';
 import { useAuth } from '@/hooks/useAuth';
 import MarketingHeader from '@/components/marketing/MarketingHeader';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
+import { MobileCollapse } from '@/components/marketing/PublicCollapse';
 
 
 const AMBER = MARKETING.amber;
@@ -109,7 +110,7 @@ export default function AssistantsAgencies() {
       <main>
         <section className="relative overflow-hidden">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 lg:pt-20 pb-6 lg:pb-10 text-center">
-            <button onClick={() => navigate(-1)} className="hidden lg:flex items-center gap-1.5 text-xs font-medium mb-6 mx-auto" style={{ color: TEXT_DIM }}>
+            <button onClick={() => navigate(-1)} className="mx-auto mb-2 flex min-h-[44px] items-center gap-1.5 text-xs font-medium lg:mb-6" style={{ color: TEXT_DIM }}>
               <ArrowLeft className="h-3.5 w-3.5" /> Back
             </button>
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-3 lg:mb-6" style={{ background: 'hsl(25, 95%, 53%, 0.12)', color: AMBER_BRIGHT }}>
@@ -142,10 +143,10 @@ export default function AssistantsAgencies() {
               ['Agency workspace','Agency pays from $29/mo','For a 4th driver and beyond: Starter up to 10 clients, Team 25, Growth 100, Scale 250. Managed drivers can stay on Driver Free.'],
               ['Your service fee','Paid outside HaulTrackerPro','You set your price and collect it directly from your client.'],
             ].map(([t,price,d])=>(
-              <div key={t} className="flex h-full flex-col rounded-2xl border p-3 lg:p-5" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
+              <div key={t} className="flex h-full flex-col rounded-2xl border p-2.5 lg:p-5" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
                 <div className="text-xs font-black uppercase tracking-wider" style={{ color: AMBER_BRIGHT }}>{t}</div>
-                <div className="mt-2 text-xl font-black text-white">{price}</div>
-                <p className="mt-2 hidden flex-1 text-sm leading-relaxed lg:block" style={{ color: TEXT_MUTED }}>{d}</p>
+                <div className="mt-2 text-[13px] font-black leading-tight tracking-tight text-white sm:text-xl">{price}</div>
+                <MobileCollapse label="more" testid={`assistants-who-pays-${t.toLowerCase().replace(/[^a-z]+/g, '-')}`} className="mt-2 flex-1"><p className="pt-2 text-xs leading-relaxed lg:pt-0 lg:text-sm" style={{ color: TEXT_MUTED }}>{d}</p></MobileCollapse>
               </div>))}
           </div>
           <div className="mt-4 text-center"><Button onClick={() => navigate('/pricing?audience=agency')} variant="ghost" className="min-h-11 font-black" style={{ color: AMBER_BRIGHT }}>See assistant and agency pricing <ArrowRight className="ml-2 h-4 w-4" /></Button></div>
@@ -204,14 +205,14 @@ export default function AssistantsAgencies() {
                     <span className="text-xs font-bold uppercase tracking-wider" style={{ color: AMBER_BRIGHT }}>{card.tag}</span>
                   </div>
                   <h3 className="lg:min-h-14 text-base lg:text-lg font-black leading-tight text-white">{card.title}</h3>
-                  <div className="mt-4 hidden space-y-2 flex-1 lg:block">
+                  <MobileCollapse label="what is included" testid={`assistants-card-${card.tag.toLowerCase().replace(/[^a-z]+/g, '-')}`} className="mt-4 flex-1"><div className="space-y-2 pt-3 lg:pt-0">
                     {card.bullets.map((b) => (
                       <p key={b} className="text-sm flex items-start gap-2 text-white/90">
                         <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0" style={{ color: GREEN }} />
                         <span>{b}</span>
                       </p>
                     ))}
-                  </div>
+                  </div></MobileCollapse>
                   <Button onClick={card.onClick} variant="outline" className="mt-5 rounded-xl font-bold gap-2 hover:bg-transparent" style={{ borderColor: AMBER, color: AMBER_BRIGHT, borderWidth: 2, background: 'transparent' }}>
                     {card.cta} <ArrowRight className="h-4 w-4" />
                   </Button>
@@ -224,9 +225,10 @@ export default function AssistantsAgencies() {
         {/* What you can manage / What HTP does not do yet */}
         <section className="border-t" style={{ borderColor: NAVY_BORDER }}>
           <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 lg:py-20 grid md:grid-cols-2 gap-3 lg:gap-6">
-            <div className="hidden h-full rounded-3xl border p-6 lg:block" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
+            <div className="h-full rounded-2xl border p-4 lg:rounded-3xl lg:p-6" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
               <h3 className="text-lg font-black text-white mb-3">What you can help manage</h3>
-              <ul className="space-y-2 text-sm" style={{ color: TEXT_MUTED }}>
+              <MobileCollapse label="what you can help manage" testid="assistants-manage-toggle">
+              <ul className="space-y-2 pt-3 text-sm lg:pt-0" style={{ color: TEXT_MUTED }}>
                 {[
                   'Load entry and edits (with permission)',
                   'Expenses, including the Fuel category',
@@ -238,6 +240,7 @@ export default function AssistantsAgencies() {
                   <li key={t} className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0" style={{ color: GREEN }} /> {t}</li>
                 ))}
               </ul>
+              </MobileCollapse>
             </div>
             <div className="h-full rounded-2xl lg:rounded-3xl border p-4 lg:p-6" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
               <h3 className="text-lg font-black text-white mb-3">What HaulTrackerPro does NOT do</h3>

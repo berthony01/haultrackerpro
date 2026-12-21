@@ -61,7 +61,7 @@ export default function Features() {
                 <Button onClick={downloadFeatureSheet} variant="ghost" className="min-h-12 rounded-xl px-4 font-bold" style={{ color: 'hsl(220, 14%, 72%)' }}><Download className="mr-2 h-4 w-4" /> Feature sheet</Button>
               </div>
             </div>
-            <div className="hidden grid-cols-3 overflow-hidden rounded-3xl border lg:grid" style={{ background: 'hsl(220, 22%, 12%)', borderColor: 'hsl(220, 16%, 18%)' }}>
+            <div className="grid grid-cols-3 overflow-hidden rounded-3xl border" style={{ background: 'hsl(220, 22%, 12%)', borderColor: 'hsl(220, 16%, 18%)' }}>
               {[[String(featureList.reduce((n,c)=>n+c.features.length,0)),'tools listed'],[String(featureList.length),'work areas'],['5','role doors']].map(([n,l],i)=>(
                 <div key={l} className="p-4 text-center sm:p-5" style={{ borderLeft: i ? '1px solid hsl(220, 16%, 18%)' : undefined }}>
                   <div className="text-2xl font-black tabular-nums text-white sm:text-3xl">{n}</div>
@@ -70,7 +70,7 @@ export default function Features() {
               ))}
             </div>
           </div>
-          <div className="mt-10 hidden gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-5">
+          <div className="mt-6 grid grid-cols-2 gap-2 lg:mt-10 lg:gap-3 lg:grid-cols-5">
             {[
               { icon: Truck, title: 'Drivers', text: 'Loads, expenses, settlement protection.', to: '/pricing?audience=driver' },
               { icon: Users, title: 'Recruiters', text: 'Post, applicants, contracts, referrals.', to: '/recruiters' },
@@ -78,10 +78,10 @@ export default function Features() {
               { icon: ShieldCheck, title: 'Safety teams', text: 'Status, alerts, documents, no pay edits.', to: '/pricing?audience=recruiter' },
               { icon: Briefcase, title: 'Assistants & agencies', text: 'Paperwork help with approved access.', to: '/assistants-agencies' },
             ].map((r) => (
-              <button key={r.title} onClick={() => navigate(r.to)} className="group flex h-full flex-col rounded-2xl border p-4 text-left transition hover:border-orange-500/60" style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(220, 16%, 16%)' }}>
-                <r.icon className="mb-3 h-5 w-5" style={{ color: 'hsl(25, 95%, 53%)' }} />
-                <span className="font-black text-white">{r.title}</span>
-                <span className="mt-1 flex-1 text-sm leading-relaxed" style={{ color: 'hsl(220, 14%, 68%)' }}>{r.text}</span>
+              <button key={r.title} onClick={() => navigate(r.to)} className="group flex h-full flex-col rounded-2xl border p-3 text-left transition hover:border-orange-500/60 lg:p-4" style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(220, 16%, 16%)' }}>
+                <r.icon className="mb-2 h-5 w-5 lg:mb-3" style={{ color: 'hsl(25, 95%, 53%)' }} />
+                <span className="text-sm font-black text-white lg:text-base">{r.title}</span>
+                <span className="mt-1 flex-1 text-xs leading-relaxed lg:text-sm" style={{ color: 'hsl(220, 14%, 68%)' }}>{r.text}</span>
                 <span className="mt-3 inline-flex items-center gap-1 text-xs font-black" style={{ color: 'hsl(25, 95%, 60%)' }}>Open door <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" /></span>
               </button>
             ))}
@@ -181,8 +181,8 @@ export default function Features() {
       </section>
 
       {/* Resource Hub CTA */}
-      <section className="max-w-6xl mx-auto hidden px-4 sm:px-6 pb-16 lg:block">
-        <div className="rounded-3xl border p-6 sm:p-8" style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(220, 16%, 16%)' }}>
+      <section className="mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:pb-16">
+        <div className="rounded-3xl border p-5 sm:p-8" style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(220, 16%, 16%)' }}>
           <h2 className="text-xl sm:text-2xl font-black tracking-tight mb-2" style={{ color: 'hsl(0, 0%, 100%)' }}>
             Want a deeper breakdown?
           </h2>

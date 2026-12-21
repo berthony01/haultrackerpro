@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { MobileCollapse } from '@/components/marketing/PublicCollapse';
 import {
   DOCS_CATEGORY_LABELS,
   getDocsByCategory,
@@ -41,12 +42,12 @@ const DocsEntryCard = ({ entry }: { entry: DocsEntry }) => {
             <Badge variant="outline" className="shrink-0">Coming soon</Badge>
           )}
         </div>
-        <CardDescription className="hidden text-sm leading-relaxed lg:block">
+        <CardDescription className="text-xs leading-relaxed lg:text-sm">
           {entry.description}
         </CardDescription>
       </CardHeader>
       {linkable && (
-        <CardContent className="hidden pt-0 lg:block">
+        <CardContent className="p-2.5 pt-0 lg:p-6 lg:pt-0">
           <span className="inline-flex items-center text-sm font-medium text-primary">
             {openLabel} <ExternalLink className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
           </span>
@@ -108,7 +109,7 @@ const Docs = () => {
               Documentation & Help Center
             </h1>
           </div>
-          <p className="hidden max-w-3xl text-base sm:text-lg text-muted-foreground leading-relaxed lg:block">
+          <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-lg">
             Guides are organized by workspace and audience — <strong>drivers</strong>,{' '}
             <strong>recruiters</strong>, <strong>dispatchers</strong>, <strong>safety</strong>,{' '}
             <strong>view-only staff</strong>, <strong>driver assistants</strong>,{' '}
@@ -181,11 +182,13 @@ const Docs = () => {
                 >
                   {DOCS_CATEGORY_LABELS[cat]}
                 </h2>
-                <div className="grid grid-cols-1 gap-1.5 lg:grid-cols-3 lg:gap-4">
+                <MobileCollapse label={`${DOCS_CATEGORY_LABELS[cat]} guides`} testid={`docs-${cat}-toggle`} tone="light">
+                <div className="grid grid-cols-1 gap-1.5 pt-2 lg:grid-cols-3 lg:gap-4 lg:pt-0">
                   {entries.map((entry) => (
                     <DocsEntryCard key={entry.id} entry={entry} />
                   ))}
                 </div>
+                </MobileCollapse>
               </section>
             );
           })
@@ -216,11 +219,11 @@ const Docs = () => {
               </p>
               <p className="text-[13px] lg:text-sm text-muted-foreground leading-snug lg:leading-relaxed">
                 For the terms governing use of the product, see the{' '}
-                <Link to="/terms" className="text-primary underline">Terms of Service</Link>{' '}
+                <Link to="/terms" className="inline-flex min-h-[44px] items-center text-primary underline">Terms of Service</Link>{' '}
                 and the{' '}
-                <Link to="/privacy" className="text-primary underline">Privacy Policy</Link>.
+                <Link to="/privacy" className="inline-flex min-h-[44px] items-center text-primary underline">Privacy Policy</Link>.
                 Additional policies are being prepared — see the{' '}
-                <Link to="/legal" className="text-primary underline">Legal Center</Link>.
+                <Link to="/legal" className="inline-flex min-h-[44px] items-center text-primary underline">Legal Center</Link>.
               </p>
             </div>
           </div>

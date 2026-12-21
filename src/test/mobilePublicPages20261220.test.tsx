@@ -18,10 +18,11 @@ describe('mobile public pages value-first cut (phase 2)', () => {
       expect(s).toContain(`testid="${tid}"`);
     }
   });
-  it('pricing: role chips row, descriptions and story desktop-only, price first', () => {
+  it('pricing: role chips row, same story both screens since Dec 21 parity, price first', () => {
     const s = src('pages/Pricing.tsx');
     expect(s).toContain('flex-row items-stretch');
-    expect(s).toContain('hidden max-w-5xl px-4 pb-10 lg:block');
+    expect(s).toContain('pricing-plan-story-toggle');
+    expect(s).not.toContain('hidden lg:block');
     expect(s).toContain('id="driver-plans"');
   });
   it('features: collapsed categories on phone, desktop grid preserved', () => {
@@ -37,12 +38,13 @@ describe('mobile public pages value-first cut (phase 2)', () => {
     expect(s).toContain('grid grid-cols-4 gap-1.5 lg:grid-cols-2');
     expect(s).toContain('hidden text-xs leading-snug lg:block');
   });
-  it('calculator: tool first, explanation desktop-only', () => {
+  it('calculator: tool first, explanation collapses on phone since Dec 21 parity', () => {
     const s = src('pages/TruckingLoadProfitCalculator.tsx');
     expect(s.indexOf('LoadProfitCalculatorCard')).toBeLessThan(s.indexOf('Example Calculation'));
-    expect(s).toContain('hidden space-y-3 lg:block');
+    expect(s).toContain('calculator-example-toggle');
+    expect(s).not.toContain('hidden space-y-3 lg:block');
   });
-  it('footer compact on phone generally; homepage parity links collapse, never delete', () => {
+  it('footer parity links collapse, never delete, on public pages', () => {
     const s = src('components/marketing/MarketingFooter.tsx');
     expect(s).toContain("col.title === 'Drivers' || col.title === 'Company'");
     expect(s).toContain('parityLinks');
