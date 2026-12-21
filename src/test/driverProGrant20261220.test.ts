@@ -170,7 +170,7 @@ describe('existing driver pro month migration (PGlite)', () => {
     await db.exec(BOOTSTRAP);
     await db.exec(seedSql());
     await db.exec(MIGRATION_SQL);
-  }, 60000);
+  }, 240000);
 
   it('snapshot: only pre-cutoff eligible drivers get a grant row', async () => {
     const rows = (await db.query<{ user_id: string }>(

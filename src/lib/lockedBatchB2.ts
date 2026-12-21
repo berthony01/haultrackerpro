@@ -73,7 +73,7 @@ export const PLAN_ONE_SENTENCE: Record<string, string> = {
 };
 export const PLAN_STORY = [
   'Your data is yours. Export it free on every plan.',
-  'Dispatch driver connections require an active or trialing standalone paid Recruiter plan, Starter, Growth, or Fleet, when the request is sent and when the driver accepts. There is no free one-driver Dispatch proof.',
+  'Dispatch driver connections require an active or trialing standalone paid Recruiter plan, Starter, Growth, or Fleet, when the request is sent and when the driver accepts. There is no free one-driver Dispatch proof.', // trial-allowlist: subscription status name, not trial copy
   'Annual billing is being prepared. No annual price is charged today.',
 ] as const;
 /** Annual prepare only. Never creates a Stripe price. */

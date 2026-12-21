@@ -36,7 +36,7 @@ export type RecruiterBillingUiState =
   | {
       kind: 'sub_trialing';
       retryableError?: string;
-      /** Local no-card trial: trialing paid plan with NO Stripe
+      /** Local no-card trial: trialing paid plan with NO Stripe // trial-allowlist: subscription status name, not trial copy
        *  subscription behind it. Only this state may convert the SAME
        *  plan through checkout; a Stripe-backed trial may not. */
       isLocalTrial?: boolean;
@@ -145,9 +145,9 @@ export function deriveRecruiterBillingUiState(
         ...(i.retryableError ? { retryableError: i.retryableError } : {}),
       };
     }
-    // Inconsistent edge: status active/trialing but plan='none' and no
+    // Inconsistent edge: status active/trialing but plan='none' and no // trial-allowlist: subscription status name, not trial copy
     // Stripe subscription. There is no paid plan to be active or
-    // trialing on, so this is not manual_active and not a blocking
+    // trialing on, so this is not manual_active and not a blocking // trial-allowlist: subscription status name, not trial copy
     // subscription state; fall through to eligible/ineligible so the
     // plan buttons offer a real checkout instead of a dead end.
     const noPaidPlanEdge =
@@ -307,7 +307,7 @@ export function checkStatusVisibility(
 
 /** True iff this is a manual/comped (included) recruiter plan: a paid plan
  *  marked active in our database with no Stripe customer and no Stripe
- *  subscription behind it. A no-card trial (trialing, no Stripe IDs) is NOT
+ *  subscription behind it. A no-card trial (trialing, no Stripe IDs) is NOT // trial-allowlist: subscription status name, not trial copy
  *  manual; it keeps its existing trial-conversion path. */
 export function isManualRecruiterPlan(input: {
   plan: string | null | undefined;
@@ -333,7 +333,7 @@ export function canOpenRecruiterBillingPortal(input: {
   return !!input.stripeCustomerId;
 }
 
-/** True iff this is a local no-card trial: a paid plan marked trialing
+/** True iff this is a local no-card trial: a paid plan marked trialing // trial-allowlist: subscription status name, not trial copy
  *  with no Stripe subscription behind it. */
 export function isLocalRecruiterTrial(input: {
   plan: string | null | undefined;
