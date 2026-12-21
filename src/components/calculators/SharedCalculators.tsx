@@ -19,10 +19,13 @@ export function LoadProfitCalculatorCard({
   variant: initialVariant,
   source,
   allowVariantToggle = true,
+  compact = false,
 }: {
   variant: 'gross' | 'rate';
   source: string;
   allowVariantToggle?: boolean;
+  /** Homepage parity: two-column fields and tighter padding on phone. */
+  compact?: boolean;
 }) {
   const navigate = useNavigate();
   const uid = useId().replace(/:/g, '');
@@ -81,7 +84,7 @@ export function LoadProfitCalculatorCard({
 
   return (
     <Card data-testid="shared-load-profit-calculator" className="overflow-hidden rounded-3xl border-border/70 shadow-sm">
-      <CardHeader>
+      <CardHeader className={compact ? 'space-y-2 p-4 pb-2 sm:p-6' : undefined}>
         <CardTitle className="text-xl">Load Profit Calculator</CardTitle>
         {allowVariantToggle && (
           <div className="flex gap-2" role="group" aria-label="Pay entry type">
@@ -90,11 +93,11 @@ export function LoadProfitCalculatorCard({
           </div>
         )}
       </CardHeader>
-      <CardContent className="space-y-5 px-5 pb-6 sm:px-7">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <CardContent className={compact ? 'space-y-3 px-4 pb-4 sm:px-7 sm:pb-6' : 'space-y-5 px-5 pb-6 sm:px-7'}>
+        <div className={compact ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-1 sm:grid-cols-2 gap-4'}>
           {fields.map((field) => { const id = `${uid}-${field.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`; return (
-            <div key={field.label} className="space-y-2">
-              <Label htmlFor={id} className="text-sm font-semibold">{field.label}</Label>
+            <div key={field.label} className={compact ? 'space-y-1' : 'space-y-2'}>
+              <Label htmlFor={id} className={compact ? 'text-xs font-semibold leading-tight' : 'text-sm font-semibold'}>{field.label}</Label>
               <Input
                 id={id}
                 name={id}
@@ -111,7 +114,7 @@ export function LoadProfitCalculatorCard({
             </div>
           ); })}
         </div>
-        <p className="text-sm leading-relaxed text-muted-foreground">
+        <p className={compact ? 'text-xs leading-snug text-muted-foreground' : 'text-sm leading-relaxed text-muted-foreground'}>
           Nonfuel cost per mile excludes fuel and is charged on loaded plus deadhead miles. Enter fuel only in Fuel Cost.
         </p>
         {submitted && calculation.ok === false && (

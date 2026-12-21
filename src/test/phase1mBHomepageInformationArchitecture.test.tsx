@@ -84,13 +84,20 @@ describe('Phase 1M-B — Homepage information architecture', () => {
 
   it('renders exactly the locked hierarchy in order', () => {
     renderLanding();
+    // Dec 21, 2026 parity story (Bert): hero, money doors, seats, calculator,
+    // how it connects, trust, Starter Kit, Find Work, audience, tools, closing.
     const order = [
       'landing-header',
       'landing-hero',
+      'money-doors',
+      'role-doors',
+      'home-calculator-section',
+      'role-overview-section',
+      'trust-section',
+      'home-starter-kit-section',
       'how-it-works-section',
       'hero-audience-paths',
       'secondary-tools-section',
-      'trust-section',
       'closing-cta',
     ].map((id) => screen.getByTestId(id));
 

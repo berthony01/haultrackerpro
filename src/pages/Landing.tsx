@@ -48,9 +48,29 @@ const TEAL = MARKETING.amberBright;
 const TEAL_ON_LIGHT = 'hsl(25, 100%, 33%)';
 const AMBER_ON_LIGHT = 'hsl(25, 100%, 33%)';
 
+function CollapseToggle({ testid, label, open, onToggle }: { testid: string; label: string; open: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      data-testid={testid}
+      aria-expanded={open}
+      onClick={onToggle}
+      className="mt-2 inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
+      style={{ borderColor: NAVY_BORDER, background: NAVY_SURFACE }}
+    >
+      {open ? `Hide ${label}` : `Show ${label}`}
+    </button>
+  );
+}
+
 export default function Landing() {
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // Homepage parity (Dec 21, 2026): one story on phone and desktop.
+  // Phone may collapse a chapter behind a tap; it never deletes it.
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
+  const toggleSection = (key: string) =>
+    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
 
   /**
    * HP-3C — bounded deep-link context. `jobId` is a canonical UUID or null;
@@ -68,12 +88,18 @@ export default function Landing() {
   const goToDriver = () => navigate('/auth?mode=signup&intent=driver');
 
   const focusConversation = useCallback(() => {
-    const el = document.getElementById('home-conversation-input');
-    if (!el) return;
-    if (typeof el.scrollIntoView === 'function') {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-    (el as HTMLTextAreaElement).focus();
+    // Find Work is collapsed on phone; opening it is part of the tap.
+    setOpenSections((prev) => ({ ...prev, findWork: true }));
+    const go = () => {
+      const el = document.getElementById('home-conversation-input');
+      if (!el) return;
+      if (typeof el.scrollIntoView === 'function') {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      (el as HTMLTextAreaElement).focus();
+    };
+    go();
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(go);
   }, []);
 
   const scrollToCalculator = useCallback(() => {
@@ -334,24 +360,24 @@ export default function Landing() {
             className="absolute inset-x-0 top-0 h-px pointer-events-none"
             style={{ background: 'linear-gradient(90deg, transparent, hsl(25, 95%, 53%, 0.5), transparent)' }}
           />
-          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-5 lg:pt-20 pb-5 lg:pb-20 grid gap-4 lg:gap-6 lg:gap-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:items-stretch">
+          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-4 lg:pt-20 pb-4 lg:pb-20 grid gap-3 lg:gap-6 lg:gap-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:items-stretch">
             <div className="flex flex-col justify-center text-left">
               <div
-                className="mb-4 inline-flex items-center gap-2 self-start rounded-full px-3 py-1.5 text-xs font-semibold"
+                className="mb-3 inline-flex items-center gap-2 self-start rounded-full px-3 py-1.5 text-xs font-semibold lg:mb-4"
                 style={{ background: 'hsl(25, 95%, 53%, 0.12)', color: AMBER_BRIGHT }}
               >
                 <Sparkles className="h-3.5 w-3.5" /> Built by a working truck driver
               </div>
-              <h1 className="text-4xl leading-[1.08] sm:text-5xl lg:text-6xl font-black tracking-tight text-white">
+              <h1 className="text-[34px] leading-[1.05] sm:text-5xl lg:text-6xl font-black tracking-tight text-white">
                 Gross pay is not profit. Know what every load really makes.
               </h1>
               <p
-                className="mt-3 lg:mt-5 text-sm lg:text-lg leading-relaxed lg:leading-[1.7] max-w-xl"
+                className="mt-2 lg:mt-5 text-sm lg:text-lg leading-snug lg:leading-[1.7] max-w-xl"
                 style={{ color: TEXT_MUTED }}
               >
-                Drivers see real numbers after deadhead, fuel, and expenses. Recruiters, dispatch, safety, assistants, and agencies connect only with driver approval.
+                Drivers see real numbers after deadhead, fuel, and expenses. Every other seat connects only with driver approval.
               </p>
-              <div className="mt-4 lg:mt-7 flex flex-row gap-2 lg:gap-3">
+              <div className="mt-3 lg:mt-7 flex flex-row gap-2 lg:gap-3">
                 <Button
                   onClick={scrollToCalculator}
                   data-testid="hero-primary-calculator"
@@ -368,21 +394,9 @@ export default function Landing() {
                   Find Work
                 </Button>
               </div>
-              <p className="mt-3 lg:mt-5 text-xs sm:text-sm" style={{ color: TEXT_DIM }}>
+              <p className="mt-2 lg:mt-5 text-xs sm:text-sm" style={{ color: TEXT_DIM }}>
                 Pick your seat below. Drivers and recruiters start free. Dispatch and safety join by company invite.
               </p>
-              <div className="mt-3 grid gap-2 lg:hidden" data-testid="mobile-opportunity-strip">
-                {[
-                  { label: 'Start a recruiting business', sub: 'No trucks or DOT/MC needed to post as an Independent Recruiter. First active opportunity free.', href: '/recruiters' },
-                  { label: 'Driver-assistant or bookkeeping business', sub: 'Help drivers with records and paperwork, only with their approval. Assistants free for up to 3 drivers by invite.', href: '/assistants-agencies' },
-                  { label: 'Refer drivers to real opportunities', sub: 'If a recruiter offers a bonus, the recruiter pays it externally on their terms. No income is guaranteed.', href: '/recruiters' },
-                ].map((o) => (
-                  <button key={o.label} type="button" onClick={() => navigate(o.href)} className="min-h-[44px] rounded-xl border px-3 py-2 text-left" style={{ borderColor: NAVY_BORDER, background: NAVY_SURFACE }}>
-                    <span className="block text-sm font-black text-white">{o.label}</span>
-                    <span className="mt-0.5 block text-xs leading-relaxed" style={{ color: TEXT_MUTED }}>{o.sub}</span>
-                  </button>
-                ))}
-              </div>
             </div>
 
             <div
@@ -402,30 +416,30 @@ export default function Landing() {
                   Sample numbers
                 </span>
               </div>
-              <div className="mt-3 lg:mt-4 rounded-xl border p-3 lg:p-4" style={{ background: 'hsl(220, 20%, 9%)', borderColor: NAVY_BORDER }}>
+              <div className="mt-2 lg:mt-4 rounded-xl border p-2.5 lg:p-4" style={{ background: 'hsl(220, 20%, 9%)', borderColor: NAVY_BORDER }}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="text-sm font-bold text-white">Sample load: Atlanta to Miami</p>
                   <p className="font-mono text-sm font-bold" style={{ color: AMBER_BRIGHT }}>$2.57 gross / all miles</p>
                 </div>
-                <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border text-sm" style={{ background: NAVY_BORDER, borderColor: NAVY_BORDER }}>
-                  <div className="flex min-h-[56px] flex-col justify-between p-2 lg:min-h-[96px] lg:p-4" style={{ background: 'hsl(220, 20%, 9%)' }}>
+                <dl className="mt-2 grid grid-cols-2 gap-px overflow-hidden rounded-xl border text-xs lg:mt-4 lg:text-sm" style={{ background: NAVY_BORDER, borderColor: NAVY_BORDER }}>
+                  <div className="flex min-h-[46px] flex-col justify-between p-2 lg:min-h-[96px] lg:p-4" style={{ background: 'hsl(220, 20%, 9%)' }}>
                     <dt style={{ color: TEXT_MUTED }}>Gross pay</dt>
-                    <dd className="whitespace-nowrap font-mono text-lg font-black tabular-nums text-white">$2,565.00</dd>
+                    <dd className="font-mono text-base font-black tabular-nums text-white lg:text-lg">$2,565.00</dd>
                   </div>
-                  <div className="flex min-h-[56px] flex-col justify-between p-2 lg:min-h-[96px] lg:p-4" style={{ background: 'hsl(220, 20%, 9%)' }}>
+                  <div className="flex min-h-[46px] flex-col justify-between p-2 lg:min-h-[96px] lg:p-4" style={{ background: 'hsl(220, 20%, 9%)' }}>
                     <dt style={{ color: TEXT_MUTED }}>All miles</dt>
-                    <dd className="whitespace-nowrap font-mono text-lg font-black tabular-nums text-white">1,000 mi<span className="block text-xs font-bold" style={{ color: TEXT_MUTED }}>900 loaded + 100 empty</span></dd>
+                    <dd className="font-mono text-base font-black tabular-nums text-white lg:text-lg">1,000 mi<span className="block text-xs font-bold" style={{ color: TEXT_MUTED }}>900 loaded + 100 empty</span></dd>
                   </div>
-                  <div className="flex min-h-[56px] flex-col justify-between p-2 lg:min-h-[96px] lg:p-4" style={{ background: 'hsl(220, 20%, 9%)' }}>
+                  <div className="flex min-h-[46px] flex-col justify-between p-2 lg:min-h-[96px] lg:p-4" style={{ background: 'hsl(220, 20%, 9%)' }}>
                     <dt style={{ color: TEXT_MUTED }}>Sample expenses</dt>
-                    <dd className="whitespace-nowrap font-mono text-lg font-black tabular-nums text-white">-$612.00</dd>
+                    <dd className="font-mono text-base font-black tabular-nums text-white lg:text-lg">-$612.00</dd>
                   </div>
-                  <div className="flex min-h-[56px] flex-col justify-between p-2 lg:min-h-[96px] lg:p-4" style={{ background: 'hsl(220, 20%, 9%)' }}>
+                  <div className="flex min-h-[46px] flex-col justify-between p-2 lg:min-h-[96px] lg:p-4" style={{ background: 'hsl(220, 20%, 9%)' }}>
                     <dt style={{ color: TEXT_MUTED }}>Sample net</dt>
-                    <dd className="font-mono text-2xl font-black tabular-nums" style={{ color: AMBER_BRIGHT }}>$1,953.00 <span className="block text-xs font-bold" style={{ color: TEXT_MUTED }}>($1.95 net / all miles)</span></dd>
+                    <dd className="font-mono text-xl font-black tabular-nums lg:text-2xl" style={{ color: AMBER_BRIGHT }}>$1,953.00 <span className="block text-xs font-bold" style={{ color: TEXT_MUTED }}>($1.95 net / all miles)</span></dd>
                   </div>
                 </dl>
-                <div className="mt-4" aria-hidden="true">
+                <div className="mt-2 lg:mt-4" aria-hidden="true">
                   <div className="flex h-2 overflow-hidden rounded-full" style={{ background: NAVY_BORDER }}>
                     <span style={{ width: '76%', background: AMBER }} />
                     <span style={{ width: '24%', background: 'hsl(220, 16%, 32%)' }} />
@@ -435,17 +449,17 @@ export default function Landing() {
                     <span>24% sample expenses</span>
                   </div>
                 </div>
-                <p className="mt-2 lg:mt-3 text-xs leading-relaxed" style={{ color: TEXT_MUTED }}>
+                <p className="mt-1.5 lg:mt-3 text-[11px] leading-snug lg:text-xs lg:leading-relaxed" style={{ color: TEXT_MUTED }}>
                   Sample only, not a real account and not a promise of earnings. Your dashboard
                   uses the loads, miles, and expenses you enter.
                 </p>
               </div>
-              <div className="mt-auto hidden grid-cols-2 gap-2 pt-4 text-center text-xs font-bold text-white sm:grid-cols-3 lg:grid">
+              <div className="mt-2 grid grid-cols-6 gap-1 pt-2 text-center text-[10px] font-bold leading-tight text-white lg:mt-auto lg:grid-cols-3 lg:gap-2 lg:pt-4 lg:text-xs">
                 {[['Drivers','#audiences'],['Recruiters','/recruiters'],['Dispatch','/auth?mode=login&next=%2Fdispatch'],['Safety','/auth?mode=login&next=%2Fsafety'],['Assistants','/assistants-agencies'],['Agencies','/assistants-agencies']].map(([label,href]) => (
-                  <button key={label} type="button" onClick={() => href.startsWith('#') ? scrollToAudiences() : navigate(href)} className="min-h-[44px] rounded-lg border px-2 py-2.5 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" style={{ borderColor: NAVY_BORDER }}>{label}</button>
+                  <button key={label} type="button" onClick={() => href.startsWith('#') ? scrollToAudiences() : navigate(href)} className="min-h-[44px] rounded-lg border px-1 py-2 hover:border-primary lg:px-2 lg:py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" style={{ borderColor: NAVY_BORDER }}>{label}</button>
                 ))}
               </div>
-              <p className="mt-3 hidden text-xs lg:block" style={{ color: TEXT_MUTED }}>
+              <p className="mt-2 text-xs lg:mt-3" style={{ color: TEXT_MUTED }}>
                 One platform. Every seat in trucking, connected by driver approval.
               </p>
             </div>
@@ -453,24 +467,45 @@ export default function Landing() {
         </section>
 
 
-        <section id="audiences" className="scroll-mt-20 border-t" style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 10%)' }} data-testid="role-doors">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 lg:py-16">
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>Who are you here as?</p>
-            <h2 className="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-white">Pick your seat. See your tools first.</h2>
-            <div className="mt-4 grid grid-cols-2 items-stretch gap-2 lg:mt-8 lg:gap-4 xl:grid-cols-5">
+        {/* Three money doors: same on phone and desktop, right under the hero */}
+        <section className="border-t" style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 10%)' }} data-testid="money-doors">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 lg:py-12">
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>Build a business around trucking</p>
+            <h2 className="mt-1 text-lg sm:text-3xl font-black tracking-tight text-white lg:mt-2">Three ways to earn here. Limits stated up front.</h2>
+            <div className="mt-2 grid gap-1.5 lg:mt-6 lg:grid-cols-3 lg:gap-4">
               {[
-                { key:'driver', icon:Truck, title:'Drivers & Owner-Operators', body:'Know what every load really makes and find work that fits your numbers.', entry:'Free to start. Pro $19.99/month optional.', cta:'Check a load free', action:scrollToCalculator },
-                { key:'recruiter', icon:Users, title:'Recruiters & Carriers', body:'Post structured opportunities and manage driver inquiries in one queue.', entry:'First active opportunity free. Plans from $19/month.', cta:'See recruiting tools', action:()=>navigate('/recruiters') },
-                { key:'dispatch', icon:Radio, title:'Dispatchers', body:'Assign and manage loads for connected drivers on web or Telegram.', entry:'Included in the authorized company Dispatch workspace. Invite only.', cta:'Dispatcher sign in', action:()=>navigate('/auth?mode=login&next=%2Fdispatch') },
-                { key:'safety', icon:ShieldCheck, title:'Safety Teams', body:'Watch active loads, follow up alerts, and keep fleet records current.', entry:'Included with an authorized company workspace. Invite only.', cta:'Safety sign in', action:()=>navigate('/auth?mode=login&next=%2Fsafety') },
-                { key:'support', icon:Building2, title:'Assistants & Agencies', body:'Keep driver records, paperwork, and settlements organized with approval.', entry:'Assistants free for up to 3 drivers by invite. Agency from $29/month.', cta:'See back-office tools', action:()=>navigate('/assistants-agencies') },
+                { key: 'recruiting', label: 'Start a recruiting business', sub: 'No trucks or DOT/MC needed as an Independent Recruiter. First active opportunity free.', href: '/recruiters' },
+                { key: 'assistant', label: 'Driver-assistant or bookkeeping business', sub: 'Help drivers with records and paperwork, only with approval. Free for up to 3 drivers by invite.', href: '/assistants-agencies' },
+                { key: 'referral', label: 'Refer drivers to real opportunities', sub: 'If a recruiter offers a bonus, the recruiter pays it externally on their terms. No income is guaranteed.', href: '/recruiters' },
+              ].map((o) => (
+                <button key={o.key} type="button" data-testid={`money-door-${o.key}`} onClick={() => navigate(o.href)} className="min-h-[44px] rounded-2xl border px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:rounded-3xl lg:p-5" style={{ borderColor: NAVY_BORDER, background: NAVY_SURFACE }}>
+                  <span className="block text-sm font-black text-white lg:text-base">{o.label}</span>
+                  <span className="mt-0.5 block text-[11px] leading-snug lg:mt-1 lg:text-sm lg:leading-relaxed" style={{ color: TEXT_MUTED }}>{o.sub}</span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-xs lg:mt-3" style={{ color: TEXT_DIM }}>Starting is free where stated. Plans and tools can cost money later, and no income is guaranteed.</p>
+          </div>
+        </section>
+
+        <section id="audiences" className="scroll-mt-20 border-t" style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 10%)' }} data-testid="role-doors">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 lg:py-16">
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>Who are you here as?</p>
+            <h2 className="mt-1 text-xl sm:text-4xl font-black tracking-tight text-white lg:mt-2">Pick your seat. See your tools first.</h2>
+            <div className="mt-2.5 grid grid-cols-2 items-stretch gap-1.5 lg:mt-8 lg:gap-4 xl:grid-cols-5">
+              {[
+                { key:'driver', icon:Truck, title:'Drivers & Owner-Operators', body:'Know what every load really makes and find work that fits.', entry:'Free to start. Pro $19.99/month optional.', cta:'Check a load free', action:scrollToCalculator },
+                { key:'recruiter', icon:Users, title:'Recruiters & Carriers', body:'Post opportunities and manage driver inquiries in one queue.', entry:'First active opportunity free. Plans from $19/month.', cta:'See recruiting tools', action:()=>navigate('/recruiters') },
+                { key:'dispatch', icon:Radio, title:'Dispatchers', body:'Assign loads for connected drivers on web or Telegram.', entry:'Included in the authorized company Dispatch workspace. Invite only.', cta:'Dispatcher sign in', action:()=>navigate('/auth?mode=login&next=%2Fdispatch') },
+                { key:'safety', icon:ShieldCheck, title:'Safety Teams', body:'Watch active loads and follow up alerts.', entry:'Included with an authorized company workspace. Invite only.', cta:'Safety sign in', action:()=>navigate('/auth?mode=login&next=%2Fsafety') },
+                { key:'support', icon:Building2, title:'Assistants & Agencies', body:'Keep records and settlements organized, with driver approval.', entry:'Assistants free for up to 3 drivers by invite. Agency from $29/month.', cta:'See back-office tools', action:()=>navigate('/assistants-agencies') },
               ].map((door) => (
-                <article key={door.key} data-testid={`role-door-${door.key}`} className="flex h-full flex-col rounded-2xl lg:rounded-3xl border p-3 lg:p-5" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
-                  <door.icon className="hidden h-6 w-6 lg:block" style={{ color: AMBER_BRIGHT }} aria-hidden="true" />
-                  <h3 className="text-base font-black leading-snug text-white lg:mt-4 lg:min-h-[3rem]">{door.title}</h3>
-                  <p className="mt-2 hidden flex-1 text-sm leading-relaxed lg:block" style={{ color: TEXT_MUTED }}>{door.body}</p>
-                  <p className="mt-2 text-xs font-bold leading-relaxed lg:mt-4 lg:min-h-[2.5rem]" style={{ color: AMBER_BRIGHT }}>{door.entry}</p>
-                  <Button type="button" onClick={door.action} variant="secondary" className="mt-2 lg:mt-4 min-h-[44px] lg:min-h-[48px] w-full whitespace-normal rounded-xl border border-sidebar-border text-sm lg:text-base font-bold px-2">{door.cta} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>
+                <article key={door.key} data-testid={`role-door-${door.key}`} className={`flex h-full flex-col rounded-2xl lg:rounded-3xl border p-2.5 lg:p-5 ${door.key === 'support' ? 'col-span-2 xl:col-span-1' : ''}`} style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
+                  <door.icon className="h-4 w-4 lg:h-6 lg:w-6" style={{ color: AMBER_BRIGHT }} aria-hidden="true" />
+                  <h3 className="mt-1 text-sm font-black leading-tight text-white lg:mt-4 lg:min-h-[3rem] lg:text-base lg:leading-snug">{door.title}</h3>
+                  <p className="mt-0.5 flex-1 text-[11px] leading-tight lg:mt-2 lg:text-sm lg:leading-relaxed" style={{ color: TEXT_MUTED }}>{door.body}</p>
+                  <p className="mt-1 text-[11px] font-bold leading-tight lg:mt-4 lg:min-h-[2.5rem] lg:text-xs lg:leading-relaxed" style={{ color: AMBER_BRIGHT }}>{door.entry}</p>
+                  <Button type="button" onClick={door.action} variant="secondary" className="mt-1.5 lg:mt-4 min-h-[44px] lg:min-h-[48px] w-full whitespace-normal rounded-xl border border-sidebar-border text-[13px] lg:text-base font-bold px-1.5 lg:px-2">{door.cta} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>
                 </article>
               ))}
             </div>
@@ -479,38 +514,149 @@ export default function Landing() {
 
         {/* Front door 1 — calculator result first, before any signup */}
         <section id="load-calculator" className="scroll-mt-20 border-t" style={{ borderColor: 'hsl(220, 16%, 14%)' }} data-testid="home-calculator-section">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-20 grid gap-4 lg:gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-12 lg:items-stretch">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 lg:py-20 grid gap-3 lg:gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-12 lg:items-stretch">
             <div className="flex flex-col text-left">
               <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>Free load profit calculator</p>
-              <h2 className="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-white">See what a load really makes. No account needed.</h2>
-              <p className="mt-2 lg:mt-3 text-sm lg:text-base leading-relaxed" style={{ color: TEXT_MUTED }}>Enter pay and miles, include deadhead, and see your real rate per mile and estimated profit. Save it to a free account only if you want to keep it.</p>
-              <ol className="mt-auto hidden space-y-0 pt-8 text-sm lg:block" style={{ color: TEXT_MUTED }}>
-                <li className="flex min-h-[52px] items-center border-t py-3 font-medium" style={{ borderColor: NAVY_BORDER }}>1. Check the load and see the result.</li>
-                <li className="flex min-h-[52px] items-center border-t py-3 font-medium" style={{ borderColor: NAVY_BORDER }}>2. Grab the free Starter Kit below.</li>
-                <li className="flex min-h-[52px] items-center border-t py-3 font-medium" style={{ borderColor: NAVY_BORDER }}>3. Save the load to your free account when you are ready.</li>
+              <h2 className="mt-1 text-xl sm:text-4xl font-black tracking-tight text-white lg:mt-2">See what a load really makes. No account needed.</h2>
+              <p className="mt-1.5 lg:mt-3 text-[13px] lg:text-base leading-snug lg:leading-relaxed" style={{ color: TEXT_MUTED }}>Enter pay and miles, include deadhead, and see your real rate per mile and estimated profit. Save it to a free account only if you want to keep it.</p>
+              <ol className="mt-1.5 space-y-0 text-[11px] lg:mt-auto lg:pt-8 lg:text-sm" style={{ color: TEXT_MUTED }}>
+                <li className="flex items-center border-t py-1.5 font-medium lg:min-h-[52px] lg:py-3" style={{ borderColor: NAVY_BORDER }}>1. Check the load and see the result.</li>
+                <li className="flex items-center border-t py-1.5 font-medium lg:min-h-[52px] lg:py-3" style={{ borderColor: NAVY_BORDER }}>2. Grab the free Starter Kit below.</li>
+                <li className="flex items-center border-t py-1.5 font-medium lg:min-h-[52px] lg:py-3" style={{ borderColor: NAVY_BORDER }}>3. Save the load to your free account when you are ready.</li>
               </ol>
             </div>
-            <LoadProfitCalculatorCard variant="gross" source="homepage" allowVariantToggle />
+            <LoadProfitCalculatorCard variant="gross" source="homepage" allowVariantToggle compact />
           </div>
         </section>
 
         {/* Front door 2 — Starter Kit second */}
-        <section className="hidden border-t lg:block" style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 10%)' }} data-testid="home-starter-kit-section">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-20">
-            <div className="flex flex-col gap-4 rounded-3xl border p-5 lg:gap-6 lg:p-6 sm:flex-row sm:items-stretch sm:justify-between sm:p-8" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
+        <section
+          className="border-t"
+          style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 10%)' }}
+          data-testid="role-overview-section"
+        >
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 lg:py-20">
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>
+              Separate steps. Driver approval in between.
+            </p>
+            <h2 className="mt-1 text-xl sm:text-4xl font-black tracking-tight text-white lg:mt-2">
+              How the work connects
+            </h2>
+            <p className="mt-1.5 max-w-2xl text-[13px] sm:text-base leading-snug lg:mt-3 lg:leading-relaxed" style={{ color: TEXT_MUTED }}>
+              Recruiting and load assignments are separate. Nothing moves without driver approval.
+            </p>
+            <ol className="mt-3 grid grid-cols-2 items-stretch gap-1.5 lg:mt-10 lg:gap-5 lg:grid-cols-4">
+              {[
+                { key: 'recruit', icon: Users, title: 'Recruiting', body: 'Companies post job opportunities and answer inquiries. Jobs, not freight assignments.' },
+                { key: 'connect', icon: UserCheck, title: 'Driver approves a connection', body: 'A driver separately accepts a company connection. Applying or joining Telegram does not grant one.' },
+                { key: 'assign', icon: Navigation, title: 'Authorized staff assign loads', body: 'Only authorized staff assign loads, and only for drivers connected to them.' },
+                { key: 'track', icon: Truck, title: 'Driver sees the load', body: 'Loads and status appear in the driver account. Telegram is optional, for authorized Dispatch users.' },
+              ].map((step, i) => (
+                <li
+                  key={step.key}
+                  data-testid={`connect-step-${step.key}`}
+                  className="relative flex h-full flex-col rounded-2xl border p-2.5 lg:p-6"
+                  style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}
+                >
+                  <div className="flex items-center gap-3">
+                    <span
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-black"
+                      style={{ background: AMBER_BRIGHT, color: 'hsl(220, 20%, 10%)' }}
+                      aria-hidden="true"
+                    >
+                      {i + 1}
+                    </span>
+                    <step.icon className="h-5 w-5" style={{ color: TEAL }} aria-hidden="true" />
+                  </div>
+                  <h3 className="mt-1.5 text-[13px] font-black leading-tight text-white lg:mt-4 lg:min-h-[3rem] lg:text-base lg:leading-snug">{step.title}</h3>
+                  <p className="mt-0.5 flex-1 text-[11px] leading-snug lg:mt-1 lg:text-sm lg:leading-relaxed" style={{ color: TEXT_MUTED }}>{step.body}</p>
+                  <span aria-hidden="true" className="mt-3 h-1 w-10 rounded-full lg:mt-5" style={{ background: AMBER }} />
+                </li>
+              ))}
+            </ol>
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 lg:mt-8 lg:gap-y-3">
+              <Button
+                type="button"
+                onClick={() => navigate('/recruiter/guide')}
+                className="h-auto min-h-[44px] w-full sm:w-auto whitespace-normal py-3 font-bold"
+                data-testid="connect-guide-cta"
+              >
+                Read the Recruiter &amp; Dispatch guide <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+              </Button>
+              <button
+                type="button"
+                onClick={() => navigate('/docs')}
+                className="min-h-[44px] text-sm font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                style={{ color: TEXT_MUTED }}
+              >
+                More in the Help Center
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* 5 — Supporting tools: six cards */}
+        <section
+          className="border-t"
+          style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 10%)' }}
+          data-testid="trust-section"
+        >
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 lg:py-20">
+            <div
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-3 lg:mb-4"
+              style={{ background: 'hsl(25, 95%, 53%, 0.12)', color: AMBER_BRIGHT }}
+            >
+              <Lock className="h-3.5 w-3.5" /> Your information, your call
+            </div>
+            <h2 className="text-xl sm:text-4xl font-black tracking-tight text-white">
+              Your data. Your decisions.
+            </h2>
+            <p className="mt-1.5 max-w-2xl text-[13px] sm:text-base leading-snug lg:mt-3 lg:leading-relaxed" style={{ color: TEXT_MUTED }}>
+              Review your Find Work answers before saving your preferences. Driver assistant and agency access requires driver approval and is limited to granted permissions.
+            </p>
+            <CollapseToggle testid="trust-toggle" label="trust details" open={!!openSections.trust} onToggle={() => toggleSection('trust')} />
+            <div className={`${openSections.trust ? 'grid' : 'hidden'} mt-4 items-stretch gap-3 text-sm leading-relaxed md:grid-cols-2 lg:mt-10 lg:grid lg:gap-5`} style={{ color: TEXT_MUTED }}>
+              <div className="h-full rounded-2xl border p-4 lg:p-6" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
+                <p className="text-xs font-bold uppercase tracking-wider text-white">Company connections</p>
+                <p className="mt-2">
+                  A driver approves a company connection before that company can coordinate authorized
+                  load assignments. Joining a Telegram group or installing the bot does not by itself grant
+                  any company Dispatch or driver-record permission.
+                </p>
+              </div>
+              <div className="h-full rounded-2xl border p-4 lg:p-6" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
+                <p className="text-xs font-bold uppercase tracking-wider text-white">Assistant &amp; agency permissions</p>
+                <p className="mt-2">
+                  A separate approval from company connections. Each driver chooses what an assistant or
+                  agency may help with, and can review that access later.
+                </p>
+              </div>
+            </div>
+            <p className={`${openSections.trust ? 'block' : 'hidden'} mt-4 text-xs lg:mt-6 lg:block`} style={{ color: TEXT_DIM }}>
+              Service payments between drivers and assistants or agencies are arranged outside
+              HaulTrackerPro. HaulTrackerPro does not process service payments.
+            </p>
+          </div>
+        </section>
+
+        {/* Separate brand door: Blunt N Uncut is its own site and funnel.
+            HaulTrackerPro only links to it; accounts, products and lists
+            are not shared or merged. */}
+        <section className="border-t" style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 10%)' }} data-testid="home-starter-kit-section">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-8 lg:py-20">
+            <div className="flex flex-col gap-3 rounded-3xl border p-4 lg:gap-6 lg:p-6 sm:flex-row sm:items-stretch sm:justify-between sm:p-8" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
             <div className="text-left max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-widest" style={{ color: AMBER_BRIGHT }}>Free Trucker Starter Kit</p>
-              <h2 className="mt-2 text-2xl sm:text-3xl font-black tracking-tight text-white">New driver? Start with the free kit.</h2>
-              <p className="mt-2 text-sm sm:text-base leading-relaxed" style={{ color: TEXT_MUTED }}>
-                CDL study companion, test day checklist, owner-operator paperwork list, and the
-                first 30 days success guide. Free download, no card.
+              <h2 className="mt-1 text-xl sm:text-3xl font-black tracking-tight text-white lg:mt-2">New driver? Start with the free kit.</h2>
+              <p className="mt-1 text-[13px] sm:text-base leading-snug lg:mt-2 lg:leading-relaxed" style={{ color: TEXT_MUTED }}>
+                CDL study companion, test day checklist, paperwork list, and first 30 days guide. Free, no card.
               </p>
             </div>
             <Button
               onClick={() => { trackStarterKitCTAClicked('homepage'); navigate('/starter-kit'); }}
               data-testid="home-starter-kit-cta"
               variant="secondary"
-              className="min-h-[52px] h-auto w-full shrink-0 whitespace-normal rounded-xl border border-sidebar-border px-6 font-bold sm:w-64 sm:self-center"
+              className="min-h-[48px] lg:min-h-[52px] h-auto w-full shrink-0 whitespace-normal rounded-xl border border-sidebar-border px-6 font-bold sm:w-64 sm:self-center"
             >
               Get the free Starter Kit <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
@@ -520,24 +666,25 @@ export default function Landing() {
 
         {/* 3 — Driver guided conversation */}
         <section
-          className="hidden border-t lg:block"
+          className="border-t"
           style={{ borderColor: 'hsl(220, 16%, 14%)' }}
           data-testid="how-it-works-section"
         >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20 grid gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-12 lg:items-stretch">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 lg:py-20 grid gap-4 lg:gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-12 lg:items-stretch">
             <div className="flex flex-col text-left">
               <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>
                 For drivers
               </p>
-              <h2 className="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-white">
+              <h2 className="mt-1 text-xl sm:text-4xl font-black tracking-tight text-white lg:mt-2">
                 Find trucking work
               </h2>
-              <p className="mt-3 text-sm sm:text-base leading-relaxed" style={{ color: TEXT_MUTED }}>
+              <p className="mt-1.5 text-[13px] sm:text-base leading-snug lg:mt-3 lg:leading-relaxed" style={{ color: TEXT_MUTED }}>
                 Use the free guided Find Work conversation to describe your preferences, then
                 review them before saving.
               </p>
-              <h3 className="mt-8 text-lg font-bold text-white">How finding work works.</h3>
-              <ol className="mt-auto space-y-3 pt-8">
+              <h3 className="mt-3 text-base font-bold text-white lg:mt-8 lg:text-lg">How finding work works.</h3>
+              <CollapseToggle testid="find-work-toggle" label="Find Work" open={!!openSections.findWork} onToggle={() => toggleSection('findWork')} />
+              <ol className={`${openSections.findWork ? 'block' : 'hidden'} mt-3 space-y-2 lg:mt-auto lg:block lg:space-y-3 lg:pt-8`}>
                 {[
                   { key: 'talk', text: 'Describe the trucking work you want.' },
                   { key: 'ask', text: 'Answer a few guided follow-up questions.' },
@@ -547,7 +694,7 @@ export default function Landing() {
                   <li
                     key={s.key}
                     data-testid={`how-it-works-step-${s.key}`}
-                    className="flex min-h-[56px] items-center gap-3 rounded-xl border px-4 py-2 text-left"
+                    className="flex min-h-[48px] lg:min-h-[56px] items-center gap-3 rounded-xl border px-4 py-2 text-left"
                     style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}
                   >
                     <span
@@ -562,7 +709,7 @@ export default function Landing() {
               </ol>
             </div>
             <div
-              className="flex h-full flex-col rounded-3xl border p-4 sm:p-6"
+              className={`${openSections.findWork ? 'flex' : 'hidden'} h-full flex-col rounded-3xl border p-3 sm:p-6 lg:flex`}
               style={{ background: 'hsl(220, 20%, 10%)', borderColor: NAVY_BORDER, boxShadow: '0 20px 40px -24px hsl(25, 95%, 53%, 0.35)' }}
             >
               {deepLink.jobRequested && (
@@ -597,18 +744,18 @@ export default function Landing() {
 
         {/* 3 — Audience showcase: three equal cards, pinned workflow + CTA */}
         <section
-          className="hidden lg:block"
           data-testid="hero-audience-paths"
           style={{ background: OFFWHITE }}
         >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 lg:py-20">
             <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL_ON_LIGHT }}>
               One platform, every seat
             </p>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-black tracking-tight" style={{ color: INK }}>
+            <h2 className="mt-1 text-xl lg:mt-2 lg:text-4xl font-black tracking-tight" style={{ color: INK }}>
               Built around the work you do.
             </h2>
-            <div className="mt-10 grid items-stretch gap-5 lg:grid-cols-3">
+            <CollapseToggle testid="audience-toggle" label="seat details" open={!!openSections.audience} onToggle={() => toggleSection('audience')} />
+            <div className={`${openSections.audience ? 'grid' : 'hidden'} mt-4 items-stretch gap-5 lg:mt-10 lg:grid lg:grid-cols-3`}>
               {audiences.map((a) => (
                 <article
                   key={a.key}
@@ -683,85 +830,19 @@ export default function Landing() {
 
         {/* 4 — How the work connects: four-stage process */}
         <section
-          className="hidden lg:block border-t"
-          style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 10%)' }}
-          data-testid="role-overview-section"
-        >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>
-              Separate steps. Driver approval in between.
-            </p>
-            <h2 className="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-white">
-              How the work connects
-            </h2>
-            <p className="mt-3 max-w-2xl text-sm sm:text-base leading-relaxed" style={{ color: TEXT_MUTED }}>
-              Recruiting and freight load assignments are separate workflows. Nothing moves from one
-              to the next without the driver's approval.
-            </p>
-            <ol className="mt-10 grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                { key: 'recruit', icon: Users, title: 'Recruiting', body: 'Companies post recruiting job opportunities and answer applicant inquiries. These are jobs, not freight assignments.' },
-                { key: 'connect', icon: UserCheck, title: 'Driver approves a connection', body: 'A driver separately accepts a company connection. Applying to a job or joining a Telegram group does not grant one.' },
-                { key: 'assign', icon: Navigation, title: 'Authorized staff assign loads', body: 'Only authorized company staff create, assign and manage loads, and only for drivers connected to them.' },
-                { key: 'track', icon: Truck, title: 'Driver sees the load', body: 'Assigned loads and status appear in the driver\'s own account. Telegram is an optional Dispatch interface for authorized users only.' },
-              ].map((step, i) => (
-                <li
-                  key={step.key}
-                  data-testid={`connect-step-${step.key}`}
-                  className="relative flex h-full flex-col rounded-2xl border p-6"
-                  style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}
-                >
-                  <div className="flex items-center gap-3">
-                    <span
-                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-black"
-                      style={{ background: AMBER_BRIGHT, color: 'hsl(220, 20%, 10%)' }}
-                      aria-hidden="true"
-                    >
-                      {i + 1}
-                    </span>
-                    <step.icon className="h-5 w-5" style={{ color: TEAL }} aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-4 min-h-[3rem] text-base font-black leading-snug text-white">{step.title}</h3>
-                  <p className="mt-1 flex-1 text-sm leading-relaxed" style={{ color: TEXT_MUTED }}>{step.body}</p>
-                  <span aria-hidden="true" className="mt-5 h-1 w-10 rounded-full" style={{ background: AMBER }} />
-                </li>
-              ))}
-            </ol>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <Button
-                type="button"
-                onClick={() => navigate('/recruiter/guide')}
-                className="h-auto min-h-[44px] w-full sm:w-auto whitespace-normal py-3 font-bold"
-                data-testid="connect-guide-cta"
-              >
-                Read the Recruiter &amp; Dispatch guide <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-              </Button>
-              <button
-                type="button"
-                onClick={() => navigate('/docs')}
-                className="min-h-[44px] text-sm font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
-                style={{ color: TEXT_MUTED }}
-              >
-                More in the Help Center
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* 5 — Supporting tools: six cards */}
-        <section
-          className="hidden lg:block border-t"
+          className="border-t"
           style={{ borderColor: 'hsl(220, 16%, 14%)' }}
           data-testid="secondary-tools-section"
         >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 lg:py-20">
             <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEXT_DIM }}>
               Also inside HaulTrackerPro
             </p>
-            <h2 className="mt-2 text-2xl sm:text-3xl font-black tracking-tight text-white">
+            <h2 className="mt-1 text-xl sm:text-3xl font-black tracking-tight text-white lg:mt-2">
               More tools for your work
             </h2>
-            <div className="mt-10 grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <CollapseToggle testid="tools-toggle" label="more tools" open={!!openSections.tools} onToggle={() => toggleSection('tools')} />
+            <div className={`${openSections.tools ? 'grid' : 'hidden'} mt-4 grid-cols-1 items-stretch gap-3 sm:grid-cols-2 lg:mt-10 lg:grid lg:gap-5 lg:grid-cols-3`}>
               {[
                 { key: 'assistants', icon: Briefcase, label: 'Assistants & Agencies', body: 'Approved support for driver records, within the permissions each driver grants.', href: '/assistants-agencies' },
                 { key: 'calculators', icon: Calculator, label: 'Calculators & Tools', body: 'Estimate load profit, cost per mile and fuel cost before you commit.', href: '/trucking-load-profit-calculator' },
@@ -775,7 +856,7 @@ export default function Landing() {
                   type="button"
                   data-testid={`secondary-tool-${s.key}`}
                   onClick={() => navigate(s.href)}
-                  className="group flex h-full min-h-[146px] items-start gap-4 rounded-2xl border p-6 text-left transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="group flex h-full min-h-[44px] lg:min-h-[146px] items-start gap-4 rounded-2xl border p-4 lg:p-6 text-left transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}
                 >
                   <span
@@ -798,57 +879,13 @@ export default function Landing() {
         </section>
 
         {/* 6 — Privacy / trust */}
-        <section
-          className="hidden lg:block border-t"
-          style={{ borderColor: 'hsl(220, 16%, 14%)', background: 'hsl(220, 20%, 10%)' }}
-          data-testid="trust-section"
-        >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-            <div
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-4"
-              style={{ background: 'hsl(25, 95%, 53%, 0.12)', color: AMBER_BRIGHT }}
-            >
-              <Lock className="h-3.5 w-3.5" /> Your information, your call
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
-              Your data. Your decisions.
-            </h2>
-            <p className="mt-3 max-w-2xl text-sm sm:text-base leading-relaxed" style={{ color: TEXT_MUTED }}>
-              Review your Find Work answers before saving your preferences. Driver assistant and agency access requires driver approval and is limited to granted permissions.
-            </p>
-            <div className="mt-10 grid grid-cols-1 items-stretch gap-5 text-sm leading-relaxed md:grid-cols-2" style={{ color: TEXT_MUTED }}>
-              <div className="h-full rounded-2xl border p-6" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
-                <p className="text-xs font-bold uppercase tracking-wider text-white">Company connections</p>
-                <p className="mt-2">
-                  A driver approves a company connection before that company can coordinate authorized
-                  load assignments. Joining a Telegram group or installing the bot does not by itself grant
-                  any company Dispatch or driver-record permission.
-                </p>
-              </div>
-              <div className="h-full rounded-2xl border p-6" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
-                <p className="text-xs font-bold uppercase tracking-wider text-white">Assistant &amp; agency permissions</p>
-                <p className="mt-2">
-                  A separate approval from company connections. Each driver chooses what an assistant or
-                  agency may help with, and can review that access later.
-                </p>
-              </div>
-            </div>
-            <p className="mt-6 text-xs" style={{ color: TEXT_DIM }}>
-              Service payments between drivers and assistants or agencies are arranged outside
-              HaulTrackerPro. HaulTrackerPro does not process service payments.
-            </p>
-          </div>
-        </section>
-
-        {/* Separate brand door: Blunt N Uncut is its own site and funnel.
-            HaulTrackerPro only links to it; accounts, products and lists
-            are not shared or merged. */}
-        <section className="hidden border-t lg:block" style={{ borderColor: 'hsl(220, 16%, 14%)' }} data-testid="home-blunt-door">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16"><div className="flex flex-col gap-6 rounded-3xl border p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
+        <section className="border-t" style={{ borderColor: 'hsl(220, 16%, 14%)' }} data-testid="home-blunt-door">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 lg:py-16"><div className="flex flex-col gap-3 rounded-3xl border p-4 lg:gap-6 sm:flex-row sm:items-center sm:justify-between sm:p-8" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
             <div className="text-left max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEXT_DIM }}>A separate site by the same driver</p>
-              <h2 className="mt-2 text-xl sm:text-2xl font-black tracking-tight text-white">Blunt N Uncut: read the deal before you sign.</h2>
-              <p className="mt-2 text-sm leading-relaxed" style={{ color: TEXT_MUTED }}>
+              <h2 className="mt-1 text-lg sm:text-2xl font-black tracking-tight text-white lg:mt-2">Blunt N Uncut: read the deal before you sign.</h2>
+              <CollapseToggle testid="blunt-toggle" label="Blunt N Uncut details" open={!!openSections.blunt} onToggle={() => toggleSection('blunt')} />
+              <p className={`${openSections.blunt ? 'block' : 'hidden'} mt-2 text-sm leading-relaxed lg:block`} style={{ color: TEXT_MUTED }}>
                 Contract and money truth for working men, on its own site with its own free
                 Starter Pack and products. It is separate from HaulTrackerPro: no shared
                 account, no merged list.
@@ -859,7 +896,7 @@ export default function Landing() {
               target="_blank"
               rel="noopener noreferrer"
               data-testid="home-blunt-link"
-              className="inline-flex min-h-[52px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-sidebar-border px-5 font-bold text-white hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:w-64"
+              className={`${openSections.blunt ? 'inline-flex' : 'hidden'} min-h-[48px] lg:min-h-[52px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-sidebar-border px-5 font-bold text-white hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:w-64 lg:inline-flex`}
             >
               Visit Blunt N Uncut <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
@@ -868,21 +905,21 @@ export default function Landing() {
         </section>
 
         {/* Closing call to action */}
-        <section className="hidden border-t lg:block" style={{ borderColor: 'hsl(220, 16%, 14%)' }} data-testid="closing-cta">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-20"><div className="rounded-3xl border px-5 py-8 text-center lg:px-6 lg:py-12 sm:px-10 sm:py-14" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
+        <section className="border-t" style={{ borderColor: 'hsl(220, 16%, 14%)' }} data-testid="closing-cta">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-8 lg:py-20"><div className="rounded-3xl border px-4 py-5 text-center lg:px-6 lg:py-12 sm:px-10" style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
             <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>
               Built by a working Class A truck driver
             </p>
-            <h2 className="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-white">
+            <h2 className="mt-1 text-xl sm:text-4xl font-black tracking-tight text-white lg:mt-2">
               Pick your seat. Start in minutes.
             </h2>
-            <p className="mx-auto mt-3 max-w-2xl text-sm sm:text-base leading-relaxed" style={{ color: TEXT_MUTED }}>
-              Drivers track real profit. Recruiters hire. Dispatch assigns. Safety follows up. Assistants and agencies keep the back office straight. One account, separate workspaces, driver approval in between.
+            <p className="mx-auto mt-2 max-w-2xl text-[13px] sm:text-base leading-snug lg:mt-3 lg:leading-relaxed" style={{ color: TEXT_MUTED }}>
+              Drivers track profit. Recruiters hire. Dispatch assigns. Safety follows up. Assistants keep the back office straight. Driver approval in between.
             </p>
-            <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+            <div className="mt-4 flex flex-row justify-center gap-2 lg:mt-7 lg:gap-3">
               <Button
                 onClick={goToDriver}
-                className="min-h-[52px] h-auto w-full whitespace-normal rounded-xl font-bold gap-2 px-6 sm:w-56"
+                className="min-h-[48px] lg:min-h-[52px] h-auto flex-1 whitespace-normal rounded-xl font-bold gap-2 px-3 sm:w-56 sm:flex-none lg:px-6"
                 style={{ background: AMBER, color: CTA_INK }}
               >
                 Start Free <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -890,7 +927,7 @@ export default function Landing() {
               <Button
                 variant="ghost"
                 onClick={() => navigate('/about')}
-                className="min-h-[52px] h-auto w-full whitespace-normal rounded-xl border border-sidebar-border font-bold sm:w-56"
+                className="min-h-[48px] lg:min-h-[52px] h-auto flex-1 whitespace-normal rounded-xl border border-sidebar-border font-bold px-3 sm:w-56 sm:flex-none"
                 style={{ color: TEXT_MUTED }}
               >
                 Why it was built
@@ -899,10 +936,12 @@ export default function Landing() {
             </div>
           </div>
         </section>
+
       </main>
 
       {/* FOOTER: shared premium footer, same as every marketing page */}
       <MarketingFooter
+        parityLinks
         onLinkClick={(href) => {
           if (href === '/starter-kit') trackStarterKitCTAClicked('footer');
         }}

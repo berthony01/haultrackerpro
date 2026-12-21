@@ -3,16 +3,19 @@ import { readFileSync } from 'node:fs';
 const src = (p: string) => readFileSync(`${process.cwd()}/src/${p}`, 'utf8');
 
 describe('mobile public pages value-first cut (phase 2)', () => {
-  it('home: opportunity strip truthful, repeats desktop-only', () => {
+  it('home: one story both screens since Dec 21 parity (supersedes phone-only cut)', () => {
     const s = src('pages/Landing.tsx');
-    expect(s).toContain('data-testid="mobile-opportunity-strip"');
+    expect(s).toContain('data-testid="money-doors"');
+    expect(s).not.toContain('mobile-opportunity-strip');
     expect(s).toContain('Start a recruiting business');
     expect(s).toContain('Driver-assistant or bookkeeping business');
     expect(s).toContain('recruiter pays it externally');
     expect(s).toContain('No income is guaranteed');
-    for (const tid of ['how-it-works-section', 'hero-audience-paths', 'role-overview-section', 'secondary-tools-section', 'trust-section', 'home-blunt-door']) {
-      const i = s.indexOf(`data-testid="${tid}"`);
-      expect(s.slice(Math.max(0, i - 300), i)).toContain('hidden');
+    // No chapter hidden by width; phone collapse toggles instead.
+    expect(s).not.toContain('hidden border-t lg:block');
+    expect(s).not.toContain('hidden lg:block border-t');
+    for (const tid of ['trust-toggle', 'find-work-toggle', 'audience-toggle', 'tools-toggle']) {
+      expect(s).toContain(`testid="${tid}"`);
     }
   });
   it('pricing: role chips row, descriptions and story desktop-only, price first', () => {
@@ -39,9 +42,10 @@ describe('mobile public pages value-first cut (phase 2)', () => {
     expect(s.indexOf('LoadProfitCalculatorCard')).toBeLessThan(s.indexOf('Example Calculation'));
     expect(s).toContain('hidden space-y-3 lg:block');
   });
-  it('footer compact on phone, all columns on desktop', () => {
+  it('footer compact on phone generally; homepage parity links collapse, never delete', () => {
     const s = src('components/marketing/MarketingFooter.tsx');
     expect(s).toContain("col.title === 'Drivers' || col.title === 'Company'");
-    expect(s).toContain('hidden lg:block');
+    expect(s).toContain('parityLinks');
+    expect(s).toContain('aria-expanded={!!openCols[col.title]}');
   });
 });

@@ -30,7 +30,7 @@ describe('shared footer mobile layout', () => {
   it('has a brand block with honest copy and a Start Free door', () => {
     expect(footer).toContain('HaulTrackerPro');
     expect(footer).toContain('Built by a working truck driver');
-    expect(footer).toContain('One platform for drivers, recruiters, dispatch, safety');
+    expect(footer).toContain('Drivers, recruiters, dispatch, safety, assistants, and agencies, connected by driver approval');
     expect(footer).toContain('MARKETING.ctaInk');
   });
 
