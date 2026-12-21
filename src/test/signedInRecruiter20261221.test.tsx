@@ -20,26 +20,46 @@ describe('Step 5 recruiter one navigation + shorter Home (Dec 21 2026)', () => {
     expect(bottom).toContain('tab=money');
     expect(bottom).toContain('tab=team');
   });
-  it('new-request badge on Applicants in bottom bar, wired from Home count', () => {
+  it('new-request badge on Applicants, shell-level count (fix loop D1; behavior in recruiterBadgeShell20261221)', () => {
     expect(bottom).toContain('recruiter-new-request-badge');
     expect(bottom).toContain("item.id === 'recruiter-access:applications'");
-    expect(page).toContain('onNewRequestsChange?.(snapshot.newReq)');
-    expect(src('pages/Index.tsx')).toContain('recruiterNewRequests={recruiterNewRequests}');
+    // Count no longer depends on Home mounting.
+    expect(page).not.toContain('onNewRequestsChange');
+    const index = src('pages/Index.tsx');
+    expect(index).toContain('useRecruiterNewRequests({');
+    expect(index).toContain('recruiterNewRequests={recruiterNewRequests}');
+    const hook = src('hooks/opportunities/useRecruiterNewRequests.ts');
+    expect(hook).toContain("['opportunity_applications', 'recruiter', recruiterId]");
+    expect(hook).toContain("['recruiter_staff_applications', userId, recruiterId]");
+    expect(hook).toContain('refetchInterval: 60_000');
     // Desktop Drivers tab badge kept
     expect(page).toContain("badge:snapshot.newReq");
   });
-  it('no number shown twice on Home: waiting count and response rate once', () => {
+  it('no number twice on phone Home; response rate exactly once both screens (fix loop D2/D4)', () => {
     expect(page).not.toContain('waiting for your response`');
     expect(page).toContain('Drivers waiting for your response');
     expect(page).not.toContain('Response rate {snapshot.responseRate}% across');
-    expect(page).toContain('label="Response Rate"');
+    // Response Rate stat has no phone-hiding class and the nth-child
+    // hiding that swallowed it is gone; it is one of four phone stats.
+    expect(page).not.toContain('nth-child(n+5)');
+    expect(page).toContain('<SnapshotStat label="Response Rate"');
+    expect((page.match(/label="Response Rate"/g) ?? []).length).toBe(1);
+    // Waiting count: badge is the phone keeper; stat is desktop-only.
+    expect(page).toContain('<SnapshotStat className="hidden lg:block" label="New Driver Requests"');
+    expect(page).toContain('<SnapshotStat className="hidden lg:block" label="Active Opportunities"');
   });
-  it('Home order: pipeline, recent job rows, then collapsed detail', () => {
+  it('Home order: pipeline < recent < stages/company/plan (fix loop D3)', () => {
     const iPipe = page.indexOf('recruiter-pipeline-first');
-    const iRecent = page.indexOf('4-recent-posts');
+    const iRecent = page.indexOf('3-recent-posts');
+    const iStages = page.indexOf('recruiter-home-details');
+    const iCompany = page.indexOf('recruiter-company-details');
+    const iPlan = page.indexOf('4-plan');
     const iTools = page.indexOf('<ToolsGrid');
     expect(iPipe).toBeGreaterThan(-1);
     expect(iPipe).toBeLessThan(iRecent);
+    expect(iRecent).toBeLessThan(iStages);
+    expect(iRecent).toBeLessThan(iCompany);
+    expect(iRecent).toBeLessThan(iPlan);
     expect(iRecent).toBeLessThan(iTools);
   });
   it('chapters collapse, never delete: stages, checklist, company, plan', () => {
@@ -75,5 +95,12 @@ describe('Step 5 recruiter one navigation + shorter Home (Dec 21 2026)', () => {
     expect(src('pages/FAQ.tsx')).toContain('one bottom bar does all the moving around');
     expect(src('lib/featureList.ts')).toContain('Recruiter Home: Pipeline First');
     expect(src('pages/recruiter/RecruiterGuide.tsx')).toContain('one bottom bar, Home, Dispatch, Postings, Applicants');
+    // Fix loop D4: no stale computer-layout claim; badge truth everywhere.
+    expect(guide).not.toContain('stay on the computer layout');
+    expect(guide).toContain('even if you open Postings or Applicants first');
+    expect(src('pages/recruiter/RecruiterGuide.tsx')).toContain('even when you open Postings, Applicants, or Reports first');
+    expect(src('pages/FAQ.tsx')).toContain('even when you open a recruiter section directly');
+    expect(src('components/assistant/guidedTopics.ts')).toContain('wherever you are in the recruiter workspace');
+    expect(src('lib/featureList.ts')).toContain('stays correct on every recruiter screen');
   });
 });

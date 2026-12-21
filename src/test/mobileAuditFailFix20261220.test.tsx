@@ -39,7 +39,7 @@ describe('mobile audit FAIL fix (Dec 20 2026)', () => {
   it('signed recruiter home: marked mobile blocks in order (Step 5 Dec 21 2026: door row removed, one bottom bar)', () => {
     const s = src('components/opportunities/recruiter/RecruiterAccessPage.tsx');
     const blocks = [...s.matchAll(/data-mobile-recruiter-block="([^"]+)"/g)].map((m) => m[1]);
-    expect(blocks).toEqual(['1-header', '2-waiting', '3-plan', '4-recent-posts']);
+    expect(blocks).toEqual(['1-header', '2-waiting', '3-recent-posts', '4-plan']); // Step 5 fix loop D3: recent rows before plan
     expect(s).toContain('1 active, unlimited drafts');
     expect(s).not.toContain('Unlimited on your recruiter account');
   });
