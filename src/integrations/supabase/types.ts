@@ -3544,113 +3544,30 @@ export type Database = {
           },
         ]
       }
-      feedback_admin_state: {
-        Row: {
-          admin_notes: string | null
-          admin_reply: string | null
-          alert_sent_at: string | null
-          digest_sent_at: string | null
-          feedback_id: string
-          read_at: string | null
-          replied_at: string | null
-          replied_by: string | null
-          resolved_at: string | null
-          status: string
-          updated_at: string
-          updated_by: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          admin_notes?: string | null
-          admin_reply?: string | null
-          alert_sent_at?: string | null
-          digest_sent_at?: string | null
-          feedback_id: string
-          read_at?: string | null
-          replied_at?: string | null
-          replied_by?: string | null
-          resolved_at?: string | null
-          status?: string
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Update: {
-          admin_notes?: string | null
-          admin_reply?: string | null
-          alert_sent_at?: string | null
-          digest_sent_at?: string | null
-          feedback_id?: string
-          read_at?: string | null
-          replied_at?: string | null
-          replied_by?: string | null
-          resolved_at?: string | null
-          status?: string
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "feedback_admin_state_feedback_id_fkey"
-            columns: ["feedback_id"]
-            isOneToOne: true
-            referencedRelation: "feedback_responses"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       feedback_responses: {
         Row: {
-          app_version: string | null
           category: string | null
           created_at: string
-          device_class: string | null
           id: string
-          idempotency_key: string | null
           loads_count: number
-          reply_email: string | null
           response: string
-          source_channel: string | null
-          source_company_name: string | null
-          source_page: string | null
-          source_role: string | null
-          source_verified: boolean
-          source_workspace_id: string | null
           user_id: string
         }
         ComputedFields: never
         Insert: {
-          app_version?: string | null
           category?: string | null
           created_at?: string
-          device_class?: string | null
           id?: string
-          idempotency_key?: string | null
           loads_count?: number
-          reply_email?: string | null
           response: string
-          source_channel?: string | null
-          source_company_name?: string | null
-          source_page?: string | null
-          source_role?: string | null
-          source_verified?: boolean
-          source_workspace_id?: string | null
           user_id: string
         }
         Update: {
-          app_version?: string | null
           category?: string | null
           created_at?: string
-          device_class?: string | null
           id?: string
-          idempotency_key?: string | null
           loads_count?: number
-          reply_email?: string | null
           response?: string
-          source_channel?: string | null
-          source_page?: string
-          source_role?: string
-          source_verified?: boolean
-          source_workspace_id?: string | null
           user_id?: string
         }
         Relationships: []
@@ -6575,6 +6492,141 @@ export type Database = {
         }
         Relationships: []
       }
+      safety_cancel_notes: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          load_id: string
+          reason: string
+          recruiter_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          load_id: string
+          reason: string
+          recruiter_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          load_id?: string
+          reason?: string
+          recruiter_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "safety_cancel_notes_recruiter_id_fkey"
+            columns: ["recruiter_id"]
+            isOneToOne: false
+            referencedRelation: "recruiter_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      safety_driver_expiry: {
+        Row: {
+          annual_review_expiry: string | null
+          cdl_expiry: string | null
+          created_at: string
+          created_by: string | null
+          driver_name: string
+          id: string
+          medical_expiry: string | null
+          recruiter_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          annual_review_expiry?: string | null
+          cdl_expiry?: string | null
+          created_at?: string
+          created_by?: string | null
+          driver_name: string
+          id?: string
+          medical_expiry?: string | null
+          recruiter_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          annual_review_expiry?: string | null
+          cdl_expiry?: string | null
+          created_at?: string
+          created_by?: string | null
+          driver_name?: string
+          id?: string
+          medical_expiry?: string | null
+          recruiter_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "safety_driver_expiry_recruiter_id_fkey"
+            columns: ["recruiter_id"]
+            isOneToOne: false
+            referencedRelation: "recruiter_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      safety_incidents: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          driver_name: string
+          follow_up_due: string | null
+          id: string
+          incident_date: string
+          incident_type: string
+          recruiter_id: string
+          status: string
+          summary: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          driver_name: string
+          follow_up_due?: string | null
+          id?: string
+          incident_date: string
+          incident_type: string
+          recruiter_id: string
+          status?: string
+          summary: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          driver_name?: string
+          follow_up_due?: string | null
+          id?: string
+          incident_date?: string
+          incident_type?: string
+          recruiter_id?: string
+          status?: string
+          summary?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "safety_incidents_recruiter_id_fkey"
+            columns: ["recruiter_id"]
+            isOneToOne: false
+            referencedRelation: "recruiter_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       saved_opportunities: {
         Row: {
           created_at: string
@@ -8710,6 +8762,10 @@ export type Database = {
         Args: { _recruiter_id: string; _write?: boolean }
         Returns: boolean
       }
+      can_access_safety_records: {
+        Args: { _recruiter_id: string; _write?: boolean }
+        Returns: boolean
+      }
       canonical_load_operating_miles: {
         Args: { _deadhead: number; _loaded: number; _stored_total: number }
         Returns: number
@@ -9208,6 +9264,10 @@ export type Database = {
       delete_recruiter_opportunity: {
         Args: { p_opportunity_id: string }
         Returns: Json
+      }
+      delete_safety_driver_expiry: {
+        Args: { _id: string; _recruiter_id: string }
+        Returns: boolean
       }
       disable_owner_qa_persona: {
         Args: Record<PropertyKey, never>
@@ -10192,6 +10252,23 @@ export type Database = {
           metadata: Json
         }[]
       }
+      list_driver_assistant_audit_page: {
+        Args: {
+          _days?: number
+          _entity?: string
+          _limit?: number
+          _offset?: number
+          _person?: string
+        }
+        Returns: {
+          action: string
+          assistant_email: string
+          created_at: string
+          entity_type: string
+          id: string
+          total_count: number
+        }[]
+      }
       list_driver_report_card_eligible_drivers: {
         Args: { _recruiter_id: string }
         Returns: Json
@@ -10327,6 +10404,23 @@ export type Database = {
           entity_type: string
           id: string
           metadata: Json
+        }[]
+      }
+      list_my_assistant_audit_page: {
+        Args: {
+          _days?: number
+          _entity?: string
+          _limit?: number
+          _offset?: number
+          _person?: string
+        }
+        Returns: {
+          action: string
+          created_at: string
+          driver_email: string
+          entity_type: string
+          id: string
+          total_count: number
         }[]
       }
       list_my_assistants: { Args: Record<PropertyKey, never>; Returns: Json[] }
@@ -10567,6 +10661,58 @@ export type Database = {
           revoked_at: string
         }[]
       }
+      list_safety_cancel_notes: {
+        Args: { _recruiter_id: string }
+        Returns: {
+          created_at: string
+          id: string
+          load_id: string
+          reason: string
+        }[]
+      }
+      list_safety_driver_expiry: {
+        Args: { _recruiter_id: string }
+        Returns: {
+          annual_review_expiry: string | null
+          cdl_expiry: string | null
+          created_at: string
+          created_by: string | null
+          driver_name: string
+          id: string
+          medical_expiry: string | null
+          recruiter_id: string
+          status: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "safety_driver_expiry"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      list_safety_incidents: {
+        Args: { _recruiter_id: string }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          driver_name: string
+          follow_up_due: string | null
+          id: string
+          incident_date: string
+          incident_type: string
+          recruiter_id: string
+          status: string
+          summary: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "safety_incidents"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       list_telegram_dispatch_groups: {
         Args: { _recruiter_id: string }
         Returns: Json
@@ -10729,6 +10875,10 @@ export type Database = {
       }
       record_driver_application_response: {
         Args: { application_id: string; note?: string; response_type: string }
+        Returns: string
+      }
+      record_safety_cancel_note: {
+        Args: { _load_id: string; _reason: string; _recruiter_id: string }
         Returns: string
       }
       recruiter_application_authorized_context: {
@@ -11661,24 +11811,6 @@ export type Database = {
           _opportunity_id: string
         }
         Returns: string
-      }
-      submit_feedback: {
-        Args: {
-          _app_version?: string
-          _category: string
-          _device_class?: string
-          _idempotency_key?: string
-          _loads_count?: number
-          _message: string
-          _page?: string
-          _source_channel?: string
-          _source_role_hint?: string
-          _workspace_id?: string
-        }
-        Returns: {
-          duplicate: boolean
-          id: string
-        }[]
       }
       submit_agency_client_request: {
         Args: {
@@ -12928,6 +13060,66 @@ export type Database = {
           _waiting_period_days: number
         }
         Returns: Json
+      }
+      upsert_safety_driver_expiry: {
+        Args: {
+          _annual_review_expiry: string
+          _cdl_expiry: string
+          _driver_name: string
+          _id: string
+          _medical_expiry: string
+          _recruiter_id: string
+          _status: string
+        }
+        Returns: {
+          annual_review_expiry: string | null
+          cdl_expiry: string | null
+          created_at: string
+          created_by: string | null
+          driver_name: string
+          id: string
+          medical_expiry: string | null
+          recruiter_id: string
+          status: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "safety_driver_expiry"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      upsert_safety_incident: {
+        Args: {
+          _driver_name: string
+          _follow_up_due: string
+          _id: string
+          _incident_date: string
+          _incident_type: string
+          _recruiter_id: string
+          _status: string
+          _summary: string
+        }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          driver_name: string
+          follow_up_due: string | null
+          id: string
+          incident_date: string
+          incident_type: string
+          recruiter_id: string
+          status: string
+          summary: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "safety_incidents"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       user_has_blocking_messaging_restriction: {
         Args: { _user_id: string }
