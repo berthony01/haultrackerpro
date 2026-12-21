@@ -46,22 +46,22 @@ export function MarketingFooter({ onLinkClick }: MarketingFooterProps = {}) {
   return (
     <footer className="border-t pb-[max(2.5rem,env(safe-area-inset-bottom))]" style={{ borderColor: MARKETING.border, background: 'hsl(220, 20%, 6%)' }}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="flex flex-col gap-6 border-b py-10 sm:flex-row sm:items-end sm:justify-between" style={{ borderColor: MARKETING.border }}>
+        <div className="flex flex-col gap-4 border-b py-6 lg:gap-6 lg:py-10 sm:flex-row sm:items-end sm:justify-between" style={{ borderColor: MARKETING.border }}>
           <div className="min-w-0">
             <Link to="/" aria-label="HaulTrackerPro home" className="inline-flex min-h-[44px] items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border" style={{ borderColor: MARKETING.borderStrong, background: MARKETING.surface }}><Truck className="h-5 w-5" style={{ color: MARKETING.amber }} /></span>
               <span className="text-lg font-black tracking-tight text-white">HaulTrackerPro</span>
             </Link>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed" style={{ color: MARKETING.textMuted }}>Built by a working truck driver. One platform for drivers, recruiters, dispatch, safety, assistants, and agencies, connected by driver approval.</p>
+            <p className="mt-3 hidden max-w-xl text-sm leading-relaxed lg:block" style={{ color: MARKETING.textMuted }}>Built by a working truck driver. One platform for drivers, recruiters, dispatch, safety, assistants, and agencies, connected by driver approval.</p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">
             <Link to="/auth?mode=signup" onClick={() => onLinkClick?.('/auth?mode=signup')} className="inline-flex min-h-[48px] items-center gap-2 rounded-xl px-5 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" style={{ background: MARKETING.amber, color: MARKETING.ctaInk }}>Start Free <ArrowRight className="h-4 w-4" /></Link>
             <Link to="/auth?mode=login" className="inline-flex min-h-[48px] items-center rounded-xl border px-5 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" style={{ borderColor: MARKETING.borderStrong }}>Sign In</Link>
           </div>
         </div>
-        <nav aria-label="Footer" className="grid min-w-0 grid-cols-2 gap-x-6 gap-y-10 py-10 md:grid-cols-3 xl:grid-cols-5">
+        <nav aria-label="Footer" className="grid min-w-0 grid-cols-2 gap-x-6 gap-y-6 py-6 lg:gap-y-10 lg:py-10 md:grid-cols-3 xl:grid-cols-5">
           {COLUMNS.map((col) => (
-            <div key={col.title} className="min-w-0">
+            <div key={col.title} className={`min-w-0 ${col.title === 'Drivers' || col.title === 'Company' ? '' : 'hidden lg:block'}`}>
               <p className="text-xs font-bold uppercase tracking-wider" style={{ color: MARKETING.footerDim }}>{col.title}</p>
               <div className="mt-3 flex flex-col">
                 {col.links.map((link) => (

@@ -23,15 +23,15 @@ export default function TruckingLoadProfitCalculator() {
         }}
       />
 
-      <div className="max-w-3xl mx-auto px-4 py-10 space-y-10">
-        <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
+      <div className="max-w-3xl mx-auto px-4 py-5 space-y-5 lg:py-10 lg:space-y-10">
+        <button onClick={() => navigate(-1)} className="flex min-h-[44px] items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
 
         <header className="space-y-2">
           <div className="flex items-center gap-2">
             <Calculator className="h-7 w-7 text-primary" />
-            <h1 className="text-3xl font-black font-heading">Is This Trucking Load Profitable?</h1>
+            <h1 className="text-2xl font-black font-heading lg:text-3xl">Is This Trucking Load Profitable?</h1>
           </div>
           <p className="text-muted-foreground leading-relaxed">
             Estimate operating profit before accepting a load.
@@ -41,7 +41,7 @@ export default function TruckingLoadProfitCalculator() {
         <LoadProfitCalculatorCard variant="gross" source="trucking-load-profit-calculator" allowVariantToggle />
 
         {/* Example */}
-        <section className="space-y-3">
+        <section className="hidden space-y-3 lg:block">
           <h2 className="text-2xl font-black font-heading">Example Calculation</h2>
           <Card>
             <CardContent className="p-5 space-y-3">
@@ -63,7 +63,7 @@ export default function TruckingLoadProfitCalculator() {
         </section>
 
         {/* Explanation */}
-        <section className="space-y-3">
+        <section className="hidden space-y-3 lg:block">
           <h2 className="text-2xl font-black font-heading">Why This Matters</h2>
           <p className="text-muted-foreground leading-relaxed">
             Most drivers evaluate loads based on rate per mile alone, but that number means nothing without knowing your real cost per mile. A $3.00/mile load can lose money if your operating costs are $3.10/mile. Knowing your true expenses — fuel, insurance, maintenance, truck payments, and incidentals — is the only way to determine whether a load puts money in your pocket or takes it out.
@@ -97,7 +97,7 @@ export default function TruckingLoadProfitCalculator() {
           </Button>
         </section>
 
-        <RelatedGuidesSection currentPath="/trucking-load-profit-calculator" />
+        <div className="hidden lg:block"><RelatedGuidesSection currentPath="/trucking-load-profit-calculator" /></div>
       </div>
     </div>
   );

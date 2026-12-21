@@ -341,7 +341,7 @@ export default function Pricing() {
               'radial-gradient(ellipse 80% 60% at 50% 0%, hsl(25, 95%, 53%, 0.08) 0%, transparent 70%)',
           }}
         />
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-8 text-center relative">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-8 sm:pt-16 pb-4 lg:pb-8 text-center relative">
           <p
             className="text-xs sm:text-sm font-bold uppercase tracking-wider mb-3"
             style={{ color: 'hsl(25, 95%, 60%)' }}
@@ -356,7 +356,7 @@ export default function Pricing() {
             <span style={{ color: 'hsl(25, 95%, 53%)' }}>how you work.</span>
           </h1>
           <p
-            className="mt-4 text-base sm:text-lg max-w-2xl mx-auto"
+            className="mt-4 hidden text-base sm:text-lg max-w-2xl mx-auto lg:block"
             style={{ color: 'hsl(220, 10%, 60%)' }}
           >
             Whether you're a driver tracking your own trucking business, a
@@ -368,11 +368,11 @@ export default function Pricing() {
       </section>
 
       {/* Audience selector */}
-      <div className="flex justify-center px-4 pb-10">
+      <div className="flex justify-center px-4 pb-4 lg:pb-10">
         <div
           role="tablist"
           aria-label="Choose pricing audience"
-          className="inline-flex flex-col sm:flex-row items-stretch gap-2 p-2 rounded-2xl border w-full max-w-3xl"
+          className="inline-flex flex-row items-stretch gap-1.5 lg:gap-2 p-1.5 lg:p-2 rounded-2xl border w-full max-w-3xl"
           style={{ background: 'hsl(220, 20%, 12%)', borderColor: 'hsl(220, 16%, 20%)' }}
         >
           {AUDIENCES.map((a) => {
@@ -386,18 +386,18 @@ export default function Pricing() {
                 aria-selected={active}
                 aria-label={AUDIENCE_LABEL[a]}
                 onClick={() => selectAudience(a)}
-                className="flex-1 rounded-xl px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+                className="min-h-[44px] flex-1 rounded-xl px-2 py-2.5 lg:px-4 lg:py-3 text-center lg:text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
                 style={{
                   background: active ? 'hsl(25, 95%, 53%)' : 'transparent',
                   color: active ? 'hsl(220, 20%, 10%)' : 'hsl(220, 10%, 75%)',
                 }}
               >
-                <div className="flex items-center gap-2 text-sm font-bold">
+                <div className="flex items-center justify-center gap-1.5 text-xs font-bold lg:justify-start lg:gap-2 lg:text-sm">
                   <Icon className="h-4 w-4" />
                   {AUDIENCE_LABEL[a]}
                 </div>
                 <div
-                  className="text-xs mt-1 leading-snug"
+                  className="mt-1 hidden text-xs leading-snug lg:block"
                   style={{
                     color: active ? 'hsl(220, 20%, 10%, 0.85)' : 'hsl(220, 10%, 60%)',
                   }}
@@ -410,8 +410,8 @@ export default function Pricing() {
         </div>
       </div>
 
-      <p className="mx-auto max-w-3xl px-4 pb-5 text-center text-sm" style={{ color: 'hsl(220, 10%, 62%)' }}>Dispatchers and safety staff join by invitation inside a carrier or agency workspace. They are not charged personally.</p>
-      <div className="mx-auto max-w-5xl px-4 pb-10"><PlanStory /></div>
+      <p className="mx-auto hidden max-w-3xl px-4 pb-5 text-center text-sm lg:block" style={{ color: 'hsl(220, 10%, 62%)' }}>Dispatchers and safety staff join by invitation inside a carrier or agency workspace. They are not charged personally.</p>
+      <div className="mx-auto hidden max-w-5xl px-4 pb-10 lg:block"><PlanStory /></div>
 
       {audience === 'driver' && (
         <DriverView
@@ -482,7 +482,7 @@ function DriverView({
   return (
     <div data-testid="pricing-driver-view">
       {/* Billing Toggle — driver only */}
-      <div className="flex justify-center mb-8">
+      <div className="flex justify-center mb-4 lg:mb-8">
         <div
           className="inline-flex items-center gap-3 p-1 rounded-xl"
           style={{ background: 'hsl(220, 20%, 12%)' }}
@@ -514,7 +514,7 @@ function DriverView({
       </div>
 
       {/* Driver plans */}
-      <section id="driver-plans" className="max-w-4xl mx-auto px-4 sm:px-6 pb-16 scroll-mt-24">
+      <section id="driver-plans" className="max-w-4xl mx-auto px-4 sm:px-6 pb-8 lg:pb-16 scroll-mt-24">
         <div className="grid sm:grid-cols-2 gap-6 items-stretch">
           {/* Free */}
           <div
@@ -652,7 +652,7 @@ function DriverView({
       </section>
 
       {/* Why Go Pro — driver only */}
-      <section className="py-16 sm:py-24" style={{ background: 'hsl(220, 20%, 6%)' }}>
+      <section className="hidden lg:block py-16 sm:py-24" style={{ background: 'hsl(220, 20%, 6%)' }}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <h2
             className="text-2xl sm:text-3xl font-black tracking-tight text-center mb-12"
@@ -688,7 +688,7 @@ function DriverView({
       </section>
 
       {/* Comparison disclosure — driver only */}
-      <section className="py-12 sm:py-16" style={{ background: '#070B14' }}>
+      <section className="hidden lg:block py-12 sm:py-16" style={{ background: '#070B14' }}>
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
           <details
             className="rounded-2xl border overflow-hidden"
@@ -803,7 +803,7 @@ function DriverView({
       </section>
 
       {/* Driver final CTA */}
-      <section className="py-20 sm:py-28 relative overflow-hidden">
+      <section className="hidden lg:block py-20 sm:py-28 relative overflow-hidden">
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
