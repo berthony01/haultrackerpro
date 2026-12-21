@@ -48,13 +48,17 @@ describe('mobile re-audit narrow fix (Dec 21 2026, f8fdc63)', () => {
   });
 
   it('footer: shorter on phone, full desktop footer preserved', () => {
+    // Superseded Dec 21, 2026: Option B shows every footer column in full
+    // on both screens (no hidden columns), then the premium footer polish
+    // (Bert) gave it a brand row, aligned grouped columns, and a clean
+    // legal row with the same 30 links on phone and desktop.
     const s = src('components/marketing/MarketingFooter.tsx');
-    expect(s).toContain('pb-[max(1rem,env(safe-area-inset-bottom))] lg:pb-[max(2.5rem,env(safe-area-inset-bottom))]');
-    expect(s).toContain('gap-3 border-b py-3 lg:gap-6 lg:py-10');
-    expect(s).toContain('gap-x-6 gap-y-4 py-4 lg:gap-y-10 lg:py-10');
-    expect(s).toContain('<span className="hidden lg:inline"> All rights reserved.</span>');
-    expect(s).toContain("i >= 3 ? 'hidden lg:flex' : 'flex'");
-    expect(s).toContain('min-h-[44px] min-w-0 items-center text-sm');
+    expect(s).toContain('pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:pb-[max(2.5rem,env(safe-area-inset-bottom))]');
+    expect(s).toContain('grid-cols-2');
+    expect(s).toContain('lg:grid-cols-5');
+    expect(s).toContain('All rights reserved.');
+    expect(s).not.toContain('hidden lg:flex');
+    expect(s).toContain('min-h-[44px] min-w-0 items-center');
   });
 
   it('auth: capability labels 12px, legal links 44px targets', () => {

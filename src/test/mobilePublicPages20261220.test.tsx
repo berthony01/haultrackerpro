@@ -50,6 +50,7 @@ describe('mobile public pages value-first cut (phase 2)', () => {
     expect(s).not.toContain('openCols');
     expect(s).not.toContain('aria-expanded');
     expect(s).toContain('grid-cols-2');
-    expect(s).toContain('xl:grid-cols-5');
+    // Premium footer polish Dec 21, 2026: 5 columns from lg, same links.
+    expect(s).toContain('lg:grid-cols-5');
   });
 });

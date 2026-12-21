@@ -14,6 +14,9 @@ const heroCalc = read('src/components/home/HeroLoadCalculator.tsx');
 // and the old hero cells (min-h-[96px]) are replaced below with the
 // Option B contracts as shipped. The removed structures must stay removed.
 //
+// Seat/footer polish update, Dec 21, 2026 (Bert screenshot): equal-height
+// seat rows (auto-rows-fr), reserved secondary row, fixed-height buttons.
+//
 // Company redesign update, Dec 21, 2026 (Bert, audited plan): the static
 // hero sample mockup was replaced by a live dark Load Profit Calculator
 // (HeroLoadCalculator), sections became framed panels with one uniform
@@ -25,17 +28,17 @@ describe('front page premium geometry (Bert Dec 18, Option B + company redesign 
     // One clean column on phone, 2 from 480px, 3 at tablet, 5 equal
     // columns at xl so all five seats sit in one even row.
     expect(landing).toContain(
-      'grid grid-cols-1 min-[480px]:grid-cols-2 items-stretch gap-3 md:grid-cols-3 lg:mt-6 lg:gap-4 xl:grid-cols-5',
+      'grid grid-cols-1 min-[480px]:grid-cols-2 min-[480px]:auto-rows-fr items-stretch gap-3 md:grid-cols-3 lg:mt-6 lg:gap-4 xl:grid-cols-5',
     );
     for (const key of ['driver', 'recruiter', 'dispatch', 'safety', 'support']) {
       expect(landing).toContain(`key:'${key}'`);
     }
     // Equal-height cards: full-height flex column, body flexes so the
     // entry line and CTA pin to the same baseline in every column.
-    expect(landing).toContain('flex h-full flex-col rounded-2xl lg:rounded-3xl border p-4 lg:p-5');
-    expect(landing).toContain('mt-1.5 flex-1 text-[13px] leading-relaxed lg:text-sm');
-    expect(landing).toContain('xl:min-h-[3rem]');
-    expect(landing).toContain('xl:min-h-[2.5rem]');
+    expect(landing).toContain('flex h-full flex-col rounded-2xl lg:rounded-3xl border p-5');
+    expect(landing).toContain('mt-1.5 flex-1 text-sm leading-relaxed');
+    expect(landing).toContain('min-[480px]:min-h-[2.75rem]');
+    expect(landing).toContain('min-[480px]:min-h-[4.35rem]');
     // The fifth door spans the leftover slot at 2- and 3-column widths
     // instead of leaving an orphan gap, and takes one column at xl.
     expect(landing).toContain('min-[480px]:col-span-2 md:col-span-2 xl:col-span-1');
