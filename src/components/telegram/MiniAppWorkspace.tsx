@@ -19,6 +19,8 @@ const DriverMiniAppWorkspace = lazyWithRetry(() => import('./DriverMiniAppWorksp
 import { MiniAppNotice } from './MiniAppNotice';
 import { DispatchWorkspace } from './DispatchWorkspace';
 import { AssistantMiniAppWorkspace } from './AssistantMiniAppWorkspace';
+import { FeedbackButton } from '@/components/FeedbackButton';
+import type { FeedbackSource } from '@/lib/feedback';
 
 export type MiniAppNavigate = (view: MiniAppView, thread?: string | null) => void;
 export type MiniAppWorkspaceProps = { view: MiniAppView; thread: string | null; navigate: MiniAppNavigate };
@@ -43,7 +45,7 @@ function MiniAppNavigation({ view, allowed, navigate }: { view: MiniAppView; all
   </nav>;
 }
 
-function WorkspaceFrame({ title, subtitle, children, allowed, ...props }: MiniAppWorkspaceProps & { title: string; subtitle: string; children: React.ReactNode; allowed: MiniAppView[] }) {
+function WorkspaceFrame({ title, subtitle, children, allowed, feedbackSource, ...props }: MiniAppWorkspaceProps & { title: string; subtitle: string; children: React.ReactNode; allowed: MiniAppView[]; feedbackSource: FeedbackSource }) {
   // Existing applicant cards keep their canonical website links. Inside this
   // surface, a permitted recruiter conversation opens in the Mini App inbox.
   const interceptConversation = (event: MouseEvent) => {
@@ -60,7 +62,10 @@ function WorkspaceFrame({ title, subtitle, children, allowed, ...props }: MiniAp
   return <section onClickCapture={interceptConversation} className="min-w-0 space-y-5">
     <div className={`flex flex-wrap items-start justify-between gap-3 premium-card rounded-2xl border border-border/60 bg-card ${props.view === 'dispatch' ? 'px-4 py-3' : 'p-4'}`}>
       <div className="min-w-0"><p className="break-words text-base font-bold">{title}</p><p className="mt-1 text-xs text-muted-foreground">{subtitle}</p></div>
-      {allowed.includes('post') && props.view !== 'post' && props.view !== 'dispatch' && <Button size="sm" onClick={() => props.navigate('post')}><Plus className="mr-1 h-4 w-4" />New job</Button>}
+      <div className="flex flex-wrap gap-2">
+        <FeedbackButton source={feedbackSource} label="Feedback" className="min-h-11" />
+        {allowed.includes('post') && props.view !== 'post' && props.view !== 'dispatch' && <Button size="sm" className="min-h-11" onClick={() => props.navigate('post')}><Plus className="mr-1 h-4 w-4" />New job</Button>}
+      </div>
     </div>
     {allowed.includes('dispatch') && allowed.some(view => ['post', 'opportunities', 'applications', 'conversations'].includes(view)) && <div aria-label="Switch workspace" className="grid grid-cols-2 gap-1 rounded-2xl border border-border/60 bg-card p-1">
       <Button type="button" variant={props.view === 'dispatch' ? 'default' : 'ghost'} aria-pressed={props.view === 'dispatch'} className="min-h-11" onClick={() => props.navigate('dispatch')}><Truck className="mr-2 h-4 w-4" />Dispatch</Button>
@@ -128,7 +133,7 @@ function OwnerWorkspace(props: MiniAppWorkspaceProps) {
   else content = <><div><h1 className="text-2xl font-bold">Owner workspace</h1><p className="mt-2 text-sm text-muted-foreground">You own this company, so you see both Dispatch and Recruiting. Staff only see the tools you assign them.</p></div>
     {!canPost && <MiniAppNotice title="Finish your company profile">Complete the required company details and posting terms before publishing. <Button className="mt-3" onClick={() => props.navigate('account')}>Complete profile</Button></MiniAppNotice>}
     <HomeTiles allowed={allowed} navigate={props.navigate} /></>;
-  return <WorkspaceFrame {...props} allowed={allowed} title={profile?.company_name || 'Recruiter workspace'} subtitle={`Owner access: Dispatch + Recruiting · ${user?.email ?? 'HaulTracker account'}`}>{content}</WorkspaceFrame>;
+  return <WorkspaceFrame {...props} allowed={allowed} feedbackSource={{ role: props.view === 'dispatch' ? 'dispatcher' : 'recruiter', channel: 'telegram', workspaceId: profile?.id ?? null, companyName: profile?.company_name ?? null }} title={profile?.company_name || 'Recruiter workspace'} subtitle={`Owner access: Dispatch + Recruiting · ${user?.email ?? 'HaulTracker account'}`}>{content}</WorkspaceFrame>;
 }
 
 function StaffWorkspace({ workspace, changeWorkspace, ...props }: MiniAppWorkspaceProps & { workspace: RecruiterStaffWorkspace; changeWorkspace?: () => void }) {
@@ -157,7 +162,7 @@ function StaffWorkspace({ workspace, changeWorkspace, ...props }: MiniAppWorkspa
   const staffRoleLabel = allowed.includes('dispatch') && !allowed.some(view => ['post', 'opportunities', 'applications', 'conversations'].includes(view))
     ? 'Dispatcher access only'
     : workspace.memberRole === 'recruiter_admin' ? 'Workspace administrator' : 'Assigned staff access';
-  return <WorkspaceFrame {...props} allowed={allowed} title={workspace.companyName} subtitle={staffRoleLabel}>{content}</WorkspaceFrame>;
+  return <WorkspaceFrame {...props} allowed={allowed} feedbackSource={{ role: props.view === 'dispatch' ? (perms.canDispatchLoads ? 'dispatcher' : 'safety') : 'recruiter', channel: 'telegram', workspaceId: workspace.recruiterId, companyName: workspace.companyName }} title={workspace.companyName} subtitle={staffRoleLabel}>{content}</WorkspaceFrame>;
 }
 
 export function MiniAppWorkspace(props: MiniAppWorkspaceProps) {

@@ -233,8 +233,13 @@ export default function Privacy() {
 
 
         <section className="space-y-2">
+          <h3 className="text-base font-bold">Feedback You Send Us</h3>
+          <p className="text-muted-foreground">When you use Send Feedback in a signed-in workspace, we store your message and category, the workspace and company after checking them on the server against your actual access (stored as unknown when they cannot be verified, for example with a pending invitation), the page, app version, device type, and web or Telegram channel as reported by your device (these are not verified), and the reply email on your account. No pay, load, settlement, or other private record data is attached automatically, and screenshot attachments are not available. Authorized administrators can read feedback in an admin inbox with your email masked; revealing your full contact email from feedback is limited to super administrators, requires a written reason, and is audit-logged. Bug reports trigger a private alert to our support inbox that carries no message body and no sender email, and a daily summary digest works the same way. If we reply, the reply is emailed to the address on your account and recorded with your feedback. Internal admin notes and workflow status are kept separately and are never shown in your account or included in your data export. Feedback is retained as described in Section 6.</p>
+        </section>
+
+        <section className="space-y-2">
           <h3 className="text-base font-bold">21. Contact Information</h3>
-          <p className="text-muted-foreground">For questions about this Privacy Policy or your data, sign in to your HaulTrackerPro account, open Settings, and select Send Feedback.</p>
+          <p className="text-muted-foreground">For questions about this Privacy Policy or your data, sign in to your HaulTrackerPro account and select Send Feedback in your workspace (driver, recruiter, dispatcher, safety, assistant, agency, or the Telegram Mini App). The form shows the workspace, page, app version, device type, and reply email sent with your message before you submit.</p>
         </section>
 
 

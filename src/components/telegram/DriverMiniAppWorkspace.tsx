@@ -23,6 +23,7 @@ import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { detentionAmount } from '@/lib/dispatchOps';
 import { LIFECYCLE_LABEL, LIFECYCLE_NEXT, stageOf } from '@/lib/loadLifecycle';
+import { FeedbackButton } from '@/components/FeedbackButton';
 
 const OpportunitiesPage = lazyWithRetry(() => import('@/components/opportunities/OpportunitiesPage').then(m => ({ default: m.OpportunitiesPage })), 'OpportunitiesPage');
 const rpc = supabase.rpc.bind(supabase) as unknown as (
@@ -284,6 +285,7 @@ export function DriverMiniAppWorkspace({ view, navigate, thread = null, onSelect
     <Button variant="outline" className="min-h-12 w-full justify-between" onClick={() => navigate('jobs')}>
       <span className="flex items-center gap-2"><BriefcaseBusiness className="h-4 w-4" aria-hidden="true" />Find Work: published jobs</span>
     </Button>
+    <FeedbackButton source={{ role: 'driver', channel: 'telegram' }} fullWidth className="min-h-12" />
     <Button variant="outline" className="min-h-11 w-full" onClick={() => openMiniAppWebsite('more')}>
       <Truck className="mr-2 h-4 w-4" />Open full HaulTrackerPro
     </Button>

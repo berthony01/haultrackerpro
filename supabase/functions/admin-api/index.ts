@@ -1,5 +1,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getInternalTestEmails } from "../_shared/internal-test-emails.ts";
+import {
+  emailSendAccepted, feedbackTransitionAllowed, isUuid, parseFeedbackCursor,
+} from "../_shared/feedback-helpers.ts";
 
 const corsHeaders = {
   "x-htp-function-version": "final-audit-2026-12-18",
@@ -77,6 +80,8 @@ Deno.serve(async (req) => {
       "lead-magnet-overview": "support", "list-lead-magnet-signups": "support",
       "list-users": "support", "search-users": "support", "list-admins": "support",
       "billing-status": "support", "list-feedback": "support", "list-emails": "support",
+      "update-feedback": "support", "reply-feedback": "moderator",
+      "reveal-feedback-contact": "super",
       activation: "support", "list-suppressed": "support", "reveal-pii": "moderator",
       "remove-suppression": "moderator", "retry-email": "moderator",
       "list-conversation-reports": "moderator", "resolve-conversation-report": "moderator",
@@ -114,8 +119,25 @@ Deno.serve(async (req) => {
     if (action === "reveal-pii" && req.method === "POST") {
       const targetUserId = body.target_user_id as string;
       const reason = typeof body.reason === "string" ? body.reason.trim() : "";
-      if (!targetUserId || reason.length < 8) {
+      if (!isUuid(targetUserId) || reason.length < 8) {
         return json({ error: "A written reason (8+ characters) is required to reveal contact info." }, 400);
+      }
+      // Feedback sender contact is super-only (reveal-feedback-contact).
+      // A moderator must not bypass that through the general reveal path,
+      // even with a user id learned elsewhere: if the target has sent
+      // feedback, only super scope may reveal them here.
+      if (adminScope !== "super") {
+        const { data: feedbackRow, error: feedbackCheckErr } = await adminDb
+          .from("feedback_responses").select("id").eq("user_id", targetUserId).limit(1);
+        if (feedbackCheckErr) {
+          return json({ error: "Reveal check failed. Nothing was revealed." }, 500);
+        }
+        if (feedbackRow && feedbackRow.length > 0) {
+          return json({
+            error: "This user has sent feedback. Feedback sender contact is super-admin only.",
+            code: "feedback_contact_super_only",
+          }, 403);
+        }
       }
       const { data: target } = await adminDb.auth.admin.getUserById(targetUserId);
       if (!target?.user) return json({ error: "User not found" }, 404);
@@ -837,28 +859,291 @@ Deno.serve(async (req) => {
     }
 
     if (action === "list-feedback") {
+      // Feedback inbox: server filters/search, cursor pagination, unread
+      // count. All values are validated here and bound as RPC parameters
+      // (list_feedback_admin); nothing is interpolated into a query
+      // string. Emails stay masked, user_id is returned to super scope
+      // only, and full contact is super-admin reveal only. The response
+      // carries the caller's scope so the UI gates reply/reveal exactly
+      // as the server does.
       const category = url.searchParams.get("category") || "";
-      let query = adminDb
-        .from("feedback_responses")
-        .select("id, user_id, response, category, loads_count, created_at")
-        .order("created_at", { ascending: false })
-        .limit(100);
-      if (category) {
-        query = query.eq("category", category);
+      const status = url.searchParams.get("status") || "";
+      const role = url.searchParams.get("role") || "";
+      const channel = url.searchParams.get("channel") || "";
+      const search = (url.searchParams.get("search") || "").trim().slice(0, 80);
+      const cursor = url.searchParams.get("cursor") || "";
+      const limit = Math.min(Math.max(parseInt(url.searchParams.get("limit") || "25", 10) || 25, 1), 50);
+      const CATEGORIES = ["bug", "found_bug", "suggestion", "question", "billing", "other", "great", "needs_improvement"];
+      const STATUSES = ["new", "read", "replied", "resolved"];
+      const ROLES = ["driver", "recruiter", "dispatcher", "safety", "assistant", "agency", "unknown"];
+      const CHANNELS = ["web", "telegram", "unknown"];
+      if ((category && !CATEGORIES.includes(category)) ||
+          (status && !STATUSES.includes(status)) ||
+          (role && !ROLES.includes(role)) ||
+          (channel && !CHANNELS.includes(channel))) {
+        return json({ error: "Invalid feedback filter." }, 400);
       }
-      const { data: feedbackRows } = await query;
+      let cursorAt: string | null = null;
+      let cursorId: string | null = null;
+      if (cursor) {
+        const parsed = parseFeedbackCursor(cursor);
+        if (!parsed) return json({ error: "Invalid feedback cursor." }, 400);
+        cursorAt = parsed.createdAt;
+        cursorId = parsed.id;
+      }
+      const { data: feedbackRows, error: feedbackErr } = await adminDb.rpc(
+        "list_feedback_admin",
+        {
+          _category: category || null,
+          _status: status || null,
+          _role: role || null,
+          _channel: channel || null,
+          _search: search || null,
+          _cursor_at: cursorAt,
+          _cursor_id: cursorId,
+          _limit: limit + 1,
+        },
+      );
+      if (feedbackErr) return json({ error: feedbackErr.message }, 500);
 
-      // Get emails for user_ids
-      const { data: authUsers } = await adminDb.auth.admin.listUsers({ perPage: 1000 });
-      const emailMap = new Map<string, string>();
-      authUsers?.users?.forEach((u) => emailMap.set(u.id, u.email || ""));
+      const rows = (feedbackRows || []) as Record<string, any>[];
+      const pageRows = rows.slice(0, limit);
+      const last = pageRows[pageRows.length - 1];
+      const nextCursor = rows.length > limit && last
+        ? `${last.created_at}|${last.id}`
+        : null;
 
-      const enriched = (feedbackRows || []).map((f) => ({
-        ...f,
-        email: maskEmail(emailMap.get(f.user_id) || ""),
+      // Unread = state 'new' plus any row with no admin state yet (the
+      // list RPC reports those as 'new' too).
+      const { data: unreadData } = await adminDb.rpc("feedback_unread_count");
+      const unreadCount = typeof unreadData === "number" ? unreadData : 0;
+
+      const enriched = pageRows.map((f: Record<string, any>) => ({
+        id: f.id,
+        // Sender identity: super scope only. Below super there is no
+        // user_id to feed into any reveal path.
+        ...(adminScope === "super" ? { user_id: f.user_id } : {}),
+        email: maskEmail(f.reply_email || ""),
+        response: f.response,
+        category: f.category,
+        loads_count: f.loads_count,
+        created_at: f.created_at,
+        source_role: f.source_role,
+        source_channel: f.source_channel,
+        source_company_name: f.source_company_name,
+        source_page: f.source_page,
+        app_version: f.app_version,
+        device_class: f.device_class,
+        source_verified: f.source_verified,
+        status: f.status,
+        admin_notes: f.admin_notes ?? null,
+        admin_reply: f.admin_reply ?? null,
+        replied_at: f.replied_at ?? null,
+        read_at: f.read_at ?? null,
+        resolved_at: f.resolved_at ?? null,
+        alert_sent_at: f.alert_sent_at ?? null,
+        digest_sent_at: f.digest_sent_at ?? null,
       }));
 
-      return json(enriched);
+      return json({
+        rows: enriched,
+        next_cursor: nextCursor,
+        unread_count: unreadCount,
+        admin_scope: adminScope,
+        can_reply: SCOPE_RANK[adminScope] >= SCOPE_RANK.moderator,
+        can_reveal_contact: adminScope === "super",
+      });
+    }
+
+    if (action === "update-feedback" && req.method === "POST") {
+      // Status + internal notes (support scope). Notes live only in the
+      // admin-only state table, never on the user-readable feedback row.
+      // Status moves follow the workflow transitions: "replied" is set
+      // only by reply-feedback after the email is accepted, never here.
+      const feedbackId = String(body.feedback_id || "");
+      const nextStatus = typeof body.status === "string" ? body.status : null;
+      const notes = typeof body.admin_notes === "string" ? body.admin_notes.slice(0, 4000) : null;
+      if (!isUuid(feedbackId)) return json({ error: "feedback_id required" }, 400);
+      if (nextStatus !== null && !["new", "read", "replied", "resolved"].includes(nextStatus)) {
+        return json({ error: "Invalid status" }, 400);
+      }
+      if (nextStatus === null && notes === null) {
+        return json({ error: "Nothing to update" }, 400);
+      }
+      const { data: feedbackRow } = await adminDb
+        .from("feedback_responses").select("id").eq("id", feedbackId).maybeSingle();
+      if (!feedbackRow) return json({ error: "Feedback not found" }, 404);
+      const { data: currentState } = await adminDb
+        .from("feedback_admin_state")
+        .select("status, read_at, resolved_at")
+        .eq("feedback_id", feedbackId).maybeSingle();
+      const currentStatus = currentState?.status ?? "new";
+      if (nextStatus !== null && !feedbackTransitionAllowed(currentStatus, nextStatus)) {
+        return json({
+          error: nextStatus === "replied"
+            ? "Replied is set only by sending a reply email."
+            : `Feedback cannot move from ${currentStatus} to ${nextStatus}.`,
+          code: "invalid_feedback_transition",
+        }, 409);
+      }
+      const nowIso = new Date().toISOString();
+      const patch: Record<string, unknown> = {
+        updated_at: nowIso,
+        updated_by: userId,
+      };
+      if (nextStatus !== null) {
+        patch.status = nextStatus;
+        patch.read_at = nextStatus === "new"
+          ? null
+          : (currentState?.read_at ?? nowIso);
+        patch.resolved_at = nextStatus === "resolved"
+          ? (currentState?.resolved_at ?? nowIso)
+          : null;
+      }
+      if (notes !== null) patch.admin_notes = notes;
+      let writeErr: { message: string } | null = null;
+      if (currentState) {
+        // Conditional on the status we validated, so a concurrent
+        // transition cannot be silently overwritten.
+        let updateQuery = adminDb
+          .from("feedback_admin_state")
+          .update(patch)
+          .eq("feedback_id", feedbackId);
+        if (nextStatus !== null) updateQuery = updateQuery.eq("status", currentStatus);
+        const { data: updated, error } = await updateQuery.select("feedback_id");
+        writeErr = error;
+        if (!error && (!updated || updated.length === 0)) {
+          return json({
+            error: "Feedback status changed underneath you. Refresh and try again.",
+            code: "invalid_feedback_transition",
+          }, 409);
+        }
+      } else {
+        const { error } = await adminDb
+          .from("feedback_admin_state")
+          .insert({ feedback_id: feedbackId, status: nextStatus ?? "new", ...patch });
+        writeErr = error;
+      }
+      if (writeErr) return json({ error: writeErr.message }, 500);
+      await adminDb.from("admin_audit_log").insert({
+        admin_user_id: userId,
+        action: "update-feedback",
+        metadata: { feedback_id: feedbackId, status: nextStatus, notes_updated: notes !== null },
+      });
+      return json({ success: true, status: nextStatus ?? currentStatus });
+    }
+
+    if (action === "reply-feedback" && req.method === "POST") {
+      // Reply by real email through the transactional infra (moderator+).
+      // The recipient is resolved server-side from the feedback row/account;
+      // the client never supplies an address. The reply is recorded on the
+      // admin state row only after the email is accepted for sending.
+      const feedbackId = String(body.feedback_id || "");
+      const replyText = typeof body.reply_text === "string" ? body.reply_text.trim() : "";
+      if (!isUuid(feedbackId) || replyText.length < 1 || replyText.length > 2000) {
+        return json({ error: "A reply of 1 to 2000 characters is required." }, 400);
+      }
+      const { data: row } = await adminDb
+        .from("feedback_responses")
+        .select("id, user_id, category, reply_email")
+        .eq("id", feedbackId)
+        .maybeSingle();
+      if (!row) return json({ error: "Feedback not found" }, 404);
+      let recipient = (row.reply_email || "").trim().toLowerCase();
+      if (!recipient) {
+        const { data: target } = await adminDb.auth.admin.getUserById(row.user_id);
+        recipient = (target?.user?.email || "").trim().toLowerCase();
+      }
+      if (!recipient) return json({ error: "No reply email on file for this user." }, 400);
+
+      const digest = await crypto.subtle.digest(
+        "SHA-256", new TextEncoder().encode(`${feedbackId}:${replyText}`),
+      );
+      const hash = [...new Uint8Array(digest)]
+        .map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+      const { data: invokeData, error: invokeErr } = await adminDb.functions.invoke("send-transactional-email", {
+        headers: {
+          "x-internal-secret": Deno.env.get("INTERNAL_FUNCTION_SECRET") ?? "",
+        },
+        body: {
+          templateName: "feedback-reply",
+          recipientEmail: recipient,
+          idempotencyKey: `feedback-reply-${feedbackId}-${hash}`,
+          templateData: { replyText, category: row.category ?? undefined },
+        },
+      });
+      // HTTP 200 is not success: a suppressed recipient returns
+      // success:false in the body. Only an accepted, queued email may
+      // mark the feedback replied.
+      const sendResult = emailSendAccepted(invokeData, invokeErr);
+      if (!sendResult.accepted) {
+        await adminDb.from("admin_audit_log").insert({
+          admin_user_id: userId,
+          action: "reply-feedback-failed",
+          target_user_id: row.user_id,
+          metadata: { feedback_id: feedbackId, error: sendResult.reason },
+        });
+        return json({
+          error: sendResult.reason === "email_suppressed"
+            ? "This user's email is suppressed, so the reply was not sent. Nothing was marked replied."
+            : "Reply email could not be sent. Nothing was marked replied.",
+          code: sendResult.reason,
+        }, sendResult.reason === "email_suppressed" ? 409 : 500);
+      }
+      const nowIso = new Date().toISOString();
+      const { error: stateErr } = await adminDb
+        .from("feedback_admin_state")
+        .upsert({
+          feedback_id: feedbackId,
+          status: "replied",
+          admin_reply: replyText,
+          replied_at: nowIso,
+          replied_by: userId,
+          read_at: nowIso,
+          resolved_at: null,
+          updated_at: nowIso,
+          updated_by: userId,
+        }, { onConflict: "feedback_id" });
+      if (stateErr) return json({ error: stateErr.message }, 500);
+      await adminDb.from("admin_audit_log").insert({
+        admin_user_id: userId,
+        action: "reply-feedback",
+        target_user_id: row.user_id,
+        metadata: { feedback_id: feedbackId },
+      });
+      return json({ success: true, replied_at: nowIso });
+    }
+
+    if (action === "reveal-feedback-contact" && req.method === "POST") {
+      // Full contact reveal for feedback is super-admin only, with a written
+      // reason and an audit record before anything is returned.
+      const feedbackId = String(body.feedback_id || "");
+      const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+      if (!isUuid(feedbackId) || reason.length < 8) {
+        return json({ error: "A written reason (8+ characters) is required to reveal contact info." }, 400);
+      }
+      const { data: row } = await adminDb
+        .from("feedback_responses")
+        .select("id, user_id, reply_email")
+        .eq("id", feedbackId)
+        .maybeSingle();
+      if (!row) return json({ error: "Feedback not found" }, 404);
+      let email = (row.reply_email || "").trim().toLowerCase();
+      if (!email) {
+        const { data: target } = await adminDb.auth.admin.getUserById(row.user_id);
+        email = (target?.user?.email || "").trim().toLowerCase();
+      }
+      const { error: auditErr } = await adminDb.from("admin_pii_reveals").insert({
+        admin_user_id: userId, target_user_id: row.user_id, field: "email", reason,
+      });
+      if (auditErr) return json({ error: "Reveal audit failed. Nothing was revealed." }, 500);
+      await adminDb.from("admin_audit_log").insert({
+        admin_user_id: userId,
+        action: "reveal-feedback-contact",
+        target_user_id: row.user_id,
+        metadata: { feedback_id: feedbackId },
+      });
+      return json({ email: email || null, audited: true });
     }
 
     if (action === "list-emails") {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -8,39 +8,66 @@ import { MessageSquare, CheckCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
+import {
+  FEEDBACK_CATEGORIES, FEEDBACK_ROLE_LABELS, deviceClass, inferFeedbackSource,
+  newIdempotencyKey, sanitizeFeedbackPage, submitFeedback,
+  type FeedbackClient, type FeedbackSource,
+} from '@/lib/feedback';
 
 interface SendFeedbackModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Preset category, e.g. 'bug' from Report a Bug. */
   initialCategory?: string;
+  /** Workspace the feedback is sent from. Defaults to the current route. */
+  source?: FeedbackSource;
 }
 
-export function SendFeedbackModal({ open, onOpenChange, initialCategory }: SendFeedbackModalProps) {
+export function SendFeedbackModal({ open, onOpenChange, initialCategory, source }: SendFeedbackModalProps) {
   const { user } = useAuth();
   const [category, setCategory] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [appVersion, setAppVersion] = useState('checking…');
+  const idempotencyKey = useRef(newIdempotencyKey());
+
+  const resolvedSource = useMemo<FeedbackSource>(
+    () => source ?? inferFeedbackSource(typeof window !== 'undefined' ? window.location.pathname : '/'),
+    [source],
+  );
+  const page = typeof window !== 'undefined'
+    ? sanitizeFeedbackPage(window.location.pathname, window.location.search)
+    : '/';
+  const device = typeof navigator !== 'undefined'
+    ? deviceClass(navigator.userAgent, navigator.maxTouchPoints ?? 0)
+    : 'unknown';
 
   // Report a Bug must open with Bug already chosen, not a blank form.
   useEffect(() => {
-    if (open && initialCategory) setCategory(initialCategory);
+    if (open) {
+      idempotencyKey.current = newIdempotencyKey();
+      if (initialCategory) setCategory(initialCategory);
+      fetch('/version.json', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((v) => setAppVersion(typeof v?.sha === 'string' ? v.sha.slice(0, 12) : 'unknown'))
+        .catch(() => setAppVersion('unknown'));
+    }
   }, [open, initialCategory]);
 
   const handleSubmit = async () => {
     if (!category || !message.trim() || !user) return;
     setLoading(true);
     try {
-      const { error } = await supabase
-        .from('feedback_responses')
-        .insert({
-          user_id: user.id,
-          response: message.trim(),
-          category,
-          loads_count: 0,
-        });
-      if (error) throw error;
+      await submitFeedback(supabase as unknown as FeedbackClient, user.id, {
+        category,
+        message: message.trim(),
+        source: resolvedSource,
+        page,
+        appVersion: appVersion === 'checking…' ? 'unknown' : appVersion,
+        device,
+        idempotencyKey: idempotencyKey.current,
+      });
       setSubmitted(true);
       toast.success('Feedback sent! Thank you.');
       setTimeout(() => {
@@ -49,16 +76,25 @@ export function SendFeedbackModal({ open, onOpenChange, initialCategory }: SendF
         setCategory('');
         setMessage('');
       }, 1500);
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to send feedback');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to send feedback');
     } finally {
       setLoading(false);
     }
   };
 
+  const sourceRows: [string, string][] = [
+    ['Sent from', `${FEEDBACK_ROLE_LABELS[resolvedSource.role] ?? resolvedSource.role} workspace${resolvedSource.channel === 'telegram' ? ' (Telegram Mini App)' : ''}`],
+    ...(resolvedSource.companyName ? [['Company', resolvedSource.companyName] as [string, string]] : []),
+    ['Page (reported by your device)', page],
+    ['App version (reported)', appVersion],
+    ['Device (reported)', device],
+    ['Reply email', user?.email ?? 'your account email'],
+  ];
+
   return (
     <Dialog open={open} onOpenChange={(v) => { onOpenChange(v); if (!v) { setSubmitted(false); setCategory(''); setMessage(''); } }}>
-      <DialogContent className="max-w-sm rounded-2xl">
+      <DialogContent className="max-w-sm rounded-2xl max-h-[92dvh] overflow-y-auto">
         {submitted ? (
           <div className="py-8 text-center space-y-3">
             <div className="inline-flex items-center justify-center rounded-2xl bg-success/10 p-4">
@@ -83,9 +119,9 @@ export function SendFeedbackModal({ open, onOpenChange, initialCategory }: SendF
                     <SelectValue placeholder="Select category" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="suggestion">Suggestion</SelectItem>
-                    <SelectItem value="bug">Bug</SelectItem>
-                    <SelectItem value="question">Question</SelectItem>
+                    {FEEDBACK_CATEGORIES.map((c) => (
+                      <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -98,6 +134,29 @@ export function SendFeedbackModal({ open, onOpenChange, initialCategory }: SendF
                   className="rounded-xl min-h-[100px]"
                   maxLength={1000}
                 />
+                <p className="text-[11px] text-muted-foreground">
+                  Screenshot attachments are not available yet. Describe what you tapped and what
+                  happened. Do not include CDL numbers, passwords, or payment details.
+                </p>
+              </div>
+              <div className="rounded-xl border border-border/60 bg-muted/30 p-3" data-testid="feedback-source-summary">
+                <p className="text-xs font-semibold">Sent with your feedback, so support knows where it came from:</p>
+                <dl className="mt-2 space-y-1 text-xs text-muted-foreground">
+                  {sourceRows.map(([k, v]) => (
+                    <div key={k} className="flex justify-between gap-3">
+                      <dt className="shrink-0 font-medium">{k}</dt>
+                      <dd className="min-w-0 break-all text-right">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-2 text-[11px] text-muted-foreground">
+                  The workspace and company are checked on the server against your
+                  actual access. If they cannot be verified (for example a pending
+                  invitation), the feedback is stored as unknown instead of trusting
+                  the label above. Page, app version, device, and web/Telegram
+                  channel are reported by your device and are not verified.
+                  No pay, load, or private record data is attached unless you write it above.
+                </p>
               </div>
               <Button
                 className="w-full h-11 rounded-xl font-bold"

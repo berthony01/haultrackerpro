@@ -421,7 +421,7 @@ export default function HowToUseHaulTrackerPro() {
               { title: 'Profile', desc: 'Your sign-in email. Your plan lives in Plan & billing, not here.' },
               { title: 'Pay defaults', desc: 'Optional rate, fees, deadhead pay, pay model, week start, currency, company and pay type. They only pre-fill new loads and you can override per load. One Save pay defaults button saves pay and company together.' },
               { title: 'Reports & taxes', desc: 'Optional tax set-aside estimate and quarterly reminders. Estimates only, not tax advice.' },
-              { title: 'Help, privacy & legal', desc: 'One help door for support, feedback, bug reports and guides, plus Terms, Privacy and the Legal Center. Your money stays private unless you grant access.' },
+              { title: 'Help, privacy & legal', desc: 'One help door for support, feedback, bug reports and guides, plus Terms, Privacy and the Legal Center. Send Feedback is also in every workspace header and the Telegram Mini App. Your money stays private unless you grant access.' },
               { title: 'Telegram & assistants', desc: 'Only people and tools you approve. Revoke access anytime.' },
               { title: 'Notifications', desc: 'Choose what reaches you: bell alerts in the app, private Telegram alerts for messages and load updates, and lifecycle helper emails in your first days. Group load alerts and reminders post in the bound driver group. Bell alerts are not copied to email. Account-critical mail like password resets and receipts is always sent.' },
               { title: 'Plan & billing', desc: 'Free or Pro, invoices and referral. Pro and admin drivers see no upgrade card. Free drivers get one upgrade button here.' },
@@ -436,6 +436,29 @@ export default function HowToUseHaulTrackerPro() {
         </div>
       </section>
 
+
+      {/* FEEDBACK IN EVERY WORKSPACE */}
+      <section id="feedback" className="border-y border-border">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+          <h2 className="text-2xl sm:text-3xl font-black font-heading text-center mb-3">Send Feedback from any workspace</h2>
+          <p className="text-sm text-muted-foreground text-center mb-8">Driver, recruiter, dispatcher, safety, assistant, and agency workspaces each have a Send Feedback button in the workspace header, and the Telegram Mini App has it under More (driver), in the workspace header (recruiter and dispatch), and on the assistant screen. Driver Settings and Recruiter Settings keep their Send Feedback and Report a Bug entries too.</p>
+          <div className="space-y-3">
+            {[
+              { title: 'Where the button is, by workspace', desc: 'Driver: workspace header, Driver Settings (Send Feedback and Report a Bug), and More in the Telegram Mini App. Recruiter: workspace header, Recruiter Settings, and the Telegram workspace header. Dispatcher: Dispatch header and the Telegram dispatch workspace. Safety: Safety header. Assistant: assistant workspace and the Telegram assistant screen. Agency: agency workspace header.' },
+              { title: 'Pick a category', desc: 'Bug, Suggestion, Question, Billing, or Other. Report a Bug opens with Bug already chosen.' },
+              { title: 'See exactly what is sent', desc: 'Before you submit, the form shows the workspace it is sent from, the company where that applies, the page, the app version, your device type, and the reply email on your account. The workspace and company are checked on the server against your actual access: dispatcher means the dispatch permission, safety means the safety preset (view and update status, no dispatch or pay), and a pending invitation does not verify any workspace, so that feedback is stored as unknown until the invitation is accepted. Page, app version, device type, and web or Telegram channel are reported by your device and labeled unverified.' },
+              { title: 'What is never attached', desc: 'No pay, load, settlement, or private record data is attached automatically. Only your message and the source details above are sent. Never include CDL numbers, passwords, or payment details in the message.' },
+              { title: 'Screenshots are not available yet', desc: 'There is no screenshot attachment in the feedback form yet. Describe what you tapped, what you expected, and what happened instead. That description is what support works from.' },
+              { title: 'Replies and the public door', desc: 'If support replies, the reply arrives by email at the address on your account and is recorded on your feedback. No response-time promise is made. Signed-out visitors use the Contact page or support@haultrackerpro.com, which is a separate public door from in-app feedback.' },
+            ].map((item) => (
+              <div key={item.title} className="p-4 rounded-xl border border-border bg-card shadow-card">
+                <h3 className="text-sm font-bold font-heading mb-1">{item.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* ASSISTANT CONTROL AND GUIDED HELP */}
       <section id="assistant-guided-help" className="border-y border-border">

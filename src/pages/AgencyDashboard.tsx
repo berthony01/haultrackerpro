@@ -54,6 +54,7 @@ import {
 import { useAuthorizedProfessionalProfiles } from '@/hooks/useProfessionalProfile';
 import { agencyVisibleTab } from '@/lib/dashboardControls';
 import { openHaulTrackerAssistant } from '@/components/assistant/HaulTrackerAssistantLauncher';
+import { FeedbackButton } from '@/components/FeedbackButton';
 
 /**
  * Private agency area. Anyone signed-in can create one personal agency profile
@@ -169,6 +170,7 @@ export default function AgencyDashboard() {
           <Button variant="outline" className="min-h-11" onClick={() => navigate('/how-to-use-haultrackerpro#agency-packages')}>
             Read the agency guide
           </Button>
+          <FeedbackButton source={{ role: 'agency', workspaceId: agency?.id ?? null, companyName: agency?.name ?? null }} />
         </div>
       </header>
 

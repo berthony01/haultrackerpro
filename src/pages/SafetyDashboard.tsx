@@ -19,6 +19,7 @@ const SafetyFleetAssets = lazyWithRetry(() => import('@/components/safety/Safety
 import { WorkspaceTabBar, TabPanel, useWorkspaceTab } from '@/components/layout/WorkspaceTabs';
 import { SafetyDriverExpiry, SafetyIncidents, SafetyCancelNotes } from '@/components/safety/SafetyRecords';
 import { supabase } from '@/integrations/supabase/client';
+import { FeedbackButton } from '@/components/FeedbackButton';
 import { localDispatchDate, validDeliveryDate, type DispatchLoad } from '@/lib/dispatchWorkspace';
 
 /**
@@ -172,6 +173,7 @@ function SafetyWorkspace({ recruiterId, companyName }: { recruiterId: string; co
               <RefreshCw className={`h-4 w-4 ${workspace.loading ? 'animate-spin motion-reduce:animate-none' : ''}`} /> Check for loads
             </Button>
           ) : null}
+          <FeedbackButton source={{ role: 'safety', workspaceId: recruiterId, companyName }} />
           {(alerts.length > 0 || loads.length > 0) && (
             <Button variant="outline" className="min-h-11" onClick={() => void workspace.refresh()} disabled={workspace.loading}>
               <RefreshCw className={`h-4 w-4 ${workspace.loading ? 'animate-spin motion-reduce:animate-none' : ''}`} /> Refresh

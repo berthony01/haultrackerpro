@@ -47,6 +47,16 @@ const ANON_ALLOWED_TEMPLATES = new Set<string>([
   'lifecycle-day0', // signup welcome — fires before email confirmation
 ])
 
+// Feedback templates are server-only: the bug alert/digest go to the fixed
+// private support inbox and the reply carries admin-authored text. An
+// authenticated user must not be able to trigger them directly (spam to
+// support or a fake "support reply"), so only internal calls may send them.
+const INTERNAL_ONLY_TEMPLATES = new Set<string>([
+  'feedback-bug-alert',
+  'feedback-digest',
+  'feedback-reply',
+])
+
 // Gate C invite templates: an authenticated user may email another person
 // ONLY when a matching pending invite row created by that user exists.
 // Verified server-side below; the client cannot use these as a mail cannon.
@@ -177,6 +187,9 @@ Deno.serve(async (req) => {
   effectiveRecipient = effectiveRecipient.trim().toLowerCase()
 
   // ---- Per-mode authorization ----
+  if (!isInternalCall && INTERNAL_ONLY_TEMPLATES.has(templateName)) {
+    return jsonResponse({ error: 'Authentication required' }, 401)
+  }
   if (isAnonymous) {
     // Only specific templates are reachable anonymously.
     if (!ANON_ALLOWED_TEMPLATES.has(templateName)) {
