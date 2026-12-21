@@ -55,7 +55,13 @@ describe('D1 rendered dialog geometry (headless Chromium, Tailwind CSS from real
         } as never) as never,
       ]).process('@tailwind base; @tailwind utilities;', { from: undefined })
     ).css;
-    html = `<!doctype html><html><head><style>${css}</style></head><body>${divs}</body></html>`;
+    // Real load order: main stylesheet first, then the lazy
+    // dispatch-workspace.css chunk (imported by DispatchWorkspace.tsx).
+    // Without this, a custom class like .dispatch-dialog can silently
+    // override the phone bottom-sheet corners in the real app while
+    // this test still passes (D1-residual, Dec 21 2026 audit).
+    const dispatchCss = src('styles/dispatch-workspace.css');
+    html = `<!doctype html><html><head><style>${css}</style><style>${dispatchCss}</style></head><body>${divs}</body></html>`;
     try {
       browser = await chromium.launch();
     } catch {
@@ -127,6 +133,12 @@ describe('D1 rendered dialog geometry (headless Chromium, Tailwind CSS from real
     // sm:rounded-2xl callers keep their desktop radius
     const feedback = rows[3];
     expect(feedback.radiusBL).toBe(16);
+    // DispatchWorkspace keeps its 18px dispatch radius on desktop,
+    // with dispatch-workspace.css loaded after the main stylesheet
+    const dispatch = rows[8];
+    expect(dispatch.radiusTL, 'DispatchWorkspace @1440 top radius').toBe(18);
+    expect(dispatch.radiusBL, 'DispatchWorkspace @1440 bottom-left radius').toBe(18);
+    expect(dispatch.radiusBR, 'DispatchWorkspace @1440 bottom-right radius').toBe(18);
   }, 60000);
 
   it('640 breakpoint: centered, capped at viewport minus 2rem', async () => {
@@ -134,6 +146,10 @@ describe('D1 rendered dialog geometry (headless Chromium, Tailwind CSS from real
     rows.forEach((r, i) => {
       expect(Math.round(r.width), `${cases[i][0]} @640 width`).toBe(Math.min(cases[i][2], 640 - 32));
     });
+    // at the breakpoint the dispatch radius returns (phone 390/639 above
+    // already proves bottom radius 0 with dispatch CSS loaded)
+    expect(rows[8].radiusBL, 'DispatchWorkspace @640 bottom-left radius').toBe(18);
+    expect(rows[8].radiusBR, 'DispatchWorkspace @640 bottom-right radius').toBe(18);
   }, 60000);
 
   it('no DialogContent/AlertDialogContent caller keeps unprefixed sizing classes', () => {
@@ -154,6 +170,16 @@ describe('D1 rendered dialog geometry (headless Chromium, Tailwind CSS from real
     };
     walk(`${process.cwd()}/src`);
     expect(offenders).toEqual([]);
+    // Custom classes on dialog content (only .dispatch-dialog today) must
+    // not set an unscoped border-radius in their lazy-chunk CSS: it loads
+    // after the main stylesheet and would break the phone sheet corners.
+    const dispatchCss = src('styles/dispatch-workspace.css').replace(
+      /@media[^{]*\{(?:[^{}]|\{[^{}]*\})*\}/g,
+      '',
+    );
+    for (const m of dispatchCss.matchAll(/\.dispatch-dialog\s*\{([^}]*)\}/g)) {
+      expect(m[1], 'unscoped .dispatch-dialog rule').not.toContain('border-radius');
+    }
   });
 });
 
