@@ -19,7 +19,7 @@ export const recruiterFeatureList: RecruiterFeatureCategory[] = [
   {
     category: 'Recruiter Profile & Trust',
     features: [
-      { icon: Building2, title: 'Recruiter Profile', description: 'Provide recruiter name, company name, valid recruiter email, and company type. A DOT or MC number is required only for Carrier / Motor Carrier company type. A complete, active recruiter profile with current posting terms accepted unlocks standard posting — no admin approval or paid plan required.' },
+      { icon: Building2, title: 'Recruiter Profile', description: 'Provide recruiter name, company name, valid recruiter email, a valid company phone, and company type. A company website is optional. A DOT or MC number is required only for Carrier / Motor Carrier company type. A complete, active recruiter profile with current posting terms accepted unlocks standard posting — no admin approval or paid plan required.' },
       { icon: ShieldCheck, title: 'Verified Recruiter Badge Review', description: 'A separate trust-display process. HaulTrackerPro reviews eligible recruiter profiles for the Verified Recruiter badge on driver listings. Pending or rejected badge review does not by itself disable standard posting.' },
       { icon: AlertCircle, title: 'Status Visibility', description: 'See your profile eligibility state and badge review status at a glance — plus any reviewer notes.' },
     ],
@@ -28,7 +28,7 @@ export const recruiterFeatureList: RecruiterFeatureCategory[] = [
     category: 'Post Structured Opportunities',
     features: [
       { icon: Briefcase, title: 'Structured Opportunity Form', description: 'Capture pay model, CPM/percentage/flat, deductions, deadhead, escrow, home time, equipment, and bonuses in a clear schema drivers actually understand.' },
-      { icon: ClipboardPaste, title: 'Paste Opportunity to Auto-Fill', description: 'Paste an existing job post, recruiter pitch, or rate sheet and smart tools extract the structured opportunity fields into the form for you. You review and edit every extracted field before submitting. The extractor itself does not save anything — nothing is saved as an opportunity until you submit the form.' },
+      { icon: ClipboardPaste, title: 'Paste Opportunity to Auto-Fill', description: 'Paste an existing job post, recruiter pitch, or rate sheet and smart tools extract the structured opportunity fields into the form for you. You review and edit every extracted field before submitting. The extractor itself does not save anything — nothing is saved as an opportunity until you save a draft or publish from the form.' },
 
       { icon: ClipboardList, title: 'Opportunity Manager', description: 'Edit, pause, close, or resubmit your opportunities. See active vs draft vs closed status at a glance.' },
       { icon: Eye, title: 'View Counts', description: 'See how many drivers have viewed each opportunity so you know what is resonating.' },

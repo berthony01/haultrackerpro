@@ -49,6 +49,7 @@ function makeReadyCarrier(
     recruiter_name: 'Alice',
     company_name: 'Acme Freight',
     recruiter_email: 'alice@acme.example',
+    company_phone: '(713) 555-0142', // required since Dec 21, 2026 phone gate
     company_type: 'carrier',
     dot_number: '1234567',
     mc_number: null,

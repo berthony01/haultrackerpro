@@ -639,6 +639,22 @@ export function validateOpportunityReadiness(
     const loaded = parseNumStrict(state.estimated_loaded_miles);
     if (loaded !== null && Number.isFinite(loaded) && loaded === 0) blockers.add('Loaded miles cannot be zero when provided.');
     if (state.deadhead_paid === 'unknown') blockers.add('Specify whether deadhead miles are paid (yes or no).');
+    // S4: with loaded miles blank there is no derived gross to check a
+    // recruiter-provided gross against, so an inflated gross could publish
+    // unchecked. Total weekly miles is the hard ceiling: even if every
+    // mile were paid at the CPM rate, gross cannot exceed CPM x total.
+    // Block only over-claims beyond that ceiling (+10% tolerance, matching
+    // the derived-gross conflict rule); under-claims stay allowed because
+    // unpaid deadhead legitimately lowers gross below the ceiling.
+    const recruiterGross = parseNumStrict(state.recruiter_provided_weekly_gross);
+    if (
+      cpm !== null && Number.isFinite(cpm) && cpm > 0 && cpm <= 5 &&
+      total !== null && Number.isFinite(total) && total > 0 &&
+      recruiterGross !== null && Number.isFinite(recruiterGross) && recruiterGross > 0 &&
+      recruiterGross > cpm * total * 1.1
+    ) {
+      blockers.add('Recruiter-provided weekly gross differs from derived gross by more than 10%. Resolve the conflict before publishing.');
+    }
   } else if (state.pay_model === 'percentage') {
     const rate = parseNumStrict(state.percentage_rate);
     if (rate === null || !Number.isFinite(rate) || rate <= 0) blockers.add('Percentage rate must be greater than zero.');

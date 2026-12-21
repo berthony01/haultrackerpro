@@ -67,8 +67,10 @@ export function isProfileCompleteForPosting(profile: RecruiterProfile | null): b
  * Phase 1F-A.1: canonical recruiter posting rule.
  *
  * A recruiter can post standard opportunities as soon as their profile is
- * complete (name + company + valid email + DOT or MC + accepted posting
- * terms) and their account is not suspended. Admin verification is a
+ * complete (name + company + valid email + valid company phone + company
+ * type, DOT or MC for carriers, + accepted posting terms; a company
+ * website is optional) and their account is not suspended. Admin
+ * verification is a
  * trust badge only — it does NOT gate posting.
  */
 export function describeRecruiterEligibility(
@@ -106,7 +108,9 @@ export function describeRecruiterEligibility(
       canPost: false,
       isVerified: false,
       title: 'Finish your recruiter profile',
-      body: 'Add your recruiter name, company name, a valid recruiter email, your company phone, choose your company type, and accept the posting terms. A company website is optional. A DOT or MC number is required only for Carrier / Motor Carrier accounts. Posting unlocks the moment those are saved.',
+      // Name only what is actually missing, so a recruiter who only owes
+      // posting terms is not told to re-add a phone they already saved.
+      body: `${resolveRecruiterReadiness(profile).messages.join(' ')} A company website is optional. Posting unlocks the moment those are saved.`, 
       cta: 'Complete Profile',
     };
   }

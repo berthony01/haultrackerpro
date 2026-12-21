@@ -204,7 +204,7 @@ export function PasteOpportunityDialog({ open, onOpenChange, onExtracted }: Prop
           />
 
           <p className="text-[11px] text-muted-foreground">
-            Screenshot scanning runs on this device (the image is never uploaded; the first scan downloads the scanner files) and fills the text box for your review. Extract Fields sends only the reviewed text for extraction. Nothing is saved or published until you click Submit on the form.
+            Screenshot scanning runs on this device (the image is never uploaded; the first scan downloads the scanner files) and fills the text box for your review. Extract Fields sends only the reviewed text for extraction. Nothing is saved or published until you click Save Draft or Publish Opportunity on the form.
           </p>
         </div>
 

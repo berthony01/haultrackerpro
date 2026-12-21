@@ -24,6 +24,7 @@ function makeProfile(overrides: Partial<RecruiterProfile> = {}): RecruiterProfil
     recruiter_name: 'Alice',
     company_name: 'Acme',
     recruiter_email: 'alice@acme.example',
+    company_phone: '(713) 555-0142', // required since Dec 21, 2026 phone gate
     // Phase 1P-A1: company_type is a required completeness field.
     company_type: 'carrier',
     dot_number: '1234567',
@@ -206,6 +207,7 @@ describe('getRecruiterTrustView — visible trust invariants', () => {
     id: 'rp-1', user_id: 'u-1',
     recruiter_name: 'Alice', company_name: 'Acme',
     recruiter_email: 'alice@acme.example',
+    company_phone: '(713) 555-0142', // required since Dec 21, 2026 phone gate
     // Phase 1P-A1: company_type participates in completeness.
     company_type: 'carrier',
     dot_number: '1234567', mc_number: null,

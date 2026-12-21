@@ -14,9 +14,10 @@
  *   2. recruiter_name
  *   3. company_name
  *   4. recruiter_email_missing  OR  recruiter_email_invalid
- *   5. company_type
- *   6. dot_or_mc                (ONLY for `carrier`)
- *   7. posting_terms
+ *   5. company_phone            (valid format; website stays optional)
+ *   6. company_type
+ *   7. dot_or_mc                (ONLY for `carrier`)
+ *   8. posting_terms
  *
  * DOT/MC rule:
  *   * `carrier` requires at least one of DOT or MC.
@@ -49,6 +50,7 @@ export type ReadinessToken =
   | 'company_name'
   | 'recruiter_email_missing'
   | 'recruiter_email_invalid'
+  | 'company_phone'
   | 'company_type'
   | 'dot_or_mc'
   | 'posting_terms';
@@ -60,6 +62,8 @@ export const READINESS_MESSAGES: Record<ReadinessToken, string> = {
   company_name: 'Add your company name.',
   recruiter_email_missing: 'Add a recruiter email address.',
   recruiter_email_invalid: 'Enter a valid recruiter email address.',
+  company_phone:
+    'Add a valid company phone number. Drivers need a phone number to reach your company; a company website is optional.',
   company_type: 'Choose your company type.',
   dot_or_mc:
     'Add a DOT or MC number. This is required for Carrier / Motor Carrier accounts.',
@@ -78,6 +82,7 @@ export const DIALOG_MISSING_LABELS: Record<ReadinessToken, string> = {
   company_name: 'Add your company name',
   recruiter_email_missing: 'Add a valid recruiter email',
   recruiter_email_invalid: 'Add a valid recruiter email',
+  company_phone: 'Add a valid company phone number (a company website is optional)',
   company_type: 'Select your company type',
   dot_or_mc: 'Add a DOT or MC number for a carrier account',
   posting_terms: 'Review and accept the posting terms',
@@ -123,6 +128,33 @@ export function isValidRecruiterEmail(v: unknown): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 }
 
+/**
+ * Company phone is the required contact path (Bert, Dec 21, 2026): many
+ * trucking companies have no website, so the website is optional and a
+ * reachable company phone is mandatory before posting. Mirrored server-side
+ * by public.is_valid_company_phone(text) — keep the two in sync.
+ *
+ * Rules: an optional trailing extension (x9, ext. 123, extension 45) is
+ * allowed. The main number may use common punctuation. International
+ * numbers start with + and carry 7-15 digits. US-style numbers carry
+ * exactly 10 digits, or 11 starting with 1. A bare 7-digit local number
+ * or punctuation with digits sprinkled in is not a reachable company line.
+ */
+export function isValidCompanyPhone(v: unknown): boolean {
+  if (typeof v !== 'string') return false;
+  const trimmed = v.trim();
+  if (!trimmed) return false;
+  const main = trimmed.replace(/[\s,;]*(?:x|ext\.?|extension)\s*\d{1,6}\s*$/i, '').trim();
+  if (!main) return false;
+  if (!/^\+?[0-9().\s-]+$/.test(main)) return false;
+  const digits = main.replace(/\D/g, '');
+  if (main.startsWith('+')) {
+    return digits.length >= 7 && digits.length <= 15 && !digits.startsWith('0');
+  }
+  if (digits.length === 10) return true;
+  return digits.length === 11 && digits.startsWith('1');
+}
+
 export function coerceCompanyType(v: unknown): CompanyType | null {
   if (typeof v !== 'string') return null;
   return (COMPANY_TYPE_VALUES as readonly string[]).includes(v)
@@ -157,6 +189,7 @@ export function resolveRecruiterReadiness(
         'recruiter_name',
         'company_name',
         'recruiter_email_missing',
+        'company_phone',
         'company_type',
         'posting_terms',
       ],
@@ -164,6 +197,7 @@ export function resolveRecruiterReadiness(
         READINESS_MESSAGES.recruiter_name,
         READINESS_MESSAGES.company_name,
         READINESS_MESSAGES.recruiter_email_missing,
+        READINESS_MESSAGES.company_phone,
         READINESS_MESSAGES.company_type,
         READINESS_MESSAGES.posting_terms,
       ],
@@ -199,6 +233,9 @@ export function resolveRecruiterReadiness(
   } else if (!isValidRecruiterEmail(profile.recruiter_email)) {
     missing.push('recruiter_email_invalid');
   }
+  if (!isValidCompanyPhone(profile.company_phone)) {
+    missing.push('company_phone');
+  }
   if (!companyType) missing.push('company_type');
   if (
     companyType === 'carrier' &&
@@ -213,7 +250,10 @@ export function resolveRecruiterReadiness(
 
   const ready = missing.length === 0;
   const legacyUpdateRequired =
-    !ready && (companyType === null || missing.includes('posting_terms'));
+    !ready &&
+    (companyType === null ||
+      missing.includes('posting_terms') ||
+      missing.includes('company_phone'));
 
   return {
     ready,
