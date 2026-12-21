@@ -198,17 +198,17 @@ export default function AssistantDashboard() {
 
   return (
     <AppShell mobileNav={<></>}>
-    <div className="container mx-auto max-w-6xl px-4 py-6 space-y-6">
+    <div className="container mx-auto max-w-6xl px-4 py-4 lg:py-6 space-y-4 lg:space-y-6">
       <PageNav home={{ label: 'Assistant', to: '/assistant' }} trail={[{ label: 'My drivers' }]} />
 
       {/* Verdict first: what this page is, in plain words. */}
-      <header className="premium-card space-y-4 p-5 sm:p-6">
+      <header className="premium-card space-y-3 p-4 lg:space-y-4 lg:p-5 sm:p-6">
         <div className="space-y-2">
           <p className="text-sm font-semibold text-primary">Assistant Access Center · My drivers home</p>
-          <h1 className="text-3xl font-black tracking-tight">Who needs your help today?</h1>
+          <h1 className="text-2xl font-black tracking-tight lg:text-3xl">Who needs your help today?</h1>
           <p className="max-w-3xl text-base text-muted-foreground" role="status">{verdict}</p>
         </div>
-        <ol className="grid gap-2 text-sm sm:grid-cols-3">
+        <ol className="hidden gap-2 text-sm sm:grid-cols-3 lg:grid">
           {[
             '1. A driver invites you. You accept here.',
             '2. Open that driver. You only see what they allowed.',
@@ -217,7 +217,7 @@ export default function AssistantDashboard() {
             <li key={step} className="rounded-xl border bg-background/60 px-3 py-2.5 font-medium">{step}</li>
           ))}
         </ol>
-        <ul className="flex flex-wrap gap-2 text-xs font-medium" aria-label="Your limits">
+        <ul className="hidden flex-wrap gap-2 text-xs font-medium lg:flex" aria-label="Your limits">
           <li className="inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3"><ShieldCheck className="h-4 w-4 text-primary" aria-hidden /> Only drivers who approved you</li>
           <li className="inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3"><Lock className="h-4 w-4 text-primary" aria-hidden /> Billing and account settings stay private</li>
           <li className="inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3"><Users className="h-4 w-4 text-primary" aria-hidden /> Driver can remove you anytime</li>

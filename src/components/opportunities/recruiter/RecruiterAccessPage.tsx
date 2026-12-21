@@ -247,7 +247,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
   }
 
   return (
-    <div ref={topRef} tabIndex={-1} className="space-y-6 animate-fade-in pb-12 scroll-mt-24 outline-none">
+    <div ref={topRef} tabIndex={-1} className="space-y-4 lg:space-y-6 animate-fade-in pb-12 scroll-mt-24 outline-none">
 
       <RecruiterReadinessDialog
         open={readinessOpen}
@@ -265,8 +265,11 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
         <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground mb-1">
           {snapshot.newReq > 0 ? 'Who is waiting on you?' : 'Ready to post your next opportunity?'}
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="hidden text-sm text-muted-foreground lg:block">
           Post structured opportunities and connect with professional drivers.
+        </p>
+        <p className="text-sm font-medium text-muted-foreground lg:hidden" data-testid="recruiter-opportunity-line">
+          Your recruiting business: post an opportunity, drivers request it, you hire. First active opportunity free. No trucks or DOT/MC needed as an Independent Recruiter.
         </p>
       </div>
 
@@ -329,7 +332,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
               )}
             </div>
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6 [&>*:nth-child(n+5)]:hidden lg:[&>*:nth-child(n+5)]:block">
             <SnapshotStat label="New Driver Requests" value={snapshot.newReq} loading={isLoadingRecruiter} />
             <SnapshotStat label="Drivers Contacted" value={snapshot.contacted} loading={isLoadingRecruiter} />
             <SnapshotStat label="Interviews Scheduled" value={snapshot.interviews} loading={isLoadingRecruiter} />
@@ -341,8 +344,8 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
             Driver interest and hiring outcomes are not guaranteed.
           </p>
         </Card>
-        <PipelineSummary pipeline={pipeline} onApplications={onApplications} />
-        <OnboardingChecklistCard
+        <div className="hidden lg:block"><PipelineSummary pipeline={pipeline} onApplications={onApplications} /></div>
+        <div className="hidden lg:block"><OnboardingChecklistCard
           title="Recruiter setup checklist"
           testId="recruiter-onboarding-checklist"
           items={[
@@ -351,7 +354,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
             { key: 'respond', label: 'Respond to your first driver request', done: snapshot.totalApps > 0 && snapshot.newReq < snapshot.totalApps, actionLabel: 'Review requests', onAction: onApplications },
             { key: 'dispatch', label: 'Connect a driver for dispatch, only if you assign loads', done: false, optional: true, actionLabel: 'Open dispatch', onAction: () => navigate('/dispatch') },
           ]}
-        />
+        /></div>
       </section>}
 
       <div className="flex flex-wrap gap-2">
@@ -363,7 +366,7 @@ export function RecruiterAccessPage({ onBack, onOpenOnboarding, onManage, onAppl
         </Button>
       </div>
 
-      {show('home') && <><Card className="p-5 border-border/60" data-testid="recruiter-company-context">
+      {show('home') && <><Card className="hidden p-5 border-border/60 lg:block" data-testid="recruiter-company-context">
         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Current company workspace</p>
         <h2 className="mt-1 text-lg font-black text-foreground">{profile?.company_name || 'Your recruiter company'}</h2>
         <p className="mt-1 text-sm text-muted-foreground">

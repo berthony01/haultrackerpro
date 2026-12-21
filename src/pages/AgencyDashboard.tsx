@@ -150,15 +150,15 @@ export default function AgencyDashboard() {
     // filtered); the empty fragment keeps AppShell bottom clearance.
     // Without one, the generic signed-in nav applies.
     <AppShell mobileNav={agency ? <></> : undefined}>
-    <div className="container mx-auto max-w-6xl px-4 py-6 space-y-6">
+    <div className="container mx-auto max-w-6xl px-4 py-4 lg:py-6 space-y-4 lg:space-y-6">
       <PageNav home={{ label: 'Agency', to: '/agency' }} trail={[{ label: 'Agency Console' }]} />
       {/* Fix Batch 5: the work queue is the first screen. Header explanation,
           lifecycle note, and tabs all sit below the day's work. */}
-      <header className="premium-card flex flex-wrap items-start justify-between gap-4 p-5">
+      <header className="premium-card flex flex-wrap items-start justify-between gap-3 p-4 lg:gap-4 lg:p-5">
         <div className="min-w-0 space-y-1">
           <p className="text-sm font-semibold text-primary">Agency Console</p>
           <h1 className="text-2xl font-black tracking-tight sm:text-3xl">What work needs doing today?</h1>
-          <p className="max-w-2xl text-sm text-muted-foreground">
+          <p className="hidden max-w-2xl text-sm text-muted-foreground lg:block">
             Manage client drivers from one place. Setup first if anything is unfinished,
             then today&apos;s work queue, then requests, clients, packages, and billing below.
             This workspace never touches your own driver loads or money.
@@ -259,7 +259,7 @@ export default function AgencyDashboard() {
                 canManageWorkItems={canManageWorkItems}
               />
               {/* 3. Plain client funnel. */}
-              <section aria-label="How clients come in" data-testid="agency-funnel" className="premium-card space-y-3 p-5">
+              <section aria-label="How clients come in" data-testid="agency-funnel" className="premium-card hidden space-y-3 p-5 lg:block">
                 <div>
                   <h2 className="text-lg font-black">How clients come in</h2>
                   <p className="text-sm text-muted-foreground">Your agency funnel, in plain words. Nothing starts until the driver approves.</p>
@@ -293,7 +293,7 @@ export default function AgencyDashboard() {
               <div ref={manageRef} className="scroll-mt-24 space-y-3" data-testid="agency-manage">
                 <div>
                   <h2 ref={manageHeadingRef} tabIndex={-1} className="text-lg font-black outline-none">Manage your agency</h2>
-                  <p className="text-sm text-muted-foreground">Requests, clients, packages, settlements, setup, activity, and team. Pick one; it opens right here.</p>
+                  <p className="hidden text-sm text-muted-foreground lg:block">Requests, clients, packages, settlements, setup, activity, and team. Pick one; it opens right here.</p>
                 </div>
                 <Tabs value={safeActive} onValueChange={setActiveTab} className="space-y-4">
                   <TabsList className="sticky-workspace-tabs hidden h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto rounded-2xl border border-border/60 bg-background/95 p-1 shadow-lg backdrop-blur lg:flex" data-testid="agency-tabs">
