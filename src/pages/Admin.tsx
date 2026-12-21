@@ -305,8 +305,10 @@ export default function Admin() {
   }, [location.search]);
   // Deep-link intent from overview cards and cross-panel links. The nonce
   // remounts the target panel so the passed filter is actually applied.
+  // Default to Active (live): publishing goes live right away with no
+  // approval step (Bert, Dec 21, 2026), so live listings show first.
   const [oppNav, setOppNav] = useState<{ filter: ReviewFilter; search: string; nonce: number }>({
-    filter: 'pending', search: '', nonce: 0,
+    filter: 'active', search: '', nonce: 0,
   });
   const [recruiterNav, setRecruiterNav] = useState<{ filter: RecruiterFilter; nonce: number }>({
     filter: 'pending', nonce: 0,

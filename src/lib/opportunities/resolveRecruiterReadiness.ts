@@ -147,12 +147,28 @@ export function isValidCompanyPhone(v: unknown): boolean {
   const main = trimmed.replace(/[\s,;]*(?:x|ext\.?|extension)\s*\d{1,6}\s*$/i, '').trim();
   if (!main) return false;
   if (!/^\+?[0-9().\s-]+$/.test(main)) return false;
+  // Follow-up tightening (Dec 21 re-audit): punctuation must look like a
+  // phone number, not decoration around digits. Reject leading/trailing
+  // punctuation, doubled separators, and unbalanced parentheses, so
+  // "..........7135550142" and "713....555-0142" no longer pass.
+  if (/[().\s-]$/.test(main)) return false;
+  if (/^[().\s-]/.test(main.replace(/^\+/, '')) && !main.replace(/^\+/, '').startsWith('(')) {
+    return false;
+  }
+  if (/[()]/.test(main)) {
+    // Parentheses only as one balanced area/trunk code, e.g. "(713)" or
+    // "+44 (20) ...", never sprinkled or unbalanced.
+    if (!/^\+?[\d\s.-]*\(\d{2,4}\)[\d\s.-]*\d$/.test(main)) return false;
+  }
+  if (/[-.\s]{2,}/.test(main.replace(/\s+/g, ' ').replace(/\)(?=[-. ])/g, ')'))) return false;
   const digits = main.replace(/\D/g, '');
+  // Placeholder numbers (0000000000, 1111111111, ...) are not reachable.
+  if (/^(\d)\1+$/.test(digits)) return false;
   if (main.startsWith('+')) {
     return digits.length >= 7 && digits.length <= 15 && !digits.startsWith('0');
   }
-  if (digits.length === 10) return true;
-  return digits.length === 11 && digits.startsWith('1');
+  if (digits.length === 10) return !digits.startsWith('0');
+  return digits.length === 11 && digits.startsWith('1') && digits[1] !== '0';
 }
 
 export function coerceCompanyType(v: unknown): CompanyType | null {
