@@ -1227,7 +1227,7 @@ const Index = () => {
         )}
         {/* Smart Reminders */}
         {!showOnboarding && page === 'dashboard' && !isRecruiterView && (
-          <div className="mb-4">
+          <div className="mb-4 hidden lg:block">
             <SmartReminders
               loads={allLoadsQuery.loads}
               onNavigate={handleNavigate}
@@ -1282,8 +1282,9 @@ const Index = () => {
                           { page: 'fuel', label: 'Fuel' },
                           { page: 'reports', label: 'Reports' },
                           { page: 'settlements', label: 'Settlements' },
-                          { page: 'contracts', label: 'Contracts' },
                           { page: 'alerts', label: 'Money alerts' },
+                          { page: 'closeout', label: 'Weekly closeout' },
+                          { page: 'contracts', label: 'Contracts' },
                           { page: 'settings', label: 'Settings' },
                         ]
                   ).map((item) => (
@@ -1307,26 +1308,26 @@ const Index = () => {
             {page === 'dashboard' && (
               <>
                 {releaseReady && !hasSeenLatest && (
-                  <WhatsNewCard
+                  <div className="hidden lg:block"><WhatsNewCard
                     onOpen={() => setShowWhatsNew(true)}
                     onDismiss={() => markSeen()}
-                  />
+                  /></div>
                 )}
                 {!isRecruiterView && (
-                  <ContractActionsCard role="driver" onOpen={() => handleNavigate('contracts')} />
+                  <div className="hidden lg:block"><ContractActionsCard role="driver" onOpen={() => handleNavigate('contracts')} /></div>
                 )}
                 {!subscription.isLoading && !isRecruiterView && (
-                  <MilestoneNudges
+                  <div className="hidden lg:block"><MilestoneNudges
                     loadsCount={allLoadsQuery.loads.length}
                     expensesCount={allExpensesQuery.expenses.length}
                     isPro={isPro}
                     onUpgrade={handleUpgrade}
                     onNavigate={handleNavigate}
-                  />
+                  /></div>
                 )}
                 {/* Role path card for new / low-activity drivers only */}
                 {!roleCardDismissed && !isRecruiterView && !isActingAsAssistant && allLoadsQuery.loads.length <= 3 && (
-                  <div className="mb-4 p-4 rounded-2xl border relative" style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(220, 16%, 16%)' }}>
+                  <div className="mb-4 p-4 rounded-2xl border relative hidden lg:block" style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(220, 16%, 16%)' }}>
                     <button
                       onClick={() => {
                         try { localStorage.setItem('htp_role_card_dismissed', '1'); } catch {}
