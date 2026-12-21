@@ -1,4 +1,5 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, Building2, CreditCard, ClipboardList, Users,
   FileSignature, BarChart3, ShieldCheck, Truck, CheckCircle,
@@ -47,6 +48,19 @@ const jsonLd = {
 
 export default function RecruiterGuide() {
   const navigate = useNavigate();
+  const location = useLocation();
+  // Guide anchors (Dec 21, 2026, Bert): the front-page Dispatch and Safety
+  // seat cards open /recruiter/guide#dispatch and #safety. This page is
+  // lazy-loaded, so scroll to the named section once it has rendered
+  // instead of leaving the reader at the top.
+  useEffect(() => {
+    if (!location.hash) return;
+    const id = location.hash.slice(1);
+    const raf = requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ block: 'start' });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [location.hash]);
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <SEOHead
@@ -166,6 +180,29 @@ export default function RecruiterGuide() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Button asChild className="min-h-11"><Link to="/dispatch">Open authorized Dispatch <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
             <Button asChild variant="outline" className="min-h-11"><Link to="/recruiter/faq">Dispatch and Telegram FAQ</Link></Button>
+          </div>
+        </div>
+      </section>
+
+
+      <section id="safety" className="scroll-mt-20 border-t border-border" aria-labelledby="safety-guide-heading">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+          <div className="flex items-center gap-2 mb-3">
+            <ShieldCheck className="h-6 w-6 text-primary" aria-hidden="true" />
+            <h2 id="safety-guide-heading" className="text-2xl sm:text-3xl font-black font-heading">Company Safety workspace</h2>
+          </div>
+          <p className="text-sm sm:text-base text-muted-foreground mb-6">
+            Safety is the watch-and-follow-up seat for an authorized company workspace. It is invite-only for staff: a company owner or admin invites safety staff, and the active company owner opens Safety from Switch Workspace with no invite. There is no standalone Safety signup.
+          </p>
+          <ol className="list-decimal pl-5 space-y-4 text-sm sm:text-base text-foreground/90">
+            <li><strong>Alerts first.</strong> Safety opens on alerts with driver expiry dates right below, so expirations are followed up before they cost money. Expiry dates and status only are shown.</li>
+            <li><strong>Watch active loads.</strong> Safety staff can view loads, update load status, confirm delivery, and cancel a load, and write fleet records.</li>
+            <li><strong>Pay stays out of Safety.</strong> The Safety preset does not grant dispatching or settlement access, and agreed pay is not shown or edited there. Reports and team access are separate permissions not added by the Safety preset; if the owner separately grants them, that separate grant controls.</li>
+            <li><strong>Sign in with the invited account.</strong> Use the exact email on your invitation, or the full invite link. Joining a Telegram group grants nothing.</li>
+          </ol>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button asChild className="min-h-11"><Link to="/auth?mode=login&next=%2Fsafety">Safety sign in <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+            <Button asChild variant="outline" className="min-h-11"><Link to="/recruiter/guide#dispatch">How Dispatch works</Link></Button>
           </div>
         </div>
       </section>
