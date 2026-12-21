@@ -80,9 +80,14 @@ describe('Homepage — audience-first front door, Find Work chapter removed Dec 
     const ids = Array.from(paths.querySelectorAll('[data-testid^="hero-path-"]')).map((el) =>
       el.getAttribute('data-testid'),
     );
+    // Dec 21, 2026 (Bert, later same day): Dispatch and Safety seat cards
+    // gained How Dispatch works / How Safety works guide buttons, so every
+    // seat now carries a secondary action in seat order.
     expect(ids).toEqual([
       'hero-path-find-work',
       'hero-path-hire-drivers',
+      'hero-path-dispatch-guide',
+      'hero-path-safety-guide',
       'hero-path-agency-pricing',
     ]);
     const articles = within(paths).getAllByRole('article');

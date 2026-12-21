@@ -35,10 +35,11 @@ describe('seat cards and premium footer polish (Dec 21, 2026)', () => {
     }
   });
 
-  it('every seat card reserves the secondary row so buttons line up', () => {
+  it('every seat card has a real secondary button so buttons line up', () => {
     renderLanding();
-    // Cards with a real secondary keep it, same label and destination.
-    for (const id of ['hero-path-find-work', 'hero-path-hire-drivers', 'hero-path-agency-pricing']) {
+    // Dec 21, 2026 (Bert, later same day): Dispatch and Safety got real
+    // guide buttons replacing the reserved spacers, same 48px outline row.
+    for (const id of ['hero-path-find-work', 'hero-path-hire-drivers', 'hero-path-dispatch-guide', 'hero-path-safety-guide', 'hero-path-agency-pricing']) {
       const btn = screen.getByTestId(id);
       expect(btn.className, id).toContain('h-[48px]');
       expect(btn.className, id).toContain('w-full');
@@ -48,14 +49,15 @@ describe('seat cards and premium footer polish (Dec 21, 2026)', () => {
     navigateSpy.mockReset();
     fireEvent.click(screen.getByTestId('hero-path-agency-pricing'));
     expect(navigateSpy).toHaveBeenCalledWith('/pricing?audience=agency');
-    // Cards without one reserve the same-height row on multi-column
-    // screens (hidden only when stacked on a phone).
-    for (const key of ['dispatch', 'safety']) {
-      const spacer = screen.getByTestId(`role-door-secondary-spacer-${key}`);
-      expect(spacer.className, key).toContain('h-[48px]');
-      expect(spacer.className, key).toContain('hidden');
-      expect(spacer.className, key).toContain('min-[480px]:block');
-      expect(spacer.getAttribute('aria-hidden')).toBe('true');
+    navigateSpy.mockReset();
+    fireEvent.click(screen.getByTestId('hero-path-dispatch-guide'));
+    expect(navigateSpy).toHaveBeenCalledWith('/recruiter/guide#dispatch');
+    navigateSpy.mockReset();
+    fireEvent.click(screen.getByTestId('hero-path-safety-guide'));
+    expect(navigateSpy).toHaveBeenCalledWith('/recruiter/guide#safety');
+    // No reserved spacer renders on any card now.
+    for (const key of ['driver', 'recruiter', 'dispatch', 'safety', 'support']) {
+      expect(screen.queryByTestId(`role-door-secondary-spacer-${key}`), key).toBeNull();
     }
   });
 
