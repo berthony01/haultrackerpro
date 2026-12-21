@@ -112,7 +112,7 @@ export function InviteAssistantDialog({ trigger, disabled }: { trigger?: React.R
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-[calc(100%-2rem)] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="overflow-y-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="text-2xl font-black tracking-tight">Invite a trusted assistant</DialogTitle>
           <DialogDescription className="leading-relaxed">

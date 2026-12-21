@@ -128,7 +128,7 @@ export function OnboardingModal({ open, onComplete }: OnboardingModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={() => {}}>
-      <DialogContent className="max-w-sm rounded-2xl p-0 overflow-hidden [&>button]:hidden" onPointerDownOutside={e => e.preventDefault()}>
+      <DialogContent className="sm:max-w-sm sm:rounded-2xl px-0 pt-0 pb-[env(safe-area-inset-bottom)] sm:p-0 overflow-y-auto overflow-x-hidden [&>button]:hidden" onPointerDownOutside={e => e.preventDefault()}>
         <div className="px-6 pt-10 pb-8 text-center space-y-5">
           <div className={`inline-flex items-center justify-center rounded-3xl p-5 mx-auto ${slide.color}`}>
             <slide.icon className="h-12 w-12" />

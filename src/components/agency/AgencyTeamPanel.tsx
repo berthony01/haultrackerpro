@@ -108,7 +108,7 @@ function PermissionEditorDialog({
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto">
+      <DialogContent className="sm:max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Edit permissions</DialogTitle>
           <DialogDescription>

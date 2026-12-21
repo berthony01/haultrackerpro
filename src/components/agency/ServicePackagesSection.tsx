@@ -256,7 +256,7 @@ function PackageEditorDialog({
         )}
       </DialogTrigger>
 
-      <DialogContent className="max-h-[90dvh] max-w-lg overflow-y-auto">
+      <DialogContent className="sm:max-h-[90dvh] sm:max-w-lg overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{existing ? 'Edit package' : 'New service package'}</DialogTitle>
         </DialogHeader>

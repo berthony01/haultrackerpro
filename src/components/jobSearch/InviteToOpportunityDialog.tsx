@@ -39,7 +39,7 @@ export function InviteToOpportunityDialog({ recruiterId, cardId, open, onOpenCha
     finally { setBusy(false); }
   };
   return <Dialog open={open} onOpenChange={o => { if (!o) commandId.current = crypto.randomUUID(); onOpenChange(o); }}>
-    <DialogContent className="max-w-md">
+    <DialogContent className="sm:max-w-md">
       <DialogHeader>
         <DialogTitle>Invite to an opportunity</DialogTitle>
         <DialogDescription>The driver sees your company, the opening and your note. No conversation starts unless they accept.</DialogDescription>

@@ -221,7 +221,7 @@ function DriverConnections() {
         </div>
       </section>
       <AlertDialog open={!!disconnecting} onOpenChange={open => { if (!open && !busy) setDisconnecting(null); }}>
-        <AlertDialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg">
+        <AlertDialogContent className="sm:max-w-lg">
           <AlertDialogHeader>
             <AlertDialogTitle className="break-words">Disconnect from {disconnecting?.company_name}?</AlertDialogTitle>
             <AlertDialogDescription>Your company will lose access to assign and update these loads. Your records remain in your account.</AlertDialogDescription>

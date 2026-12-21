@@ -306,7 +306,7 @@ export function AdminContractsPanel() {
 
       {/* Detail dialog */}
       <Dialog open={!!selectedId} onOpenChange={(o) => { if (!o) { setSelectedId(null); setDetail(null); } }}>
-        <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-3xl sm:max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2"><FileText className="h-4 w-4" /> Contract detail</DialogTitle>
             <DialogDescription>Admin moderation view. Check findings are read-only.</DialogDescription>

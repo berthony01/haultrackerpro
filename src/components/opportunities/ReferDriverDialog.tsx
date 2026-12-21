@@ -89,7 +89,7 @@ export function ReferDriverDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) reset(); onOpenChange(o); }}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Refer a Driver</DialogTitle>
           <DialogDescription className="text-muted-foreground">

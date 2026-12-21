@@ -98,6 +98,13 @@ interface DashboardViewProps {
    * The strip itself is lg:hidden; desktop layout is unchanged.
    */
   mobileNotices?: ReactNode;
+  /**
+   * Desktop notices (Index supplies WhatsNew, contract actions, milestones,
+   * role card, company connection, smart reminders). Rendered below the
+   * money-first block so the money verdict and next action come first on
+   * a computer too, same story as the phone. The node itself is lg-only.
+   */
+  desktopNotices?: ReactNode;
 }
 
 type PresetKey = 'this_week' | 'last_week' | 'this_month' | 'last_month' | 'this_year' | 'all' | 'custom';
@@ -216,7 +223,7 @@ export function getCancelledFootnote(n: number): string | null {
 }
 
 
-export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, onNavigate, smartAlerts, isPro = false, settingsOverride = null, showRecommendedOpportunity = false, isAssistantView = false, embeddedChat = null, mobileNotices = null }: DashboardViewProps) {
+export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, onNavigate, smartAlerts, isPro = false, settingsOverride = null, showRecommendedOpportunity = false, isAssistantView = false, embeddedChat = null, mobileNotices = null, desktopNotices = null }: DashboardViewProps) {
   const { settings: ownSettings } = useUserSettings();
   // Phase DA-1 — managed-driver safe settings win whenever provided.
   const settings: any = settingsOverride ?? ownSettings;
@@ -440,11 +447,6 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
         <p data-testid="driver-home-promise" className="text-sm text-muted-foreground">Am I making money on this load, and where is my pay? Your net, pending pay, and paid-short money come first. Add each load as it happens.</p>
       </div>
 
-      {/* Existing-driver free Pro month: renders only for grant holders.
-          Desktop keeps this slot; on a phone the grant lives inside the
-          Notices strip in Money Alerts block 3 (money first). */}
-      <div data-testid="driver-grant-slot" className="hidden lg:block"><DriverProGrantCard /></div>
-
       {/* Phase DA-1 — self-only tier-up detection (signed-in user's own state) */}
 
 
@@ -520,6 +522,17 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
         </section>
       )}
 
+      {/* Notices below the money block on desktop too (money first, same
+          story as phone): free Pro month grant slot plus Index notices.
+          On a phone the grant and notices live in the Notices strip in
+          Money Alerts block 3. Nothing is hidden; order only. */}
+      {!isLoading && (
+        <div data-testid="desktop-notices-below-money" className="hidden lg:flex lg:flex-col lg:gap-3 empty:hidden">
+          <div data-testid="driver-grant-slot" className="empty:hidden"><DriverProGrantCard /></div>
+          {desktopNotices}
+        </div>
+      )}
+
       {/* Fix Batch 2: guided first tasks, mounted on the driver home until
           the core steps are done. Done state comes from real records. */}
       {!isLoading && showPersonalWidgets && onNavigate && (
@@ -588,10 +601,17 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
       {/* === PRIMARY FINANCIALS (scoped to the selected period) === */}
       {!isLoading && (
         <div className="hidden lg:block space-y-5">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {activePreset === 'this_week' && (
+            <p data-testid="kpi-dedupe-note" className="text-[11px] leading-relaxed text-muted-foreground">
+              Gross and net for this week are in the money cards at the top, so they are not repeated here. Pick another period to see its gross and net in this row.
+            </p>
+          )}
+          <div className={`grid grid-cols-2 gap-3 ${activePreset === 'this_week' ? 'lg:grid-cols-2' : 'lg:grid-cols-4'}`}>
             <TooltipProvider>
+              {activePreset !== 'this_week' && (<>
               <Tooltip><TooltipTrigger asChild><div data-testid="dashboard-gross-revenue" data-value={grossRevenue}><PremiumKpiCard label="Gross Revenue" value={formatCurrency(grossRevenue)} icon={DollarSign} trendPct={trendRevenue} trendLabel={trendSuffix} delay={0} /></div></TooltipTrigger><TooltipContent side="bottom" className="max-w-[260px] text-xs">{FINANCIAL_TOOLTIPS.grossRevenue} Calculated from your records; not proof that money was received.</TooltipContent></Tooltip>
               <Tooltip><TooltipTrigger asChild><div data-testid="dashboard-net-profit" data-value={netProfit}><PremiumKpiCard label="Net Profit" value={formatCurrency(netProfit)} icon={TrendingUp} trendPct={trendNet} trendLabel={trendSuffix} delay={0.05} /></div></TooltipTrigger><TooltipContent side="bottom" className="max-w-[260px] text-xs">{FINANCIAL_TOOLTIPS.netProfit} Calculated from your records; not proof that money was received.</TooltipContent></Tooltip>
+              </>)}
               <Tooltip><TooltipTrigger asChild><div data-testid="dashboard-net-rpm" data-value={netRPM}><PremiumKpiCard label="Net RPM" value={formatCurrency(netRPM)} icon={Route} trendPct={trendPpm} trendLabel={trendSuffix} delay={0.1} /></div></TooltipTrigger><TooltipContent side="bottom" className="max-w-[260px] text-xs">{FINANCIAL_TOOLTIPS.netRPM}</TooltipContent></Tooltip>
               <Tooltip><TooltipTrigger asChild><div><PremiumKpiCard label="Loads Completed" value={summary.loadCount.toString()} icon={Truck} trendPct={trendLoads} trendLabel={trendSuffix} delay={0.15} /></div></TooltipTrigger><TooltipContent side="bottom" className="max-w-[260px] text-xs">Completed loads only; pending, en-route and cancelled excluded.{summary.cancelledCount > 0 ? ` ${summary.cancelledCount} cancelled load${summary.cancelledCount === 1 ? '' : 's'} not counted.` : ''}</TooltipContent></Tooltip>
             </TooltipProvider>
