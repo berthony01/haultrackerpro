@@ -66,6 +66,60 @@ export function grantBlocksDriverTrial(
   return grant.status === 'active' || grant.status === 'expired' || grant.status === 'converted';
 }
 
+/** Subscription shape the grant surfaces need (from useSubscription). */
+export interface GrantSubscriptionState {
+  planKey?: string | null;
+  status?: string | null;
+  currentPeriodEnd?: string | null;
+  isLoading?: boolean;
+}
+
+/**
+ * Audit fix D-1 (Dec 20, 2026): a holder who already subscribed must not
+ * be invited to claim. Mirrors the claim RPC blocker: a Pro plan key in
+ * an active, preview, or past-due state. A claimable grant cannot be the
+ * source of that state (the grant itself only starts at claim), so any
+ * such row is a paid or Stripe-backed plan that wins over the offer.
+ */
+export function subscriptionBlocksGrantClaim(
+  sub: GrantSubscriptionState | null | undefined,
+): boolean {
+  if (!sub) return false;
+  const proPlan = sub.planKey === 'pro_monthly' || sub.planKey === 'pro_yearly';
+  return proPlan && ['active', 'trialing', 'past_due'].includes(sub.status ?? ''); // trial-allowlist
+}
+
+/**
+ * What a grant surface may show, given both the grant row and the live
+ * subscription row. Audit fixes D-1/D-2: never offer a claim to an
+ * already-Pro holder, and never say the free month is active when the
+ * subscription row is no longer the no-card grant row (subscribe then
+ * cancel inside the window: paid wins, the grant never resumes, and the
+ * server settles it to converted on the next grant read). While the
+ * subscription is still loading, show nothing rather than flash an
+ * offer or an active-month claim that may be wrong.
+ */
+export function grantDisplayState(
+  grant: DriverProGrant | null | undefined,
+  sub: GrantSubscriptionState | null | undefined,
+  now = Date.now(),
+): 'claim' | 'active' | null {
+  if (!grant || sub?.isLoading) return null;
+  if (grantIsActive(grant, now) && grant.ends_at) {
+    const grantRowShape =
+      (sub?.planKey === 'pro_monthly' || sub?.planKey === 'pro_yearly') &&
+      sub?.status === 'trialing' && // trial-allowlist
+      !!sub?.currentPeriodEnd &&
+      // Same instant; allow sub-second serialization differences.
+      Math.abs(Date.parse(sub.currentPeriodEnd) - Date.parse(grant.ends_at)) < 1000;
+    return grantRowShape ? 'active' : null;
+  }
+  if (grantIsClaimable(grant, now)) {
+    return subscriptionBlocksGrantClaim(sub) ? null : 'claim';
+  }
+  return null;
+}
+
 export function grantDaysRemaining(endsAt: string, now = Date.now()): number {
   return Math.max(0, Math.ceil((Date.parse(endsAt) - now) / 86400000));
 }

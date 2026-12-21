@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { usePlanTrials } from '@/hooks/usePlanTrials';
 import { useDriverProGrant } from '@/hooks/useDriverProGrant';
 import { DriverProGrantCard } from '@/components/billing/DriverProGrantCard';
-import { grantBlocksDriverTrial, grantIsActive, grantIsClaimable } from '@/lib/driverProGrant';
+import { grantBlocksDriverTrial, grantDisplayState, grantIsActive, grantIsClaimable } from '@/lib/driverProGrant';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -27,12 +27,16 @@ export function TrialOfferCard({ family, onStarted }: { family: TrialFamily; onS
   const offer = TRIAL_OFFERS[family];
   const { trials, startTrial, starting } = usePlanTrials();
   const { grant } = useDriverProGrant();
+  const subscription = useSubscription();
   const trial = trials.find((t) => t.family === family);
   const [msg, setMsg] = useState<string | null>(null);
   // Existing-driver free month replaces the 7-day driver trial: never
   // offer the trial to a driver whose grant is claimable, running, or used.
   if (family === 'driver' && grantBlocksDriverTrial(grant)) {
     if (grantIsClaimable(grant) || grantIsActive(grant)) {
+      // D-1/D-2: no claim offer to an already-Pro holder and no
+      // active-month copy once paid took over or was cancelled.
+      if (grantDisplayState(grant, subscription) === null) return null;
       return <DriverProGrantCard onClaimed={onStarted} />;
     }
     return (
@@ -179,7 +183,7 @@ export function PlanTrialsSection(props: PlanTrialsSectionProps) {
   const visibleFamilies = families.filter(
     (family) => family !== 'driver' || !grantBlocksDriverTrial(grant),
   );
-  const showGrantCard = grantIsClaimable(grant) || grantIsActive(grant);
+  const showGrantCard = grantDisplayState(grant, sub) !== null;
   if (visibleFamilies.length === 0 && !showGrantCard) return null;
   return (
     <section aria-label="Plan trials" data-testid="plan-trials" className="mt-10">
