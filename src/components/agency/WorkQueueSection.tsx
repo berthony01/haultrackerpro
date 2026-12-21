@@ -100,6 +100,10 @@ export function WorkQueueSection({
   const { data: clients } = useAgencyClients(agencyId);
   const { data: members } = useAgencyMembers(agencyId);
   const [createOpen, setCreateOpen] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+  const activeFilterCount = (status !== 'open' ? 1 : 0)
+    + (canViewAllWorkItems && driverId !== 'all' ? 1 : 0)
+    + (canViewAllWorkItems && memberId !== 'all' ? 1 : 0);
 
   // Auto-scroll to a notification-deep-linked work item once it loads.
   useEffect(() => {
@@ -129,10 +133,31 @@ export function WorkQueueSection({
       <CardContent className="space-y-3">
         <p className="text-sm leading-relaxed text-muted-foreground">
           {canViewAllWorkItems
-            ? "These are tasks your agency owes a client — not the client's own loads, expenses, or fuel records. Opening one routes you into that client's account using the delegation permissions they granted you."
+            ? "Tasks your agency owes a client. Opening one routes you into that client's account using the access they granted."
             : "You'll only see work items assigned to you. Driver account access still requires driver-approved delegation."}
         </p>
-        <div className={canViewAllWorkItems ? 'grid grid-cols-1 gap-2 sm:grid-cols-3' : 'grid grid-cols-1 gap-2'}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" className="min-h-11" aria-expanded={showFilters} aria-controls="agency-work-queue-filters" onClick={() => setShowFilters((v) => !v)}>
+            Filter{activeFilterCount > 0 ? ` (${activeFilterCount} on)` : ''}
+          </Button>
+          {status !== 'open' && (
+            <button type="button" data-testid="agency-queue-filter-chip" className="min-h-11 rounded-full border px-3 text-sm font-medium" onClick={() => setStatus('open')}>
+              Status: {status.replace(/_/g, ' ')} <span aria-hidden>×</span><span className="sr-only">Remove status filter</span>
+            </button>
+          )}
+          {canViewAllWorkItems && driverId !== 'all' && (
+            <button type="button" data-testid="agency-queue-filter-chip" className="min-h-11 rounded-full border px-3 text-sm font-medium" onClick={() => setDriverId('all')}>
+              One driver <span aria-hidden>×</span><span className="sr-only">Remove driver filter</span>
+            </button>
+          )}
+          {canViewAllWorkItems && memberId !== 'all' && (
+            <button type="button" data-testid="agency-queue-filter-chip" className="min-h-11 rounded-full border px-3 text-sm font-medium" onClick={() => setMemberId('all')}>
+              One member <span aria-hidden>×</span><span className="sr-only">Remove member filter</span>
+            </button>
+          )}
+        </div>
+        {showFilters && (
+        <div id="agency-work-queue-filters" className={canViewAllWorkItems ? 'grid grid-cols-1 gap-2 sm:grid-cols-3' : 'grid grid-cols-1 gap-2'}>
 
 
           <Select value={status} onValueChange={(v) => setStatus(v as any)}>
@@ -181,6 +206,7 @@ export function WorkQueueSection({
             </>
           )}
         </div>
+        )}
 
         {isLoading ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />Loading…</p>

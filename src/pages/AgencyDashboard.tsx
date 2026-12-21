@@ -150,7 +150,7 @@ export default function AgencyDashboard() {
     // filtered); the empty fragment keeps AppShell bottom clearance.
     // Without one, the generic signed-in nav applies.
     <AppShell mobileNav={agency ? <></> : undefined}>
-    <div className="container mx-auto max-w-6xl px-4 py-4 lg:py-6 space-y-4 lg:space-y-6">
+    <div className="container mx-auto max-w-6xl px-4 py-4 lg:py-6 space-y-3 lg:space-y-6">
       <PageNav home={{ label: 'Agency', to: '/agency' }} trail={[{ label: 'Agency Console' }]} />
       {/* Fix Batch 5: the work queue is the first screen. Header explanation,
           lifecycle note, and tabs all sit below the day's work. */}
@@ -158,9 +158,8 @@ export default function AgencyDashboard() {
         <div className="min-w-0 space-y-1">
           <p className="text-sm font-semibold text-primary">Agency Console</p>
           <h1 className="text-2xl font-black tracking-tight sm:text-3xl">What work needs doing today?</h1>
-          <p className="hidden max-w-2xl text-sm text-muted-foreground lg:block">
-            Manage client drivers from one place. Setup first if anything is unfinished,
-            then today&apos;s work queue, then requests, clients, packages, and billing below.
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            Today&apos;s work queue first, then requests, clients, and money where your plan allows.
             This workspace never touches your own driver loads or money.
           </p>
         </div>
@@ -234,62 +233,21 @@ export default function AgencyDashboard() {
             { label: 'Sign Out', icon: LogOut, onClick: () => void signOut() },
           ];
           return (
-            <div className="space-y-5">
+            <div className="space-y-3 lg:space-y-5">
               <MobileBottomNav
                 label="Agency"
                 items={agencyNavItems}
                 moreItems={agencyMoreItems}
                 moreActive={['packages', 'overview', 'activity', 'team'].includes(safeActive)}
               />
-              {/* 1. Setup / next action first. Never buried at the bottom. */}
-              <AgencySetupChecklist
-                agencyId={agency.id}
-                agencyName={agency.name}
-                isOwner={isOwner}
-                canViewPackages={canViewPackages}
-                canManagePackages={canManagePackages}
-                visibleTabs={visibleTabValues}
-                onOpenTab={openAgencyTab}
-              />
-              {/* 2. Today's work. */}
+              {/* Today's work queue first. */}
               <WorkQueueSection
                 agencyId={agency.id}
                 focusedWorkItemId={focusedWorkItemId}
                 canViewAllWorkItems={canViewAllWorkItems}
                 canManageWorkItems={canManageWorkItems}
               />
-              {/* 3. Plain client funnel. */}
-              <section aria-label="How clients come in" data-testid="agency-funnel" className="premium-card hidden space-y-3 p-5 lg:block">
-                <div>
-                  <h2 className="text-lg font-black">How clients come in</h2>
-                  <p className="text-sm text-muted-foreground">Your agency funnel, in plain words. Nothing starts until the driver approves.</p>
-                </div>
-                <details><summary className="flex min-h-12 cursor-pointer items-center font-bold">Show the 5 steps</summary><ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-                  {[
-                    ['Share with drivers who may hire you', 'Copy your link from Setup & Billing. Post it on TikTok or Facebook, send it on WhatsApp, or turn it into a QR code for a flyer or business card.'],
-                    ['Driver picks a package', 'The driver opens your link, signs in, picks the help they want, and sends a request. Sending a request gives you no access to their account.'],
-                    ['You assign, driver approves access', 'In Requests, assign a team member. The driver then approves the exact access (Paperwork, Bookkeeper and Full Office presets) and can revoke it anytime.'],
-                    ['Work lands in your queue', 'Tasks you owe that client, in one list. You only see what the driver approved.'],
-                    ['Review and close out', 'Check the work, then mark it done. You charge the driver outside HaulTrackerPro; the package price is display text only.'],
-                  ].map(([title, detail], i) => (
-                    <li key={title} className="rounded-xl border border-border/70 bg-background/40 p-3">
-                      <p className="text-xs font-bold text-primary">Step {i + 1}</p>
-                      <p className="mt-1 text-sm font-bold">{title}</p>
-                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{detail}</p>
-                    </li>
-                  ))}
-                </ol></details>
-                {canViewClients && <AgencyClientSwitcher agencyId={agency.id} />}
-                <div className="flex flex-wrap gap-2">
-                  {visibleTabValues.has('requests') && <Button variant="outline" className="min-h-11" onClick={() => openAgencyTab('requests')}>Open Requests</Button>}
-                  {visibleTabValues.has('clients') && <Button variant="outline" className="min-h-11" onClick={() => openAgencyTab('clients')}>Open Clients</Button>}
-                  {visibleTabValues.has('packages') && <Button variant="outline" className="min-h-11" onClick={() => openAgencyTab('packages')}>Open Packages</Button>}
-                  {!visibleTabValues.has('clients') && !visibleTabValues.has('requests') && !visibleTabValues.has('packages') && (
-                    <p className="text-sm text-muted-foreground">Client, request, and package tools are not in your granted agency permissions. Your work queue above still shows work assigned to you.</p>
-                  )}
-                </div>
-              </section>
-              {/* 4. Manage lane. Every shortcut scrolls here and focuses the heading. */}
+              {/* Manage lane. Every shortcut scrolls here and focuses the heading. */}
               <div ref={manageRef} className="scroll-mt-24 space-y-3" data-testid="agency-manage">
                 <div>
                   <h2 ref={manageHeadingRef} tabIndex={-1} className="text-lg font-black outline-none">Manage your agency</h2>
@@ -364,6 +322,47 @@ export default function AgencyDashboard() {
 
                 </Tabs>
               </div>
+              {/* Setup checklist below the work and manage lane. */}
+              <AgencySetupChecklist
+                agencyId={agency.id}
+                agencyName={agency.name}
+                isOwner={isOwner}
+                canViewPackages={canViewPackages}
+                canManagePackages={canManagePackages}
+                visibleTabs={visibleTabValues}
+                onOpenTab={openAgencyTab}
+              />
+              {/* Plain client funnel below the work, same story phone and desktop. */}
+              <section aria-label="How clients come in" data-testid="agency-funnel" className="premium-card space-y-3 p-4 lg:p-5">
+                <div>
+                  <h2 className="text-lg font-black">How clients come in</h2>
+                  <p className="text-sm text-muted-foreground">Your agency funnel, in plain words. Nothing starts until the driver approves.</p>
+                </div>
+                <details><summary className="flex min-h-12 cursor-pointer items-center font-bold">Show the 5 steps</summary><ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+                  {[
+                    ['Share with drivers who may hire you', 'Copy your link from Setup & Billing. Post it on TikTok or Facebook, send it on WhatsApp, or turn it into a QR code for a flyer or business card.'],
+                    ['Driver picks a package', 'The driver opens your link, signs in, picks the help they want, and sends a request. Sending a request gives you no access to their account.'],
+                    ['You assign, driver approves access', 'In Requests, assign a team member. The driver then approves the exact access (Paperwork, Bookkeeper and Full Office presets) and can revoke it anytime.'],
+                    ['Work lands in your queue', 'Tasks you owe that client, in one list. You only see what the driver approved.'],
+                    ['Review and close out', 'Check the work, then mark it done. You charge the driver outside HaulTrackerPro; the package price is display text only.'],
+                  ].map(([title, detail], i) => (
+                    <li key={title} className="rounded-xl border border-border/70 bg-background/40 p-3">
+                      <p className="text-xs font-bold text-primary">Step {i + 1}</p>
+                      <p className="mt-1 text-sm font-bold">{title}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{detail}</p>
+                    </li>
+                  ))}
+                </ol></details>
+                {canViewClients && <AgencyClientSwitcher agencyId={agency.id} />}
+                <div className="flex flex-wrap gap-2">
+                  {visibleTabValues.has('requests') && <Button variant="outline" className="min-h-11" onClick={() => openAgencyTab('requests')}>Open Requests</Button>}
+                  {visibleTabValues.has('clients') && <Button variant="outline" className="min-h-11" onClick={() => openAgencyTab('clients')}>Open Clients</Button>}
+                  {visibleTabValues.has('packages') && <Button variant="outline" className="min-h-11" onClick={() => openAgencyTab('packages')}>Open Packages</Button>}
+                  {!visibleTabValues.has('clients') && !visibleTabValues.has('requests') && !visibleTabValues.has('packages') && (
+                    <p className="text-sm text-muted-foreground">Client, request, and package tools are not in your granted agency permissions. Your work queue above still shows work assigned to you.</p>
+                  )}
+                </div>
+              </section>
             </div>
           );
         })()

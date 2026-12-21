@@ -15,7 +15,6 @@ import {
   Users,
   ArrowRight,
   ShieldCheck,
-  Inbox,
   Truck,
   DollarSign,
   Fuel,
@@ -125,7 +124,7 @@ export default function AssistantDashboard() {
       await qc.invalidateQueries({ queryKey: ['managed-drivers'] });
       await qc.invalidateQueries({ queryKey: ['my-pending-assistant-invites'] });
       await qc.invalidateQueries({ queryKey: ['user-capabilities'] });
-      toast({ title: 'Invitation accepted', description: 'That driver now shows under My drivers. Open their card to start helping.' });
+      toast({ title: 'Invitation accepted', description: 'That driver now shows under My drivers. Open their row to start helping.' });
     } catch (e: any) {
       const message = String(e?.message ?? '');
       const needsAgency =
@@ -198,7 +197,7 @@ export default function AssistantDashboard() {
 
   return (
     <AppShell mobileNav={<></>}>
-    <div className="container mx-auto max-w-6xl px-4 py-4 lg:py-6 space-y-4 lg:space-y-6">
+    <div className="container mx-auto max-w-6xl px-4 py-4 lg:py-6 space-y-3 lg:space-y-6">
       <PageNav home={{ label: 'Assistant', to: '/assistant' }} trail={[{ label: 'My drivers' }]} />
 
       {/* Verdict first: what this page is, in plain words. */}
@@ -207,8 +206,12 @@ export default function AssistantDashboard() {
           <p className="text-sm font-semibold text-primary">Assistant Access Center · My drivers home</p>
           <h1 className="text-2xl font-black tracking-tight lg:text-3xl">Who needs your help today?</h1>
           <p className="max-w-3xl text-base text-muted-foreground" role="status">{verdict}</p>
+          <p className="max-w-3xl text-sm font-medium">Today&apos;s work queue first, then your drivers in clean rows. Open one driver to do their paperwork.</p>
         </div>
-        <ol className="hidden gap-2 text-sm sm:grid-cols-3 lg:grid">
+        <details>
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold">How helping works</summary>
+          <div className="space-y-3 pt-2">
+        <ol className="grid gap-2 text-sm sm:grid-cols-3">
           {[
             '1. A driver invites you. You accept here.',
             '2. Open that driver. You only see what they allowed.',
@@ -217,11 +220,13 @@ export default function AssistantDashboard() {
             <li key={step} className="rounded-xl border bg-background/60 px-3 py-2.5 font-medium">{step}</li>
           ))}
         </ol>
-        <ul className="hidden flex-wrap gap-2 text-xs font-medium lg:flex" aria-label="Your limits">
+        <ul className="flex flex-wrap gap-2 text-xs font-medium" aria-label="Your limits">
           <li className="inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3"><ShieldCheck className="h-4 w-4 text-primary" aria-hidden /> Only drivers who approved you</li>
           <li className="inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3"><Lock className="h-4 w-4 text-primary" aria-hidden /> Billing and account settings stay private</li>
           <li className="inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3"><Users className="h-4 w-4 text-primary" aria-hidden /> Driver can remove you anytime</li>
         </ul>
+          </div>
+        </details>
         <div><FeedbackButton source={{ role: 'assistant', workspaceId: agency?.id ?? null, companyName: agency?.name ?? null }} /></div>
       </header>
 
@@ -243,46 +248,164 @@ export default function AssistantDashboard() {
       />
 
       {tab === 'drivers' && (<>
-      {/* Company workspace (Dispatch/Safety) invites for this exact email. */}
-      <PendingInvitations showAssistant={false} />
+      {/* Work queue first: which driver needs paperwork or follow-up right now. */}
+      <LiveAssistantWorkQueue />
 
-      {/* Summary strip + free-3 rule / Agency gate in one place. */}
-      <section aria-label="Your assistant summary" className="grid grid-cols-2 gap-2 lg:gap-3 sm:grid-cols-3">
-        <StatCard icon={<Users className="h-5 w-5" />} label="Drivers you help" value={summaryLoading || summaryError ? '—' : activeCount} note={summaryLoading ? 'Checking' : summaryError ? 'Could not verify' : 'Approved drivers, active now'} />
-        <StatCard icon={<Inbox className="h-5 w-5" />} label="Invitations waiting" value={summaryLoading || summaryError ? '—' : pendingCount} note={summaryLoading ? 'Checking' : summaryError ? 'Could not verify' : 'Pending invites. No access until you accept'} />
-        <div
-          data-testid="assistant-free-limit"
-          className="premium-card flex flex-col justify-between gap-3 p-4"
-        >
-          <div className="space-y-1">
-            <p className="text-sm font-black">
-              {agency
-                ? 'Agency workspace active'
-                : `${Math.min(activeCount, freeDriverLimit)} of ${freeDriverLimit} free drivers`}
-            </p>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              {agency
-                ? 'Your driver clients follow your agency plan limits. Paid agency clients can stay on Driver Free.'
-                : atFreeLimit
-                  ? `You are at the free limit. A 4th driver needs ${starterPlan.label} ($${starterPlan.monthlyPrice}/month, up to ${starterPlan.limits.activeClientLimit} driver clients, 7-day trial). Paid agency clients can stay on Driver Free.`
-                  : `Helping is free for up to ${freeDriverLimit} drivers, as long as each driver has Driver Pro or an active Pro trial. You pay no HaulTrackerPro fee. A 4th driver needs ${starterPlan.label} ($${starterPlan.monthlyPrice}/month, up to ${starterPlan.limits.activeClientLimit} clients).`}
+      {/* My drivers: open one driver workspace. */}
+      <section id="assistant-managed-drivers" aria-labelledby="assistant-my-drivers-heading" className="scroll-mt-24 space-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="assistant-my-drivers-heading" className="text-xl font-black">My drivers</h2>
+            <p className="text-sm text-muted-foreground">
+              Managed drivers who approved you. Open one driver at a time. You only see what that driver allowed.
             </p>
           </div>
-          {!agency && (
-            <Button
-              variant={atFreeLimit ? 'default' : 'outline'}
-              className="min-h-12 self-start"
-              data-testid="assistant-free-limit-upgrade"
-              onClick={() => navigate('/agency')}
-            >
-              {atFreeLimit ? 'Upgrade for a 4th driver' : 'See Agency plans'}
-              <ArrowRight className="ml-1.5 h-4 w-4" />
-            </Button>
+          {activeCount > 1 && (
+            <label className="relative block w-full sm:w-72">
+              <span className="sr-only">Search my drivers</span>
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input
+                value={driverSearch}
+                onChange={(e) => setDriverSearch(e.target.value)}
+                placeholder="Search by name or email"
+                className="min-h-12 pl-9"
+              />
+            </label>
           )}
         </div>
+
+        {isLoadingManagedDrivers ? (
+          <div className="grid gap-3 md:grid-cols-2" role="status" aria-label="Loading my drivers">
+            {[0, 1].map((i) => (
+              <div key={i} className="premium-card animate-pulse space-y-3 p-5">
+                <div className="h-6 w-48 rounded bg-muted" />
+                <div className="h-4 w-64 max-w-full rounded bg-muted" />
+                <div className="h-12 w-40 rounded bg-muted" />
+              </div>
+            ))}
+          </div>
+        ) : isErrorManagedDrivers ? (
+          <div className="premium-card space-y-3 p-5" role="alert">
+            <p className="font-bold">Your drivers could not load.</p>
+            <p className="text-sm text-muted-foreground">This does not mean access was removed. Try again.</p>
+            <Button className="min-h-12" variant="outline" onClick={() => refetchManagedDrivers?.()}>Try again</Button>
+          </div>
+        ) : managedDrivers.length === 0 ? (
+          <div className="premium-card space-y-3 px-5 py-8 text-center">
+            <Users className="mx-auto h-10 w-10 text-primary" aria-hidden />
+            <p className="text-lg font-black">No approved drivers yet</p>
+            <p className="mx-auto max-w-xl text-sm leading-relaxed text-muted-foreground">
+              A driver invites you from their own account, using your exact email. The invitation appears
+              below, under Pending invitations. Tap Accept, then that driver shows up here. Nothing is shared
+              with you before that, and you cannot invite yourself.
+            </p>
+            <div className="flex flex-wrap justify-center gap-2 pt-1">
+              <Button className="min-h-12 px-5" disabled={invitesFetching} onClick={() => void refetchInvites()} data-testid="assistant-empty-primary">
+                {invitesFetching ? 'Checking…' : 'Check for invitations'}
+              </Button>
+              <Button variant="outline" className="min-h-12 px-5" onClick={() => navigate('/dashboard')}>
+                <LayoutDashboard className="mr-1.5 h-4 w-4" />
+                Open Driver Dashboard (your own)
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              That button opens your own driver account, not a driver you help. Drivers you help open from their row here.
+            </p>
+          </div>
+        ) : visibleDrivers.length === 0 ? (
+          <div className="premium-card space-y-3 p-5 text-center">
+            <p className="font-bold">No driver matches “{driverSearch}”.</p>
+            <Button variant="outline" className="min-h-12" onClick={() => setDriverSearch('')}>Clear search</Button>
+          </div>
+        ) : (
+          <div className="premium-card divide-y overflow-hidden" data-testid="assistant-driver-rows">
+            {visibleDrivers.map((d) => {
+              const name = d.driver_name || d.driver_email;
+              return (
+                <article key={d.delegate_id} className="space-y-1 p-4" data-testid="assistant-driver-card" data-row="assistant-driver-row">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary" aria-hidden>
+                        <Truck className="h-5 w-5" />
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="truncate text-lg font-black">{name}</h3>
+                        <p className="truncate text-sm text-muted-foreground">{d.driver_email}</p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          {d.accepted_at ? `Helping since ${new Date(d.accepted_at).toLocaleDateString()}` : 'Access active'}
+                          {d.last_active_at ? ` · Last active ${new Date(d.last_active_at).toLocaleDateString()}` : ''}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-2"><Badge variant="secondary" className="min-h-7 shrink-0">
+                      <ShieldCheck className="mr-1 h-3.5 w-3.5" aria-hidden />
+                      Active
+                    </Badge><fieldset disabled={!canEnterDriver}>
+                      <Button
+                        className="min-h-11 px-4"
+                        onClick={() => enter(d.driver_user_id, `/dashboard?page=${firstAllowedAssistantPage(d.permissions)}`)}
+                      >
+                        Start managing
+                        <ArrowRight className="ml-1.5 h-4 w-4" />
+                      </Button>
+                    </fieldset></div>
+                  </div>
+                  <details>
+                    <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold">What {name} lets you do</summary>
+                    <div className="space-y-3 pt-1">
+                      <PermissionChips perms={d.permissions} />
+                      <p className="text-xs leading-relaxed text-muted-foreground">
+                        Always private: billing, plan, and account settings. Pay changes wait for {name} to approve.
+                        {` ${name} can remove you anytime; access ends right away. To stop helping, ask ${name} to remove you.`}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Start managing opens {name}&rsquo;s workspace, not yours. A yellow bar at the top always shows whose account you are in.
+                      </p>
+                      <fieldset disabled={!canEnterDriver}>
+                      <div className="flex flex-wrap gap-2">
+                      {hasPerm(d.permissions, 'view_dashboard') && (
+                        <QuickAction icon={<LayoutDashboard className="h-4 w-4" />} label={`Open ${name}'s dashboard`} onClick={() => enter(d.driver_user_id, '/dashboard')} />
+                      )}
+                      {hasPerm(d.permissions, 'manage_loads') && (
+                        <QuickAction icon={<Truck className="h-4 w-4" />} label="Add a load" onClick={() => enter(d.driver_user_id, '/dashboard?page=add')} />
+                      )}
+                      {hasPerm(d.permissions, 'manage_expenses') && (
+                        <QuickAction icon={<DollarSign className="h-4 w-4" />} label="Add expense" onClick={() => enter(d.driver_user_id, '/dashboard?page=add_expense')} />
+                      )}
+                      {hasPerm(d.permissions, 'manage_fuel') && (
+                        <QuickAction icon={<Fuel className="h-4 w-4" />} label="Add fuel" onClick={() => enter(d.driver_user_id, '/dashboard?page=add_fuel')} />
+                      )}
+                      {hasPerm(d.permissions, 'view_reports') && (
+                        <QuickAction icon={<BarChart3 className="h-4 w-4" />} label="See reports" onClick={() => enter(d.driver_user_id, '/dashboard?page=reports')} />
+                      )}
+                      {hasPerm(d.permissions, 'settlements_view') && (
+                        <QuickAction icon={<Landmark className="h-4 w-4" />} label="See settlements" onClick={() => enter(d.driver_user_id, '/dashboard?page=settlements')} />
+                      )}
+                      {hasPerm(d.permissions, 'manage_settings_limited') && (
+                        <QuickAction icon={<Settings2 className="h-4 w-4" />} label="Settings you can change" onClick={() => enter(d.driver_user_id, '/assistant/settings')} />
+                      )}
+                    </div>
+                      </fieldset>
+                    </div>
+                  </details>
+                  {!canEnterDriver && !workspaceLoading && (
+                    <div className="space-y-2 rounded-xl border border-dashed p-3">
+                      <p className="text-sm text-muted-foreground">
+                        One free step left: turn on Driver tools on your own account so {name}&rsquo;s workspace can open. No plan or charge.
+                      </p>
+                      <Button variant="outline" className="min-h-12" disabled={enablingTools} onClick={() => void turnOnDriverTools()}>
+                        {enablingTools ? 'Turning on…' : 'Turn on Driver tools (free)'}
+                      </Button>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        )}
       </section>
 
-      {/* Pending invitations: answer these first. */}
+      {/* Pending invitations below the work. */}
       <section aria-labelledby="assistant-invites-heading" className="space-y-3">
         <div>
           <h2 id="assistant-invites-heading" className="text-xl font-black">Pending invitations</h2>
@@ -343,163 +466,43 @@ export default function AssistantDashboard() {
         )}
       </section>
 
-      {/* My drivers: open one driver workspace. */}
-      <section id="assistant-managed-drivers" aria-labelledby="assistant-my-drivers-heading" className="scroll-mt-24 space-y-3">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 id="assistant-my-drivers-heading" className="text-xl font-black">My drivers</h2>
-            <p className="text-sm text-muted-foreground">
-              Managed drivers who approved you. Open one driver at a time. You only see what that driver allowed.
+      {/* Company workspace (Dispatch/Safety) invites for this exact email. */}
+      <PendingInvitations showAssistant={false} />
+
+      {/* Free-3 rule / Agency gate, below the work. Counts live in the header verdict only. */}
+      <section aria-label="Your assistant plan" className="grid gap-2 lg:gap-3">
+        <div
+          data-testid="assistant-free-limit"
+          className="premium-card flex flex-col justify-between gap-3 p-4"
+        >
+          <div className="space-y-1">
+            <p className="text-sm font-black">
+              {agency
+                ? 'Agency workspace active'
+                : `${Math.min(activeCount, freeDriverLimit)} of ${freeDriverLimit} free drivers`}
+            </p>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {agency
+                ? 'Your driver clients follow your agency plan limits. Paid agency clients can stay on Driver Free.'
+                : atFreeLimit
+                  ? `You are at the free limit. A 4th driver needs ${starterPlan.label} ($${starterPlan.monthlyPrice}/month, up to ${starterPlan.limits.activeClientLimit} driver clients, 7-day trial). Paid agency clients can stay on Driver Free.`
+                  : `Helping is free for up to ${freeDriverLimit} drivers, as long as each driver has Driver Pro or an active Pro trial. You pay no HaulTrackerPro fee. A 4th driver needs ${starterPlan.label} ($${starterPlan.monthlyPrice}/month, up to ${starterPlan.limits.activeClientLimit} clients).`}
             </p>
           </div>
-          {activeCount > 1 && (
-            <label className="relative block w-full sm:w-72">
-              <span className="sr-only">Search my drivers</span>
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-              <Input
-                value={driverSearch}
-                onChange={(e) => setDriverSearch(e.target.value)}
-                placeholder="Search by name or email"
-                className="min-h-12 pl-9"
-              />
-            </label>
+          {!agency && (
+            <Button
+              variant={atFreeLimit ? 'default' : 'outline'}
+              className="min-h-12 self-start"
+              data-testid="assistant-free-limit-upgrade"
+              onClick={() => navigate('/agency')}
+            >
+              {atFreeLimit ? 'Upgrade for a 4th driver' : 'See Agency plans'}
+              <ArrowRight className="ml-1.5 h-4 w-4" />
+            </Button>
           )}
         </div>
+            </section>
 
-        {isLoadingManagedDrivers ? (
-          <div className="grid gap-3 md:grid-cols-2" role="status" aria-label="Loading my drivers">
-            {[0, 1].map((i) => (
-              <div key={i} className="premium-card animate-pulse space-y-3 p-5">
-                <div className="h-6 w-48 rounded bg-muted" />
-                <div className="h-4 w-64 max-w-full rounded bg-muted" />
-                <div className="h-12 w-40 rounded bg-muted" />
-              </div>
-            ))}
-          </div>
-        ) : isErrorManagedDrivers ? (
-          <div className="premium-card space-y-3 p-5" role="alert">
-            <p className="font-bold">Your drivers could not load.</p>
-            <p className="text-sm text-muted-foreground">This does not mean access was removed. Try again.</p>
-            <Button className="min-h-12" variant="outline" onClick={() => refetchManagedDrivers?.()}>Try again</Button>
-          </div>
-        ) : managedDrivers.length === 0 ? (
-          <div className="premium-card space-y-3 px-5 py-8 text-center">
-            <Users className="mx-auto h-10 w-10 text-primary" aria-hidden />
-            <p className="text-lg font-black">No approved drivers yet</p>
-            <p className="mx-auto max-w-xl text-sm leading-relaxed text-muted-foreground">
-              A driver invites you from their own account, using your exact email. The invitation appears
-              at the top of this page. Tap Accept, then that driver shows up here. Nothing is shared
-              with you before that, and you cannot invite yourself.
-            </p>
-            <div className="flex flex-wrap justify-center gap-2 pt-1">
-              <Button className="min-h-12 px-5" disabled={invitesFetching} onClick={() => void refetchInvites()} data-testid="assistant-empty-primary">
-                {invitesFetching ? 'Checking…' : 'Check for invitations'}
-              </Button>
-              <Button variant="outline" className="min-h-12 px-5" onClick={() => navigate('/dashboard')}>
-                <LayoutDashboard className="mr-1.5 h-4 w-4" />
-                Open Driver Dashboard (your own)
-              </Button>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              That button opens your own driver account, not a driver you help. Drivers you help open from their card here.
-            </p>
-          </div>
-        ) : visibleDrivers.length === 0 ? (
-          <div className="premium-card space-y-3 p-5 text-center">
-            <p className="font-bold">No driver matches “{driverSearch}”.</p>
-            <Button variant="outline" className="min-h-12" onClick={() => setDriverSearch('')}>Clear search</Button>
-          </div>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2">
-            {visibleDrivers.map((d) => {
-              const name = d.driver_name || d.driver_email;
-              return (
-                <article key={d.delegate_id} className="premium-card flex flex-col gap-4 p-5" data-testid="assistant-driver-card">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-start gap-3">
-                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary" aria-hidden>
-                        <Truck className="h-6 w-6" />
-                      </span>
-                      <div className="min-w-0">
-                        <h3 className="truncate text-lg font-black">{name}</h3>
-                        <p className="truncate text-sm text-muted-foreground">{d.driver_email}</p>
-                        <p className="mt-0.5 text-xs text-muted-foreground">
-                          {d.accepted_at ? `Helping since ${new Date(d.accepted_at).toLocaleDateString()}` : 'Access active'}
-                          {d.last_active_at ? ` · Last active ${new Date(d.last_active_at).toLocaleDateString()}` : ''}
-                        </p>
-                      </div>
-                    </div>
-                    <Badge variant="secondary" className="min-h-7 shrink-0">
-                      <ShieldCheck className="mr-1 h-3.5 w-3.5" aria-hidden />
-                      Active
-                    </Badge>
-                  </div>
-
-                  <div className="space-y-2">
-                    <p className="text-sm font-bold">What {name} lets you do</p>
-                    <PermissionChips perms={d.permissions} />
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      Always private: billing, plan, and account settings. Pay changes wait for {name} to approve.
-                      {` ${name} can remove you anytime; access ends right away. To stop helping, ask ${name} to remove you.`}
-                    </p>
-                  </div>
-
-                  <fieldset className="mt-auto space-y-3" disabled={!canEnterDriver}>
-                    <div>
-                      <Button
-                        className="min-h-12 w-full px-5 text-base sm:w-auto"
-                        onClick={() => enter(d.driver_user_id, `/dashboard?page=${firstAllowedAssistantPage(d.permissions)}`)}
-                      >
-                        Start managing
-                        <ArrowRight className="ml-1.5 h-4 w-4" />
-                      </Button>
-                      <p className="mt-1.5 text-xs text-muted-foreground">
-                        Opens {name}&rsquo;s workspace, not yours. A yellow bar at the top always shows whose account you are in.
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {hasPerm(d.permissions, 'view_dashboard') && (
-                        <QuickAction icon={<LayoutDashboard className="h-4 w-4" />} label={`Open ${name}'s dashboard`} onClick={() => enter(d.driver_user_id, '/dashboard')} />
-                      )}
-                      {hasPerm(d.permissions, 'manage_loads') && (
-                        <QuickAction icon={<Truck className="h-4 w-4" />} label="Add a load" onClick={() => enter(d.driver_user_id, '/dashboard?page=add')} />
-                      )}
-                      {hasPerm(d.permissions, 'manage_expenses') && (
-                        <QuickAction icon={<DollarSign className="h-4 w-4" />} label="Add expense" onClick={() => enter(d.driver_user_id, '/dashboard?page=add_expense')} />
-                      )}
-                      {hasPerm(d.permissions, 'manage_fuel') && (
-                        <QuickAction icon={<Fuel className="h-4 w-4" />} label="Add fuel" onClick={() => enter(d.driver_user_id, '/dashboard?page=add_fuel')} />
-                      )}
-                      {hasPerm(d.permissions, 'view_reports') && (
-                        <QuickAction icon={<BarChart3 className="h-4 w-4" />} label="See reports" onClick={() => enter(d.driver_user_id, '/dashboard?page=reports')} />
-                      )}
-                      {hasPerm(d.permissions, 'settlements_view') && (
-                        <QuickAction icon={<Landmark className="h-4 w-4" />} label="See settlements" onClick={() => enter(d.driver_user_id, '/dashboard?page=settlements')} />
-                      )}
-                      {hasPerm(d.permissions, 'manage_settings_limited') && (
-                        <QuickAction icon={<Settings2 className="h-4 w-4" />} label="Settings you can change" onClick={() => enter(d.driver_user_id, '/assistant/settings')} />
-                      )}
-                    </div>
-                  </fieldset>
-                  {!canEnterDriver && !workspaceLoading && (
-                    <div className="space-y-2 rounded-xl border border-dashed p-3">
-                      <p className="text-sm text-muted-foreground">
-                        One free step left: turn on Driver tools on your own account so {name}&rsquo;s workspace can open. No plan or charge.
-                      </p>
-                      <Button variant="outline" className="min-h-12" disabled={enablingTools} onClick={() => void turnOnDriverTools()}>
-                        {enablingTools ? 'Turning on…' : 'Turn on Driver tools (free)'}
-                      </Button>
-                    </div>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-      {/* Work queue right after the drivers it belongs to. */}
-      <LiveAssistantWorkQueue />
       </>)}
 
       {tab === 'more' && (<>
@@ -602,28 +605,6 @@ export default function AssistantDashboard() {
   );
 }
 
-function StatCard({
-  icon,
-  label,
-  value,
-  note,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: number | string;
-  note: string;
-}) {
-  return (
-    <div className="premium-card p-4">
-      <div className="flex items-center gap-2 text-sm font-bold text-muted-foreground">
-        <span className="text-primary" aria-hidden>{icon}</span>
-        {label}
-      </div>
-      <div className="mt-1 text-3xl font-black tabular-nums">{value}</div>
-      <p className="text-xs text-muted-foreground">{note}</p>
-    </div>
-  );
-}
 
 function QuickAction({
   icon,
