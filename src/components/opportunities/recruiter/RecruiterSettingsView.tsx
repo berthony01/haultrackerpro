@@ -434,7 +434,7 @@ export function RecruiterSettingsView({ onBack, onOpenOnboarding, onOpenBilling 
       <NotificationPreferencesPanel />
 
       <DeleteAccountModal open={showDelete} onOpenChange={setShowDelete} />
-      <SendFeedbackModal open={showFeedback} onOpenChange={setShowFeedback} />
+      <SendFeedbackModal open={showFeedback} onOpenChange={setShowFeedback} source={{ role: 'recruiter', workspaceId: profile?.id ?? null, companyName: profile?.company_name ?? null }} />
     </div>
   );
 }

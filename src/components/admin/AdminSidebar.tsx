@@ -42,9 +42,10 @@ interface AdminSidebarProps {
   onChange: (v: string) => void;
   role?: string;
   email?: string;
+  badges?: Record<string, number>;
 }
 
-export function AdminSidebar({ value, onChange, role, email }: AdminSidebarProps) {
+export function AdminSidebar({ value, onChange, role, email, badges }: AdminSidebarProps) {
   return (
     <aside className="hidden lg:flex sticky top-0 h-dvh w-64 shrink-0 flex-col gap-4 border-r border-white/5 bg-background p-4">
       <div className="flex items-center gap-2.5 px-1 py-1">
@@ -86,6 +87,15 @@ export function AdminSidebar({ value, onChange, role, email }: AdminSidebarProps
             >
               <Icon className={`h-4 w-4 ${active ? 'text-primary' : 'text-white/50 group-hover:text-white/80'}`} />
               <span className="font-medium">{item.label}</span>
+              {badges?.[item.value] ? (
+                <span
+                  className="ml-auto inline-flex min-w-6 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-[11px] font-bold text-primary-foreground"
+                  data-testid={`admin-nav-badge-${item.value}`}
+                  aria-label={`${badges[item.value]} new`}
+                >
+                  {badges[item.value]}
+                </span>
+              ) : null}
             </button>
             );
             })}

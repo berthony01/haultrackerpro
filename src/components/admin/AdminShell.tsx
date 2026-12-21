@@ -15,9 +15,10 @@ interface AdminShellProps {
   children: ReactNode;
   /** Optional mobile fallback (e.g. TabsList) shown above content on small screens */
   mobileNav?: ReactNode;
+  badges?: Record<string, number>;
 }
 
-export function AdminShell({ value, onChange, onSearchUsers, role, email, children, mobileNav }: AdminShellProps) {
+export function AdminShell({ value, onChange, onSearchUsers, role, email, children, mobileNav, badges }: AdminShellProps) {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   useEffect(() => {
@@ -35,7 +36,7 @@ export function AdminShell({ value, onChange, onSearchUsers, role, email, childr
       }}
     >
       <div className="flex">
-        <AdminSidebar value={value} onChange={onChange} role={role} email={email} />
+        <AdminSidebar value={value} onChange={onChange} role={role} email={email} badges={badges} />
 
         <main className="min-w-0 flex-1">
           {/* Top bar */}

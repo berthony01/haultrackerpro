@@ -3544,30 +3544,113 @@ export type Database = {
           },
         ]
       }
+      feedback_admin_state: {
+        Row: {
+          admin_notes: string | null
+          admin_reply: string | null
+          alert_sent_at: string | null
+          digest_sent_at: string | null
+          feedback_id: string
+          read_at: string | null
+          replied_at: string | null
+          replied_by: string | null
+          resolved_at: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          admin_notes?: string | null
+          admin_reply?: string | null
+          alert_sent_at?: string | null
+          digest_sent_at?: string | null
+          feedback_id: string
+          read_at?: string | null
+          replied_at?: string | null
+          replied_by?: string | null
+          resolved_at?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          admin_reply?: string | null
+          alert_sent_at?: string | null
+          digest_sent_at?: string | null
+          feedback_id?: string
+          read_at?: string | null
+          replied_at?: string | null
+          replied_by?: string | null
+          resolved_at?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feedback_admin_state_feedback_id_fkey"
+            columns: ["feedback_id"]
+            isOneToOne: true
+            referencedRelation: "feedback_responses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feedback_responses: {
         Row: {
+          app_version: string | null
           category: string | null
           created_at: string
+          device_class: string | null
           id: string
+          idempotency_key: string | null
           loads_count: number
+          reply_email: string | null
           response: string
+          source_channel: string | null
+          source_company_name: string | null
+          source_page: string | null
+          source_role: string | null
+          source_verified: boolean
+          source_workspace_id: string | null
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          app_version?: string | null
           category?: string | null
           created_at?: string
+          device_class?: string | null
           id?: string
+          idempotency_key?: string | null
           loads_count?: number
+          reply_email?: string | null
           response: string
+          source_channel?: string | null
+          source_company_name?: string | null
+          source_page?: string | null
+          source_role?: string | null
+          source_verified?: boolean
+          source_workspace_id?: string | null
           user_id: string
         }
         Update: {
+          app_version?: string | null
           category?: string | null
           created_at?: string
+          device_class?: string | null
           id?: string
+          idempotency_key?: string | null
           loads_count?: number
+          reply_email?: string | null
           response?: string
+          source_channel?: string | null
+          source_page?: string
+          source_role?: string
+          source_verified?: boolean
+          source_workspace_id?: string | null
           user_id?: string
         }
         Relationships: []
@@ -11578,6 +11661,24 @@ export type Database = {
           _opportunity_id: string
         }
         Returns: string
+      }
+      submit_feedback: {
+        Args: {
+          _app_version?: string
+          _category: string
+          _device_class?: string
+          _idempotency_key?: string
+          _loads_count?: number
+          _message: string
+          _page?: string
+          _source_channel?: string
+          _source_role_hint?: string
+          _workspace_id?: string
+        }
+        Returns: {
+          duplicate: boolean
+          id: string
+        }[]
       }
       submit_agency_client_request: {
         Args: {

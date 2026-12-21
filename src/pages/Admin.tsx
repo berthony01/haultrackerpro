@@ -30,6 +30,7 @@ import { AdminApplicationsPanel } from '@/components/admin/applications/AdminApp
 import { AdminConversationReportsPanel } from '@/components/admin/conversations/AdminConversationReportsPanel';
 import { AdminReviewModerationPanel } from '@/components/admin/AdminReviewModerationPanel';
 import { AdminDriverReportDisputePanel } from '@/components/admin/AdminDriverReportDisputePanel';
+import { AdminFeedbackPanel } from '@/components/admin/AdminFeedbackPanel';
 import { AdminRecruiterLeaderboardPanel } from '@/components/admin/recruiters/AdminRecruiterLeaderboardPanel';
 import { INTERNAL_TEST_ACCOUNTS } from '@/lib/internalTestAccounts';
 import { OwnerQaModePanel } from '@/components/admin/OwnerQaModePanel';
@@ -195,16 +196,6 @@ interface BillingData {
   subscription_expires_at?: string;
   stripe_customer_id?: string;
   stripe_subscription_id?: string;
-}
-
-interface FeedbackRow {
-  id: string;
-  user_id: string;
-  email: string;
-  response: string;
-  category: string | null;
-  loads_count: number;
-  created_at: string;
 }
 
 interface EmailLogRow {
@@ -422,10 +413,8 @@ export default function Admin() {
   const [billingScope, setBillingScope] = useState<string | null>(null);
   const [billingLoading, setBillingLoading] = useState(false);
 
-  // Feedback
-  const [feedback, setFeedback] = useState<FeedbackRow[]>([]);
-  const [feedbackCategory, setFeedbackCategory] = useState('all');
-  const [feedbackLoading, setFeedbackLoading] = useState(false);
+  // Feedback unread badge (server count; panel keeps it current)
+  const [feedbackUnread, setFeedbackUnread] = useState(0);
 
   // Emails
   const [emails, setEmails] = useState<EmailLogRow[]>([]);
@@ -490,17 +479,15 @@ export default function Admin() {
     }
   }, [api]);
 
-  const fetchFeedback = useCallback(async (category?: string) => {
-    setFeedbackLoading(true);
-    const params: Record<string, string> = {};
-    if (category && category !== 'all') params.category = category;
+  const fetchFeedbackUnread = useCallback(async () => {
     try {
-      const data = await api.get('list-feedback', params);
-      setFeedback(Array.isArray(data) ? data : []);
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to load feedback');
-    } finally {
-      setFeedbackLoading(false);
+      const data = await api.get('list-feedback', { limit: '1' });
+      const count = Array.isArray(data)
+        ? data.filter((r: { status?: string }) => r.status === 'new').length
+        : (data?.unread_count ?? 0);
+      setFeedbackUnread(count);
+    } catch {
+      // Badge is best-effort on load; the Feedback tab surfaces real errors.
     }
   }, [api]);
 
@@ -663,7 +650,7 @@ export default function Admin() {
       api.get('list-admins')
         .then(setAdmins)
         .catch((e) => toast.error(e instanceof Error ? e.message : 'Failed to load admins'));
-      fetchFeedback();
+      fetchFeedbackUnread();
       fetchUsers(1, '');
       fetchEmails();
       fetchActivation();
@@ -671,7 +658,7 @@ export default function Admin() {
       fetchDrivers();
       fetchLeads();
     }
-  }, [isAdmin, api, fetchFeedback, fetchUsers, fetchEmails, fetchActivation, fetchSuppressed, fetchDrivers, fetchLeads]);
+  }, [isAdmin, api, fetchFeedbackUnread, fetchUsers, fetchEmails, fetchActivation, fetchSuppressed, fetchDrivers, fetchLeads]);
 
   const searchUsers = async () => {
     setUsersPage(1);
@@ -811,6 +798,7 @@ export default function Admin() {
         onSearchUsers={(query) => { setUserSearch(query); setUsersPage(1); setTab('users'); void fetchUsers(1, query); }}
         role={role}
         email={user?.email}
+        badges={feedbackUnread > 0 ? { feedback: feedbackUnread } : undefined}
         mobileNav={
           <div className="space-y-2" data-testid="admin-mobile-nav">
             {/* Fix Batch 2: health and the daily queues first on mobile.
@@ -819,7 +807,7 @@ export default function Admin() {
               {[
                 { value: 'overview', label: 'Health' },
                 { value: 'moderation', label: 'Moderation' },
-                { value: 'feedback', label: 'Feedback' },
+                { value: 'feedback', label: feedbackUnread > 0 ? `Feedback (${feedbackUnread})` : 'Feedback' },
                 { value: 'applications', label: 'Applications' },
                 { value: 'users', label: 'Users' },
                 { value: 'billing', label: 'Billing' },
@@ -1503,53 +1491,14 @@ export default function Admin() {
 
           {/* FEEDBACK */}
           <TabsContent value="feedback" className="space-y-3">
-            <div className="flex gap-2 items-center">
-              <Select value={feedbackCategory} onValueChange={(val) => { setFeedbackCategory(val); fetchFeedback(val); }}>
-                <SelectTrigger className="w-full max-w-[180px] min-h-11">
-                  <SelectValue placeholder="Category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
-                  <SelectItem value="great">Great</SelectItem>
-                  <SelectItem value="needs_improvement">Needs Improvement</SelectItem>
-                  <SelectItem value="found_bug">Found Bug</SelectItem>
-                  <SelectItem value="suggestion">Suggestion</SelectItem>
-                  <SelectItem value="bug">Bug</SelectItem>
-                  <SelectItem value="question">Question</SelectItem>
-                </SelectContent>
-              </Select>
-              <span className="text-xs text-muted-foreground ml-auto">{feedback.length} results</span>
-            </div>
-            {feedbackLoading ? (
-              <p className="text-muted-foreground text-center py-8">Loading...</p>
-            ) : feedback.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-8">No feedback found.</p>
-            ) : (
-              <Card>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Date</TableHead>
-                      <TableHead>User</TableHead>
-                      <TableHead>Category</TableHead>
-                      <TableHead>Message</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {feedback.map((f) => (
-                      <TableRow key={f.id}>
-                        <TableCell className="text-xs whitespace-nowrap">{new Date(f.created_at).toLocaleDateString()}</TableCell>
-                        <TableCell className="text-xs max-w-[120px] truncate">{f.email}</TableCell>
-                        <TableCell>
-                          <Badge variant="secondary" className="text-xs">{f.category || '—'}</Badge>
-                        </TableCell>
-                        <TableCell className="text-xs max-w-[200px]">{f.response}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </Card>
-            )}
+            <AdminFeedbackPanel
+              api={api}
+              isSuperAdmin={billingScope ? billingScope === 'super' : isSuperAdmin}
+              canReply={billingScope
+                ? billingScope === 'moderator' || billingScope === 'super'
+                : isSuperAdmin}
+              onUnreadChange={setFeedbackUnread}
+            />
           </TabsContent>
 
           {/* EMAILS */}

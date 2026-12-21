@@ -49,6 +49,7 @@ import { LiveAssistantWorkQueue } from '@/components/LockedBatchCPanels';
 import { OnboardingChecklistCard } from '@/components/OnboardingChecklistCard';
 import { openHaulTrackerAssistant } from '@/components/assistant/HaulTrackerAssistantLauncher';
 import { PendingInvitations } from '@/components/invites/PendingInvitations';
+import { FeedbackButton } from '@/components/FeedbackButton';
 
 /** Plain words a driver and assistant both understand. Server keys unchanged. */
 export const PLAIN_PERMISSION_LABELS: Record<AssistantPermissionKey, string> = {
@@ -216,6 +217,7 @@ export default function AssistantDashboard() {
           <li className="inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3"><Lock className="h-4 w-4 text-primary" aria-hidden /> Billing and account settings stay private</li>
           <li className="inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3"><Users className="h-4 w-4 text-primary" aria-hidden /> Driver can remove you anytime</li>
         </ul>
+        <div><FeedbackButton source={{ role: 'assistant', workspaceId: agency?.id ?? null, companyName: agency?.name ?? null }} /></div>
       </header>
 
       {/* Company workspace (Dispatch/Safety) invites for this exact email. */}

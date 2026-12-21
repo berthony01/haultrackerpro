@@ -73,6 +73,8 @@ export const ADMIN_ACTION_MIN_SCOPE: Record<string, AdminScopeC> = {
   'lead-magnet-overview': 'support', 'list-lead-magnet-signups': 'support',
   'list-users': 'support', 'search-users': 'support', 'list-admins': 'support',
   'billing-status': 'support', 'list-feedback': 'support', 'list-emails': 'support',
+  'update-feedback': 'support', 'reply-feedback': 'moderator',
+  'reveal-feedback-contact': 'super',
   activation: 'support', 'list-suppressed': 'support', 'reveal-pii': 'moderator',
   'remove-suppression': 'moderator', 'retry-email': 'moderator',
   'set-plan-override': 'super', 'add-admin': 'super', 'remove-admin': 'super',

@@ -73,3 +73,6 @@ project_id = "pngptztxwbtozwxrtbwo"
     verify_jwt = false
   [functions.send-lifecycle-emails]
     verify_jwt = false
+
+  [functions.feedback-notify]
+    verify_jwt = false

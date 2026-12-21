@@ -129,7 +129,7 @@ const ARTICLE_BILLING: DocsArticle = {
       heading: 'Refunds and proration',
       paragraphs: [
         'Refund and proration treatment depends on the applicable checkout terms, your payment status, and any published refund policy in effect for your plan or promotion.',
-        'HaulTrackerPro does not promise refunds or prorated refunds for every cancellation. If a charge looks incorrect, contact HaulTrackerPro with your Stripe confirmation or receipt and we will review it. Driver Settings and Recruiter Settings include Send Feedback; assistant, agency, dispatcher, and safety-only users should use /contact or support@haultrackerpro.com.',
+        'HaulTrackerPro does not promise refunds or prorated refunds for every cancellation. If a charge looks incorrect, contact HaulTrackerPro with your Stripe confirmation or receipt and we will review it. Every signed-in workspace (driver, recruiter, dispatcher, safety, assistant, agency, and the Telegram Mini App) has a Send Feedback button, and the form shows the workspace, page, app version, device type, and reply email that will be sent before you submit; the workspace and company are checked on the server against your actual access (a pending invitation does not verify them), while page, app version, device type, and web or Telegram channel are reported by your device and unverified. Screenshot attachments are not available yet, so describe what you tapped and what happened, and never include CDL numbers or passwords. You can also use /contact or support@haultrackerpro.com.',
       ],
     },
     {
@@ -159,7 +159,7 @@ const ARTICLE_BILLING: DocsArticle = {
       heading: 'If a payment fails or status is unclear',
       paragraphs: [
         'A failed payment may restrict access. The portal / payment provider status controls, not the in-app messaging.',
-        'Save your Stripe confirmation or receipt and contact HaulTrackerPro if the status shown is unclear or does not match what you expect. Driver Settings and Recruiter Settings include Send Feedback; assistant, agency, dispatcher, and safety-only users should use /contact or support@haultrackerpro.com.',
+        'Save your Stripe confirmation or receipt and contact HaulTrackerPro if the status shown is unclear or does not match what you expect. Every signed-in workspace (driver, recruiter, dispatcher, safety, assistant, agency, and the Telegram Mini App) has a Send Feedback button, and the form shows the workspace, page, app version, device type, and reply email that will be sent before you submit; the workspace and company are checked on the server against your actual access (a pending invitation does not verify them), while page, app version, device type, and web or Telegram channel are reported by your device and unverified. Screenshot attachments are not available yet, so describe what you tapped and what happened, and never include CDL numbers or passwords. You can also use /contact or support@haultrackerpro.com.',
       ],
     },
   ],
@@ -258,7 +258,7 @@ const ARTICLE_DELETION: DocsArticle = {
     {
       heading: 'If the deletion flow fails',
       paragraphs: [
-        'If the deletion flow reports an error, save the exact error message. Driver Settings and Recruiter Settings include Send Feedback; assistant, agency, dispatcher, and safety-only users should use /contact or support@haultrackerpro.com.',
+        'If the deletion flow reports an error, save the exact error message. Every signed-in workspace (driver, recruiter, dispatcher, safety, assistant, agency, and the Telegram Mini App) has a Send Feedback button, and the form shows the workspace, page, app version, device type, and reply email that will be sent before you submit; the workspace and company are checked on the server against your actual access (a pending invitation does not verify them), while page, app version, device type, and web or Telegram channel are reported by your device and unverified. Screenshot attachments are not available yet, so describe what you tapped and what happened, and never include CDL numbers or passwords. You can also use /contact or support@haultrackerpro.com.',
         'If the response is lost after you submitted deletion, retrying the same deletion request is idempotent. If billing status is still uncertain after that, stop and contact support with the error and time.',
       ],
     },
@@ -519,7 +519,7 @@ const ARTICLE_OPPORTUNITY: DocsArticle = {
     {
       heading: 'For drivers — how to report a concern',
       paragraphs: [
-        'Report misleading, discriminatory, fraudulent, abusive, expired, or unauthorized listings with the opportunity link and a short description. Driver Settings and Recruiter Settings include Send Feedback; other roles should use /contact or support@haultrackerpro.com.',
+        'Report misleading, discriminatory, fraudulent, abusive, expired, or unauthorized listings with the opportunity link and a short description. Every signed-in workspace (driver, recruiter, dispatcher, safety, assistant, agency, and the Telegram Mini App) has a Send Feedback button, and the form shows the workspace, page, app version, device type, and reply email that will be sent before you submit; the workspace and company are checked on the server against your actual access (a pending invitation does not verify them), while page, app version, device type, and web or Telegram channel are reported by your device and unverified. Screenshot attachments are not available yet, so describe what you tapped and what happened, and never include CDL numbers or passwords. You can also use /contact or support@haultrackerpro.com.',
       ],
     },
     {

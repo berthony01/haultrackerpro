@@ -11,6 +11,7 @@ import { useFuelLogs, FuelLogInsert, FuelLog } from '@/hooks/useFuelLogs';
 import { useAuth } from '@/hooks/useAuth';
 
 import { useFeedback } from '@/hooks/useFeedback';
+import { FeedbackButton } from '@/components/FeedbackButton';
 import { useUserSettings } from '@/hooks/useUserSettings';
 import { useSmartAlerts } from '@/hooks/useSmartAlerts';
 import { useDriverScorecard } from '@/hooks/useDriverScorecard';
@@ -1131,6 +1132,21 @@ const Index = () => {
                     onChange={handleWorkspaceSwitch}
                   />
                 </div>
+              )}
+              {!workspaceShellBlocked && (
+                <FeedbackButton
+                  source={{
+                    role: isActingAsAssistant ? 'assistant' : isRecruiterView ? 'recruiter' : 'driver',
+                    // Staff members name their workspace so the server can
+                    // verify membership/company; owners are verified by
+                    // ownership + active recruiter capability.
+                    workspaceId: isRecruiterView ? (selectedStaffWorkspace?.recruiterId ?? null) : null,
+                    companyName: isRecruiterView ? (selectedStaffWorkspace?.companyName ?? null) : null,
+                  }}
+                  label="Feedback"
+                  variant="ghost"
+                  className="min-h-11 rounded-xl px-2 font-bold text-muted-foreground hover:text-foreground [&_svg]:mr-1"
+                />
               )}
               <NotificationBell onNavigate={handleNavigate} />
               {isAdmin && (

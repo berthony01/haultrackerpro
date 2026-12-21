@@ -4,6 +4,7 @@ import { useLoads } from '@/hooks/useLoads';
 import { useExpenses } from '@/hooks/useExpenses';
 import { assistantMiniAppScopes } from '@/lib/assistantPermissions';
 import { MiniAppNotice } from './MiniAppNotice';
+import { FeedbackButton } from '@/components/FeedbackButton';
 
 /**
  * Fix Batch 4: assistant Mini App view, granted scopes only.
@@ -96,6 +97,7 @@ export function AssistantMiniAppWorkspace() {
           Only drivers who approved you, only the scopes they granted. Revoke is instant
           from the driver side.
         </p>
+        <div className="mt-3"><FeedbackButton source={{ role: 'assistant', channel: 'telegram' }} /></div>
       </div>
       <div className="grid gap-2">
         {managedDrivers.map((driver) => {

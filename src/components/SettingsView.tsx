@@ -737,7 +737,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
       {/* Modals */}
       <DeleteAccountModal open={showDeleteModal} onOpenChange={setShowDeleteModal} />
-      <SendFeedbackModal open={showFeedbackModal} onOpenChange={setShowFeedbackModal} initialCategory={feedbackCategory} />
+      <SendFeedbackModal open={showFeedbackModal} onOpenChange={setShowFeedbackModal} initialCategory={feedbackCategory} source={{ role: 'driver' }} />
     </div>
   );
 }

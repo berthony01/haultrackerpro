@@ -15,6 +15,7 @@ import { AppShell } from '@/components/layout/AppShell';
 import { BrandedLoading } from '@/components/layout/BrandedLoading';
 import { PendingInvitations } from '@/components/invites/PendingInvitations';
 import { WorkspaceTabBar, TabPanel, useWorkspaceTab } from '@/components/layout/WorkspaceTabs';
+import { FeedbackButton } from '@/components/FeedbackButton';
 
 function ScopedDispatch({ recruiterId, companyName, owner, sharedText = '' }: { recruiterId: string; companyName: string; owner: boolean; sharedText?: string }) {
   const perms = useRecruiterStaffPermissions(recruiterId);
@@ -44,6 +45,7 @@ function ScopedDispatch({ recruiterId, companyName, owner, sharedText = '' }: { 
               : 'The website and Telegram Mini App share assignments and load history. Enter the driver’s agreed pay when assigning a load.'}
           </p>
         </div>
+        <FeedbackButton source={{ role: 'dispatcher', workspaceId: recruiterId, companyName }} />
       </header>
       <WorkspaceTabBar tabs={tabs} active={active} onChange={setActive} label="Dispatch sections" />
       <TabPanel active={active} value="loads"><div className="premium-card min-w-0 p-3 sm:p-5"><DispatchWorkspace recruiterId={recruiterId} sharedText={sharedText} /></div></TabPanel>

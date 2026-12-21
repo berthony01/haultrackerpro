@@ -62,12 +62,12 @@ const appSource = readCurrent(APP_PATH);
 const TERMS_OLD_SENTENCE =
   'For questions about these Terms of Service, please contact us at support@haultrackerpro.com.';
 const TERMS_NEW_SENTENCE =
-  'For questions about these Terms of Service, sign in to your HaulTrackerPro account, open Settings, and select Send Feedback.';
+  'For questions about these Terms of Service, sign in to your HaulTrackerPro account and select Send Feedback in your workspace (driver, recruiter, dispatcher, safety, assistant, agency, or the Telegram Mini App).';
 
 const PRIVACY_OLD_SENTENCE =
   'For questions about this Privacy Policy or your data, please contact us at support@haultrackerpro.com.';
 const PRIVACY_NEW_SENTENCE =
-  'For questions about this Privacy Policy or your data, sign in to your HaulTrackerPro account, open Settings, and select Send Feedback.';
+  'For questions about this Privacy Policy or your data, sign in to your HaulTrackerPro account and select Send Feedback in your workspace (driver, recruiter, dispatcher, safety, assistant, agency, or the Telegram Mini App). The form shows the workspace, page, app version, device type, and reply email sent with your message before you submit.';
 
 function countOccurrences(haystack: string, needle: string): number {
   return haystack.split(needle).length - 1;
@@ -98,13 +98,13 @@ describe('phase1nF2C5A — exact contact sentence swap', () => {
 
   it('Terms new sentence lives inside the §30 Contact Information section', () => {
     expect(terms).toMatch(
-      /30\.\s+Contact Information<\/h3>\s*<p[^>]*>For questions about these Terms of Service, sign in to your HaulTrackerPro account, open Settings, and select Send Feedback\.<\/p>/,
+      /30\.\s+Contact Information<\/h3>\s*<p[^>]*>For questions about these Terms of Service, sign in to your HaulTrackerPro account and select Send Feedback in your workspace/,
     );
   });
 
   it('Privacy new sentence lives inside the §21 Contact Information section', () => {
     expect(privacy).toMatch(
-      /21\.\s+Contact Information<\/h3>\s*<p[^>]*>For questions about this Privacy Policy or your data, sign in to your HaulTrackerPro account, open Settings, and select Send Feedback\.<\/p>/,
+      /21\.\s+Contact Information<\/h3>\s*<p[^>]*>For questions about this Privacy Policy or your data, sign in to your HaulTrackerPro account and select Send Feedback in your workspace/,
     );
   });
 });
@@ -194,9 +194,9 @@ describe('phase1nF2C5A — authenticated Send Feedback surface still exists', ()
     expect(sendFeedbackModal).toMatch(/const\s*\{\s*user\s*\}\s*=\s*useAuth\(\)/);
     // Guarded submit path — no user, no insert.
     expect(sendFeedbackModal).toMatch(/!user/);
-    expect(sendFeedbackModal).toMatch(
-      /\.from\(\s*['"]feedback_responses['"]\s*\)\s*\.insert\(/,
-    );
+    // Dec 20, 2026: submission goes through the server-validated
+    // submit_feedback RPC (src/lib/feedback.ts), not a direct table insert.
+    expect(sendFeedbackModal).toMatch(/submitFeedback\(/);
   });
 });
 
