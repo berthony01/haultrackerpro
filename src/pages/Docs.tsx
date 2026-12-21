@@ -32,9 +32,9 @@ const DocsEntryCard = ({ entry }: { entry: DocsEntry }) => {
         (linkable ? 'hover:shadow-lg border-primary/20' : 'opacity-80 border-dashed')
       }
     >
-      <CardHeader className="p-3 pb-3 lg:p-6 lg:pb-3">
+      <CardHeader className="p-2.5 pb-2.5 lg:p-6 lg:pb-3">
         <div className="flex items-start justify-between gap-2">
-          <CardTitle className="text-base leading-snug">{entry.title}</CardTitle>
+          <CardTitle className="text-sm leading-snug lg:text-base">{entry.title}</CardTitle>
           {linkable ? (
             <Badge variant="secondary" className="shrink-0">{badgeLabel}</Badge>
           ) : (
@@ -90,21 +90,21 @@ const Docs = () => {
       />
 
       <header className="border-b border-border/60 bg-card/40">
-        <div className="mx-auto max-w-6xl px-4 py-4 flex items-center justify-between">
-          <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary">
+        <div className="mx-auto max-w-6xl px-4 py-1 lg:py-4 flex items-center justify-between">
+          <Link to="/" className="inline-flex min-h-[44px] items-center gap-2 text-sm text-muted-foreground hover:text-primary">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to home
           </Link>
-          <Link to="/legal" className="text-sm text-muted-foreground hover:text-primary">
+          <Link to="/legal" className="inline-flex min-h-[44px] items-center text-sm text-muted-foreground hover:text-primary">
             Legal Center →
           </Link>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6 lg:py-14">
-        <section className="mb-5 lg:mb-10">
-          <div className="flex items-center gap-3 mb-3">
+      <main className="mx-auto max-w-6xl px-4 py-4 lg:py-14">
+        <section className="mb-3 lg:mb-10">
+          <div className="flex items-center gap-3 mb-1 lg:mb-3">
             <BookOpen className="h-6 w-6 text-primary" aria-hidden="true" />
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
+            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight">
               Documentation & Help Center
             </h1>
           </div>
@@ -119,7 +119,7 @@ const Docs = () => {
           </p>
         </section>
 
-        <section className="mb-5 lg:mb-8">
+        <section className="mb-4 lg:mb-8">
           <label htmlFor="docs-search" className="sr-only">
             Search documentation
           </label>
@@ -131,7 +131,7 @@ const Docs = () => {
               placeholder="Search guide titles and topics…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="pl-9"
+              className="pl-9 h-11"
               autoComplete="off"
             />
           </div>
@@ -162,7 +162,7 @@ const Docs = () => {
                 </CardContent>
               </Card>
             ) : (
-              <div className="grid grid-cols-1 gap-2 lg:grid-cols-3 lg:gap-4">
+              <div className="grid grid-cols-1 gap-1.5 lg:grid-cols-3 lg:gap-4">
                 {results.map((entry) => (
                   <DocsEntryCard key={entry.id} entry={entry} />
                 ))}
@@ -174,14 +174,14 @@ const Docs = () => {
             const entries = grouped[cat];
             if (entries.length === 0) return null;
             return (
-              <section key={cat} className="mb-5 lg:mb-10" aria-labelledby={`docs-cat-${cat}`}>
+              <section key={cat} className="mb-4 lg:mb-10" aria-labelledby={`docs-cat-${cat}`}>
                 <h2
                   id={`docs-cat-${cat}`}
-                  className="text-lg lg:text-xl font-semibold mb-2 lg:mb-4 text-primary"
+                  className="text-base lg:text-xl font-semibold mb-1.5 lg:mb-4 text-primary"
                 >
                   {DOCS_CATEGORY_LABELS[cat]}
                 </h2>
-                <div className="grid grid-cols-1 gap-2 lg:grid-cols-3 lg:gap-4">
+                <div className="grid grid-cols-1 gap-1.5 lg:grid-cols-3 lg:gap-4">
                   {entries.map((entry) => (
                     <DocsEntryCard key={entry.id} entry={entry} />
                   ))}
@@ -193,28 +193,28 @@ const Docs = () => {
 
         <section
           aria-labelledby="docs-limitations"
-          className="mt-8 lg:mt-14 rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 lg:p-6"
+          className="mt-5 lg:mt-14 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 lg:p-6"
         >
           <div className="flex items-start gap-3">
             <AlertTriangle className="h-5 w-5 text-amber-500 mt-0.5 shrink-0" aria-hidden="true" />
             <div>
-              <h2 id="docs-limitations" className="text-lg font-semibold mb-2">
+              <h2 id="docs-limitations" className="text-base lg:text-lg font-semibold mb-1.5 lg:mb-2">
                 Important limitations
               </h2>
-              <p className="text-sm text-muted-foreground leading-relaxed mb-3">
+              <p className="text-[13px] lg:text-sm text-muted-foreground leading-snug lg:leading-relaxed mb-2 lg:mb-3">
                 HaulTrackerPro is a productivity and record-keeping tool. Calculations,
                 Smart-tool and OCR output, extracted opportunities, contract check results,
                 private saved parking spots and tax estimates are provided for convenience only; parking spots are not a public list or live availability, and estimates
                 must be independently reviewed by you before you rely on them for
                 financial, legal, safety or tax decisions.
               </p>
-              <p className="text-sm text-muted-foreground leading-relaxed mb-3">
+              <p className="text-[13px] lg:text-sm text-muted-foreground leading-snug lg:leading-relaxed mb-2 lg:mb-3">
                 Settlement statements and reconciliation are documented product functionality,
                 but HaulTrackerPro does not process payroll or settlement payments. The
                 settlement tools are recordkeeping and reconciliation only — HaulTrackerPro
                 does not pay, hold, transfer, verify or guarantee any settlement amount.
               </p>
-              <p className="text-sm text-muted-foreground leading-relaxed">
+              <p className="text-[13px] lg:text-sm text-muted-foreground leading-snug lg:leading-relaxed">
                 For the terms governing use of the product, see the{' '}
                 <Link to="/terms" className="text-primary underline">Terms of Service</Link>{' '}
                 and the{' '}
@@ -226,7 +226,7 @@ const Docs = () => {
           </div>
         </section>
 
-        <div className="mt-6 lg:mt-10 flex flex-wrap gap-3">
+        <div className="mt-4 lg:mt-10 flex flex-wrap gap-3">
           <Button asChild variant="outline">
             <Link to="/">Back to home</Link>
           </Button>

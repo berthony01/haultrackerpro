@@ -91,6 +91,13 @@ interface DashboardViewProps {
    * as before); DashboardView simply renders the slot in position.
    */
   embeddedChat?: ReactNode;
+  /**
+   * Mobile-only Notices & next steps strip (Index supplies it, including the
+   * company-connection notice and free Pro month grant). Rendered inside
+   * Money Alerts block 3 so money blocks 1-2 come first on a phone.
+   * The strip itself is lg:hidden; desktop layout is unchanged.
+   */
+  mobileNotices?: ReactNode;
 }
 
 type PresetKey = 'this_week' | 'last_week' | 'this_month' | 'last_month' | 'this_year' | 'all' | 'custom';
@@ -209,7 +216,7 @@ export function getCancelledFootnote(n: number): string | null {
 }
 
 
-export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, onNavigate, smartAlerts, isPro = false, settingsOverride = null, showRecommendedOpportunity = false, isAssistantView = false, embeddedChat = null }: DashboardViewProps) {
+export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, onNavigate, smartAlerts, isPro = false, settingsOverride = null, showRecommendedOpportunity = false, isAssistantView = false, embeddedChat = null, mobileNotices = null }: DashboardViewProps) {
   const { settings: ownSettings } = useUserSettings();
   // Phase DA-1 — managed-driver safe settings win whenever provided.
   const settings: any = settingsOverride ?? ownSettings;
@@ -433,8 +440,10 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
         <p className="hidden lg:block text-sm text-muted-foreground">Week net first, then money still owed to you. Add each load as it happens.</p>
       </div>
 
-      {/* Existing-driver free Pro month: renders only for grant holders. */}
-      <div data-testid="driver-grant-slot"><DriverProGrantCard /></div>
+      {/* Existing-driver free Pro month: renders only for grant holders.
+          Desktop keeps this slot; on a phone the grant lives inside the
+          Notices strip in Money Alerts block 3 (money first). */}
+      <div data-testid="driver-grant-slot" className="hidden lg:block"><DriverProGrantCard /></div>
 
       {/* Phase DA-1 — self-only tier-up detection (signed-in user's own state) */}
 
@@ -615,21 +624,24 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
 
       {/* === ALERTS === */}
       {!isLoading && showPersonalWidgets && (<div className="hidden lg:block"><TaxReminderBanner settings={settings} isPro={isPro} /></div>)}
-      {!isLoading && showPersonalWidgets && smartAlerts && smartAlerts.alerts.length === 0 && (
-        <div className="lg:hidden premium-card p-4" data-testid="mobile-money-alerts-clear" data-mobile-home-block="3-money-alerts">
-          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Money Alerts</p>
-          <p className="mt-1 text-sm text-muted-foreground">All clear. No money alert needs you right now.</p>
-        </div>
-      )}
-      {!isLoading && showPersonalWidgets && smartAlerts && (
-        <div data-mobile-home-block="3-money-alerts">
-        <SmartAlertsCard
-          alerts={smartAlerts.alerts}
-          onDismiss={(key) => smartAlerts.dismissAlert.mutate(key)}
-          onNavigate={onNavigate ? (p) => onNavigate(p) : undefined}
-          onViewAll={onNavigate ? () => onNavigate('alerts') : undefined}
-          isPro={isPro}
-        />
+      {!isLoading && (showPersonalWidgets || mobileNotices) && (
+        <div data-mobile-home-block="3-money-alerts" className="flex flex-col gap-3 lg:contents">
+          {showPersonalWidgets && smartAlerts && smartAlerts.alerts.length === 0 && (
+            <div className="lg:hidden premium-card p-4" data-testid="mobile-money-alerts-clear">
+              <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Money Alerts</p>
+              <p className="mt-1 text-sm text-muted-foreground">All clear. No money alert needs you right now.</p>
+            </div>
+          )}
+          {showPersonalWidgets && smartAlerts && (
+            <SmartAlertsCard
+              alerts={smartAlerts.alerts}
+              onDismiss={(key) => smartAlerts.dismissAlert.mutate(key)}
+              onNavigate={onNavigate ? (p) => onNavigate(p) : undefined}
+              onViewAll={onNavigate ? () => onNavigate('alerts') : undefined}
+              isPro={isPro}
+            />
+          )}
+          {mobileNotices}
         </div>
       )}
 

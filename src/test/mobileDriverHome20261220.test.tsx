@@ -8,11 +8,10 @@ const index = src('pages/Index.tsx');
 describe('mobile driver home 5-block cut (step 3)', () => {
   it('phone home has exactly the five named blocks in order', () => {
     const blocks = [...dash.matchAll(/data-mobile-home-block="([^"]+)"/g)].map((m) => m[1]);
-    // Money Alerts renders either the card or the all-clear strip, never both.
+    // Money Alerts card/all-clear and the notices strip share one block 3.
     expect(blocks).toEqual([
       '1-money-verdict',
       '2-next-load',
-      '3-money-alerts',
       '3-money-alerts',
       '4-recent-loads',
       '5-door-row',

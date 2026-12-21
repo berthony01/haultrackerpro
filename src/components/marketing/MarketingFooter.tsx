@@ -44,9 +44,9 @@ export interface MarketingFooterProps { onLinkClick?: (href: string) => void; }
 
 export function MarketingFooter({ onLinkClick }: MarketingFooterProps = {}) {
   return (
-    <footer className="border-t pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:pb-[max(2.5rem,env(safe-area-inset-bottom))]" style={{ borderColor: MARKETING.border, background: 'hsl(220, 20%, 6%)' }}>
+    <footer className="border-t pb-[max(1rem,env(safe-area-inset-bottom))] lg:pb-[max(2.5rem,env(safe-area-inset-bottom))]" style={{ borderColor: MARKETING.border, background: 'hsl(220, 20%, 6%)' }}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="flex flex-row flex-wrap items-center justify-between gap-3 border-b py-4 lg:gap-6 lg:py-10 lg:items-end" style={{ borderColor: MARKETING.border }}>
+        <div className="flex flex-row flex-wrap items-center justify-between gap-3 border-b py-3 lg:gap-6 lg:py-10 lg:items-end" style={{ borderColor: MARKETING.border }}>
           <div className="min-w-0">
             <Link to="/" aria-label="HaulTrackerPro home" className="inline-flex min-h-[44px] items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               <span className="flex h-8 w-8 lg:h-10 lg:w-10 shrink-0 items-center justify-center rounded-xl border" style={{ borderColor: MARKETING.borderStrong, background: MARKETING.surface }}><Truck className="h-5 w-5" style={{ color: MARKETING.amber }} /></span>
@@ -71,9 +71,9 @@ export function MarketingFooter({ onLinkClick }: MarketingFooterProps = {}) {
             </div>
           ))}
         </nav>
-        <div className="flex flex-row flex-wrap items-center gap-x-4 gap-y-0 border-t pt-2 lg:gap-3 lg:pt-5 lg:justify-between" style={{ borderColor: MARKETING.border }}>
-          <div className="flex min-w-0 items-center gap-2"><Shield className="h-4 w-4 shrink-0" style={{ color: MARKETING.footerDim }} /><span className="text-xs leading-relaxed" style={{ color: MARKETING.footerDim }}>© {new Date().getFullYear()} HaulTrackerPro. All rights reserved.</span></div>
-          <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs" style={{ color: MARKETING.footerDim }}>
+        <div className="flex flex-row flex-wrap items-center gap-x-3 gap-y-0 border-t pt-1 lg:gap-3 lg:pt-5 lg:justify-between" style={{ borderColor: MARKETING.border }}>
+          <div className="flex min-w-0 items-center gap-2"><Shield className="h-4 w-4 shrink-0" style={{ color: MARKETING.footerDim }} /><span className="text-xs leading-relaxed" style={{ color: MARKETING.footerDim }}>© {new Date().getFullYear()} HaulTrackerPro.<span className="hidden lg:inline"> All rights reserved.</span></span></div>
+          <div className="flex flex-wrap gap-x-4 lg:gap-x-5 gap-y-2 text-xs" style={{ color: MARKETING.footerDim }}>
             <Link className="inline-flex min-h-[44px] items-center hover:text-white" to="/terms">Terms</Link>
             <Link className="inline-flex min-h-[44px] items-center hover:text-white" to="/privacy">Privacy</Link>
             <span className="hidden min-h-[44px] items-center lg:inline-flex">Driver approval controls every connection. Always verify financial and tax information.</span>

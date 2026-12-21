@@ -50,7 +50,7 @@ describe('mobile audit FAIL fix (Dec 20 2026)', () => {
     expect(src('pages/AgencyDashboard.tsx')).toContain('data-mobile-role-home="agency"');
     expect(src('pages/Admin.tsx')).toContain('data-mobile-role-home="admin"');
   });
-  it('driver: notices merged strip visible, primary follows short/pending, grant+connection near top', () => {
+  it('driver: notices strip in Money Alerts block, primary follows short/pending, money first', () => {
     const index = src('pages/Index.tsx');
     expect(index).toContain('data-testid="driver-notices-strip"');
     expect(index).toContain('Notices &amp; next steps');
@@ -59,7 +59,7 @@ describe('mobile audit FAIL fix (Dec 20 2026)', () => {
     expect(dash).toContain('Check short pay');
     expect(dash).toContain('Review pending pay');
     expect(dash).toContain('data-testid="driver-grant-slot"');
-    expect(dash.indexOf('driver-grant-slot')).toBeLessThan(dash.indexOf('data-mobile-home-block="1-money-verdict"'));
+    expect(dash).toContain('data-testid="driver-grant-slot" className="hidden lg:block"');
   });
   it('guide tells the phone truth', () => {
     const g = src('pages/HowToUseHaulTrackerPro.tsx');
