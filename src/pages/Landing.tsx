@@ -407,23 +407,35 @@ export default function Landing() {
                 <p className="text-xs font-bold uppercase tracking-widest" style={{ color: TEAL }}>Who are you here as?</p>
                 <h2 className="mt-1 text-[22px] leading-tight sm:text-4xl font-black tracking-tight text-white lg:mt-2">Pick your seat. See your tools first.</h2>
               </div>
-              <div className="mt-4 grid grid-cols-1 min-[480px]:grid-cols-2 items-stretch gap-3 md:grid-cols-3 lg:mt-6 lg:gap-4 xl:grid-cols-5">
+              {/* Seat polish (Dec 21, 2026, Bert screenshot): equal-height
+                  cards in every multi-column row (auto-rows-fr), aligned
+                  icon/title/body/price/button zones, a reserved secondary
+                  row so cards without one still line up, and fixed-height
+                  full-width buttons so labels never wrap unevenly. Same
+                  seats, truth, prices, labels, and destinations. */}
+              <div className="mt-4 grid grid-cols-1 min-[480px]:grid-cols-2 min-[480px]:auto-rows-fr items-stretch gap-3 md:grid-cols-3 lg:mt-6 lg:gap-4 xl:grid-cols-5">
                 {[
-                  { key:'driver', icon:Truck, title:'Drivers & Owner-Operators', body:'Gross pay hides deadhead and expenses. Know what every load really makes: loads, expenses, fuel, and profit organized, real RPM and weekly closeouts, and work that fits your numbers.', entry:'Free to start. Pro $19.99/month optional.', cta:'Check a load free', action:scrollToCalculator, secondary:{ testid:'hero-path-find-work', label:'Find Work', action:()=>navigate('/find-work') } },
-                  { key:'recruiter', icon:Users, title:'Recruiters & Carriers', body:'Good drivers get lost in texts and spreadsheets. Put your opportunities in front of drivers, work every inquiry from one queue, then coordinate assigned loads with connected drivers in Dispatch.', entry:'First active opportunity free. Plans $19 to $149/month.', cta:'See recruiting tools', action:()=>navigate('/recruiters'), secondary:{ testid:'hero-path-hire-drivers', label:'Add Recruiter Workspace', action:()=>navigate('/auth?mode=signup&intent=recruiter') } },
+                  { key:'driver', icon:Truck, title:'Drivers & Owner-Operators', body:'Gross pay hides deadhead and expenses. Know what every load really makes, with loads, expenses, fuel, profit, real RPM, weekly closeouts, and work that fits your numbers.', entry:'Free to start. Pro $19.99/month optional.', cta:'Check a load free', action:scrollToCalculator, secondary:{ testid:'hero-path-find-work', label:'Find Work', action:()=>navigate('/find-work') } },
+                  { key:'recruiter', icon:Users, title:'Recruiters & Carriers', body:'Good drivers get lost in texts and spreadsheets. Put your opportunities in front of drivers, work every inquiry from one queue, and coordinate assigned loads in Dispatch.', entry:'First active opportunity free. Plans $19 to $149/month.', cta:'See recruiting tools', action:()=>navigate('/recruiters'), secondary:{ testid:'hero-path-hire-drivers', label:'Add Recruiter Workspace', action:()=>navigate('/auth?mode=signup&intent=recruiter') } },
                   { key:'dispatch', icon:Radio, title:'Dispatchers', body:'Loads scattered across calls and chats slow everyone down. Assign loads to connected drivers from one board, on web or Telegram.', entry:'Included in the authorized company Dispatch workspace. Invite only.', cta:'Dispatcher sign in', action:()=>navigate('/auth?mode=login&next=%2Fdispatch') },
                   { key:'safety', icon:ShieldCheck, title:'Safety Teams', body:'Expirations sneak up and cost money. Watch active loads and follow up alerts first, with expiry dates and status only.', entry:'Included with an authorized company workspace. Invite only.', cta:'Safety sign in', action:()=>navigate('/auth?mode=login&next=%2Fsafety') },
                   { key:'support', icon:Building2, title:'Assistants & Agencies', body:'Driver paperwork piles up fast. Help drivers keep records, settlements, and bookkeeping straight for each client, kept clearly separated and only with driver approval.', entry:'Assistants free for up to 3 drivers by invite. Agency from $29/month.', cta:'See back-office tools', action:()=>navigate('/assistants-agencies'), secondary:{ testid:'hero-path-agency-pricing', label:'See Agency Plans', action:()=>navigate('/pricing?audience=agency') } },
                 ].map((door) => (
-                  <article key={door.key} data-testid={`role-door-${door.key}`} className={`flex h-full flex-col rounded-2xl lg:rounded-3xl border p-4 lg:p-5 ${door.key === 'support' ? 'min-[480px]:col-span-2 md:col-span-2 xl:col-span-1' : ''}`} style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER }}>
-                    <door.icon className="h-5 w-5 lg:h-6 lg:w-6" style={{ color: AMBER_BRIGHT }} aria-hidden="true" />
-                    <h3 className="mt-2 text-base font-black leading-snug text-white lg:mt-3 xl:min-h-[3rem]">{door.title}</h3>
-                    <p className="mt-1.5 flex-1 text-[13px] leading-relaxed lg:text-sm" style={{ color: TEXT_MUTED }}>{door.body}</p>
-                    <p className="mt-2.5 text-[13px] font-bold leading-relaxed lg:mt-3 xl:min-h-[2.5rem]" style={{ color: AMBER_BRIGHT }}>{door.entry}</p>
-                    <Button type="button" data-testid={`role-door-cta-${door.key}`} onClick={door.action} className="mt-3 min-h-[48px] w-full whitespace-normal rounded-xl text-sm lg:text-base font-bold px-2" style={{ background: AMBER, color: CTA_INK }}>{door.cta} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>
-                    {'secondary' in door && door.secondary && (
-                      <Button type="button" variant="ghost" data-testid={door.secondary.testid} onClick={door.secondary.action} className="mt-2 min-h-[48px] w-full whitespace-normal rounded-xl border text-sm font-bold px-2" style={{ color: AMBER_BRIGHT, borderColor: NAVY_BORDER }}>{door.secondary.label}</Button>
-                    )}
+                  <article key={door.key} data-testid={`role-door-${door.key}`} className={`flex h-full flex-col rounded-2xl lg:rounded-3xl border p-5 ${door.key === 'support' ? 'min-[480px]:col-span-2 md:col-span-2 xl:col-span-1' : ''}`} style={{ background: NAVY_SURFACE, borderColor: NAVY_BORDER, boxShadow: '0 18px 36px -28px rgba(0,0,0,0.9)' }}>
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border" style={{ borderColor: NAVY_BORDER, background: 'hsl(25, 95%, 53%, 0.10)' }}>
+                      <door.icon className="h-5 w-5" style={{ color: AMBER_BRIGHT }} aria-hidden="true" />
+                    </span>
+                    <h3 className="mt-3 text-base font-black leading-snug text-white min-[480px]:min-h-[2.75rem]">{door.title}</h3>
+                    <p className="mt-1.5 flex-1 text-sm leading-relaxed" style={{ color: TEXT_MUTED }}>{door.body}</p>
+                    <div className="mt-auto pt-4">
+                      <p className="border-t pt-3 text-[13px] font-bold leading-[1.45] min-[480px]:min-h-[4.35rem]" style={{ color: AMBER_BRIGHT, borderColor: NAVY_BORDER }}>{door.entry}</p>
+                      <Button type="button" data-testid={`role-door-cta-${door.key}`} onClick={door.action} className="mt-3 h-[52px] min-h-[48px] w-full whitespace-normal rounded-xl px-2 text-sm font-bold leading-tight" style={{ background: AMBER, color: CTA_INK }}>{door.cta}</Button>
+                      {'secondary' in door && door.secondary ? (
+                        <Button type="button" variant="ghost" data-testid={door.secondary.testid} onClick={door.secondary.action} className="mt-2 h-[48px] min-h-[48px] w-full whitespace-normal rounded-xl border px-1 text-xs font-bold leading-tight tracking-tight" style={{ color: AMBER_BRIGHT, borderColor: NAVY_BORDER }}>{door.secondary.label}</Button>
+                      ) : (
+                        <div aria-hidden="true" data-testid={`role-door-secondary-spacer-${door.key}`} className="mt-2 hidden h-[48px] min-[480px]:block" />
+                      )}
+                    </div>
                   </article>
                 ))}
               </div>

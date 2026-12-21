@@ -38,8 +38,11 @@ describe('shared footer mobile layout', () => {
   });
 
   it('is a clean 2-column plain grid on phones, 5 columns on desktop', () => {
+    // Premium footer polish Dec 21, 2026 (Bert): all 5 columns line up in
+    // one row from lg (1024) instead of only xl, same links both screens.
     expect(footer).toContain('grid-cols-2');
-    expect(footer).toContain('xl:grid-cols-5');
+    expect(footer).toContain('md:grid-cols-3');
+    expect(footer).toContain('lg:grid-cols-5');
     expect(footer).not.toContain('justify-evenly');
   });
 
@@ -51,8 +54,9 @@ describe('shared footer mobile layout', () => {
   });
 
   it('keeps the bottom bar on one wrapped row on phones with safe-area padding', () => {
-    expect(footer).toContain('flex flex-row flex-wrap items-center gap-x-3');
-    expect(footer).toContain('lg:justify-between');
+    // Premium footer polish Dec 21, 2026 (Bert): copyright and Terms/Privacy
+    // doors share one wrapped row, verify note on its own line below.
+    expect(footer).toContain('flex flex-wrap items-center justify-between');
     expect(footer).toContain('env(safe-area-inset-bottom)');
     expect(footer).toContain('All rights reserved');
     expect(footer).toContain('Always verify financial and tax information');

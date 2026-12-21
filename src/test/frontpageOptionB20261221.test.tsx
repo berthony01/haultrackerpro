@@ -115,7 +115,8 @@ describe('frontpage Option B same default setup (Dec 21, 2026)', () => {
     expect(footerSrc).not.toContain('openCols');
     expect(footerSrc).not.toContain('aria-expanded');
     expect(footerSrc).toContain('grid-cols-2');
-    expect(footerSrc).toContain('xl:grid-cols-5');
+    // Premium footer polish Dec 21, 2026: 5 columns from lg, same links.
+    expect(footerSrc).toContain('lg:grid-cols-5');
   });
 
   it('guide describes the same-setup homepage with no Show taps', () => {
