@@ -45,7 +45,7 @@ describe('Phase 1M-B — Homepage information architecture', () => {
         name: 'Gross pay is not profit. Know what every load really makes.',
       }),
     ).toBeInTheDocument();
-    expect(hero).toHaveTextContent('Pick your seat below.');
+    expect(screen.getByTestId('role-doors')).toHaveTextContent('Pick your seat. See your tools first.');
     expect(within(hero).getByTestId('hero-product-visual')).toHaveTextContent('Sample numbers');
     expect(hero).toHaveTextContent('One platform. Every seat in trucking');
   });
@@ -58,34 +58,33 @@ describe('Phase 1M-B — Homepage information architecture', () => {
     expect(/side hustle/i.test(text)).toBe(false);
   });
 
-  it('keeps the driver, recruiter, and support primary actions wired to existing journeys', () => {
+  it('keeps the driver, recruiter, and support actions wired in the seat doors (Option B)', () => {
     renderLanding();
-    const paths = screen.getByTestId('hero-audience-paths');
-    const findWork = within(paths).getByTestId('hero-path-find-work');
-    const myTrucking = within(paths).getByTestId('hero-path-my-trucking');
-    const hire = within(paths).getByTestId('hero-path-hire-drivers');
-    const support = within(paths).getByTestId('hero-path-assistants-agencies');
+    const seats = screen.getByTestId('role-doors');
+    const findWork = within(seats).getByTestId('hero-path-find-work');
+    const hire = within(seats).getByTestId('hero-path-hire-drivers');
+    const agencyPlans = within(seats).getByTestId('hero-path-agency-pricing');
     expect(findWork).toHaveTextContent(/Find Work/);
-    expect(myTrucking).toHaveTextContent(/My Trucking/);
     expect(hire).toHaveTextContent('Add Recruiter Workspace');
-    expect(support).toHaveTextContent('Assistant & Agency Tools');
+    expect(agencyPlans).toHaveTextContent('See Agency Plans');
+    expect(screen.getByTestId('role-door-cta-support')).toHaveTextContent('See back-office tools');
 
     fireEvent.click(findWork);
     expect(screen.getByTestId('home-conversation-input')).toHaveFocus();
     expect(navigateSpy).not.toHaveBeenCalled();
 
-    fireEvent.click(myTrucking);
-    expect(navigateSpy).toHaveBeenLastCalledWith('/auth?mode=signup&intent=driver');
     fireEvent.click(hire);
     expect(navigateSpy).toHaveBeenLastCalledWith('/auth?mode=signup&intent=recruiter');
-    fireEvent.click(support);
+    fireEvent.click(agencyPlans);
+    expect(navigateSpy).toHaveBeenLastCalledWith('/pricing?audience=agency');
+    fireEvent.click(screen.getByTestId('role-door-cta-support'));
     expect(navigateSpy).toHaveBeenLastCalledWith('/assistants-agencies');
   });
 
   it('renders exactly the locked hierarchy in order', () => {
     renderLanding();
-    // Dec 21, 2026 parity story (Bert): hero, money doors, seats, calculator,
-    // how it connects, trust, Starter Kit, Find Work, audience, tools, closing.
+    // Dec 21, 2026 Option B story (Bert): hero, money doors, seats, calculator,
+    // how it connects, trust, Starter Kit, Find Work, tools, closing.
     const order = [
       'landing-header',
       'landing-hero',
@@ -96,7 +95,6 @@ describe('Phase 1M-B — Homepage information architecture', () => {
       'trust-section',
       'home-starter-kit-section',
       'how-it-works-section',
-      'hero-audience-paths',
       'secondary-tools-section',
       'closing-cta',
     ].map((id) => screen.getByTestId(id));
@@ -118,13 +116,14 @@ describe('Phase 1M-B — Homepage information architecture', () => {
     expect(steps.length).toBe(4);
   });
 
-  it('keeps the My Trucking driver region wired to the existing driver route without a mockup image', () => {
+  it('keeps the driver seat door wired without a mockup image (Option B)', () => {
     renderLanding();
-    const section = screen.getByTestId('my-trucking-section');
-    expect(within(section).queryByRole('img')).not.toBeInTheDocument();
-    expect(section).toHaveTextContent('Find your next opportunity. Keep your numbers in view.');
-    fireEvent.click(within(within(section).getByTestId('my-trucking-cta')).getByRole('button'));
-    expect(navigateSpy).toHaveBeenLastCalledWith('/auth?mode=signup&intent=driver');
+    const door = screen.getByTestId('role-door-driver');
+    expect(within(door).queryByRole('img')).not.toBeInTheDocument();
+    expect(door).toHaveTextContent('weekly closeouts');
+    expect(door).toHaveTextContent('Free to start. Pro $19.99/month optional.');
+    fireEvent.click(within(door).getByTestId('hero-path-find-work'));
+    expect(screen.getByTestId('home-conversation-input')).toHaveFocus();
   });
 
   it('removes the workspace walkthrough, role sales cards, pricing preview, FAQ, founder story, and duplicate CTAs from the homepage', () => {
@@ -146,8 +145,8 @@ describe('Phase 1M-B — Homepage information architecture', () => {
     renderLanding();
     fireEvent.click(screen.getByTestId('landing-header-desktop-nav').querySelectorAll('button')[1]);
     expect(navigateSpy).toHaveBeenLastCalledWith('/pricing');
-    fireEvent.click(within(screen.getByTestId('secondary-tools-section')).getByTestId('secondary-tool-assistants'));
-    expect(navigateSpy).toHaveBeenLastCalledWith('/assistants-agencies');
+    fireEvent.click(within(screen.getByTestId('secondary-tools-section')).getByTestId('secondary-tool-calculators'));
+    expect(navigateSpy).toHaveBeenLastCalledWith('/trucking-load-profit-calculator');
   });
 
   it('requires review, approved limited delegation, and outside-payment disclosures without unsupported claims', () => {
@@ -176,9 +175,9 @@ describe('Phase 1M-B — Homepage information architecture', () => {
     expect(desktopNav.className).toMatch(/hidden/);
     expect(desktopNav.className).toMatch(/lg:flex/);
 
-    const paths = screen.getByTestId('hero-audience-paths');
+    const paths = screen.getByTestId('role-doors');
     const articles = within(paths).getAllByRole('article');
-    expect(articles).toHaveLength(3);
+    expect(articles).toHaveLength(5);
     articles.forEach((article) => {
       expect(article.className).toMatch(/flex h-full flex-col/);
       expect(article.className).not.toMatch(/(?:^|\s)grid-cols-[2-9]/);

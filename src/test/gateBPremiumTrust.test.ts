@@ -88,7 +88,7 @@ describe('Gate B: premium surfaces in source', () => {
     expect(src).toContain('not a real account');
     expect(src).toContain('Built by a working Class A truck driver');
     expect(src).toContain('closing-cta');
-    expect(src.indexOf('how-it-works-section')).toBeLessThan(src.indexOf('hero-audience-paths'));
+    expect(src.indexOf('how-it-works-section')).toBeLessThan(src.indexOf('secondary-tools-section'));
   });
   it('one brand spelling and plain nav vocabulary', () => {
     for (const p of ['src/pages/Landing.tsx', 'src/pages/About.tsx', 'src/pages/AssistantsAgencies.tsx']) {

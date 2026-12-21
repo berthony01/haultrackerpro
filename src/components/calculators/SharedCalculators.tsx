@@ -97,7 +97,7 @@ export function LoadProfitCalculatorCard({
         <div className={compact ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-1 sm:grid-cols-2 gap-4'}>
           {fields.map((field) => { const id = `${uid}-${field.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`; return (
             <div key={field.label} className={compact ? 'space-y-1' : 'space-y-2'}>
-              <Label htmlFor={id} className={compact ? 'text-xs font-semibold leading-tight' : 'text-sm font-semibold'}>{field.label}</Label>
+              <Label htmlFor={id} className={compact ? 'text-[13px] font-semibold leading-tight' : 'text-sm font-semibold'}>{field.label}</Label>
               <Input
                 id={id}
                 name={id}
@@ -114,7 +114,7 @@ export function LoadProfitCalculatorCard({
             </div>
           ); })}
         </div>
-        <p className={compact ? 'text-xs leading-snug text-muted-foreground' : 'text-sm leading-relaxed text-muted-foreground'}>
+        <p className={compact ? 'text-[13px] leading-relaxed text-muted-foreground' : 'text-sm leading-relaxed text-muted-foreground'}>
           Nonfuel cost per mile excludes fuel and is charged on loaded plus deadhead miles. Enter fuel only in Fuel Cost.
         </p>
         {submitted && calculation.ok === false && (

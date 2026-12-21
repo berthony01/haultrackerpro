@@ -11,11 +11,11 @@ describe('mobile public pages value-first cut (phase 2)', () => {
     expect(s).toContain('Driver-assistant or bookkeeping business');
     expect(s).toContain('recruiter pays it externally');
     expect(s).toContain('No income is guaranteed');
-    // No chapter hidden by width; phone collapse toggles instead.
+    // Option B: no chapter hidden by width and no phone Show toggles.
     expect(s).not.toContain('hidden border-t lg:block');
     expect(s).not.toContain('hidden lg:block border-t');
-    for (const tid of ['trust-toggle', 'find-work-toggle', 'audience-toggle', 'tools-toggle']) {
-      expect(s).toContain(`testid="${tid}"`);
+    for (const tid of ['sample-toggle', 'trust-toggle', 'find-work-toggle', 'audience-toggle', 'tools-toggle', 'blunt-toggle']) {
+      expect(s).not.toContain(`testid="${tid}"`);
     }
   });
   it('pricing: role chips row, same story both screens since Dec 21 parity, price first', () => {
@@ -44,10 +44,12 @@ describe('mobile public pages value-first cut (phase 2)', () => {
     expect(s).toContain('calculator-example-toggle');
     expect(s).not.toContain('hidden space-y-3 lg:block');
   });
-  it('footer parity links collapse, never delete, on public pages', () => {
+  it('footer links show in full on both screens, never collapse or delete (Option B)', () => {
     const s = src('components/marketing/MarketingFooter.tsx');
-    expect(s).toContain("col.title === 'Drivers' || col.title === 'Company'");
     expect(s).toContain('parityLinks');
-    expect(s).toContain('aria-expanded={!!openCols[col.title]}');
+    expect(s).not.toContain('openCols');
+    expect(s).not.toContain('aria-expanded');
+    expect(s).toContain('grid-cols-2');
+    expect(s).toContain('xl:grid-cols-5');
   });
 });
