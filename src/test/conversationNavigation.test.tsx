@@ -164,7 +164,7 @@ describe('protected workspace page', () => {
     route(conversationUrl('recruiter')); expect(state.calls).toEqual([]);
   });
   it('invalid thread locator never mounts conversation reads', () => {
-    route('/conversations?workspace=driver&thread=invalid'); expect(state.calls).toEqual([]); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews'].includes(fn))).toEqual([]);
+    route('/conversations?workspace=driver&thread=invalid'); expect(state.calls).toEqual([]); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews', 'driver_conversation_labels', 'driver_conversation_sender_labels'].includes(fn))).toEqual([]);
   });
   it('query survives same-thread selection, Back, and fresh mount; no start on navigation', async () => {
     state.threads = [thread()];
@@ -178,7 +178,7 @@ describe('protected workspace page', () => {
     await screen.findByTestId('driver-conversation-dialog');
     expect(screen.getByTestId('location')).toHaveTextContent(url);
     cleanup(); route(url); await screen.findByTestId('driver-conversation-dialog');
-    expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews'].includes(fn))).toEqual([]);
+    expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews', 'driver_conversation_labels', 'driver_conversation_sender_labels'].includes(fn))).toEqual([]);
   });
   it('dedicated owner includes closed history without mutation controls', async () => {
     state.threads = [thread()]; state.messages = [{ id: 'm1', thread_id: T1, sender_actor_type: 'driver', body: 'History' }];
@@ -187,7 +187,7 @@ describe('protected workspace page', () => {
     expect(screen.queryByTestId('conversation-composer')).toBeNull();
     expect(screen.queryByTestId('conversation-accept')).toBeNull();
     expect(screen.queryByTestId('conversation-close')).toBeNull();
-    expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews'].includes(fn))).toEqual([]);
+    expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews', 'driver_conversation_labels', 'driver_conversation_sender_labels'].includes(fn))).toEqual([]);
   });
 });
 
@@ -195,12 +195,12 @@ describe('desktop and mobile discovery', () => {
   it.each(['driver', 'recruiter'] as const)('desktop %s entry navigates to canonical role', role => {
     render(<MemoryRouter><Location /><AppSidebar active="dashboard" onNavigate={vi.fn()} role={role} recruiterCapabilityStatus="active" recruiterOperationsAllowed /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
-    expect(screen.getByTestId('location')).toHaveTextContent(conversationUrl(role)); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews'].includes(fn))).toEqual([]);
+    expect(screen.getByTestId('location')).toHaveTextContent(conversationUrl(role)); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews', 'driver_conversation_labels', 'driver_conversation_sender_labels'].includes(fn))).toEqual([]);
   });
   it.each(['driver', 'recruiter'] as const)('mobile More %s entry navigates to canonical role', role => {
     render(<MemoryRouter><Location /><BottomNav active="dashboard" onNavigate={vi.fn()} role={role} recruiterCapabilityStatus="active" recruiterOperationsAllowed /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'More' })); fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
-    expect(screen.getByTestId('location')).toHaveTextContent(conversationUrl(role)); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews'].includes(fn))).toEqual([]);
+    expect(screen.getByTestId('location')).toHaveTextContent(conversationUrl(role)); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews', 'driver_conversation_labels', 'driver_conversation_sender_labels'].includes(fn))).toEqual([]);
   });
   it('assistant sidebar and More never gain a chat permission', () => {
     render(<MemoryRouter><AppSidebar active="dashboard" onNavigate={vi.fn()} role="driver" assistantPermissions={{}} /><BottomNav active="dashboard" onNavigate={vi.fn()} role="driver" assistantPermissions={{}} /></MemoryRouter>);
@@ -275,20 +275,20 @@ describe('exact existing mode versus opportunity start mode', () => {
     state.threads = condition === 'foreign' ? [thread(T1, 'driver-b')] : [];
     render(<DriverConversationDialog open onOpenChange={vi.fn()} opportunityId="opportunity-a" opportunityTitle="Opportunity" existingThreadId={condition === 'invalid' ? 'bad' : T1} />);
     await screen.findByText('Conversation unavailable.'); expect(screen.queryByRole('textbox')).toBeNull();
-    expect(state.calls.filter(c => c.table === 'conversation_messages')).toEqual([]); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews'].includes(fn))).toEqual([]);
+    expect(state.calls.filter(c => c.table === 'conversation_messages')).toEqual([]); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews', 'driver_conversation_labels', 'driver_conversation_sender_labels'].includes(fn))).toEqual([]);
   });
   it('terminal exact thread reads history but cannot send or start', async () => {
     state.threads = [thread()]; state.messages = [{ id: 'm1', thread_id: T1, sender_actor_type: 'recruiter', body: 'Closed history' }];
     render(<DriverConversationDialog open onOpenChange={vi.fn()} opportunityId="opportunity-a" opportunityTitle="Opportunity" existingThreadId={T1} />);
     await screen.findByText('Closed history'); expect(screen.queryByRole('textbox')).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Open Conversations' })).toBeNull(); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews'].includes(fn))).toEqual([]);
+    expect(screen.queryByRole('link', { name: 'Open Conversations' })).toBeNull(); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews', 'driver_conversation_labels', 'driver_conversation_sender_labels'].includes(fn))).toEqual([]);
   });
   it('opportunity mode links its existing thread without starting a conversation', async () => {
     state.threads = [thread(T1, 'driver-a', 'recruiter-a', 'active')];
     render(<DriverConversationDialog open onOpenChange={vi.fn()} opportunityId="opportunity-a" opportunityTitle="Opportunity" />);
     expect(await screen.findByRole('link', { name: 'Open Conversations' })).toHaveAttribute('href', conversationUrl('driver', T1));
     expect(screen.queryByRole('button', { name: 'Start Conversation' })).toBeNull();
-    expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews'].includes(fn))).toEqual([]);
+    expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews', 'driver_conversation_labels', 'driver_conversation_sender_labels'].includes(fn))).toEqual([]);
   });
   it('opportunity mode still starts through unchanged RPC', async () => {
     render(<DriverConversationDialog open onOpenChange={vi.fn()} opportunityId="opportunity-a" opportunityTitle="Opportunity" />);
@@ -298,11 +298,11 @@ describe('exact existing mode versus opportunity start mode', () => {
   it('exact hook refuses programmatic start even if no thread exists', async () => {
     const hook = renderHook(() => useDriverOpportunityConversation('opportunity-a', true, T1));
     await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
-    await act(async () => { await expect(hook.result.current.startConversation('Do not create')).rejects.toThrow('unavailable'); }); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews'].includes(fn))).toEqual([]);
+    await act(async () => { await expect(hook.result.current.startConversation('Do not create')).rejects.toThrow('unavailable'); }); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews', 'driver_conversation_labels', 'driver_conversation_sender_labels'].includes(fn))).toEqual([]);
   });
   it('unverified driver query selection never fetches messages', async () => {
     state.threads = [thread(T2)]; route(conversationUrl('driver', T1));
-    await screen.findByText('Conversation unavailable.'); expect(state.calls.filter(c => c.table === 'conversation_messages')).toEqual([]); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews'].includes(fn))).toEqual([]);
+    await screen.findByText('Conversation unavailable.'); expect(state.calls.filter(c => c.table === 'conversation_messages')).toEqual([]); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews', 'driver_conversation_labels', 'driver_conversation_sender_labels'].includes(fn))).toEqual([]);
   });
   it('recruiter thread switching clears draft and old messages', async () => {
     state.threads = [thread(T1, 'driver-a', 'recruiter-a', 'active'), thread(T2, 'driver-b', 'recruiter-a', 'active')];
@@ -315,7 +315,7 @@ describe('exact existing mode versus opportunity start mode', () => {
   });
   it('recruiter foreign selection never mounts messages or mutation controls', async () => {
     state.threads = [thread()]; render(<RecruiterConversationInbox recruiterId="recruiter-a" canView canReply includeHistory selectedThreadId={FOREIGN} />);
-    await screen.findByText('Conversation unavailable.'); expect(state.calls.filter(c => c.table === 'conversation_messages')).toEqual([]); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews'].includes(fn))).toEqual([]);
+    await screen.findByText('Conversation unavailable.'); expect(state.calls.filter(c => c.table === 'conversation_messages')).toEqual([]); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews', 'driver_conversation_labels', 'driver_conversation_sender_labels'].includes(fn))).toEqual([]);
   });
   it('view-only inbox reads without reply controls, denied inbox reads nothing', async () => {
     state.threads = [thread(T1, 'driver-a', 'recruiter-a', 'active')];
@@ -338,7 +338,7 @@ describe('rendered application handoffs', () => {
     render(<MemoryRouter><DriverApplicationsPanel onBack={vi.fn()} /></MemoryRouter>);
     await waitFor(() => expect(screen.getAllByRole('link', { name: 'View Conversation' })).toHaveLength(1));
     expect(screen.getByRole('link', { name: 'View Conversation' })).toHaveAttribute('href', conversationUrl('driver', T1));
-    expect(state.calls.filter(c => c.table === 'conversation_threads')).toHaveLength(1); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews'].includes(fn))).toEqual([]);
+    expect(state.calls.filter(c => c.table === 'conversation_threads')).toHaveLength(1); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews', 'driver_conversation_labels', 'driver_conversation_sender_labels'].includes(fn))).toEqual([]);
   });
   it('owner panel matches each applicant and known recruiter, excluding absent threads', async () => {
     state.applications = [application('driver-a', 'app-a'), application('driver-b', 'app-b'), application('driver-c', 'app-c')];
@@ -346,7 +346,7 @@ describe('rendered application handoffs', () => {
     render(<MemoryRouter><RecruiterApplicationsDashboard onBack={vi.fn()} /></MemoryRouter>);
     await waitFor(() => expect(screen.getAllByRole('link', { name: 'View Conversation' })).toHaveLength(2));
     expect(screen.getAllByRole('link', { name: 'View Conversation' }).map(a => a.getAttribute('href'))).toEqual([conversationUrl('recruiter', T1), conversationUrl('recruiter', T2)]);
-    expect(state.calls.filter(c => c.table === 'conversation_threads')).toHaveLength(1); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews'].includes(fn))).toEqual([]);
+    expect(state.calls.filter(c => c.table === 'conversation_threads')).toHaveLength(1); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews', 'driver_conversation_labels', 'driver_conversation_sender_labels'].includes(fn))).toEqual([]);
   });
   it('offers hire completion only on a formal offer with an approved contract', () => {
     state.applications = [
@@ -365,7 +365,7 @@ describe('rendered application handoffs', () => {
     state.applications = [application('driver-a', 'app-a')];
     render(<MemoryRouter><DriverApplicationsPanel onBack={vi.fn()} /></MemoryRouter>);
     await waitFor(() => expect(state.calls.filter(c => c.table === 'conversation_threads')).toHaveLength(1));
-    expect(screen.queryByRole('link', { name: 'View Conversation' })).toBeNull(); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews'].includes(fn))).toEqual([]);
+    expect(screen.queryByRole('link', { name: 'View Conversation' })).toBeNull(); expect(state.rpc.mock.calls.filter(([fn]: [string, ...unknown[]]) => !['conversation_unread_counts', 'conversation_mark_read', 'list_recruiter_reviews', 'driver_conversation_labels', 'driver_conversation_sender_labels'].includes(fn))).toEqual([]);
   });
 });
 

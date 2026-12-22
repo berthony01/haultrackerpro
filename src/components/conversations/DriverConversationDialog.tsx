@@ -2,8 +2,9 @@
  * Phase CF-1B — driver conversation surface for a single opportunity.
  *
  * Mounted only from the OpportunityDetail sticky decision bar. All writes go
- * through CF-1A RPCs via `useConversations`. The peer is labeled neutrally as
- * "Recruiter" — no profile, auth.users, or driver-profile lookup exists here.
+ * through CF-1A RPCs via `useConversations`. The peer is labeled with the
+ * recruiter name and company (public display fields only, actual sender
+ * name for staff) so drivers can tell recruiters apart. No contact details.
  */
 import { useAuth } from '@/hooks/useAuth';
 import { conversationUrl } from '@/lib/conversations/conversationNavigation';
@@ -15,11 +16,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Loader2, MessageSquare, Send } from 'lucide-react';
 import {
   markConversationRead,
+  useDriverConversationLabels,
   useDriverOpportunityConversation,
   type ConversationMessage,
 } from '@/hooks/conversations/useConversations';
 import { ConversationSafetyControls } from './ConversationSafetyControls';
-import { conversationTimestampLabel } from './conversationPresentation';
+import { conversationPeerLabel, conversationTimestampLabel, safeConversationLabel } from './conversationPresentation';
 import { contractTagLabel, stripContractTag, type ContractAskLink } from '@/lib/contracts/contractAsk';
 import { useContractThreadTags } from '@/hooks/contracts/useContractThreadTags';
 
@@ -32,10 +34,11 @@ interface Props {
   opportunityId: string;
   opportunityTitle: string;
   companyName?: string | null;
+  recruiterName?: string | null;
   existingThreadId?: string | null;
 }
 
-function MessageRow({ message, contractTag }: { message: ConversationMessage; contractTag?: ContractAskLink | null }) {
+function MessageRow({ message, contractTag, peerLabel }: { message: ConversationMessage; contractTag?: ContractAskLink | null; peerLabel?: string }) {
   // Actor is server-derived on insert; the client never supplies it.
   const mine = message.sender_actor_type === 'driver';
   return (
@@ -50,7 +53,7 @@ function MessageRow({ message, contractTag }: { message: ConversationMessage; co
         }`}
       >
         <p className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider opacity-80">
-          <span>{mine ? 'You' : 'Recruiter'}</span>
+          <span>{mine ? 'You' : (peerLabel ?? 'Recruiter')}</span>
           {contractTag && (
             <span data-testid="conversation-contract-tag" className="rounded-full border border-current/30 px-1.5 py-0.5 normal-case tracking-normal">
               {contractTagLabel(contractTag)}
@@ -74,6 +77,7 @@ export function DriverConversationDialog({
   opportunityId,
   opportunityTitle,
   companyName,
+  recruiterName,
   existingThreadId,
 }: Props) {
   const {
@@ -89,6 +93,12 @@ export function DriverConversationDialog({
 
   const { user } = useAuth();
   const contractTags = useContractThreadTags(thread?.id ? [thread.id] : [], open && !!thread?.id);
+  const labels = useDriverConversationLabels(open && !!thread?.id);
+  const threadLabel = thread?.id ? labels.byThread[thread.id] : undefined;
+  const peerLabel = conversationPeerLabel({
+    recruiterName: recruiterName ?? threadLabel?.recruiterName,
+    companyName: companyName ?? threadLabel?.companyName,
+  });
   const inputKey = JSON.stringify([user?.id, opportunityId, existingThreadId, thread?.id, open]);
   const currentInputKey = useRef(inputKey);
   currentInputKey.current = inputKey;
@@ -151,8 +161,7 @@ export function DriverConversationDialog({
             Driver conversation
           </DialogTitle>
           <DialogDescription className="break-words">
-            {opportunityTitle}
-            {companyName ? ` · ${companyName}` : ''}
+            {peerLabel} · {opportunityTitle}
           </DialogDescription>
         </DialogHeader>
 
@@ -206,7 +215,7 @@ export function DriverConversationDialog({
               data-testid="conversation-message-list"
             >
               {messages.map((m) => (
-                <MessageRow key={m.id} message={m} contractTag={contractTags.byMessage[m.id] ?? null} />
+                <MessageRow key={m.id} message={m} contractTag={contractTags.byMessage[m.id] ?? null} peerLabel={thread?.id ? (safeConversationLabel(labels.senderNameByThreadUser[`${thread.id}:${m.sender_user_id}`]) ?? peerLabel) : peerLabel} />
               ))}
               <div ref={bottomRef} />
             </div>

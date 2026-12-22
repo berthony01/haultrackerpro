@@ -321,14 +321,14 @@ describe('CF-1B / DriverConversationDialog', () => {
     );
     const start = await screen.findByRole('button', { name: /Start Conversation/i });
     await user.click(start);
-    await waitFor(() => expect(rpcCalls.length).toBeGreaterThan(0));
-    expect(rpcCalls[0].fn).toBe('start_opportunity_conversation');
-    expect(rpcCalls[0].args._opportunity_id).toBe('00000000-0000-0000-0000-0000000000f1');
-    expect(typeof rpcCalls[0].args._client_message_id).toBe('string');
-    expect(String(rpcCalls[0].args._initial_message).length).toBeGreaterThan(0);
+    await waitFor(() => expect(rpcCalls.some(c => c.fn === 'start_opportunity_conversation')).toBe(true));
+    const startCall = rpcCalls.find(c => c.fn === 'start_opportunity_conversation')!;
+    expect(startCall.args._opportunity_id).toBe('00000000-0000-0000-0000-0000000000f1');
+    expect(typeof startCall.args._client_message_id).toBe('string');
+    expect(String(startCall.args._initial_message).length).toBeGreaterThan(0);
     // Never a client-supplied identity.
-    expect(Object.keys(rpcCalls[0].args)).not.toContain('_driver_user_id');
-    expect(Object.keys(rpcCalls[0].args)).not.toContain('_recruiter_id');
+    expect(Object.keys(startCall.args)).not.toContain('_driver_user_id');
+    expect(Object.keys(startCall.args)).not.toContain('_recruiter_id');
   });
 
   it('2b subsequent message uses conversation_post_message', async () => {

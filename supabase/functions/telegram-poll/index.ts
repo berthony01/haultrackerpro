@@ -1644,6 +1644,9 @@ function buildDriverConversationOutbox(supabase: RpcClient): TelegramDriverConve
           deliveryId: row.delivery_id as string,
           telegramChatId: row.telegram_chat_id as number,
           threadId: row.thread_id as string,
+          senderName: typeof row.sender_name === "string" ? row.sender_name : null,
+          companyName: typeof row.company_name === "string" ? row.company_name : null,
+          opportunityTitle: typeof row.opportunity_title === "string" ? row.opportunity_title : null,
         }));
     },
     async markDriverConversationDeliverySent(deliveryId: string, telegramMessageId: number | null): Promise<void> {

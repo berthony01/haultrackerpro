@@ -1,7 +1,8 @@
 /** Locked Batch D (Dec 18): driver private Telegram conversation alert.
  * Same thread as web/Mini App inbox. The alert carries NO message body and
- * no recruiter name: it only tells the thread's own driver a message is
- * waiting and opens the Mini App inbox. Recipient, preference and link
+ * no contact details. It names the actual sender, company, and job (all
+ * already public on the job page) so the thread's own driver knows who
+ * wrote without opening it. Recipient, preference and link
  * eligibility are decided in the database claim RPC; this code renders and
  * sends only. Never posts to a group. */
 
@@ -9,6 +10,9 @@ export interface TelegramDriverConversationClaim {
   deliveryId: string;
   telegramChatId: number;
   threadId: string;
+  senderName?: string | null;
+  companyName?: string | null;
+  opportunityTitle?: string | null;
 }
 
 export interface TelegramDriverConversationOutbox {
@@ -28,6 +32,38 @@ export interface DriverConversationGateway {
 export const TELEGRAM_DRIVER_CONVERSATION_DRAIN_LIMIT = 10;
 export const DRIVER_CONVERSATION_ALERT_TEXT =
   "💬 New message in your HaulTrackerPro inbox. Open your inbox to read and reply. Your contact details stay private until you share them.";
+
+/** Name/company/job only. Rejects email-shaped, phone-shaped, control-char,
+ * or overlong values; a profile field that fell back to an email can never
+ * reach the alert. */
+export function safeAlertLabel(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const label = value.trim().replace(/\s+/g, " ");
+  if (!label || label.length > 80) return null;
+  if (/[\u0000-\u001f\u007f]/.test(label)) return null;
+  if (label.includes("@")) return null;
+  const digits = label.replace(/\D/g, "");
+  if (digits.length >= 7 && /^\+?[\d\s().-]+$/.test(label)) return null;
+  return label;
+}
+
+export function composeDriverConversationAlertText(claim: {
+  senderName?: string | null;
+  companyName?: string | null;
+  opportunityTitle?: string | null;
+}): string {
+  const name = safeAlertLabel(claim.senderName);
+  const company = safeAlertLabel(claim.companyName);
+  const title = safeAlertLabel(claim.opportunityTitle);
+  const who = name && company && name.toLowerCase() !== company.toLowerCase()
+    ? `${name} at ${company}`
+    : name ?? company;
+  if (!who && !title) return DRIVER_CONVERSATION_ALERT_TEXT;
+  const head = who
+    ? `💬 New message from ${who}${title ? ` about ${title}` : ""}.`
+    : `💬 New message about ${title}.`;
+  return `${head} Open your inbox to read and reply. Your contact details stay private until you share them.`;
+}
 
 export function driverInboxUrl(appBaseUrl: string, threadId: string): string {
   const base = appBaseUrl.replace(/\/$/, "");
@@ -60,7 +96,7 @@ export async function runTelegramDriverConversationDrain(deps: {
     try {
       const sent = await deps.gateway.sendMessage({
         chatId: claim.telegramChatId,
-        text: DRIVER_CONVERSATION_ALERT_TEXT,
+        text: composeDriverConversationAlertText(claim),
         buttons: [[{ text: "💬 Open Inbox", url: driverInboxUrl(deps.appBaseUrl, claim.threadId) }]],
       });
       if (!sent.ok) errorCode = sent.errorCode ?? "telegram_gateway_error";

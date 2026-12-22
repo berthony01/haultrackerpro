@@ -6,11 +6,11 @@ import { ClosedArchiveSection, ShowMoreList } from '@/components/opportunities/C
 import { newestFirst } from '@/lib/opportunities/closedList';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useDriverConversationThreads } from '@/hooks/conversations/useConversations';
+import { useDriverConversationLabels, useDriverConversationThreads } from '@/hooks/conversations/useConversations';
 import { useContractThreadTags } from '@/hooks/contracts/useContractThreadTags';
 import { DriverConversationDialog } from './DriverConversationDialog';
 import { DriverJobSearchInvitations } from './DriverJobSearchInvitations';
-import { conversationStartedLabel, conversationStatusLabel } from './conversationPresentation';
+import { conversationPeerLabel, conversationStartedLabel, conversationStatusLabel, safeConversationLabel } from './conversationPresentation';
 import { unreadBadgeLabel } from '@/lib/lockedBatchD';
 import { contractTagLabel } from '@/lib/contracts/contractAsk';
 
@@ -21,6 +21,7 @@ interface Props {
 
 export function DriverConversationInbox({ selectedThreadId, onSelectedThreadChange }: Props) {
   const { threads, opportunityTitles, unreadByThread, totalUnread, isLoading, error } = useDriverConversationThreads(true);
+  const labels = useDriverConversationLabels(threads.length > 0);
   const contractTags = useContractThreadTags(threads.map((t) => t.id), true);
   const selected = threads.find(t => t.id === selectedThreadId) ?? null;
   const [search, setSearch] = useState('');
@@ -30,9 +31,10 @@ export function DriverConversationInbox({ selectedThreadId, onSelectedThreadChan
     const q = search.trim().toLowerCase();
     if (!q) return true;
     const title = t.opportunity_id ? opportunityTitles[t.opportunity_id] ?? 'Opportunity' : 'General enquiry';
+    const peer = conversationPeerLabel(labels.byThread[t.id]);
     const tag = contractTags.byThread[t.id];
-    return title.toLowerCase().includes(q) || (tag ? contractTagLabel(tag).toLowerCase().includes(q) || q === 'contract' : false);
-  }), [threads, opportunityTitles, search, statusFilter, contractTags.byThread]);
+    return title.toLowerCase().includes(q) || peer.toLowerCase().includes(q) || (tag ? contractTagLabel(tag).toLowerCase().includes(q) || q === 'contract' : false);
+  }), [threads, opportunityTitles, search, statusFilter, contractTags.byThread, labels.byThread]);
   const activeThreads = filteredThreads.filter((t) => !['closed', 'declined'].includes(t.status));
   const closedThreads = newestFirst(filteredThreads.filter((t) => ['closed', 'declined'].includes(t.status)));
   const openCount = threads.filter((t) => !['closed', 'declined'].includes(t.status)).length;
@@ -40,6 +42,7 @@ export function DriverConversationInbox({ selectedThreadId, onSelectedThreadChan
   const hasFilters = search.trim() !== '' || statusFilter !== 'any';
   const renderThread = (t: (typeof threads)[number]) => {
     const title = t.opportunity_id ? opportunityTitles[t.opportunity_id] ?? 'Opportunity' : 'General enquiry';
+    const peer = conversationPeerLabel(labels.byThread[t.id]);
     const started = conversationStartedLabel(t.created_at);
     const unread = unreadByThread[t.id] ?? 0;
     return (
@@ -50,7 +53,7 @@ export function DriverConversationInbox({ selectedThreadId, onSelectedThreadChan
           </span>
           <span className="min-w-0 flex-1">
             <span className="flex flex-wrap items-center gap-2">
-              <span className="break-words text-sm font-bold text-foreground">{title}</span>
+              <span className="break-words text-sm font-bold text-foreground">{peer}</span>
               {contractTags.byThread[t.id] && (
                 <Badge variant="outline" data-testid="conversation-contract-tag" className="text-[10px]">
                   {contractTagLabel(contractTags.byThread[t.id])}
@@ -58,7 +61,7 @@ export function DriverConversationInbox({ selectedThreadId, onSelectedThreadChan
               )}
             </span>
             <span className="mt-0.5 block text-xs text-muted-foreground">
-              {t.status === 'requested' ? 'Waiting for the recruiter to accept' : t.status === 'active' ? 'Open conversation with a recruiter' : 'Archived conversation'}
+              {title} · {t.status === 'requested' ? `Waiting for ${peer} to accept` : t.status === 'active' ? `Open conversation with ${peer}` : 'Archived conversation'}
               {started ? ` · Started ${started}` : ''}
             </span>
           </span>
@@ -154,7 +157,9 @@ export function DriverConversationInbox({ selectedThreadId, onSelectedThreadChan
       {selectedThreadId && !selected && !isLoading && <p role="status">Conversation unavailable.</p>}
       {selected && <DriverConversationDialog key={selected.id} open onOpenChange={open => { if (!open) onSelectedThreadChange(null); }}
         existingThreadId={selected.id} opportunityId={selected.opportunity_id ?? ''}
-        opportunityTitle={selected.opportunity_id ? opportunityTitles[selected.opportunity_id] ?? 'Opportunity' : 'General enquiry'} />}
+        opportunityTitle={selected.opportunity_id ? opportunityTitles[selected.opportunity_id] ?? 'Opportunity' : 'General enquiry'}
+        recruiterName={safeConversationLabel(labels.byThread[selected.id]?.recruiterName)}
+        companyName={safeConversationLabel(labels.byThread[selected.id]?.companyName)} />}
     </section>
   );
 }
