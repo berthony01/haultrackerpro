@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
 import { ShieldCheck, Building2, User, MapPin, Hash, FileText, Calendar, PenLine } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
+import { formatCpmRate } from '@/lib/opportunities/cpmDisplay';
 
 interface Props {
   applicationId: string;
@@ -184,7 +185,7 @@ function RowNode({ icon: Icon, label, children }: { icon: any; label: string; ch
 
 function buildPaySummary(opp: any): string | null {
   if (opp.flat_weekly_pay) return `$${Number(opp.flat_weekly_pay).toLocaleString()} /wk flat`;
-  if (opp.cpm) return `${Number(opp.cpm).toFixed(2)} CPM`;
+  if (opp.cpm) return `${formatCpmRate(opp.cpm)}/mile CPM`;
   if (opp.percentage_pay) return `${Number(opp.percentage_pay)}%`;
   if (opp.estimated_weekly_gross) return `~$${Number(opp.estimated_weekly_gross).toLocaleString()} /wk est.`;
   return null;

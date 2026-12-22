@@ -55,6 +55,7 @@ import {
   type YesNoUnknown,
 } from '@/lib/opportunities/opportunityCanonical';
 import { payTransparencyBlockers } from '@/lib/recruiterTrust';
+import { formatCpmRate } from '@/lib/opportunities/cpmDisplay';
 import {
   PasteOpportunityDialog,
   extractOpportunityFromText,
@@ -517,13 +518,26 @@ export function optionalDetailsBlockers(
   // Optional group that actually holds an invalid value, if any.
   if (blockingReasons.some((r) => r.includes('Fix invalid numeric values'))) {
     const invalid = (v: string) => v.trim() !== '' && (!Number.isFinite(Number(v)) || Number(v) < 0);
-    const msg = 'Fix invalid numeric values (must be zero or greater).';
-    if ([state.estimated_loaded_miles, state.estimated_deadhead_miles,
-      state.recruiter_provided_weekly_gross,
-      ...(state.pay_model === 'cpm' ? [] : [state.estimated_weekly_miles])].some(invalid)) add('mileage', msg);
-    if (invalid(state.sign_on_bonus)) add('bonuses', msg);
-    if ([state.insurance_amount, state.maintenance_amount, state.other_cost_amount,
-      state.lease_amount, state.escrow_amount].some(invalid)) add('costs', msg);
+    // Name the exact field, never a generic "invalid numeric" notice.
+    const fields: [OptionalBlockerGroup, string, string][] = [
+      ['mileage', 'Loaded Miles', state.estimated_loaded_miles],
+      ['mileage', 'Deadhead Miles', state.estimated_deadhead_miles],
+      ['mileage', 'Recruiter-provided Weekly Gross', state.recruiter_provided_weekly_gross],
+      ...(state.pay_model === 'cpm'
+        ? []
+        : [['mileage', 'Total Weekly Miles', state.estimated_weekly_miles] as [OptionalBlockerGroup, string, string]]),
+      ['bonuses', 'Sign-On Bonus', state.sign_on_bonus],
+      ['costs', 'Insurance amount', state.insurance_amount],
+      ['costs', 'Maintenance amount', state.maintenance_amount],
+      ['costs', 'Other recurring cost amount', state.other_cost_amount],
+      ['costs', 'Lease payment amount', state.lease_amount],
+      ['costs', 'Escrow deduction amount', state.escrow_amount],
+    ];
+    for (const [group, label, value] of fields) {
+      if (invalid(value)) {
+        add(group, `${label} must be a number that is zero or greater. Fix it or clear the field.`);
+      }
+    }
   }
   return out;
 }
@@ -625,8 +639,21 @@ export function essentialsFieldErrors(
     const complete = state.mixed_pay_components.filter(
       (c) => c.label.trim() && num(c.amount) !== null && (num(c.amount) as number) >= 0 && !!c.frequency,
     );
-    if (complete.length < 2)
-      e.mixed_pay_components = 'Mixed pay requires at least two complete components (label, amount, frequency).';
+    if (complete.length < 2) {
+      const partial: string[] = [];
+      state.mixed_pay_components.forEach((c, i) => {
+        if (!c.label.trim() && (c.amount.trim() || c.frequency != null))
+          partial.push(`component ${i + 1} needs a label`);
+        const n = num(c.amount);
+        if (c.amount.trim() && (n === null || !Number.isFinite(n) || n < 0))
+          partial.push(`component ${i + 1} amount must be zero or greater`);
+        if (c.amount.trim() && !c.frequency)
+          partial.push(`component ${i + 1} needs a frequency`);
+      });
+      e.mixed_pay_components =
+        'Mixed pay requires at least two complete components (label, amount, frequency).' +
+        (partial.length ? ` Missing: ${partial.join('; ')}.` : '');
+    }
   } else if (state.pay_model === 'other') {
     if (!state.other_pay_method_label.trim()) e.other_pay_method_label = 'Pay method label is required for “Other”.';
     const gross = num(state.other_weekly_gross);
@@ -684,8 +711,7 @@ export function exactPayBasisLabel(state: State): string | null {
   const money = (n: number) => `$${n.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
   // Rates keep their exact decimals: a $0.655 CPM must preview as $0.655,
   // never rounded up to $0.66 (three-decimal CPM rates are real).
-  const rateMoney = (n: number) =>
-    `$${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
+  const rateMoney = (n: number) => formatCpmRate(n);
   switch (state.pay_model) {
     case 'cpm': {
       const cpm = num(state.cpm);
@@ -1190,6 +1216,75 @@ function RecruiterOpportunityFormCore({
     const groups = optionalBlockerGroupKey.split(',');
     setOpenOptionalGroups((cur) => Array.from(new Set([...cur, ...groups])));
   }, [optionalBlockerGroupKey]);
+  const essentialsMissing = Object.values(essentialsErrors).filter(
+    (v): v is string => !!v,
+  );
+  const essentialsMissingNotice = essentialsAttempted &&
+    essentialsMissing.length > 0 && (
+      <div
+        className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 space-y-2"
+        role="alert"
+        data-testid="essentials-missing-notice"
+      >
+        <p className="text-xs font-bold text-foreground">
+          Still missing or incomplete before this can publish:
+        </p>
+        <ul className="list-disc pl-5 text-xs text-foreground/90 space-y-1">
+          {essentialsMissing.map((m) => (
+            <li key={m}>{m}</li>
+          ))}
+        </ul>
+      </div>
+    );
+  const draftBlockers = readiness.canSaveDraft
+    ? []
+    : [
+        ...readiness.blockingReasons.filter(
+          (r) =>
+            r.startsWith('Opportunity title') ||
+            r.startsWith('Company name'),
+        ),
+        // Name every invalid numeric field exactly; never generic.
+        ...(
+          [
+            ['CPM Rate', state.cpm],
+            ['Total Weekly Miles', state.estimated_weekly_miles],
+            ['Loaded Miles', state.estimated_loaded_miles],
+            ['Deadhead Miles', state.estimated_deadhead_miles],
+            ['Percentage Rate', state.percentage_rate],
+            ['Percentage Weekly Revenue Basis', state.percentage_weekly_revenue_basis],
+            ['Flat Weekly Pay', state.flat_weekly_pay],
+            ['Salary Amount', state.salary_amount],
+            ['Supported Weekly Gross', state.other_weekly_gross],
+            ['Recruiter-provided Weekly Gross', state.recruiter_provided_weekly_gross],
+            ['Sign-On Bonus', state.sign_on_bonus],
+            ['Insurance amount', state.insurance_amount],
+            ['Maintenance amount', state.maintenance_amount],
+            ['Other recurring cost amount', state.other_cost_amount],
+            ['Lease payment amount', state.lease_amount],
+            ['Escrow deduction amount', state.escrow_amount],
+          ] as [string, string][]
+        )
+          .filter(
+            ([, v]) =>
+              v.trim() !== '' &&
+              (!Number.isFinite(Number(v)) || Number(v) < 0),
+          )
+          .map(
+            ([label]) =>
+              `${label} must be a number that is zero or greater. Fix it or clear the field.`,
+          ),
+      ];
+  const saveDraftReasonNotice = !telegramDraft &&
+    draftBlockers.length > 0 && (
+      <p
+        className="text-xs font-semibold text-destructive"
+        role="alert"
+        data-testid="save-draft-reason"
+      >
+        Save Draft needs: {draftBlockers.join(' ')}
+      </p>
+    );
   const optionalBlockerNotice = optionalBlockers.length > 0 && (
     <div className="rounded-lg border border-warning/40 bg-warning/10 p-3 space-y-2" role="alert" data-testid="optional-blockers-notice">
       <p className="text-xs font-bold text-foreground">
@@ -1245,13 +1340,21 @@ function RecruiterOpportunityFormCore({
       return;
     }
     if (mode === 'draft' && !readiness.canSaveDraft) {
-      const msg = readiness.blockingReasons[0] ?? 'Fix the highlighted issues before saving.';
-      toast.error(msg);
+      toast.error(
+        `Draft cannot save yet. Missing or incomplete: ${readiness.blockingReasons.join(' ')}`,
+      );
+      setEssentialsAttempted(true);
+      setStage('essentials');
       return;
     }
     if (mode === 'publish' && !readiness.canPublish) {
-      const msg = readiness.blockingReasons[0] ?? 'Fix the highlighted issues before publishing.';
-      toast.error(msg);
+      toast.error(
+        `Cannot publish yet. Missing or incomplete: ${readiness.blockingReasons.join(' ')}`,
+      );
+      setEssentialsAttempted(true);
+      if (Object.keys(essentialsErrors).length > 0) setStage('essentials');
+      else if (optionalBlockers.length > 0) setStage('optional');
+      else setStage('review');
       return;
     }
     if (mode === 'publish' && atActiveLimit) {
@@ -1327,6 +1430,7 @@ function RecruiterOpportunityFormCore({
       const parsed = await extractOpportunityFromText(rawText);
       handleExtracted(parsed);
       toast.success('Fields extracted. Review and adjust before submitting.');
+      setEssentialsAttempted(true);
       setStage('essentials');
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Extraction failed');
@@ -1535,7 +1639,11 @@ function RecruiterOpportunityFormCore({
       <PasteOpportunityDialog
         open={pasteOpen}
         onOpenChange={setPasteOpen}
-        onExtracted={handleExtracted}
+        onExtracted={(data) => {
+          handleExtracted(data);
+          setEssentialsAttempted(true);
+          setStage('essentials');
+        }}
       />
 
       {/* Owner readiness dialog is rendered by OwnerBoundRecruiterOpportunityForm. */}
@@ -1559,7 +1667,14 @@ function RecruiterOpportunityFormCore({
             title="Write & Extract"
             subtitle="Paste a job posting or type it freely. Our extractor pre-fills the form so you only review."
           />
-          <Field label="Write or paste the opportunity" helper="30+ characters unlocks Extract details.">
+            <Field
+              label="Write or paste the opportunity"
+              helper={
+                rawText.trim().length < 30
+                  ? `Add ${30 - rawText.trim().length} more character${30 - rawText.trim().length === 1 ? '' : 's'} to unlock Extract details (30 minimum), or tap Continue and fill Essentials yourself.`
+                  : 'Extract details is unlocked. Nothing publishes until you publish on Review.'
+              }
+            >
             <Textarea
               rows={12}
               value={rawText}
@@ -1600,6 +1715,8 @@ function RecruiterOpportunityFormCore({
             subtitle="Confirm the fields drivers must see. Optional details come next."
           />
           {optionalBlockerNotice}
+          {essentialsMissingNotice}
+          {saveDraftReasonNotice}
 
           <Field label="Opportunity Title" required fieldKey="title"
             error={showEssentialsError('title')}
@@ -1836,6 +1953,7 @@ function RecruiterOpportunityFormCore({
             subtitle="You can skip this step unless an entry here is incomplete: required publish fields are in Essentials, plus the accuracy confirmation on Review. If the extractor or you filled costs, escrow, loaded miles or a weekly gross here, complete or clear that entry before publishing; entries that block publishing are opened below."
           />
           {optionalBlockerNotice}
+          {saveDraftReasonNotice}
           <Accordion type="multiple" className="w-full" value={openOptionalGroups} onValueChange={setOpenOptionalGroups}>
             {/* Mileage & Runs */}
             <AccordionItem value="mileage" data-testid="group-mileage">
@@ -2049,6 +2167,7 @@ function RecruiterOpportunityFormCore({
           />
 
           {optionalBlockerNotice}
+          {saveDraftReasonNotice}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <PublicationChecklist readiness={readiness} />
             <DriverPreview state={state} readiness={readiness} coverageMode={coverageMode} />
@@ -2067,6 +2186,15 @@ function RecruiterOpportunityFormCore({
                 with their source.
               </span>
             </label>
+            {!state.transparency_confirmed && (
+              <p
+                className="text-xs font-semibold text-destructive"
+                data-testid="transparency-required-notice"
+              >
+                Required before publishing: confirm the opportunity is
+                accurate by checking the box above.
+              </p>
+            )}
 
             <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3" data-testid="form-actions">
               <Button variant="outline" onClick={goPrev} type="button">

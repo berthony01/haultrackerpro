@@ -124,7 +124,7 @@ function getSortableTs(o: { published_at: string | null; created_at: string | nu
 export function OpportunitiesPage({ onUpgrade, onViewChange, onFindWork, initialJobId, initialIntent }: Props) {
   const { opportunities, isLoading, isError, error, refetch } = useOpportunities();
   const { saved, save, unsave } = useSavedOpportunities();
-  const { isPro } = useSubscription();
+  const { isPro, isLoading: isProLoading } = useSubscription();
   const { profile, isLoading: profileLoading, isError: profileIsError, refetch: refetchProfile } = useDriverOpportunityProfile();
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -564,6 +564,7 @@ export function OpportunitiesPage({ onUpgrade, onViewChange, onFindWork, initial
           setResumedIntent(null);
         }}
         isPro={isPro}
+        isProLoading={isProLoading}
         onUpgrade={onUpgrade}
         driverProfile={profile}
         onOpenPreferencesForApply={() => {

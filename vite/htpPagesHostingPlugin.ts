@@ -199,7 +199,7 @@ function setMetaTag(html, attr, key, content) {
 
 function jobPayLabel(job) {
   if (job.flat_weekly_pay) return "$" + Number(job.flat_weekly_pay).toLocaleString("en-US") + "/week";
-  if (job.cpm) return "$" + job.cpm + "/mile";
+  if (job.cpm) return "$" + Number(job.cpm).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 }) + "/mile";
   if (job.percentage_pay) return job.percentage_pay + "% pay";
   if (job.salary_amount) return "$" + Number(job.salary_amount).toLocaleString("en-US") + "/" + (job.salary_frequency === "monthly" ? "month" : job.salary_frequency === "annual" || job.salary_frequency === "yearly" ? "year" : "week");
   if (job.estimated_weekly_gross) return "About $" + Number(job.estimated_weekly_gross).toLocaleString("en-US") + "/week estimated";

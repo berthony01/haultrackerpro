@@ -186,6 +186,8 @@ function makeProfile() {
     recruiter_name: 'Jane Recruiter',
     company_name: 'Acme Trucking',
     recruiter_email: 'jane@acme.example',
+    company_phone: '(713) 555-0142',
+    company_type: 'carrier',
     dot_number: '123456',
     mc_number: null,
     status: 'active',
@@ -263,33 +265,26 @@ describe('Phase 1K-B — RecruiterOpportunityManager rendered publication status
     );
     expect(live.getByText('Listing: active')).toBeInTheDocument();
 
+    // Option A (Dec 21, 2026): an active listing that is not showing
+    // carries the hidden-reason badge naming the exact reason instead of
+    // the generic publication badge.
     const incomplete = within(screen.getByTestId('opportunity-row-opp-incomplete'));
-    expect(incomplete.getByTestId('publication-status-opp-incomplete')).toHaveAttribute(
-      'data-publication-state',
-      'incomplete',
+    expect(incomplete.getByTestId('hidden-reason-badge-opp-incomplete')).toHaveTextContent(
+      'Active, not showing to drivers: publication has not completed',
     );
-    expect(incomplete.getByTestId('publication-status-opp-incomplete')).toHaveTextContent(
-      'Publication incomplete',
-    );
-    expect(
-      incomplete.getByTestId('publication-status-description-opp-incomplete'),
-    ).toHaveTextContent(
-      'Active and approved, but not visible to drivers because publication has not completed.',
+    expect(incomplete.getByTestId('hidden-reason-opp-incomplete')).toHaveTextContent(
+      'publication has not completed',
     );
     expect(incomplete.queryByText('Live to drivers')).toBeNull();
     expect(incomplete.getByText('Listing: active')).toBeInTheDocument();
     // Existing Edit/Pause/Close controls remain on the active incomplete row.
     expect(incomplete.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
     expect(incomplete.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
-    expect(incomplete.getByRole('button', { name: 'Close' })).toBeInTheDocument();
+    expect(incomplete.getByRole('button', { name: 'Archive listing' })).toBeInTheDocument();
 
     const pending = within(screen.getByTestId('opportunity-row-opp-pending'));
-    expect(pending.getByTestId('publication-status-opp-pending')).toHaveAttribute(
-      'data-publication-state',
-      'pending',
-    );
-    expect(pending.getByTestId('publication-status-opp-pending')).toHaveTextContent(
-      'Pending publication',
+    expect(pending.getByTestId('hidden-reason-badge-opp-pending')).toHaveTextContent(
+      'Active, not showing to drivers: publication is still pending',
     );
     expect(pending.getByText('Listing: active')).toBeInTheDocument();
 

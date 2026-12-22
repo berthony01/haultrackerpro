@@ -14,6 +14,7 @@
 import type { Database } from '@/integrations/supabase/types';
 import type { QualificationStatus } from '@/lib/opportunities/opportunityQualification';
 import type { IntakeAnswers } from '@/lib/home/conversationIntake';
+import { formatCpmRate } from '@/lib/opportunities/cpmDisplay';
 
 export type PublicTeaserRow =
   Database['public']['Functions']['list_public_opportunity_teasers']['Returns'][number];
@@ -125,7 +126,7 @@ export function formatRecruiterPay(row: PublicTeaserRow): string | null {
     return `${row.percentage_pay}%${basis} (recruiter listed)`;
   }
   if (typeof row.cpm === 'number' && row.cpm > 0) {
-    return `${row.cpm} CPM (recruiter listed)`;
+    return `${formatCpmRate(row.cpm)}/mile CPM (recruiter listed)`;
   }
   if (row.other_pay_method_label) {
     return `${row.other_pay_method_label} (recruiter listed)`;

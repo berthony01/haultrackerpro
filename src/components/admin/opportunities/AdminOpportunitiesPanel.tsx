@@ -23,6 +23,12 @@ import {
 } from '@/lib/opportunities/opportunityProfit';
 import { getOpportunityPublicationStatus } from '@/lib/opportunities/publicationStatus';
 import {
+  listingVisibility,
+  hiddenBadgeLabel,
+} from '@/lib/opportunities/listingVisibility';
+import type { RecruiterProfile } from '@/lib/opportunities/recruiterEligibility';
+import { formatCpmRate } from '@/lib/opportunities/cpmDisplay';
+import {
   moderationDecision,
   opportunityIntegrityIssues,
   showingLabel,
@@ -274,6 +280,18 @@ export function AdminOpportunitiesPanel({
 }
 
 
+/** Hidden reason for an active listing (Option A): same predicate mirror
+ * as Manage Opportunities, so Bert sees why an active listing is not
+ * showing to drivers or the public. QA fixtures are not checked here. */
+function adminHiddenReasons(o: AdminOpportunity) {
+  if (o.status !== 'active') return [];
+  return listingVisibility(
+    o,
+    (o.recruiter ?? null) as RecruiterProfile | null,
+    'unknown',
+  ).hiddenReasons;
+}
+
 function adminPublication(o: AdminOpportunity) {
   const status = getOpportunityPublicationStatus(o, 'unknown');
   if (status.key === 'visibility_unknown') {
@@ -376,6 +394,7 @@ function Row({
   const f = useMemo(() => calculateOpportunityFinancials(o), [o]);
   const score = profitScoreLabel(f.profitScore);
   const publication = adminPublication(o);
+  const hiddenReasons = adminHiddenReasons(o);
   const issues = opportunityIntegrityIssues(o);
 
   const reviewVariant: Record<string, 'default' | 'outline' | 'secondary' | 'destructive'> = {
@@ -407,7 +426,16 @@ function Row({
             >
               Review: {o.admin_review_status}
             </Badge>
-            <Badge variant={publication.variant}>{publication.label}</Badge>
+            {hiddenReasons.length > 0 ? (
+              <Badge
+                variant="destructive"
+                data-testid={`admin-hidden-reason-badge-${o.id}`}
+              >
+                {hiddenBadgeLabel(hiddenReasons)}
+              </Badge>
+            ) : (
+              <Badge variant={publication.variant}>{publication.label}</Badge>
+            )}
             <Badge variant="outline" className="capitalize">{score.label}</Badge>
             <IntegrityBadges issues={issues} />
           </div>
@@ -422,6 +450,26 @@ function Row({
               </>
             )}
           </p>
+          {hiddenReasons.length > 0 && (
+            <div
+              className="mb-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3"
+              data-testid={`admin-hidden-reason-${o.id}`}
+              role="alert"
+            >
+              <p className="text-xs font-semibold text-foreground">
+                Active but not showing to drivers or the public. Reason:
+              </p>
+              <ul className="list-disc pl-5 text-xs text-foreground/90 space-y-1">
+                {hiddenReasons.map((r) => (
+                  <li key={r.code}>{r.label}</li>
+                ))}
+              </ul>
+              <p className="text-xs text-muted-foreground">
+                It appears automatically once the recruiter saves the
+                missing piece. No repost needed.
+              </p>
+            </div>
+          )}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
             <Stat label="Est. Gross" value={f.estimatedGross != null ? `$${Math.round(f.estimatedGross).toLocaleString()}/wk` : 'Not set'} />
             <Stat label="Est. Net" value={f.estimatedNet != null ? `$${Math.round(f.estimatedNet).toLocaleString()}/wk` : 'Not set'} />
@@ -494,6 +542,7 @@ function DetailDrawer({
 }) {
   const f = calculateOpportunityFinancials(o);
   const publication = adminPublication(o);
+  const hiddenReasons = adminHiddenReasons(o);
   const issues = opportunityIntegrityIssues(o);
   const warnings: string[] = [];
   if (f.hasUnpaidDeadhead) warnings.push('Deadhead is unpaid');
@@ -511,10 +560,29 @@ function DetailDrawer({
 
       <div className="space-y-4 mt-4 text-sm">
         <div className="flex flex-wrap gap-2">
-          <Badge variant={publication.variant}>{publication.label}</Badge>
+          {hiddenReasons.length > 0 ? (
+            <Badge variant="destructive" data-testid={`admin-hidden-reason-badge-${o.id}`}>
+              {hiddenBadgeLabel(hiddenReasons)}
+            </Badge>
+          ) : (
+            <Badge variant={publication.variant}>{publication.label}</Badge>
+          )}
           <IntegrityBadges issues={issues} />
         </div>
-        <p className="text-xs text-muted-foreground">{publication.description}</p>
+        {hiddenReasons.length > 0 ? (
+          <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3" data-testid={`admin-hidden-reason-${o.id}`} role="alert">
+            <p className="text-xs font-semibold text-foreground">
+              Active but not showing to drivers or the public. Reason:
+            </p>
+            <ul className="list-disc pl-5 text-xs text-foreground/90 space-y-1">
+              {hiddenReasons.map((r) => (
+                <li key={r.code}>{r.label}</li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <p className="text-xs text-muted-foreground">{publication.description}</p>
+        )}
 
         <Section title="Applicants">
           <ApplicantSummary o={o} aggregateTruncated={aggregateTruncated} />
@@ -584,7 +652,7 @@ function DetailDrawer({
         <Section title="Pay and Route">
           <div className="grid grid-cols-2 gap-2 text-xs">
             <KV k="Pay model" v={fmt(o.pay_model)} />
-            <KV k="CPM" v={o.cpm != null ? `$${o.cpm}` : 'Not set'} />
+            <KV k="CPM" v={o.cpm != null ? `${formatCpmRate(o.cpm)}/mile` : 'Not set'} />
             <KV k="Percentage pay" v={o.percentage_pay != null ? `${o.percentage_pay}%` : 'Not set'} />
             <KV k="Percentage basis" v={fmt(o.percentage_basis_label)} />
             <KV k="Weekly revenue basis" v={money(o.percentage_weekly_revenue_basis)} />
@@ -686,7 +754,7 @@ function DetailDrawer({
         )}
 
         <div className="flex items-center gap-2 text-[11px] text-muted-foreground pt-2 border-t border-border/40">
-          <ShieldAlert className="h-3.5 w-3.5" /> Admin moderation only. Driver-facing pages only show approved and active opportunities with a publication timestamp.
+          <ShieldAlert className="h-3.5 w-3.5" /> Admin moderation only. Driver-facing and public pages only show eligible active opportunities: approved, published, unexpired, not a QA fixture, with a complete recruiter workspace including a valid company phone.
         </div>
       </div>
     </>
