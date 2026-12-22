@@ -56,3 +56,14 @@ export function conversationPeerLabel(label?: Partial<ConversationPeerLabel> | n
   if (name && company && name.toLowerCase() !== company.toLowerCase()) return `${name} · ${company}`;
   return name ?? company ?? 'Recruiter';
 }
+
+/** Label for one recruiter-side message row: the actual sender's own name,
+ * else company only, else plain "Recruiter". Never the workspace owner name:
+ * a staff message must not be labeled as the owner when the sender name is
+ * missing, unsafe, or not loaded yet. */
+export function conversationSenderRowLabel(
+  senderName?: string | null,
+  companyName?: string | null,
+): string {
+  return safeConversationLabel(senderName) ?? safeConversationLabel(companyName) ?? 'Recruiter';
+}
