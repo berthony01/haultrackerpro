@@ -700,6 +700,12 @@ const faqs: Faq[] = [
     keywords: 'opportunities saved only showing reset filters find work request info preferences',
   },
   {
+    id: 'public-find-work',
+    question: 'Can I browse and share jobs without an account?',
+    answer: 'Yes. Find Work and each active job page are public: browse openings and open a job link without an account, with pay, home time, and equipment on the listing. Sharing a job publicly is generic; that link carries no referrer and no contact details, and it tracks nothing. Applying or messaging the recruiter takes a free account, and you come straight back to the same job to finish. A tracked referral also needs sign up or sign in, so the referral can be credited to you and you can track it; submitting a new driver referral remains a Pro feature. No phone or email is shown on a public job page.',
+    keywords: 'public find work browse jobs no account share job generic tracked referral free account apply message',
+  },
+  {
     id: 'contract-ask-box',
     question: 'How do I ask a question about a contract?',
     answer: 'Use the Ask about this contract box under the contract summary, or Ask about this clause under a flagged clause. Your question is tagged to that exact contract version or clause and lands in the same private conversation with the recruiter, with quick approve, decline, request-change, and sign actions in the box. HaulTrackerPro does not answer contract questions, and the box is not legal advice.',
@@ -961,6 +967,7 @@ export default function FAQ() {
                   'what-are-opportunities',
                   'opportunity-earnings-guaranteed',
                   'how-recruiters-post',
+                  'public-find-work',
                   'driver-refer-driver',
                   'referral-payment-safety',
                   'contract-legal-advice',

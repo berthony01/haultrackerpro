@@ -32,7 +32,7 @@ describe('refresh deep-link serving', () => {
     for (const prefix of [
       '/dashboard', '/dispatch', '/safety', '/admin', '/assistant',
       '/agency', '/conversations', '/conversation', '/recruiter',
-      '/recruiter/manage', '/recruiter/applications', '/find-work',
+      '/recruiter/manage', '/recruiter/applications',
       '/start', '/parking', '/updates', '/professional-profile',
       '/driver', '/telegram', '/auth', '/jobs',
     ]) {

@@ -44,7 +44,7 @@
       // so refresh never flashes home text behind the app. Keep this list
       // in sync with SEO_APP_FALLBACK_PREFIXES in vite/seoPrerenderPlugin.ts.
       (function () {
-        var app = ['/dashboard','/auth','/admin','/agency','/ai-assistant','/assistant','/conversation','/conversations','/dispatch','/driver','/find-work','/install','/jobs','/owner-qa','/parking','/professional-profile','/recruiter','/recruiter/applications','/recruiter/invite','/recruiter/manage','/recruiter/onboarding','/recruiter/reports','/reset-password','/safety','/start','/telegram','/updates','/a','/docs','/starter-kit/thanks'];
+        var app = ['/dashboard','/auth','/admin','/agency','/ai-assistant','/assistant','/conversation','/conversations','/dispatch','/driver','/install','/jobs','/owner-qa','/parking','/professional-profile','/recruiter','/recruiter/applications','/recruiter/invite','/recruiter/manage','/recruiter/onboarding','/recruiter/reports','/reset-password','/safety','/start','/telegram','/updates','/a','/docs','/starter-kit/thanks'];
         var path = window.location.pathname;
         var isApp = app.some(function (p) { return path === p || path.indexOf(p + '/') === 0; });
         if (isApp) {

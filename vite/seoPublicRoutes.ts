@@ -21,6 +21,11 @@ export const SEO_PUBLIC_ROUTES: readonly SeoPublicRoute[] = [
     description: "Find trucking opportunities, track loads and expenses, manage recruiter workflows, and support driver clients through approved assistant and agency access.",
   },
   {
+    path: "/find-work",
+    title: "Find Work — Truck Driving Jobs With Pay and Home Time Up Front | HaulTrackerPro",
+    description: "Browse active truck driving jobs without an account. Pay, home time, and equipment are on every listing. Apply or message the recruiter with a free HaulTrackerPro account.",
+  },
+  {
     path: "/features",
     title: "Features — Truck Driver Profit, Expense, RPM & Back-Office Agency Tools | HaulTrackerPro",
     description: "Track loads, fuel, expenses, real RPM, profit, contracts, referrals, and settlement statements. Money Alerts: automatic money warnings from your numbers, no AI. Plus driver assistants and a back-office agency workflow.",

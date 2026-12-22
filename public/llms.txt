@@ -23,6 +23,7 @@ HaulTrackerPro replaces notebooks and spreadsheets with a mobile-first system bu
 ## Pages
 
 - [Home](https://haultrackerpro.com/): Product overview for drivers, recruiters, and agencies.
+- [Find Work](https://haultrackerpro.com/find-work/): Active truck driving jobs, browsable without an account, with pay, home time, and equipment on every listing. Apply or message with a free account.
 - [Features](https://haultrackerpro.com/features/): Full feature catalog for free and Pro plans.
 - [Pricing](https://haultrackerpro.com/pricing/): Driver, recruiter, assistant, and agency plans.
 - [FAQ](https://haultrackerpro.com/faq/): Common questions about HaulTrackerPro.

@@ -19,6 +19,7 @@ const CTA_INK = MARKETING.ctaInk;
 const TEXT_MUTED = 'hsl(220, 10%, 70%)';
 
 const NAV_LINKS: { label: string; href: string }[] = [
+  { label: 'Find Work', href: '/find-work' },
   { label: 'Features', href: '/features' },
   { label: 'Pricing', href: '/pricing' },
   { label: 'For Recruiters', href: '/recruiters' },
@@ -34,6 +35,7 @@ const MOBILE_NAV_GROUPS: { title: string; items: { label: string; href: string }
     title: 'Start here',
     items: [
       { label: 'Guide: How to use HaulTrackerPro', href: '/how-to-use-haultrackerpro' },
+      { label: 'Find Work', href: '/find-work' },
       { label: 'Features', href: '/features' },
     ],
   },

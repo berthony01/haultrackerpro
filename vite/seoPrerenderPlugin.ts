@@ -77,7 +77,7 @@ export function canonicalUrlFor(routePath: string): string {
  * Cloudflare preview, now generated into every build. */
 export const SEO_APP_FALLBACK_PREFIXES = [
   "/dashboard", "/auth", "/admin", "/agency", "/ai-assistant", "/assistant",
-  "/conversation", "/conversations", "/dispatch", "/driver", "/find-work",
+  "/conversation", "/conversations", "/dispatch", "/driver",
   "/install", "/jobs",
   "/owner-qa", "/parking", "/professional-profile", "/recruiter",
   "/recruiter/applications",
@@ -114,6 +114,7 @@ export function redirectsFileFor(): string {
 // paint content. Copy is honest and matches each page's own promise.
 const PRERENDER_BULLETS: Record<string, string[]> = {
   "/": ["Calculator first: check if a load pays before you take it.", "Free Trucker Starter Kit second.", "Save the load in an account and protect the settlement with Pro."],
+  "/find-work": ["Browse active driving jobs without an account.", "Pay, home time, and equipment on every listing.", "Apply or message the recruiter with a free account."],
   "/features": ["Loads, expenses, fuel and real rate per mile on all miles.", "Private parking spots only you can see, free on every plan.", "Recruiter, dispatcher, safety, assistant and agency workspaces with server plan gates."],
   "/pricing": ["Driver Free is real value. Driver Pro is money protection.", "Private parking spots only you can see, free on every plan.", "Export your own data free on every plan."],
   "/starter-kit": ["Free CDL study companion and test day checklist.", "Owner-operator paperwork list.", "First 30 days success guide. No card required."],
