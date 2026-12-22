@@ -3,12 +3,21 @@ import { Check, Copy, Mail, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import QRCode from 'react-qr-code';
+import {
+  genericJobShareText,
+  genericJobShareUrl,
+} from '@/lib/opportunities/publicJobs';
 
 /**
- * Share a job everywhere. Link carries utm_source per channel plus an
- * optional sharer ref so applications can be attributed. No private data
- * in the link: job id + source only. The QR code is generated on this
- * device only; the tracked link is never sent to an outside QR service.
+ * Share a job everywhere, in two modes (Dec 21, 2026, Bert):
+ *  - generic (public pages): link carries the job and share source only.
+ *    No referrer, no contact details, no referral tracking.
+ *  - tracked (signed-in job view): link also carries the sharer ref so an
+ *    application through it can credit the referrer, who can then track
+ *    it. Tracked referral requires sign up / sign in for exactly that
+ *    reason; it is never offered signed-out.
+ * The QR code is generated on this device only; the link is never sent to
+ * an outside QR service.
  */
 export function jobShareUrl(jobId: string, source: string, sharerRef?: string | null) {
   const params = new URLSearchParams({ job: jobId, utm_source: source, utm_medium: 'share' });
@@ -21,15 +30,19 @@ export function JobSharePanel({
   title,
   companyName,
   sharerRef,
+  mode = 'tracked',
 }: {
   jobId: string;
   title: string;
   companyName?: string | null;
   sharerRef?: string | null;
+  mode?: 'generic' | 'tracked';
 }) {
   const [copied, setCopied] = useState(false);
-  const text = `${title}${companyName ? ` at ${companyName}` : ''} — see pay, home time, and equipment before you apply on HaulTrackerPro.`;
-  const link = (source: string) => jobShareUrl(jobId, source, sharerRef);
+  const generic = mode === 'generic';
+  const text = genericJobShareText({ title, company_name: companyName });
+  const link = (source: string) =>
+    generic ? genericJobShareUrl(jobId, source) : jobShareUrl(jobId, source, sharerRef);
   const channels: { label: string; href: string }[] = [
     { label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link('facebook'))}` },
     { label: 'X', href: `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(link('x'))}` },
@@ -55,12 +68,19 @@ export function JobSharePanel({
     }
   };
   return (
-    <section aria-label="Share this job" className="premium-card space-y-3 p-4 sm:p-5" data-testid="job-share-panel">
+    <section
+      aria-label="Share this job"
+      className="premium-card space-y-3 p-4 sm:p-5"
+      data-testid="job-share-panel"
+      data-share-mode={mode}
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-base font-bold">Share this job</h2>
           <p className="text-sm text-muted-foreground">
-            Send it to a driver who fits. The link shows where it was shared from, nothing private.
+            {generic
+              ? 'Send it to a driver who fits. Anyone can open this link without an account. It carries no referrer and no contact details, and it does not track a referral. Sign in to get your tracked referral link.'
+              : 'Send it to a driver who fits. This is your tracked link: if a driver applies through it and consents to credit you, the referral is tracked to you. It carries no contact details.'}
           </p>
         </div>
         <div className="rounded-lg bg-white p-4" role="img" aria-label="QR code for this job link">

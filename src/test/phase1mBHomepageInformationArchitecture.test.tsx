@@ -150,7 +150,9 @@ describe('Phase 1M-B — Homepage information architecture', () => {
 
   it('preserves the dedicated routes those sections moved back to', () => {
     renderLanding();
-    fireEvent.click(screen.getByTestId('landing-header-desktop-nav').querySelectorAll('button')[1]);
+    // Desktop nav order: Find Work first (top header, Dec 21 2026), then
+    // Features, then Pricing.
+    fireEvent.click(screen.getByTestId('landing-header-desktop-nav').querySelectorAll('button')[2]);
     expect(navigateSpy).toHaveBeenLastCalledWith('/pricing');
     fireEvent.click(within(screen.getByTestId('secondary-tools-section')).getByTestId('secondary-tool-cta-calculators'));
     expect(navigateSpy).toHaveBeenLastCalledWith('/trucking-load-profit-calculator');

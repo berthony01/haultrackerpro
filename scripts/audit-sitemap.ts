@@ -17,6 +17,7 @@ const BASE_URL = 'https://haultrackerpro.com';
 // Keep in sync with src/App.tsx public routes that do NOT set noindex.
 const EXPECTED_PUBLIC_ROUTES: string[] = [
   '/',
+  '/find-work',
   '/features',
   '/pricing',
   '/recruiters',
@@ -149,7 +150,7 @@ if (manifestMissing.length || manifestExtra.length || dupTitles || dupDescriptio
   console.error("SEO manifest audit FAILED.", { manifestMissing, manifestExtra, dupTitles, dupDescriptions, blankMeta: blankMeta.map((r) => r.path) });
   process.exit(1);
 }
-// Fix Batch 4: llms.txt must list exactly the same 51 routes.
+// Fix Batch 4: llms.txt must list exactly the same 52 routes.
 const llms = readFileSync(resolve(process.cwd(), 'public/llms.txt'), 'utf8');
 // llms.txt links are absolute canonical URLs (Dec 20 2026 SEO queue).
 const llmsPaths = new Set([...llms.matchAll(/\]\((https:\/\/haultrackerpro\.com[^)]*)\)/g)].map((m) => pathFromUrl(m[1])));

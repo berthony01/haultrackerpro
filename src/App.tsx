@@ -306,7 +306,8 @@ const App = () => (
               <Route path="/ai-contract-review-for-truckers" element={<Navigate to="/trucking-contract-review" replace />} />
               <Route path="/how-to-use-haultrackerpro" element={<HowToUseHaulTrackerPro />} />
               <Route path="/parking" element={<ProtectedRoute><Parking /></ProtectedRoute>} />
-              <Route path="/find-work" element={<ProtectedRoute><FindWork /></ProtectedRoute>} />
+              {/* Public signed-out (Dec 21, 2026, Bert): browse active jobs and open job pages without an account; apply/message/tracked referral prompt a free account inside FindWork. */}
+              <Route path="/find-work" element={<FindWork />} />
               <Route path="/jobs/:id" element={<PublicJob />} />
               <Route path="/starter-kit" element={<StarterKit />} />
               <Route path="/starter-kit/thanks" element={<StarterKitThanks />} />

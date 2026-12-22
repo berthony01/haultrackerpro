@@ -15,15 +15,15 @@ const INDEX_HTML = readFileSync(resolve(process.cwd(), "index.html"), "utf8");
 const count = (html: string, needle: RegExp) => (html.match(needle) ?? []).length;
 
 describe("SEO prerender transform", () => {
-  it("covers exactly the 51 sitemap routes with unique metadata", () => {
+  it("covers exactly the 52 sitemap routes with unique metadata", () => {
     const sitemap = readFileSync(resolve(process.cwd(), "public/sitemap.xml"), "utf8");
     const sitemapPaths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
       .map((m) => normalizeSeoPath(new URL(m[1].trim()).pathname)).sort();
     const manifestPaths = SEO_PUBLIC_ROUTES.map((r) => r.path).sort();
-    expect(manifestPaths).toHaveLength(51);
+    expect(manifestPaths).toHaveLength(52);
     expect(manifestPaths).toEqual(sitemapPaths);
-    expect(new Set(SEO_PUBLIC_ROUTES.map((r) => r.title)).size).toBe(51);
-    expect(new Set(SEO_PUBLIC_ROUTES.map((r) => r.description)).size).toBe(51);
+    expect(new Set(SEO_PUBLIC_ROUTES.map((r) => r.title)).size).toBe(52);
+    expect(new Set(SEO_PUBLIC_ROUTES.map((r) => r.description)).size).toBe(52);
   });
 
   it("writes route-specific head tags and noscript for a manifest route", () => {

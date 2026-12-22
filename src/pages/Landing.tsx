@@ -112,6 +112,7 @@ export default function Landing() {
   }, []);
 
   const desktopNav = [
+    { label: 'Find Work', href: '/find-work' },
     { label: 'Features', href: '/features' },
     { label: 'Pricing', href: '/pricing' },
     { label: 'For Recruiters', href: '/recruiters' },

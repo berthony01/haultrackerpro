@@ -83,6 +83,11 @@ interface Props {
   onOpenPreferencesForApply: () => void;
   resumeApplyToken?: string | null;
   onResumeApplyConsumed?: (token: string) => void;
+  /**
+   * Public job resume intent: open Apply, the message dialog, or the
+   * tracked referral surface once, exactly as tapped on the public page.
+   */
+  initialIntent?: 'apply' | 'message' | 'refer' | null;
 }
 
 const PAY_MODEL_LABEL: Record<CanonicalPayModel, string> = {
@@ -160,6 +165,7 @@ export function OpportunityDetail({
   onOpenPreferencesForApply,
   resumeApplyToken,
   onResumeApplyConsumed,
+  initialIntent,
 }: Props) {
   const canonical = useMemo(
     () => normalizeOpportunity(o as OpportunitySourceRow),
@@ -192,6 +198,31 @@ export function OpportunityDetail({
     setShowApply(true);
     onResumeApplyConsumed?.(resumeApplyToken);
   }, [resumeApplyToken, driverProfile, formalState, onResumeApplyConsumed]);
+
+  const initialIntentConsumedRef = useRef(false);
+  useEffect(() => {
+    if (!initialIntent || initialIntentConsumedRef.current) return;
+    initialIntentConsumedRef.current = true;
+    if (initialIntent === 'apply') {
+      // Opens even with incomplete preferences: the dialog names that
+      // next step instead of dropping the driver's intent.
+      if (formalState.kind === 'none' || formalState.kind === 'reapplyable') {
+        setShowApply(true);
+      }
+    } else if (initialIntent === 'message') {
+      setShowConversation(true);
+    } else if (initialIntent === 'refer') {
+      if (isPro) {
+        setShowRefer(true);
+      } else {
+        // Free drivers track referrals with the tracked share link in
+        // this detail; submitting a referral stays a Pro feature.
+        document
+          .querySelector('[data-testid="job-share-panel"]')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+  }, [initialIntent, formalState.kind, isPro]);
 
   const match = driverProfile && driverProfile.profile_completed
     ? calculateOpportunityMatch({

@@ -51,14 +51,14 @@ describe("SEO fix queue Dec 20 2026", () => {
     const llmsUrls = [...llms.matchAll(/\]\((https:\/\/haultrackerpro\.com[^)]*)\)/g)].map((m) => m[1]).sort();
     const sitemap = read("public/sitemap.xml");
     const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).sort();
-    expect(sitemapUrls).toHaveLength(51);
+    expect(sitemapUrls).toHaveLength(52);
     expect(llmsUrls).toEqual(sitemapUrls);
     for (const term of ["Money Alerts", "No AI", "Dispatch", "Safety", "Telegram", "settlement", "support@haultrackerpro.com", "$19.99"])
       expect(llms).toContain(term);
     expect(llms).not.toMatch(/Smart Alerts|AI-powered|AI-assisted|AI parses/);
   });
 
-  it("sitemap XML structure: 51 url entries, 11 lastmod each inside its url", () => {
+  it("sitemap XML structure: 52 url entries, 12 lastmod each inside its url", () => {
     // D1/D2 (strict audit Dec 20): parse the XML structure with a tag stack
     // instead of counting tags by regex. A regex count shipped 2 orphan
     // <lastmod> elements as direct children of <urlset>, which is
@@ -88,7 +88,7 @@ describe("SEO fix queue Dec 20 2026", () => {
     expect(urlset).toBeDefined();
     // No orphan elements: urlset may contain only <url> children.
     expect(urlset!.children.every((n) => n.tag === "url")).toBe(true);
-    expect(urlset!.children).toHaveLength(51);
+    expect(urlset!.children).toHaveLength(52);
 
     const expectedLastmodLocs = [
       "https://haultrackerpro.com/",
@@ -102,6 +102,8 @@ describe("SEO fix queue Dec 20 2026", () => {
       "https://haultrackerpro.com/resources/",
       "https://haultrackerpro.com/assistants-agencies/",
       "https://haultrackerpro.com/recruiter/updates/",
+      // Public Find Work joined the sitemap Dec 21, 2026 (Bert).
+      "https://haultrackerpro.com/find-work/",
     ].sort();
     const locs: string[] = [];
     const lastmodLocs: string[] = [];
@@ -116,12 +118,14 @@ describe("SEO fix queue Dec 20 2026", () => {
       expect(lastmods.length, loc).toBeLessThanOrEqual(1);
       for (const lm of lastmods) {
         lastmodTotal += 1;
-        expect(lm.text.trim(), loc).toBe("2026-12-20");
+        expect(lm.text.trim(), loc).toBe(
+          loc.endsWith("/find-work/") ? "2026-12-21" : "2026-12-20",
+        );
         lastmodLocs.push(loc);
       }
     }
-    expect(new Set(locs).size).toBe(51);
-    expect(lastmodTotal).toBe(11);
+    expect(new Set(locs).size).toBe(52);
+    expect(lastmodTotal).toBe(12);
     expect(lastmodLocs.sort()).toEqual(expectedLastmodLocs);
   });
 

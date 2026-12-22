@@ -93,7 +93,7 @@ export default defineConfig(({ mode }) => ({
       devOptions: { enabled: false },
       injectRegister: false,
     }),
-    htpBuildShaPlugin(), seoPrerenderPlugin(), htpPagesHostingPlugin(), ogImagePlugin(),
+    htpBuildShaPlugin(), seoPrerenderPlugin(), htpPagesHostingPlugin(resolvedSupabaseUrl, resolvedSupabaseKey), ogImagePlugin(),
     mcpPlugin(),
   ].filter(Boolean),
 

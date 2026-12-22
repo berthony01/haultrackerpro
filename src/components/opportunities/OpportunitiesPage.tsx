@@ -97,6 +97,13 @@ interface Props {
    * Router.
    */
   onFindWork?: () => void;
+  /**
+   * Public job resume (Dec 21, 2026, Bert): a signed-out apply, message,
+   * or tracked-referral tap on a public job page returns here after the
+   * free account, opening the exact job and resuming the exact intent.
+   */
+  initialJobId?: string | null;
+  initialIntent?: 'apply' | 'message' | 'refer' | null;
 }
 
 const ANY = 'any';
@@ -114,13 +121,14 @@ function getSortableTs(o: { published_at: string | null; created_at: string | nu
   return parse(o.created_at);
 }
 
-export function OpportunitiesPage({ onUpgrade, onViewChange, onFindWork }: Props) {
+export function OpportunitiesPage({ onUpgrade, onViewChange, onFindWork, initialJobId, initialIntent }: Props) {
   const { opportunities, isLoading, isError, error, refetch } = useOpportunities();
   const { saved, save, unsave } = useSavedOpportunities();
   const { isPro } = useSubscription();
   const { profile, isLoading: profileLoading, isError: profileIsError, refetch: refetchProfile } = useDriverOpportunityProfile();
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [resumedIntent, setResumedIntent] = useState<'apply' | 'message' | 'refer' | null>(null);
   const [showProfile, setShowProfile] = useState(false);
   const [showDriverApps, setShowDriverApps] = useState(false);
   const [showReferrals, setShowReferrals] = useState(false);
@@ -416,6 +424,27 @@ export function OpportunitiesPage({ onUpgrade, onViewChange, onFindWork }: Props
   }, [isLoading, opportunities]);
 
 
+  // Public job resume: open the exact arriving job once the driver-visible
+  // list loads, and hand the intent to the detail. Fail closed to the
+  // list when the job is no longer active or visible to this driver.
+  const publicResumeProcessedRef = useRef(false);
+  useEffect(() => {
+    if (isLoading || publicResumeProcessedRef.current) return;
+    if (!initialJobId) return;
+    publicResumeProcessedRef.current = true;
+    const resolved = resolveRequestedOpportunityId(
+      initialJobId,
+      opportunities.map((o) => o.id),
+    );
+    if (!resolved) return;
+    setPreferencesOrigin(null);
+    setResumeState(null);
+    setShowProfile(false);
+    setShowDriverApps(false);
+    setShowReferrals(false);
+    setResumedIntent(initialIntent ?? null);
+    setSelectedId(resolved);
+  }, [isLoading, opportunities, initialJobId, initialIntent]);
 
   if (isError) {
     return (
@@ -532,6 +561,7 @@ export function OpportunitiesPage({ onUpgrade, onViewChange, onFindWork }: Props
         onBack={() => {
           setSelectedId(null);
           setResumeState(null);
+          setResumedIntent(null);
         }}
         isPro={isPro}
         onUpgrade={onUpgrade}
@@ -545,6 +575,7 @@ export function OpportunitiesPage({ onUpgrade, onViewChange, onFindWork }: Props
         }}
         resumeApplyToken={token}
         onResumeApplyConsumed={handleResumeApplyConsumed}
+        initialIntent={resumedIntent}
       />
 
     );
