@@ -183,7 +183,7 @@ function withHostingHeaders(response, pathname) {
 // share metadata, even when the arriving link was a tracked referral.
 const SUPABASE_URL = __SUPABASE_URL__;
 const SUPABASE_PUBLISHABLE_KEY = __SUPABASE_KEY__;
-const JOB_PATH = /^\/jobs\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i;
+const JOB_PATH = /^\\/jobs\\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\\/?$/i;
 
 function escHtml(value) {
   return String(value == null ? "" : value)
@@ -194,7 +194,7 @@ function escHtml(value) {
 function setMetaTag(html, attr, key, content) {
   const tag = '<meta ' + attr + '="' + key + '" content="' + escHtml(content) + '" data-rh="true" />';
   const re = new RegExp('<meta[^>]*' + attr + '="' + key + '"[^>]*>', "i");
-  return re.test(html) ? html.replace(re, tag) : html.replace(/<\/head>/i, "    " + tag + "\n  </head>");
+  return re.test(html) ? html.replace(re, tag) : html.replace(/<\\/head>/i, "    " + tag + "\\n  </head>");
 }
 
 function jobPayLabel(job) {
@@ -220,7 +220,7 @@ function stampJobMetadata(html, jobId, job) {
     description = "This driving job is no longer available. See current openings on Find Work.";
     robots = "noindex,nofollow";
   }
-  let out = html.replace(/<title[^>]*>[\s\S]*?<\/title>/i, '<title data-rh="true">' + escHtml(title) + "</title>");
+  let out = html.replace(/<title[^>]*>[\\s\\S]*?<\\/title>/i, '<title data-rh="true">' + escHtml(title) + "</title>");
   out = setMetaTag(out, "name", "description", description);
   out = setMetaTag(out, "name", "robots", robots);
   out = setMetaTag(out, "property", "og:title", title);
@@ -231,7 +231,7 @@ function stampJobMetadata(html, jobId, job) {
   const link = '<link rel="canonical" href="' + canonical + '" data-rh="true" />';
   out = /<link[^>]*rel="canonical"[^>]*>/i.test(out)
     ? out.replace(/<link[^>]*rel="canonical"[^>]*>/i, link)
-    : out.replace(/<\/head>/i, "    " + link + "\n  </head>");
+    : out.replace(/<\\/head>/i, "    " + link + "\\n  </head>");
   return out;
 }
 
