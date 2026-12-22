@@ -321,6 +321,13 @@ describe('server + metadata contract', () => {
     expect(worker).not.toContain('url.search');
     expect(worker).not.toContain("get('ref')");
     expect(worker).not.toContain('__SUPABASE_URL__');
+    // The generated worker must actually compile: template-literal escape
+    // loss once shipped an invalid regex here (caught pre-deploy).
+    const factory = new Function(
+      worker.replace('export default', 'return'),
+    ) as () => { fetch: unknown };
+    expect(typeof factory().fetch).toBe('function');
+    expect(worker).toContain(String.raw`/^\/jobs\/`);
   });
 
   it('/find-work is a public SEO route, not an app-shell fallback', () => {
