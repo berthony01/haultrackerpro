@@ -25,6 +25,7 @@ import { getOpportunityPublicationStatus } from '@/lib/opportunities/publication
 import {
   listingVisibility,
   hiddenBadgeLabel,
+  autoAppearCopy,
 } from '@/lib/opportunities/listingVisibility';
 import type { RecruiterProfile } from '@/lib/opportunities/recruiterEligibility';
 import { formatCpmRate } from '@/lib/opportunities/cpmDisplay';
@@ -299,7 +300,7 @@ function adminPublication(o: AdminOpportunity) {
       ...status,
       label: 'Meets live criteria',
       description:
-        'Active, approved, and published. QA-only visibility is not checked in this admin view.',
+        'Active and approved, and the recruiter profile meets the live criteria. QA-only visibility is not checked in this admin view.',
     };
   }
   return status;
@@ -465,8 +466,7 @@ function Row({
                 ))}
               </ul>
               <p className="text-xs text-muted-foreground">
-                It appears automatically once the recruiter saves the
-                missing piece. No repost needed.
+                {autoAppearCopy(hiddenReasons, 'admin')}
               </p>
             </div>
           )}
@@ -579,6 +579,9 @@ function DetailDrawer({
                 <li key={r.code}>{r.label}</li>
               ))}
             </ul>
+            <p className="text-xs text-muted-foreground">
+              {autoAppearCopy(hiddenReasons, 'admin')}
+            </p>
           </div>
         ) : (
           <p className="text-xs text-muted-foreground">{publication.description}</p>

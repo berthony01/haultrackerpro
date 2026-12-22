@@ -190,9 +190,11 @@ describe('public Find Work list signed-out', () => {
         <PublicFindWork />
       </MemoryRouter>,
     );
-    expect(await screen.findByTestId('public-jobs-empty')).toHaveTextContent(
-      'No active openings right now',
-    );
+    // D5: empty means no ELIGIBLE openings showing; a hidden active
+    // listing (for example the phone gate) must not be denied.
+    const empty = await screen.findByTestId('public-jobs-empty');
+    expect(empty).toHaveTextContent('No eligible openings showing right now');
+    expect(empty).not.toHaveTextContent('No active openings');
     unmount();
     rpc.mockImplementation(() =>
       Promise.resolve({ data: null, error: { message: 'boom' } }),

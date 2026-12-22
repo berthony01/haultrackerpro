@@ -32,7 +32,9 @@ export function getOpportunityPublicationStatus(
   opportunity: OpportunityPublicationInput,
   context: RecruiterQaPublicationContext = 'unknown',
 ): OpportunityPublicationStatus {
-  const { status, admin_review_status, published_at } = opportunity;
+  // published_at is accepted for call-site compatibility but is not a
+  // visibility input (D4: the server predicate does not require it).
+  const { status, admin_review_status } = opportunity;
 
   if (status === 'draft') {
     return {
@@ -85,42 +87,33 @@ export function getOpportunityPublicationStatus(
       };
     }
     if (admin_review_status === 'approved') {
-      const hasPublishedAt =
-        typeof published_at === 'string' && published_at.length > 0;
-      if (hasPublishedAt) {
-        if (context === 'qa_only') {
-          return {
-            key: 'qa_only',
-            label: 'QA only · Hidden from other drivers',
-            description: 'This QA listing is hidden from ordinary drivers in the opportunities marketplace.',
-            variant: 'secondary',
-            isDriverVisible: false,
-          };
-        }
-        if (context !== 'public') {
-          return {
-            key: 'visibility_unknown',
-            label: 'Visibility not verified',
-            description: 'Unable to confirm driver visibility for this listing.',
-            variant: 'outline',
-            isDriverVisible: false,
-          };
-        }
+      // D4: published_at is not part of the server visibility predicate
+      // (it only orders results), so a null published_at must not be
+      // reported as hidden or incomplete here either.
+      if (context === 'qa_only') {
         return {
-          key: 'live',
-          label: 'Live to drivers',
-          description: 'Visible in the driver opportunities marketplace.',
-          variant: 'default',
-          isDriverVisible: true,
+          key: 'qa_only',
+          label: 'QA only · Hidden from other drivers',
+          description: 'This QA listing is hidden from ordinary drivers in the opportunities marketplace.',
+          variant: 'secondary',
+          isDriverVisible: false,
+        };
+      }
+      if (context !== 'public') {
+        return {
+          key: 'visibility_unknown',
+          label: 'Visibility not verified',
+          description: 'Unable to confirm driver visibility for this listing.',
+          variant: 'outline',
+          isDriverVisible: false,
         };
       }
       return {
-        key: 'incomplete',
-        label: 'Publication incomplete',
-        description:
-          'Active and approved, but not visible to drivers because publication has not completed.',
-        variant: 'destructive',
-        isDriverVisible: false,
+        key: 'live',
+        label: 'Live to drivers',
+        description: 'Visible in the driver opportunities marketplace.',
+        variant: 'default',
+        isDriverVisible: true,
       };
     }
   }

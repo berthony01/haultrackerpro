@@ -4,7 +4,9 @@
  *
  * The server visibility predicate is unchanged: active + admin approved +
  * unexpired + manageable recruiter workspace (the readiness rule, which
- * requires a valid company phone) + not a QA fixture. This pure selector
+ * requires a valid company phone) + not a QA fixture. It does NOT require
+ * published_at (that column only orders results), so this selector must
+ * not invent a published_at reason either. This pure selector
  * mirrors that predicate so Manage Opportunities and Admin can name the
  * exact hidden reason instead of leaving an active listing silently
  * invisible. Once the recruiter saves the missing piece (for example a
@@ -97,13 +99,11 @@ export function listingVisibility(
       label: 'publication has not completed',
       fixableInProfile: false,
     });
-  } else if (!opportunity.published_at) {
-    reasons.push({
-      code: 'not_published',
-      label: 'publication has not completed',
-      fixableInProfile: false,
-    });
   }
+  // D4: no published_at reason. The server predicate (list_public_jobs,
+  // get_public_job, list_driver_visible_opportunities) shows an active,
+  // approved, unexpired listing from a manageable workspace even when
+  // published_at is null; the column only orders results.
   const expires = opportunity.expires_at
     ? Date.parse(opportunity.expires_at)
     : NaN;
@@ -137,4 +137,27 @@ export function hiddenBadgeLabel(reasons: HiddenReason[]): string {
       ? ` (+${reasons.length - 1} more below)`
       : '';
   return `Active, not showing to drivers: ${first}${rest}`;
+}
+
+/**
+ * Conditional auto-appear copy (D3). Saving one piece only shows the
+ * listing when it was the last remaining reason, so the copy must say
+ * "every reason above" and, when a non-profile reason also blocks,
+ * name that saving the profile alone will not show it yet.
+ */
+export function autoAppearCopy(
+  reasons: HiddenReason[],
+  audience: 'owner' | 'admin' = 'owner',
+): string {
+  const hasNonProfile = reasons.some((r) => !r.fixableInProfile);
+  const surfaces =
+    'Find Work, on its public page, and in the signed-in driver list';
+  if (audience === 'admin') {
+    return hasNonProfile
+      ? 'Saving the profile pieces alone will not show it yet: every reason above must be resolved first. Once every reason above is resolved, it appears automatically. No repost needed.'
+      : 'Once the recruiter saves every reason above, it appears automatically. No repost needed.';
+  }
+  return hasNonProfile
+    ? `Saving the profile pieces alone will not show it yet: every reason above must be resolved first. Once every reason above is resolved, it appears in ${surfaces} automatically. No repost needed.`
+    : `Once every reason above is saved, it appears in ${surfaces} automatically. No repost needed.`;
 }
