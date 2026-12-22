@@ -1,7 +1,9 @@
 /**
  * Public job listings (Dec 21, 2026, Bert).
  *
- * Find Work and each active opportunity page are public signed-out.
+ * Find Work and each eligible active opportunity page are public signed-out.
+ * Eligible means the visibility predicate passes, including a valid
+ * company phone on the recruiter workspace (website optional).
  * Rules locked with the feature:
  *  - Public view and public share are generic: the share link carries the
  *    job and the share source only, never a referrer and never contact
@@ -13,6 +15,8 @@
  *  - An incoming tracked link's ref is preserved through sign-up and is
  *    never erased by a later generic visit to the same job.
  */
+
+import { formatCpmRate } from './cpmDisplay';
 
 export type PublicJobIntent = 'apply' | 'message' | 'refer';
 
@@ -176,7 +180,7 @@ export function rememberJobShareAttribution(
 export function publicJobPayLabel(job: PublicJob): string {
   if (job.flat_weekly_pay)
     return `$${Number(job.flat_weekly_pay).toLocaleString()}/week`;
-  if (job.cpm) return `$${job.cpm}/mile`;
+  if (job.cpm) return `${formatCpmRate(job.cpm)}/mile`;
   if (job.percentage_pay) return `${job.percentage_pay}% pay`;
   if (job.salary_amount) {
     const period =

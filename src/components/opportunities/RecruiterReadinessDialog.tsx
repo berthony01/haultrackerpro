@@ -54,6 +54,7 @@ import {
   READINESS_MESSAGES,
   coerceCompanyType,
   isValidCompanyPhone,
+  isValidRecruiterEmail,
   resolveRecruiterReadiness,
   type CompanyType,
   type ReadinessToken,
@@ -252,21 +253,62 @@ export function RecruiterReadinessDialog({
 
   const handleSave = async () => {
     if (suspended || saving) return;
-    if (needsCompanyPhone && !isValidCompanyPhone(form.company_phone)) {
-      const msg =
-        'Add a valid company phone number. Drivers need a phone number to reach your company; a company website is optional.';
-      setPhoneError(msg);
-      setErrorText(msg);
+    // Name every missing or invalid required field at once, so the
+    // recruiter never has to save, fail, and guess what else is missing.
+    const problems: { testid: string; message: string }[] = [];
+    if (needsRecruiterName && !form.recruiter_name.trim())
+      problems.push({ testid: 'rr-recruiter-name', message: 'Add your recruiter name.' });
+    if (needsCompanyName && !form.company_name.trim())
+      problems.push({ testid: 'rr-company-name', message: 'Add your company name.' });
+    if (needsEmailField && !isValidRecruiterEmail(form.recruiter_email))
+      problems.push({
+        testid: 'rr-recruiter-email',
+        message: form.recruiter_email.trim()
+          ? 'Enter a valid recruiter email address.'
+          : 'Add a recruiter email address.',
+      });
+    if (needsCompanyPhone && !isValidCompanyPhone(form.company_phone))
+      problems.push({
+        testid: 'rr-company-phone',
+        message:
+          'Add a valid company phone number. Drivers need a phone number to reach your company; a company website is optional.',
+      });
+    if (needsCompanyTypeField && !effectiveType)
+      problems.push({ testid: 'rr-company-type', message: 'Choose your company type.' });
+    if (
+      carrierSelected &&
+      !form.dot_number.trim() &&
+      !form.mc_number.trim() &&
+      !(profile?.dot_number ?? '').trim() &&
+      !(profile?.mc_number ?? '').trim()
+    )
+      problems.push({
+        testid: 'rr-dot-number',
+        message: 'Add a DOT or MC number. This is required for Carrier / Motor Carrier accounts.',
+      });
+    if (termsMissing && !allAgreementsChecked) {
+      const unchecked = [
+        !form.agree1 && 'agreement 1 (company information is accurate)',
+        !form.agree2 && 'agreement 2 (misleading opportunities may be removed)',
+        !form.agree3 && 'agreement 3 (misleading recruiter accounts may be suspended)',
+      ].filter(Boolean);
+      problems.push({
+        testid: 'rr-agree-1',
+        message: `Confirm all three posting-terms agreements. Still unchecked: ${unchecked.join(', ')}.`,
+      });
+    }
+    if (problems.length > 0) {
+      const phoneProblem = problems.find((x) => x.testid === 'rr-company-phone');
+      setPhoneError(phoneProblem ? phoneProblem.message : null);
+      setErrorText(
+        `Still missing or incomplete: ${problems.map((x) => x.message).join(' ')}`,
+      );
       document
-        .querySelector<HTMLInputElement>('[data-testid="rr-company-phone"]')
+        .querySelector<HTMLElement>(`[data-testid="${problems[0].testid}"]`)
         ?.focus();
       return;
     }
     setPhoneError(null);
-    if (termsMissing && !allAgreementsChecked) {
-      setErrorText('Please confirm all three agreements before continuing.');
-      return;
-    }
     setErrorText(null);
     setSaving(true);
     try {

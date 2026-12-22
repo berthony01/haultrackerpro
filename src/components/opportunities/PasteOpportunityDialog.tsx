@@ -203,6 +203,13 @@ export function PasteOpportunityDialog({ open, onOpenChange, onExtracted }: Prop
             className="font-mono text-xs"
           />
 
+          {text.trim().length < 30 && (
+            <p className="text-xs font-semibold text-destructive" role="alert" data-testid="paste-extract-missing-notice">
+              Extract Fields needs the job text first: add {30 - text.trim().length} more
+              character{30 - text.trim().length === 1 ? '' : 's'} (30 minimum), or close
+              this and fill Essentials yourself.
+            </p>
+          )}
           <p className="text-xs text-muted-foreground">
             Screenshot scanning runs on this device (the image is never uploaded; the first scan downloads the scanner files) and fills the text box for your review. Extract Fields sends only the reviewed text for extraction. Nothing is saved or published until you click Save Draft or Publish Opportunity on the form.
           </p>

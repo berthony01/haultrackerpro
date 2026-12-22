@@ -15,6 +15,8 @@ export type AdminOpportunity = Tables<'opportunities'> & {
   recruiter?: Pick<
     Tables<'recruiter_profiles'>,
     'id' | 'recruiter_name' | 'company_name' | 'recruiter_email' | 'verification_status' | 'status'
+    | 'company_phone' | 'company_type' | 'dot_number' | 'mc_number'
+    | 'posting_terms_accepted_at' | 'legacy_terms_grandfathered_at'
   > | null;
   applicants: ApplicantAggregate;
 };
@@ -51,7 +53,9 @@ export function useAdminOpportunities(filter: ReviewFilter = 'active', opportuni
         .from('opportunities')
         .select(
           `*, recruiter:recruiter_profiles!opportunities_recruiter_id_fkey (
-             id, recruiter_name, company_name, recruiter_email, verification_status, status
+             id, recruiter_name, company_name, recruiter_email, verification_status, status,
+             company_phone, company_type, dot_number, mc_number,
+             posting_terms_accepted_at, legacy_terms_grandfathered_at
            )`,
           { count: 'exact' },
         )

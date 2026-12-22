@@ -44,7 +44,17 @@ import {
   type Opportunity,
   type RecruiterStaffOpportunityPermissions,
 } from '@/hooks/opportunities/useRecruiterOpportunities';
-import { RecruiterOpportunityForm } from './RecruiterOpportunityForm';
+import { RecruiterOpportunityForm, dedupePublishBlockers } from './RecruiterOpportunityForm';
+import {
+  listingVisibility,
+  hiddenBadgeLabel,
+} from '@/lib/opportunities/listingVisibility';
+import type { RecruiterProfile } from '@/lib/opportunities/recruiterEligibility';
+import {
+  normalizeOpportunityForAuthoring,
+  validateOpportunityReadiness,
+} from '@/lib/opportunities/opportunityCanonical';
+import { payTransparencyBlockers } from '@/lib/recruiterTrust';
 // Phase RB-3B-B — Telegram Quick Post draft handoff.
 import {
   readTelegramDraftLocator,
@@ -73,6 +83,26 @@ function opportunityListState(opportunities: Opportunity[], search: string, stat
   const closed = newestFirst(filtered.filter((o) => ['closed','removed'].includes(o.status)));
   return { filtered, active, closed };
 }
+/** Every publish blocker for an existing listing, named exactly, so
+ * Publish/Activate from Manage never fails with a raw server error or a
+ * silent no-op when required fields are missing. */
+export function publishBlockersForListing(o: Opportunity): string[] {
+  const state = normalizeOpportunityForAuthoring(o as never);
+  const base = validateOpportunityReadiness(state);
+  const transparency = payTransparencyBlockers({
+    pay_model: state.pay_model, cpm: state.cpm,
+    flat_weekly_pay: state.flat_weekly_pay,
+    percentage_rate: state.percentage_rate,
+    salary_amount: state.salary_amount,
+    other_weekly_gross: state.other_weekly_gross,
+    detention_pay: state.detention_pay, layover_pay: state.layover_pay,
+    home_time: state.home_time, equipment_year: state.equipment_year,
+    trailer_type: state.trailer_type, title: state.title,
+    description: state.description,
+  });
+  return dedupePublishBlockers(base.blockingReasons, transparency);
+}
+
 function OpportunityListFilters({ search, setSearch, statusFilter, setStatusFilter, total, activeCount, closedCount }: any) {
   return (
     <Card className="p-4 border-border/60 space-y-3">
@@ -108,7 +138,7 @@ export function RecruiterOpportunityManager({ onBack, initialAction, onCreationF
   // Phase 1P-A4: exactly-one pending action queued behind readiness.
   const [readinessOpen, setReadinessOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<
-    { kind: 'create' } | { kind: 'activate'; id: string } | null
+    { kind: 'create' } | { kind: 'activate'; id: string } | { kind: 'visibility' } | null
   >(null);
   const [oppSearch, setOppSearch] = useState('');
   const [oppStatusFilter, setOppStatusFilter] = useState('any');
@@ -269,7 +299,21 @@ export function RecruiterOpportunityManager({ onBack, initialAction, onCreationF
 
   const openCreate = () => { void gateOrRun({ kind: 'create' }); };
   const openEdit = (o: Opportunity) => { setEditing(o); setView('form'); };
-  const requestActivate = (o: Opportunity) => { void gateOrRun({ kind: 'activate', id: o.id }); };
+  const requestActivate = (o: Opportunity) => {
+    const blockers = publishBlockersForListing(o);
+    if (blockers.length > 0) {
+      toast.error(
+        `This listing cannot publish yet. Missing or incomplete: ${blockers.join(' ')} Opening the form so you can fix each item.`,
+      );
+      openEdit(o);
+      return;
+    }
+    void gateOrRun({ kind: 'activate', id: o.id });
+  };
+  const openFixVisibility = () => {
+    setPendingAction({ kind: 'visibility' });
+    setReadinessOpen(true);
+  };
   const canActivate = !atActiveLimit;
   const deletionPending = deleteOpportunity?.isPending ?? false;
   const busy = setStatus.isPending || deletionPending;
@@ -382,10 +426,10 @@ export function RecruiterOpportunityManager({ onBack, initialAction, onCreationF
       ) : (
         <div className="space-y-6">
           <ShowMoreList items={oppList.active} resetKey={`${oppSearch}|${oppStatusFilter}`} label="active opportunities" renderItem={(o) => (
-            <OpportunityRow key={o.id} o={o} publicationContext={publicationContext.context} onEdit={() => openEdit(o)} onPause={() => handleStatus(o.id, 'paused')} onActivate={() => requestActivate(o)} onClose={() => handleStatus(o.id, 'closed')} onDelete={() => setPendingDelete(o)} busy={busy} canActivate={canActivate} />
+            <OpportunityRow key={o.id} o={o} publicationContext={publicationContext.context} profile={profile} onFixVisibility={openFixVisibility} onEdit={() => openEdit(o)} onPause={() => handleStatus(o.id, 'paused')} onActivate={() => requestActivate(o)} onClose={() => handleStatus(o.id, 'closed')} onDelete={() => setPendingDelete(o)} busy={busy} canActivate={canActivate} />
           )} />
           <ClosedArchiveSection title="Closed opportunities" items={oppList.closed} statusLabels={OPPORTUNITY_STATUS_LABELS} forceOpen={['closed','removed'].includes(oppStatusFilter)} resetKey={`${oppSearch}|${oppStatusFilter}`} testId="opportunity-closed-archive" renderItem={(o) => (
-            <OpportunityRow key={o.id} o={o} publicationContext={publicationContext.context} onEdit={() => openEdit(o)} onPause={() => handleStatus(o.id, 'paused')} onActivate={() => requestActivate(o)} onClose={() => handleStatus(o.id, 'closed')} onDelete={() => setPendingDelete(o)} busy={busy} canActivate={canActivate} />
+            <OpportunityRow key={o.id} o={o} publicationContext={publicationContext.context} profile={profile} onFixVisibility={openFixVisibility} onEdit={() => openEdit(o)} onPause={() => handleStatus(o.id, 'paused')} onActivate={() => requestActivate(o)} onClose={() => handleStatus(o.id, 'closed')} onDelete={() => setPendingDelete(o)} busy={busy} canActivate={canActivate} />
           )} />
         </div>
       )}
@@ -402,9 +446,22 @@ export function RecruiterOpportunityManager({ onBack, initialAction, onCreationF
           setPendingAction(null);
           if (!pending) return;
           if (pending.kind === 'create') executeCreate();
-          else executeActivate(pending.id);
+          else if (pending.kind === 'visibility') {
+            // Option A: no predicate change and no repost. Saving the
+            // missing profile piece makes the active listing appear in
+            // Find Work, its public page, and the driver list at once.
+            toast.success(
+              'Saved. Your active listing now shows to drivers and on its public page automatically. No repost needed.',
+            );
+            refetch();
+            void refetchProfile();
+          } else executeActivate(pending.id);
         }}
-        actionLabel="Post Opportunity"
+        actionLabel={
+          pendingAction?.kind === 'visibility'
+            ? 'Show my listing to drivers'
+            : 'Post Opportunity'
+        }
       />
 
       <AlertDialog
@@ -464,10 +521,13 @@ export function RecruiterOpportunityManager({ onBack, initialAction, onCreationF
 function OpportunityRow({
   o, onEdit, onPause, onActivate, onClose, onDelete, busy, canActivate,
   canEdit = true, canChangeStatus = true, canDeletePermission = true,
-  publicationContext,
+  publicationContext, profile, onFixVisibility,
 }: {
   o: Opportunity;
   publicationContext: RecruiterQaPublicationContext;
+  /** Owner profile for the hidden-reason badge; undefined = staff view. */
+  profile?: RecruiterProfile | null;
+  onFixVisibility?: () => void;
   onEdit: () => void;
   onPause: () => void;
   onActivate: () => void;
@@ -488,6 +548,9 @@ function OpportunityRow({
   };
 
   const publication = getOpportunityPublicationStatus(o, publicationContext);
+  const visibility = listingVisibility(o, profile, publicationContext);
+  const hiddenReasons = visibility.hiddenReasons;
+  const showHidden = o.status === 'active' && hiddenReasons.length > 0;
   const canDelete =
     canDeletePermission && (o.status === 'draft' || o.status === 'closed');
 
@@ -499,21 +562,63 @@ function OpportunityRow({
           <div className="flex flex-wrap items-center gap-2 mb-1">
             <h3 className="text-base font-bold text-foreground truncate">{o.title}</h3>
             <Badge variant={statusVariant[o.status] ?? 'outline'} className="capitalize">{o.status === 'closed' ? 'Archived (closed)' : `Listing: ${o.status}`}</Badge>
-            <Badge
-              variant={publication.variant}
-              data-testid={`publication-status-${o.id}`}
-              data-publication-state={publication.key}
-            >
-              {publication.label}
-            </Badge>
+            {showHidden ? (
+              <Badge
+                variant="destructive"
+                data-testid={`hidden-reason-badge-${o.id}`}
+              >
+                {hiddenBadgeLabel(hiddenReasons)}
+              </Badge>
+            ) : (
+              <Badge
+                variant={publication.variant}
+                data-testid={`publication-status-${o.id}`}
+                data-publication-state={publication.key}
+              >
+                {publication.label}
+              </Badge>
+            )}
           </div>
           <p className="text-sm text-muted-foreground mb-2">{o.company_name}</p>
-          <p
-            className="text-xs text-muted-foreground mb-2"
-            data-testid={`publication-status-description-${o.id}`}
-          >
-            {publication.description}
-          </p>
+          {showHidden ? (
+            <div
+              className="mb-2 space-y-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3"
+              data-testid={`hidden-reason-${o.id}`}
+              role="alert"
+            >
+              <p className="text-xs font-semibold text-foreground">
+                This active listing is not showing to drivers or on its
+                public page yet. To show it:
+              </p>
+              <ul className="list-disc pl-5 text-xs text-foreground/90 space-y-1">
+                {hiddenReasons.map((r) => (
+                  <li key={r.code}>{r.label}</li>
+                ))}
+              </ul>
+              <p className="text-xs text-muted-foreground">
+                Once saved, it appears in Find Work, on its public page,
+                and in the signed-in driver list automatically. No repost
+                needed.
+              </p>
+              {onFixVisibility &&
+                hiddenReasons.some((r) => r.fixableInProfile) && (
+                  <Button
+                    size="sm"
+                    onClick={onFixVisibility}
+                    data-testid={`fix-visibility-${o.id}`}
+                  >
+                    Fix now
+                  </Button>
+                )}
+            </div>
+          ) : (
+            <p
+              className="text-xs text-muted-foreground mb-2"
+              data-testid={`publication-status-description-${o.id}`}
+            >
+              {publication.description}
+            </p>
+          )}
           {o.status === 'active' && (() => {
             const stale = listingStaleState((o as { expires_at?: string | null }).expires_at);
             return <p className={`text-xs mb-2 ${stale.state === 'expired' ? 'font-semibold text-destructive' : 'text-muted-foreground'}`}
@@ -717,6 +822,18 @@ export function RecruiterStaffOpportunityManager({
   }
 
   const handleStatus = (id: string, status: 'active' | 'paused' | 'closed') => {
+    if (status === 'active') {
+      const target = store.opportunities.find((x) => x.id === id);
+      const blockers = target ? publishBlockersForListing(target) : [];
+      if (target && blockers.length > 0) {
+        toast.error(
+          `This listing cannot publish yet. Missing or incomplete: ${blockers.join(' ')} Opening the form so you can fix each item.`,
+        );
+        setEditing(target);
+        setView('form');
+        return;
+      }
+    }
     store.setStatus.mutate(
       { id, status },
       {

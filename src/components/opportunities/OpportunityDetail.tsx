@@ -63,6 +63,7 @@ import { OpportunityQualificationPanel } from './OpportunityQualificationPanel';
 import { evaluateKnownOpportunityQualification } from '@/lib/opportunities/opportunityQualification';
 import { displayHiringCoverage } from './OpportunityCard';
 import { classifyFormalApply } from '@/lib/opportunities/applicationSubmission';
+import { formatCpmRate } from '@/lib/opportunities/cpmDisplay';
 import {
   normalizeOpportunity,
   type OpportunitySourceRow,
@@ -78,6 +79,8 @@ interface Props {
   opportunity: Opportunity;
   onBack: () => void;
   isPro: boolean;
+  /** True while the subscription is still resolving; isPro is not final. */
+  isProLoading?: boolean;
   onUpgrade: () => void;
   driverProfile?: DriverOpportunityProfile | null;
   onOpenPreferencesForApply: () => void;
@@ -160,6 +163,7 @@ export function OpportunityDetail({
   opportunity: o,
   onBack,
   isPro,
+  isProLoading = false,
   onUpgrade,
   driverProfile,
   onOpenPreferencesForApply,
@@ -202,6 +206,11 @@ export function OpportunityDetail({
   const initialIntentConsumedRef = useRef(false);
   useEffect(() => {
     if (!initialIntent || initialIntentConsumedRef.current) return;
+    // D2 (Dec 21 audit): a Pro driver returning from the signed-out Refer
+    // and track prompt must not be treated as free while the subscription
+    // is still loading. Do not consume the refer intent until loading
+    // resolves; apply and message have no Pro gate and resume at once.
+    if (initialIntent === 'refer' && isProLoading) return;
     initialIntentConsumedRef.current = true;
     if (initialIntent === 'apply') {
       // Opens even with incomplete preferences: the dialog names that
@@ -222,7 +231,7 @@ export function OpportunityDetail({
           ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }
-  }, [initialIntent, formalState.kind, isPro]);
+  }, [initialIntent, formalState.kind, isPro, isProLoading]);
 
   const match = driverProfile && driverProfile.profile_completed
     ? calculateOpportunityMatch({
@@ -311,7 +320,7 @@ export function OpportunityDetail({
   if (grossValue) payKVs.push([grossLabel, grossValue]);
   if (pm === 'cpm') {
     if (rp.cpm.state === 'provided')
-      payKVs.push(['CPM', `$${Number(rp.cpm.value).toFixed(2)}/mi`]);
+      payKVs.push(['CPM', `${formatCpmRate(rp.cpm.value)}/mi`]);
     const loaded = milesOrNull(mileage.loadedWeeklyMiles);
     if (loaded) payKVs.push(['Loaded weekly miles', loaded]);
   }
@@ -383,7 +392,7 @@ export function OpportunityDetail({
   // computation and never a vague pay-model name.
   const quickPayValue =
     pm === 'cpm' && rp.cpm.state === 'provided'
-      ? `$${Number(rp.cpm.value).toFixed(2)}/mi`
+      ? `${formatCpmRate(rp.cpm.value)}/mi`
       : grossValue;
   const quickFacts: [string, string, typeof MapPin][] = [];
   if (quickPayValue) quickFacts.push(['Pay', quickPayValue, DollarSign]);

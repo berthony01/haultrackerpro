@@ -241,41 +241,53 @@ export function RecruiterOnboarding({ onBack }: Props) {
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  const validate = (): { field: string; message: string } | null => {
+  const validate = (): { field: string; message: string }[] => {
+    // Every missing or invalid required field is named at once, inline on
+    // its field and in the notice, never one at a time.
+    const errors: { field: string; message: string }[] = [];
     if (!form.recruiter_name.trim())
-      return { field: 'recruiter_name', message: 'Recruiter name is required.' };
+      errors.push({ field: 'recruiter_name', message: 'Recruiter name is required.' });
     if (!form.company_name.trim())
-      return { field: 'company_name', message: 'Company name is required.' };
+      errors.push({ field: 'company_name', message: 'Company name is required.' });
     if (!form.recruiter_email.trim())
-      return { field: 'recruiter_email', message: 'Recruiter email is required.' };
-    if (!isEmail(form.recruiter_email))
-      return { field: 'recruiter_email', message: 'Please enter a valid recruiter email.' };
+      errors.push({ field: 'recruiter_email', message: 'Recruiter email is required.' });
+    else if (!isEmail(form.recruiter_email))
+      errors.push({ field: 'recruiter_email', message: 'Please enter a valid recruiter email.' });
     if (!form.company_type)
-      return { field: 'company_type', message: 'Please choose a company type.' };
+      errors.push({ field: 'company_type', message: 'Please choose a company type.' });
     if (form.company_type === 'carrier' && !form.dot_number.trim() && !form.mc_number.trim())
-      return { field: 'dot_number', message: 'Carriers must provide at least a DOT or MC number.' };
+      errors.push({ field: 'dot_number', message: 'Carriers must provide at least a DOT or MC number.' });
     if (!form.company_phone.trim())
-      return {
+      errors.push({
         field: 'company_phone',
         message:
           'Company phone is required. Drivers need a phone number to reach your company; a company website is optional.',
-      };
-    if (!isValidCompanyPhone(form.company_phone))
-      return {
+      });
+    else if (!isValidCompanyPhone(form.company_phone))
+      errors.push({
         field: 'company_phone',
         message:
           'Please enter a valid company phone number, for example (713) 555-0142. Extensions like x9 are allowed.',
-      };
+      });
     // Website is optional: blank always saves. Only validate when provided.
     if (form.company_website.trim() && !isUrlish(form.company_website))
-      return {
+      errors.push({
         field: 'company_website',
         message:
           'Please enter a valid company website, or leave it blank if your company has no website.',
-      };
-    if (!allAgreed)
-      return { field: 'agreements', message: 'Please confirm all agreements before submitting.' };
-    return null;
+      });
+    if (!allAgreed) {
+      const unchecked = [
+        !agree1 && 'agreement 1 (company information is accurate)',
+        !agree2 && 'agreement 2 (misleading opportunities may be removed)',
+        !agree3 && 'agreement 3 (misleading recruiter accounts may be suspended)',
+      ].filter(Boolean);
+      errors.push({
+        field: 'agreements',
+        message: `Please confirm all agreements before submitting. Still unchecked: ${unchecked.join(', ')}.`,
+      });
+    }
+    return errors;
   };
 
   const handleSave = () => {
@@ -287,12 +299,16 @@ export function RecruiterOnboarding({ onBack }: Props) {
       toast.error('Recruiter access suspended. Please contact support.');
       return;
     }
-    const err = validate();
-    if (err) {
-      setFieldErrors({ [err.field]: err.message });
-      toast.error(err.message);
+    const errors = validate();
+    if (errors.length > 0) {
+      setFieldErrors(
+        Object.fromEntries(errors.map((e) => [e.field, e.message])),
+      );
+      toast.error(
+        `Still missing or incomplete: ${errors.map((e) => e.message).join(' ')}`,
+      );
       const el = document.querySelector<HTMLElement>(
-        `[data-field-key="${err.field}"] input, [data-field-key="${err.field}"] button, [data-field-key="${err.field}"] [tabindex]`,
+        `[data-field-key="${errors[0].field}"] input, [data-field-key="${errors[0].field}"] button, [data-field-key="${errors[0].field}"] [tabindex]`,
       );
       el?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
       el?.focus();
