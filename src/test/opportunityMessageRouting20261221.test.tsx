@@ -14,6 +14,7 @@ import {
 
 const read = (p: string) => readFileSync(p, 'utf8');
 const migration = read('supabase/migrations/20261221060000_opportunity_message_routing.sql');
+const fixMigration = read('supabase/migrations/20261221070000_opportunity_message_routing_fix.sql');
 const workspace = read('src/components/telegram/DriverMiniAppWorkspace.tsx');
 const guide = read('src/pages/recruiter/RecruiterGuide.tsx');
 
@@ -85,6 +86,56 @@ describe('migration routing gates', () => {
   });
 });
 
+describe('audit fix migration: claim-time rechecks and minors', () => {
+  // Slice from the claim loop onward so creation-time checks cannot satisfy
+  // these assertions; the audit defect was that the loop itself lacked them.
+  const claimLoop = fixMigration.slice(fixMigration.indexOf('FOR _row IN'));
+  it('claim loop skips already-answered threads with already_answered', () => {
+    expect(claimLoop).toContain("rm.thread_id = _row.thread_id");
+    expect(claimLoop).toContain("rm.sender_actor_type = 'recruiter'");
+    expect(claimLoop).toContain("dm.sender_actor_type = 'driver'");
+    expect(claimLoop).toContain("last_error_code = 'already_answered'");
+  });
+  it('claim loop skips stale active threads, requested exempt', () => {
+    expect(claimLoop).toContain("_row.thread_status = 'active'");
+    expect(claimLoop).toContain("_row.thread_created_at <= now() - interval '90 days'");
+    expect(claimLoop).toContain("last_error_code = 'stale_thread'");
+  });
+  it('claim loop sets preference_off when preference turned off', () => {
+    expect(claimLoop).toContain('d_telegram_conversation_allowed(_row.recipient_user_id)');
+    expect(claimLoop).toContain("SET status = 'skipped', last_error_code = 'preference_off'");
+  });
+  it('claim-time skip codes stay revivable at creation', () => {
+    expect(fixMigration).toContain("'already_answered'");
+    expect(fixMigration).toContain("'stale_thread'");
+    expect(fixMigration).toMatch(/last_error_code IN\s*\('preference_off', 'telegram_link_inactive',\s*'not_authorized_at_send', 'already_answered',\s*'stale_thread'\)/);
+  });
+  it('candidate scan restricted to owner/active staff, gate still applied', () => {
+    expect(fixMigration).toContain(') u ON u.user_id = l.user_id');
+    expect(fixMigration).toContain('rp.id = _thread.recruiter_id');
+    expect(fixMigration).toContain('m.recruiter_id = _thread.recruiter_id');
+    expect(fixMigration).toContain('telegram_user_can_receive_conversation_alert(');
+    expect(fixMigration).toContain('l.user_id <> _thread.driver_user_id');
+  });
+  it('in-app fan-out checks workspace manageability like the bot gate', () => {
+    const fanOut = fixMigration.slice(0, fixMigration.indexOf('-- 2. Recruiter bot alert'));
+    expect(fanOut).toContain('recruiter_profile_can_manage_opportunities(v_recruiter_id)');
+    expect(fanOut).toContain("'conversations_view'::public.recruiter_workspace_permission");
+    // Recruiter-side message still alerts only the thread driver.
+    expect(fanOut).toContain('ELSIF v_driver <> NEW.sender_user_id THEN');
+  });
+  it('driver coalescing serializes check-then-insert with advisory lock', () => {
+    expect(fixMigration).toContain('pg_advisory_xact_lock(');
+    expect(fixMigration).toContain("hashtextextended(NEW.thread_id::text || ':' || _driver::text, 0)");
+    expect(fixMigration.indexOf('pg_advisory_xact_lock('))
+      .toBeLessThan(fixMigration.indexOf('telegram_driver_conversation_deliveries d'));
+  });
+  it('fix migration touches no pricing, legal, domain, or publish gate', () => {
+    const code = fixMigration.replace(/^--.*$/gm, '');
+    expect(code).not.toMatch(/stripe|admin_review_status|company_website|is_valid_company_phone|opportunities SET/i);
+  });
+});
+
 describe('Mini App inbox reachable from bot alert', () => {
   it('inbox renders while loads are still loading', () => {
     h.loads = { loads: [], isLoading: true, error: null, updateLoad: { mutateAsync: vi.fn(), isPending: false } };
@@ -107,9 +158,16 @@ describe('Mini App inbox reachable from bot alert', () => {
 });
 
 describe('guide explains alert routing plainly', () => {
-  it('states only conversation parties get alerts and bot carries no message', () => {
+  it('states only conversation parties get alerts, scoped bot body claim', () => {
     expect(guide).toContain('never to every bot user');
-    expect(guide).toContain('A Telegram bot alert never carries the message itself');
+    // Scoped accurately: first recruiter alert + driver alert are body-free;
+    // post-acceptance driver messages may arrive with their text for the
+    // authorized recruiter who got the first alert.
+    expect(guide).toContain('The first recruiter bot alert and the driver bot alert never carry the message itself or any contact details');
+    expect(guide).toContain('After a conversation is accepted, driver messages may be delivered in Telegram with their message text to the authorized recruiter who received that first alert');
+    expect(guide).toContain('including contact details they choose to share, can appear there');
+    expect(guide).toContain('releases contact details only through the separate driver-approved contact request');
+    expect(guide).not.toContain('A Telegram bot alert never carries the message itself');
     expect(guide).toContain('Bot alerts need a linked Telegram account');
   });
 });
