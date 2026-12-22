@@ -98,7 +98,7 @@ export function DriverConversationInbox({ selectedThreadId, onSelectedThreadChan
         </p>
       )}
       {error && <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm font-semibold text-destructive">Unable to load conversations.</p>}
-      {isLoading && threads.length === 0 ? (
+      {(isLoading && threads.length === 0) || (threads.length > 0 && !labels.isLoaded) ? (
         <div role="status" aria-label="Loading conversations" className="space-y-2">
           <p className="text-sm text-muted-foreground">Loading conversations…</p>
           {[0, 1, 2].map((i) => <div key={i} aria-hidden="true" className="h-[72px] animate-pulse rounded-2xl bg-muted/40" />)}

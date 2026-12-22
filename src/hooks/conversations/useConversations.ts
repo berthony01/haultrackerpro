@@ -352,6 +352,10 @@ export interface DriverConversationLabel {
 export function useDriverConversationLabels(enabled: boolean): {
   byThread: Record<string, DriverConversationLabel>;
   senderNameByThreadUser: Record<string, string>;
+  /** False until the first label fetch for this scope settles (success,
+   * failure, or timeout). Surfaces gate their first label paint on this so
+   * rows never repaint from plain "Recruiter" to the real name. */
+  isLoaded: boolean;
 } {
   const { user } = useAuth();
   const userId = user?.id ?? null;
@@ -362,13 +366,28 @@ export function useDriverConversationLabels(enabled: boolean): {
   useEffect(() => {
     let cancelled = false;
     if (!active) return;
+    // Settle the first paint even if the label RPCs hang: after the timeout
+    // the gate opens with plain labels and this attempt's late result is
+    // ignored, so row text cannot pop in after the user is reading. The
+    // 5s poll retries and can still fill labels in on a later cycle.
+    let settled = false;
+    const settlePlain = () => {
+      if (cancelled || settled) return;
+      settled = true;
+      setSnapshot(previous => previous.scope === scope
+        ? previous
+        : { scope, byThread: {}, senderNameByThreadUser: {} });
+    };
+    const timer = setTimeout(settlePlain, 4000);
     void (async () => {
       try {
         const [labelRows, senderRows] = await Promise.all([
           rpc('driver_conversation_labels', {}, 'Unable to load conversation labels.'),
           rpc('driver_conversation_sender_labels', {}, 'Unable to load conversation labels.'),
         ]);
-        if (cancelled) return;
+        if (cancelled || settled) return;
+        settled = true;
+        clearTimeout(timer);
         const byThread: Record<string, DriverConversationLabel> = {};
         for (const row of (Array.isArray(labelRows) ? labelRows : []) as Array<Record<string, unknown>>) {
           if (typeof row.thread_id !== 'string') continue;
@@ -385,14 +404,15 @@ export function useDriverConversationLabels(enabled: boolean): {
           }
         }
         setSnapshot(previous => sameSnapshot(previous, { scope, byThread, senderNameByThreadUser }));
-      } catch { /* plain-label fallback; inbox still works */ }
+      } catch { clearTimeout(timer); settlePlain(); /* plain-label fallback; inbox still works */ }
     })();
-    return () => { cancelled = true; };
+    return () => { cancelled = true; clearTimeout(timer); };
   }, [scope, active, token]);
   usePoll(active, useCallback(() => setToken(t => t + 1), []));
+  const loaded = !active || snapshot.scope === scope;
   return snapshot.scope === scope
-    ? { byThread: snapshot.byThread, senderNameByThreadUser: snapshot.senderNameByThreadUser }
-    : { byThread: {}, senderNameByThreadUser: {} };
+    ? { byThread: snapshot.byThread, senderNameByThreadUser: snapshot.senderNameByThreadUser, isLoaded: true }
+    : { byThread: {}, senderNameByThreadUser: {}, isLoaded: loaded };
 }
 
 export function useDriverConversationThreads(enabled: boolean) {

@@ -17,7 +17,7 @@ vi.mock('@/components/conversations/DriverJobSearchInvitations', () => ({
 }));
 vi.mock('@/hooks/conversations/useConversations', () => ({
   useDriverConversationThreads: () => h.driver,
-  useDriverConversationLabels: () => ({ byThread: {}, senderNameByThreadUser: {} }),
+  useDriverConversationLabels: () => ({ byThread: {}, senderNameByThreadUser: {}, isLoaded: true }),
   useRecruiterConversationThreads: () => h.recruiter,
   useConversationMessages: () => ({
     messages: h.messages, isLoading: false, error: null, refetch: vi.fn(),
