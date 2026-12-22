@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   ArrowRight,
   Check,
@@ -292,6 +292,18 @@ export default function Pricing() {
     [location.search, location.hash],
   );
 
+  // Plan-label and role-door links land on the exact plan card, not the
+  // top of the page. SPA fragment links do not scroll natively after
+  // client-side navigation, and the audience view must render first.
+  useEffect(() => {
+    if (!location.hash) return;
+    const id = location.hash.slice(1);
+    const t = setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+    return () => clearTimeout(t);
+  }, [location.hash, audience]);
+
   const handleUpgrade = async () => {
     if (!user) {
       navigate('/auth?mode=signup');
@@ -519,7 +531,8 @@ function DriverView({
         <div className="grid sm:grid-cols-2 gap-6 items-stretch">
           {/* Free */}
           <div
-            className="p-6 sm:p-8 rounded-2xl border flex flex-col h-full"
+            id="driver-free-plan"
+            className="p-6 sm:p-8 rounded-2xl border flex flex-col h-full scroll-mt-24"
             style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(220, 16%, 16%)' }}
           >
             <h3 className="text-lg font-bold mb-1" style={{ color: 'hsl(0, 0%, 100%)' }}>
@@ -566,7 +579,8 @@ function DriverView({
 
           {/* Pro */}
           <div
-            className="p-6 sm:p-8 rounded-2xl border relative flex flex-col h-full"
+            id="driver-pro-plan"
+            className="p-6 sm:p-8 rounded-2xl border relative flex flex-col h-full scroll-mt-24"
             style={{
               background: 'hsl(220, 20%, 10%)',
               borderColor: 'hsl(25, 95%, 53%)',
@@ -1176,7 +1190,8 @@ function AgencyView({ navigate }: { navigate: (path: string) => void }) {
 
         {/* Assistant — compact free callout */}
         <div
-          className="mb-10 p-5 sm:p-6 rounded-2xl border"
+          id="assistant-plan"
+          className="mb-10 p-5 sm:p-6 rounded-2xl border scroll-mt-24"
           style={{ background: 'hsl(220, 20%, 10%)', borderColor: 'hsl(220, 16%, 16%)' }}
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
@@ -1250,7 +1265,7 @@ function AgencyView({ navigate }: { navigate: (path: string) => void }) {
         </div>
 
         {/* Agency plan cards */}
-        <div data-testid="agency-paid-grid" className="grid items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <div id="agency-plans" data-testid="agency-paid-grid" className="grid items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-4 scroll-mt-24">
           {agencyPlans.map((p, i) => {
             const highlight = i === 1; // Team is the recommended middle tier
             return (
