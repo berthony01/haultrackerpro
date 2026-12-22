@@ -73,9 +73,9 @@ describe('Mini App account and connection boundary', () => {
     h.invoke.mockResolvedValueOnce(linked).mockRejectedValueOnce(new Error('network lost')).mockResolvedValueOnce(linked);
     render(tree()); const input = await screen.findByLabelText('Unfinished QA form'); fireEvent.change(input, { target: { value: 'Unsaved QA text' } });
     fireEvent(window, new Event('focus')); await screen.findByRole('heading', { name: 'Connection needs attention' });
-    expect(input).not.toBeVisible();
+    expect(input.closest('[inert]')).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    await waitFor(() => expect(input).toBeVisible()); expect(input).toHaveValue('Unsaved QA text');
+    await waitFor(() => expect(input.closest('[inert]')).toBeNull()); expect(input).toHaveValue('Unsaved QA text');
   });
   it('shows the signed-in email and a switch-account sign-out on connection conflict', async () => {
     h.invoke.mockResolvedValue({ data: null, error: { context: new Response(JSON.stringify({ code: 'telegram_connection_conflict' }), { status: 409 }) } });

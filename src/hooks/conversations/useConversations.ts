@@ -58,7 +58,9 @@ type ConversationRpc = (
     | 'conversation_mark_read'
     | 'conversation_unread_counts'
     | 'conversation_report_thread'
-    | 'conversation_block_thread',
+    | 'conversation_block_thread'
+    | 'driver_conversation_labels'
+    | 'driver_conversation_sender_labels',
   args: Record<string, unknown>,
 ) => PromiseLike<{ data: unknown; error: unknown }>;
 
@@ -157,6 +159,16 @@ function usePoll(active: boolean, tick: () => void) {
   }, [active]);
 }
 
+/** Flicker guard: a poll that returns identical data keeps the previous
+ * snapshot object, so lists and message bubbles do not repaint every
+ * 5 seconds. Scope changes always replace. */
+function sameSnapshot<T extends { scope: string }>(previous: T, next: T): T {
+  if (previous.scope !== next.scope) return next;
+  try {
+    return JSON.stringify(previous) === JSON.stringify(next) ? previous : next;
+  } catch { return next; }
+}
+
 async function fetchMessages(threadId: string): Promise<ConversationMessage[]> {
   const { data, error } = await supabase
     .from('conversation_messages')
@@ -222,7 +234,7 @@ export function useDriverOpportunityConversation(
         const found = ((data ?? []) as ConversationThread[]).find(t => t.driver_user_id === userId &&
           (exactMode ? t.id === existingThreadId : t.opportunity_id === opportunityId)) ?? null;
         const messages = found ? await fetchMessages(found.id) : [];
-        if (!cancelled && currentScope.current === scope) setSnapshot({ scope, thread: found, messages, error: null });
+        if (!cancelled && currentScope.current === scope) setSnapshot(previous => sameSnapshot(previous, { scope, thread: found, messages, error: null }));
       } catch {
         if (!cancelled && currentScope.current === scope) setSnapshot({ scope, thread: null, messages: [], error: 'Unable to load this conversation.' });
       }
@@ -309,7 +321,7 @@ function useScopedConversationThreads(recruiterId: string | null | undefined, en
         try {
           unreadByThread = await fetchConversationUnreadCounts(driver ? 'driver' : 'recruiter');
         } catch { unreadByThread = {}; }
-        if (!cancelled && currentScope.current === scope) setSnapshot({ scope, threads, opportunityTitles, unreadByThread, error: null });
+        if (!cancelled && currentScope.current === scope) setSnapshot(previous => sameSnapshot(previous, { scope, threads, opportunityTitles, unreadByThread, error: null }));
       } catch {
         if (!cancelled && currentScope.current === scope) setSnapshot({ scope, threads: [], opportunityTitles: {}, unreadByThread: {}, error: 'Unable to load conversations.' });
       }
@@ -325,6 +337,62 @@ function useScopedConversationThreads(recruiterId: string | null | undefined, en
     requestedCount: threads.filter(t => t.status === 'requested').length,
     opportunityTitles: visible ? snapshot.opportunityTitles : {}, error: visible ? snapshot.error : null,
     isLoading: active && !visible, refetch };
+}
+
+export interface DriverConversationLabel {
+  recruiterName: string | null;
+  companyName: string | null;
+  opportunityTitle: string | null;
+}
+
+/** Recruiter/company/job display labels for the caller's own driver
+ * threads, plus actual sender names. Server returns public display
+ * fields only; any failure falls back to plain labels, never blocks
+ * the inbox. Polls with the inbox cadence, unchanged data no repaint. */
+export function useDriverConversationLabels(enabled: boolean): {
+  byThread: Record<string, DriverConversationLabel>;
+  senderNameByThreadUser: Record<string, string>;
+} {
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
+  const active = !!enabled && !!userId;
+  const scope = JSON.stringify([userId, enabled]);
+  const [snapshot, setSnapshot] = useState<{ scope: string; byThread: Record<string, DriverConversationLabel>; senderNameByThreadUser: Record<string, string> }>({ scope: '', byThread: {}, senderNameByThreadUser: {} });
+  const [token, setToken] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    if (!active) return;
+    void (async () => {
+      try {
+        const [labelRows, senderRows] = await Promise.all([
+          rpc('driver_conversation_labels', {}, 'Unable to load conversation labels.'),
+          rpc('driver_conversation_sender_labels', {}, 'Unable to load conversation labels.'),
+        ]);
+        if (cancelled) return;
+        const byThread: Record<string, DriverConversationLabel> = {};
+        for (const row of (Array.isArray(labelRows) ? labelRows : []) as Array<Record<string, unknown>>) {
+          if (typeof row.thread_id !== 'string') continue;
+          byThread[row.thread_id] = {
+            recruiterName: typeof row.recruiter_name === 'string' ? row.recruiter_name : null,
+            companyName: typeof row.company_name === 'string' ? row.company_name : null,
+            opportunityTitle: typeof row.opportunity_title === 'string' ? row.opportunity_title : null,
+          };
+        }
+        const senderNameByThreadUser: Record<string, string> = {};
+        for (const row of (Array.isArray(senderRows) ? senderRows : []) as Array<Record<string, unknown>>) {
+          if (typeof row.thread_id === 'string' && typeof row.sender_user_id === 'string' && typeof row.sender_name === 'string') {
+            senderNameByThreadUser[`${row.thread_id}:${row.sender_user_id}`] = row.sender_name;
+          }
+        }
+        setSnapshot(previous => sameSnapshot(previous, { scope, byThread, senderNameByThreadUser }));
+      } catch { /* plain-label fallback; inbox still works */ }
+    })();
+    return () => { cancelled = true; };
+  }, [scope, active, token]);
+  usePoll(active, useCallback(() => setToken(t => t + 1), []));
+  return snapshot.scope === scope
+    ? { byThread: snapshot.byThread, senderNameByThreadUser: snapshot.senderNameByThreadUser }
+    : { byThread: {}, senderNameByThreadUser: {} };
 }
 
 export function useDriverConversationThreads(enabled: boolean) {
@@ -362,7 +430,7 @@ export function useConversationMessages(threadId: string | null | undefined, ena
     void (async () => {
       try {
         const messages = await fetchMessages(threadId);
-        if (!cancelled && currentScope.current === scope) setSnapshot({ scope, messages, error: null });
+        if (!cancelled && currentScope.current === scope) setSnapshot(previous => sameSnapshot(previous, { scope, messages, error: null }));
       } catch {
         if (!cancelled && currentScope.current === scope) setSnapshot({ scope, messages: [], error: 'Unable to load messages.' });
       }

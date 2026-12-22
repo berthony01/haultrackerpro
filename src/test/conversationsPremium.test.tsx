@@ -17,6 +17,7 @@ vi.mock('@/components/conversations/DriverJobSearchInvitations', () => ({
 }));
 vi.mock('@/hooks/conversations/useConversations', () => ({
   useDriverConversationThreads: () => h.driver,
+  useDriverConversationLabels: () => ({ byThread: {}, senderNameByThreadUser: {} }),
   useRecruiterConversationThreads: () => h.recruiter,
   useConversationMessages: () => ({
     messages: h.messages, isLoading: false, error: null, refetch: vi.fn(),
@@ -64,14 +65,14 @@ describe('Conversations premium layout', () => {
     render(<MemoryRouter><DriverConversationInbox selectedThreadId={null} onSelectedThreadChange={vi.fn()} /></MemoryRouter>);
     expect(screen.getByTestId('driver-inbox-summary')).toBeTruthy();
     expect(screen.getByTestId('driver-inbox-summary').querySelector('[aria-label="2 unread"]')).toBeTruthy();
-    expect(screen.getByText('Regional Dry Van')).toBeTruthy();
-    expect(screen.getByText(/Open conversation with a recruiter/)).toBeTruthy();
-    expect(screen.getByText(/Waiting for the recruiter to accept/)).toBeTruthy();
+    expect(screen.getByText(/Regional Dry Van/)).toBeTruthy();
+    expect(screen.getByText(/Open conversation with Recruiter/)).toBeTruthy();
+    expect(screen.getByText(/Waiting for Recruiter to accept/)).toBeTruthy();
     expect(screen.getByTestId('driver-inbox-unread-total')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Search conversations'), { target: { value: 'zzzz' } });
     expect(screen.getByTestId('driver-conversation-no-match')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
-    expect(screen.getByText('Regional Dry Van')).toBeTruthy();
+    expect(screen.getByText(/Regional Dry Van/)).toBeTruthy();
   });
 
   it('recruiter empty state is premium and keeps the neutral-label privacy line', () => {
