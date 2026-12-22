@@ -1319,6 +1319,40 @@ function RecruiterOpportunityFormCore({
       mode: 'publish',
       permissions: staffPerms,
     });
+  // D2: staff publish must name the owner-profile gate it cannot verify,
+  // and the permission notice must appear on Essentials and Optional
+  // Details too, not only on Review where the disabled buttons sit.
+  const staffOwnerProfileNotice = controller.mode === 'staff' && (
+    <div
+      className="rounded-lg border border-warning/40 bg-warning/10 p-3"
+      role="note"
+      data-testid="staff-owner-profile-notice"
+    >
+      <p className="text-xs text-foreground/90">
+        Team access: publishing shows this listing to drivers and the
+        public only if the workspace owner profile is complete, including
+        a valid company phone (a company website is optional). You cannot
+        verify or fix the owner profile here. If the listing does not
+        show, ask the workspace owner to check Manage Opportunities,
+        where the exact hidden reason is named.
+      </p>
+    </div>
+  );
+  const staffPermissionNotice = staffPerms &&
+    (!staffCanSaveDraft || !staffCanPublish) && (
+      <p
+        className="text-xs font-semibold text-destructive"
+        role="alert"
+        data-testid="staff-permission-message"
+      >
+        {STAFF_PERMISSION_MESSAGE}
+        {!staffCanSaveDraft && !staffCanPublish
+          ? ' Save Draft and Publish are disabled for your team access.'
+          : !staffCanSaveDraft
+            ? ' Save Draft is disabled for your team access.'
+            : ' Publish is disabled for your team access.'}
+      </p>
+    );
 
   // Phase RB-3B-B — the ONLY write in Telegram draft edit mode. It targets the
   // bot draft through the actor-scoped RPC supplied by the manager; no
@@ -1369,7 +1403,13 @@ function RecruiterOpportunityFormCore({
     const payload = buildOpportunityPersistencePayload(state, mode);
     const onSuccess = () => {
       clearStoredDraft();
-      toast.success(mode === 'publish' ? 'Opportunity published — live to drivers now' : 'Draft saved');
+      toast.success(
+        mode === 'publish'
+          ? controller.mode === 'staff'
+            ? 'Opportunity published. It shows to drivers and the public only if the workspace owner profile is complete, including a valid company phone (a company website is optional). Visibility is not verified in team access; ask the workspace owner to check Manage Opportunities.'
+            : 'Opportunity published — live to drivers now'
+          : 'Draft saved',
+      );
       onSaved();
     };
     const onError = (e: Error) => {
@@ -1714,6 +1754,8 @@ function RecruiterOpportunityFormCore({
             title="Essentials"
             subtitle="Confirm the fields drivers must see. Optional details come next."
           />
+          {staffOwnerProfileNotice}
+          {staffPermissionNotice}
           {optionalBlockerNotice}
           {essentialsMissingNotice}
           {saveDraftReasonNotice}
@@ -1952,6 +1994,8 @@ function RecruiterOpportunityFormCore({
             title="Optional Details"
             subtitle="You can skip this step unless an entry here is incomplete: required publish fields are in Essentials, plus the accuracy confirmation on Review. If the extractor or you filled costs, escrow, loaded miles or a weekly gross here, complete or clear that entry before publishing; entries that block publishing are opened below."
           />
+          {staffOwnerProfileNotice}
+          {staffPermissionNotice}
           {optionalBlockerNotice}
           {saveDraftReasonNotice}
           <Accordion type="multiple" className="w-full" value={openOptionalGroups} onValueChange={setOpenOptionalGroups}>
@@ -2166,6 +2210,8 @@ function RecruiterOpportunityFormCore({
             subtitle="Confirm the checklist and preview drivers will see. Publish when you're ready."
           />
 
+          {staffOwnerProfileNotice}
+          {staffPermissionNotice}
           {optionalBlockerNotice}
           {saveDraftReasonNotice}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -2242,14 +2288,8 @@ function RecruiterOpportunityFormCore({
                 , tap Refresh Review, then tap Confirm to post.
               </p>
             )}
-            {staffPerms && (!staffCanSaveDraft || !staffCanPublish) && (
-              <p
-                className="mt-3 text-xs text-muted-foreground sm:text-right"
-                data-testid="staff-permission-message"
-              >
-                {STAFF_PERMISSION_MESSAGE}
-              </p>
-            )}
+            {/* Staff permission notice renders at the top of every stage
+                (Essentials, Optional Details, Review), D2. */}
             {atActiveLimit && (
               <p
                 className="mt-3 text-xs text-destructive sm:text-right"

@@ -189,12 +189,12 @@ export function PublicFindWork({
               >
                 <h2 className="text-lg font-bold">
                   {jobs.length === 0
-                    ? 'No active openings right now'
+                    ? 'No eligible openings showing right now'
                     : 'No openings match that search'}
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {jobs.length === 0
-                    ? 'New active jobs appear here as soon as a recruiter publishes one. Create a free account to track loads and get ready to apply.'
+                    ? 'Eligible jobs appear here once a recruiter publishes from a complete workspace, including a valid company phone. Create a free account to track loads and get ready to apply.'
                     : 'Try a city, state, company, or trailer type instead.'}
                 </p>
                 {jobs.length === 0 && (

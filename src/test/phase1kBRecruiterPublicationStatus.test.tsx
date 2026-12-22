@@ -125,17 +125,21 @@ describe('Phase 1K-B — getOpportunityPublicationStatus matrix', () => {
     });
   });
 
-  it('active + approved + null published_at => incomplete', () => {
+  it('active + approved + null published_at => live in public context (D4)', () => {
+    // The server predicate does not require published_at; it only
+    // orders results. The selector must align, no predicate change.
     expect(
-      getOpportunityPublicationStatus(input({ published_at: null })),
+      getOpportunityPublicationStatus(input({ published_at: null }), 'public'),
     ).toEqual({
-      key: 'incomplete',
-      label: 'Publication incomplete',
-      description:
-        'Active and approved, but not visible to drivers because publication has not completed.',
-      variant: 'destructive',
-      isDriverVisible: false,
+      key: 'live',
+      label: 'Live to drivers',
+      description: 'Visible in the driver opportunities marketplace.',
+      variant: 'default',
+      isDriverVisible: true,
     });
+    expect(
+      getOpportunityPublicationStatus(input({ published_at: null })).key,
+    ).toBe('visibility_unknown');
   });
 
   it('unknown fallback => not_visible', () => {
@@ -152,16 +156,15 @@ describe('Phase 1K-B — getOpportunityPublicationStatus matrix', () => {
     });
   });
 
-  it('active + approved + empty-string published_at is never live', () => {
-    const s = getOpportunityPublicationStatus(input({ published_at: '' }));
-    expect(s.key).toBe('incomplete');
-    expect(s.isDriverVisible).toBe(false);
-  });
-
-  it('active + approved + null published_at is never live', () => {
-    const s = getOpportunityPublicationStatus(input({ published_at: null }));
-    expect(s.key).not.toBe('live');
-    expect(s.isDriverVisible).toBe(false);
+  it('published_at value never decides visibility (D4)', () => {
+    for (const published_at of ['', null]) {
+      const s = getOpportunityPublicationStatus(
+        input({ published_at }),
+        'public',
+      );
+      expect(s.key).toBe('live');
+      expect(s.isDriverVisible).toBe(true);
+    }
   });
 
   it('active + rejected + stale non-null published_at is still rejected/not visible', () => {
@@ -265,17 +268,13 @@ describe('Phase 1K-B — RecruiterOpportunityManager rendered publication status
     );
     expect(live.getByText('Listing: active')).toBeInTheDocument();
 
-    // Option A (Dec 21, 2026): an active listing that is not showing
-    // carries the hidden-reason badge naming the exact reason instead of
-    // the generic publication badge.
+    // D4: null published_at with a complete profile is live, matching
+    // the server predicate (published_at only orders results).
     const incomplete = within(screen.getByTestId('opportunity-row-opp-incomplete'));
-    expect(incomplete.getByTestId('hidden-reason-badge-opp-incomplete')).toHaveTextContent(
-      'Active, not showing to drivers: publication has not completed',
+    expect(incomplete.queryByTestId('hidden-reason-badge-opp-incomplete')).toBeNull();
+    expect(incomplete.getByTestId('publication-status-opp-incomplete')).toHaveTextContent(
+      'Live to drivers',
     );
-    expect(incomplete.getByTestId('hidden-reason-opp-incomplete')).toHaveTextContent(
-      'publication has not completed',
-    );
-    expect(incomplete.queryByText('Live to drivers')).toBeNull();
     expect(incomplete.getByText('Listing: active')).toBeInTheDocument();
     // Existing Edit/Pause/Close controls remain on the active incomplete row.
     expect(incomplete.getByRole('button', { name: 'Edit' })).toBeInTheDocument();

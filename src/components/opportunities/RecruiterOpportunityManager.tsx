@@ -48,6 +48,7 @@ import { RecruiterOpportunityForm, dedupePublishBlockers } from './RecruiterOppo
 import {
   listingVisibility,
   hiddenBadgeLabel,
+  autoAppearCopy,
 } from '@/lib/opportunities/listingVisibility';
 import type { RecruiterProfile } from '@/lib/opportunities/recruiterEligibility';
 import {
@@ -138,7 +139,10 @@ export function RecruiterOpportunityManager({ onBack, initialAction, onCreationF
   // Phase 1P-A4: exactly-one pending action queued behind readiness.
   const [readinessOpen, setReadinessOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<
-    { kind: 'create' } | { kind: 'activate'; id: string } | { kind: 'visibility' } | null
+    | { kind: 'create' }
+    | { kind: 'activate'; id: string }
+    | { kind: 'visibility'; id: string }
+    | null
   >(null);
   const [oppSearch, setOppSearch] = useState('');
   const [oppStatusFilter, setOppStatusFilter] = useState('any');
@@ -310,8 +314,8 @@ export function RecruiterOpportunityManager({ onBack, initialAction, onCreationF
     }
     void gateOrRun({ kind: 'activate', id: o.id });
   };
-  const openFixVisibility = () => {
-    setPendingAction({ kind: 'visibility' });
+  const openFixVisibility = (id: string) => {
+    setPendingAction({ kind: 'visibility', id });
     setReadinessOpen(true);
   };
   const canActivate = !atActiveLimit;
@@ -447,11 +451,25 @@ export function RecruiterOpportunityManager({ onBack, initialAction, onCreationF
           if (!pending) return;
           if (pending.kind === 'create') executeCreate();
           else if (pending.kind === 'visibility') {
-            // Option A: no predicate change and no repost. Saving the
-            // missing profile piece makes the active listing appear in
-            // Find Work, its public page, and the driver list at once.
+            // Option A: no predicate change and no repost. D3: only
+            // promise auto-appear when no other reason remains for
+            // this listing (expiry, QA fixture, pending, and so on).
+            const target = opportunities.find((x) => x.id === pending.id);
+            const remaining = target
+              ? listingVisibility(
+                  target,
+                  // Profile readiness just passed in the dialog; treat
+                  // profile reasons as resolved and re-check the rest.
+                  profile,
+                  publicationContext.context,
+                ).hiddenReasons.filter((r) => !r.fixableInProfile)
+              : [];
             toast.success(
-              'Saved. Your active listing now shows to drivers and on its public page automatically. No repost needed.',
+              remaining.length > 0
+                ? `Saved. This listing is still not showing: ${remaining
+                    .map((r) => r.label)
+                    .join('; ')}. Once every reason in Manage Opportunities is resolved, it appears automatically. No repost needed.`
+                : 'Saved. Your active listing now shows to drivers and on its public page automatically. No repost needed.',
             );
             refetch();
             void refetchProfile();
@@ -521,13 +539,13 @@ export function RecruiterOpportunityManager({ onBack, initialAction, onCreationF
 function OpportunityRow({
   o, onEdit, onPause, onActivate, onClose, onDelete, busy, canActivate,
   canEdit = true, canChangeStatus = true, canDeletePermission = true,
-  publicationContext, profile, onFixVisibility,
+  publicationContext, profile, onFixVisibility, staffView = false,
 }: {
   o: Opportunity;
   publicationContext: RecruiterQaPublicationContext;
   /** Owner profile for the hidden-reason badge; undefined = staff view. */
   profile?: RecruiterProfile | null;
-  onFixVisibility?: () => void;
+  onFixVisibility?: (id: string) => void;
   onEdit: () => void;
   onPause: () => void;
   onActivate: () => void;
@@ -536,6 +554,7 @@ function OpportunityRow({
   busy: boolean;
   canActivate: boolean;
   /** Phase RC-1D — staff permission visibility. Owner path keeps defaults. */
+  staffView?: boolean;
   canEdit?: boolean;
   canChangeStatus?: boolean;
   canDeletePermission?: boolean;
@@ -547,7 +566,23 @@ function OpportunityRow({
     closed: 'destructive',
   };
 
-  const publication = getOpportunityPublicationStatus(o, publicationContext);
+  const rawPublication = getOpportunityPublicationStatus(o, publicationContext);
+  // D1: team (staff) access cannot read the workspace owner profile, so
+  // it can never verify driver visibility. A phoneless owner profile
+  // hides the listing server-side, so staff must never see an
+  // unverified "Live to drivers" badge.
+  const publication =
+    staffView && rawPublication.key === 'live'
+      ? {
+          ...rawPublication,
+          key: 'visibility_unknown' as const,
+          label: 'Visibility not verified',
+          description:
+            'Team access cannot read the workspace owner profile, so driver visibility is not verified here. This listing shows to drivers and the public only if the owner profile is complete, including a valid company phone (a company website is optional). Ask the workspace owner to check Manage Opportunities.',
+          variant: 'outline' as const,
+          isDriverVisible: false,
+        }
+      : rawPublication;
   const visibility = listingVisibility(o, profile, publicationContext);
   const hiddenReasons = visibility.hiddenReasons;
   const showHidden = o.status === 'active' && hiddenReasons.length > 0;
@@ -596,15 +631,13 @@ function OpportunityRow({
                 ))}
               </ul>
               <p className="text-xs text-muted-foreground">
-                Once saved, it appears in Find Work, on its public page,
-                and in the signed-in driver list automatically. No repost
-                needed.
+                {autoAppearCopy(hiddenReasons)}
               </p>
               {onFixVisibility &&
                 hiddenReasons.some((r) => r.fixableInProfile) && (
                   <Button
                     size="sm"
-                    onClick={onFixVisibility}
+                    onClick={() => onFixVisibility(o.id)}
                     data-testid={`fix-visibility-${o.id}`}
                   >
                     Fix now
@@ -827,7 +860,7 @@ export function RecruiterStaffOpportunityManager({
       const blockers = target ? publishBlockersForListing(target) : [];
       if (target && blockers.length > 0) {
         toast.error(
-          `This listing cannot publish yet. Missing or incomplete: ${blockers.join(' ')} Opening the form so you can fix each item.`,
+          `This listing cannot publish yet. Missing or incomplete: ${blockers.join(' ')} Publishing also shows the listing to drivers and the public only if the workspace owner profile is complete, including a valid company phone (a company website is optional). Opening the form so you can fix each item.`,
         );
         setEditing(target);
         setView('form');
@@ -837,7 +870,14 @@ export function RecruiterStaffOpportunityManager({
     store.setStatus.mutate(
       { id, status },
       {
-        onSuccess: () => toast.success(status === 'closed' ? 'Opportunity archived. Removed from public view; applications, contracts, and audit history are preserved.' : `Opportunity ${status}`),
+        onSuccess: () =>
+          toast.success(
+            status === 'closed'
+              ? 'Opportunity archived. Removed from public view; applications, contracts, and audit history are preserved.'
+              : status === 'active'
+                ? 'Opportunity active. It shows to drivers and the public only if the workspace owner profile is complete, including a valid company phone (a company website is optional). Visibility is not verified in team access; ask the workspace owner to check Manage Opportunities.'
+                : `Opportunity ${status}`,
+          ),
         onError: (e: Error) => toast.error(e.message),
       },
     );
@@ -908,10 +948,10 @@ export function RecruiterStaffOpportunityManager({
       ) : (
         <div className="space-y-6">
           <ShowMoreList items={oppList.active} resetKey={`${oppSearch}|${oppStatusFilter}`} label="active opportunities" renderItem={(o) => (
-            <OpportunityRow key={o.id} o={o} onEdit={() => { setEditing(o); setView('form'); }} onPause={() => handleStatus(o.id, 'paused')} onActivate={() => handleStatus(o.id, 'active')} onClose={() => handleStatus(o.id, 'closed')} onDelete={() => setPendingDelete(o)} busy={busy} canActivate={permissions.canChangeOpportunityStatus} publicationContext={publicationContext.context} canEdit={permissions.canEditOpportunities} canChangeStatus={permissions.canChangeOpportunityStatus} canDeletePermission={permissions.canDeleteOpportunities} />
+            <OpportunityRow key={o.id} o={o} onEdit={() => { setEditing(o); setView('form'); }} onPause={() => handleStatus(o.id, 'paused')} onActivate={() => handleStatus(o.id, 'active')} onClose={() => handleStatus(o.id, 'closed')} onDelete={() => setPendingDelete(o)} busy={busy} canActivate={permissions.canChangeOpportunityStatus} publicationContext={publicationContext.context} canEdit={permissions.canEditOpportunities} canChangeStatus={permissions.canChangeOpportunityStatus} canDeletePermission={permissions.canDeleteOpportunities} staffView />
           )} />
           <ClosedArchiveSection title="Closed opportunities" items={oppList.closed} statusLabels={OPPORTUNITY_STATUS_LABELS} forceOpen={['closed','removed'].includes(oppStatusFilter)} resetKey={`${oppSearch}|${oppStatusFilter}`} testId="staff-opportunity-closed-archive" renderItem={(o) => (
-            <OpportunityRow key={o.id} o={o} onEdit={() => { setEditing(o); setView('form'); }} onPause={() => handleStatus(o.id, 'paused')} onActivate={() => handleStatus(o.id, 'active')} onClose={() => handleStatus(o.id, 'closed')} onDelete={() => setPendingDelete(o)} busy={busy} canActivate={permissions.canChangeOpportunityStatus} publicationContext={publicationContext.context} canEdit={permissions.canEditOpportunities} canChangeStatus={permissions.canChangeOpportunityStatus} canDeletePermission={permissions.canDeleteOpportunities} />
+            <OpportunityRow key={o.id} o={o} onEdit={() => { setEditing(o); setView('form'); }} onPause={() => handleStatus(o.id, 'paused')} onActivate={() => handleStatus(o.id, 'active')} onClose={() => handleStatus(o.id, 'closed')} onDelete={() => setPendingDelete(o)} busy={busy} canActivate={permissions.canChangeOpportunityStatus} publicationContext={publicationContext.context} canEdit={permissions.canEditOpportunities} canChangeStatus={permissions.canChangeOpportunityStatus} canDeletePermission={permissions.canDeleteOpportunities} staffView />
           )} />
         </div>
       )}

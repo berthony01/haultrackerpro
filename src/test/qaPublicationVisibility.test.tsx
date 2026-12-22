@@ -111,10 +111,13 @@ describe('owner/staff manager integration', () => {
   it.each(['owner', 'staff'])('%s passes real context without changing listing actions', async mode => {
     render(mode === 'owner' ? <RecruiterOpportunityManager onBack={vi.fn()} /> :
       <RecruiterStaffOpportunityManager recruiterId="workspace-a" companyName="Company" permissions={permissions} onBack={vi.fn()} />, { wrapper: wrapper() });
-    await waitFor(() => expect(screen.getByTestId('publication-status-listing').getAttribute('data-publication-state')).toBe('qa_only'));
+    // Option A hidden-reason badge replaces the publication badge for an
+    // active listing that is not showing (QA fixture here).
+    await waitFor(() => expect(screen.getByTestId('hidden-reason-badge-listing')).toHaveTextContent('QA listing, hidden from drivers'));
+    expect(screen.queryByText('Live to drivers')).toBeNull();
     expect(screen.getByRole('button', { name: 'Edit' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Archive listing' })).toBeTruthy();
     expect(h.rpc).toHaveBeenCalledWith('get_recruiter_qa_publication_context', { _recruiter_id: 'workspace-a' });
     if (mode === 'staff') { expect(h.owner).not.toHaveBeenCalled(); expect(h.profile).not.toHaveBeenCalled(); expect(h.billing).not.toHaveBeenCalled(); }
   });
