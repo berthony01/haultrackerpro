@@ -77,6 +77,17 @@ describe('Mini App account and connection boundary', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(input).toBeVisible()); expect(input).toHaveValue('Unsaved QA text');
   });
+  it('shows the signed-in email and a switch-account sign-out on connection conflict', async () => {
+    h.invoke.mockResolvedValue({ data: null, error: { context: new Response(JSON.stringify({ code: 'telegram_connection_conflict' }), { status: 409 }) } });
+    render(tree());
+    expect(await screen.findByRole('heading', { name: 'Connection needs attention' })).toBeInTheDocument();
+    expect(screen.getByText(/You are signed in inside Telegram as/)).toHaveTextContent('qa@example.invalid');
+    expect(screen.getByText(/This Telegram account is connected to a different HaulTracker account\. The inbox from the bot alert belongs to that connected account\./)).toBeInTheDocument();
+    expect(h.workspace).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out and use the connected account' }));
+    await waitFor(() => expect(h.signOut).toHaveBeenCalledOnce());
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  });
   it('shows a website fallback without treating browser query parameters as a Telegram identity', async () => {
     window.Telegram!.WebApp!.initData = ''; render(tree());
     expect(await screen.findByRole('heading', { name: 'Open this workspace in Telegram' })).toBeInTheDocument(); expect(h.invoke).not.toHaveBeenCalled(); expect(h.workspace).not.toHaveBeenCalled();
