@@ -33,9 +33,10 @@ describe('mobile driver home 5-block cut (step 3)', () => {
     const detailStart = dash.indexOf('PERIOD DETAIL');
     const tableAt = dash.indexOf('<ProfitByLoadTable');
     expect(dash.slice(detailStart, tableAt)).toContain('hidden lg:block');
-    // Duplicate Pending Payment tile lives in the desktop-only zone 5.
+    // Dec 21 even-bottom fix: the duplicate Pending Payment tile is gone;
+    // pending pay lives in the money cards at the top only.
     const zone5 = dash.indexOf('ZONE 5');
-    expect(dash.indexOf('label="Pending Payment"', zone5)).toBeGreaterThan(zone5);
+    expect(dash.indexOf('label="Pending Payment"', zone5)).toBe(-1);
   });
 
   it('one door row on phone, 44px targets, existing page keys only', () => {

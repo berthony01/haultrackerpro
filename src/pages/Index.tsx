@@ -1120,7 +1120,7 @@ const Index = () => {
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Premium header (mobile + desktop) */}
         <header className="sticky top-0 z-40 bg-card/70 backdrop-blur-md border-b border-border/60 safe-area-top lg:bg-transparent lg:border-b-0">
-          <div className="flex items-center justify-between px-4 py-3.5 max-w-7xl mx-auto w-full gap-2">
+          <div className="flex items-center justify-between px-4 lg:px-8 py-3.5 max-w-7xl mx-auto w-full gap-2">
             <div className="flex items-center gap-2.5 lg:hidden min-w-0 flex-1">
               <div className="rounded-xl bg-primary p-2 shadow-primary shrink-0">
                 <Truck className="h-5 w-5 text-primary-foreground" />
@@ -1193,7 +1193,7 @@ const Index = () => {
           )}
         </header>
 
-        <main className="px-4 py-5 max-w-7xl mx-auto w-full">
+        <main className="px-4 pt-5 pb-5 lg:px-8 lg:pt-6 lg:pb-28 max-w-7xl mx-auto w-full">
         {/* Hard render-level workspace gate. NO driver/recruiter/shared
             workspace child may mount until: (1) capability is not loading,
             (2) no capability error, (3) effectiveRole is non-null, and

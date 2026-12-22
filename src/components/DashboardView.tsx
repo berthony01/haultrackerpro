@@ -313,22 +313,13 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
   const activeLoads = useMemo(() => excludeCancelled(filteredLoads), [filteredLoads]);
   const completedLoads = useMemo(() => onlyFinanciallyCompleted(filteredLoads), [filteredLoads]);
   const paidLoads = completedLoads.filter(l => l.actual_pay_received != null);
-  const missingPayCount = summary.pendingPaymentCount;
   const paidEstimated = sumExpectedPay(paidLoads);
   const knownDifference = paidLoads.length > 0 ? actual - paidEstimated : null;
-  const unpaidEstimated = summary.pendingPaymentEstimated;
 
   const totalMiles = summary.totalMiles;
   const deadheadPct = summary.deadheadPct;
   const deadheadColor = deadheadPct < 15 ? 'success' : deadheadPct < 30 ? 'warning' : 'destructive';
 
-  const isLastDayOfPayWeek = new Date().getDay() === ((weekStartsOn + 6) % 7);
-  const thisWeekLoadCount = useMemo(() => {
-    // Delegate the week window to reportRanges so it matches DateRangeFilter.
-    const r = getSharedPresetRange('this_week', weekStartsOn);
-    return loads.filter(l => isDateInRange(getEffectiveDate(l), { from: r.from, to: r.to })).length;
-  }, [loads, weekStartsOn]);
-  const showCloseoutButton = isLastDayOfPayWeek || thisWeekLoadCount >= 7;
 
   // ---- Premium hero KPI metrics + week-over-week trends ----
   // Driver-facing Gross Revenue uses actual when present, else expected.
@@ -453,7 +444,7 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
       {/* === MONEY FIRST: week net, pending, short flags, one primary action === */}
       {!isLoading && (
         <section className="space-y-3" aria-label="Your money this week" data-testid="money-first-home" data-mobile-home-block="1-money-verdict">
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3" data-testid="money-cards-compact">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3" data-testid="money-cards-compact">
             <div className="premium-card p-3 sm:p-4 col-span-2 sm:col-span-1" data-testid="week-net">
               <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Net this week</p>
               <p className="text-2xl sm:text-3xl font-black font-mono mt-1">{formatCurrency(weekSummary.netProfit)}</p>
@@ -673,14 +664,14 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
         </div>
       )}
       {!isLoading && showPersonalWidgets && onNavigate && (
-        <nav aria-label="Driver tools" data-testid="mobile-door-row" data-mobile-home-block="5-door-row" className="lg:hidden grid grid-cols-4 gap-2">
+        <nav aria-label="Driver tools" data-testid="mobile-door-row" data-mobile-home-block="5-door-row" className="lg:hidden grid grid-cols-2 gap-3">
           {[
             { page: 'reports', label: 'Reports' },
             { page: 'settlements', label: 'Settlements' },
             { page: 'expenses', label: 'Expenses' },
             { page: 'more', label: 'More tools' },
           ].map((door) => (
-            <Button key={door.page} variant="outline" className="min-h-[44px] px-1 rounded-xl text-xs font-bold" onClick={() => onNavigate(door.page)}>
+            <Button key={door.page} variant="outline" className="h-12 px-3 rounded-xl text-sm font-bold" onClick={() => onNavigate(door.page)}>
               {door.label}
             </Button>
           ))}
@@ -715,20 +706,20 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
           )}
 
           {(filteredLoads.length > 0 || filteredExpenses.length > 0) && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <div className="lg:col-span-2 space-y-4">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch" data-testid="period-detail-grid">
+              <div className="lg:col-span-2 flex flex-col gap-4 h-full">
                 {filteredLoads.length > 0 && (
-                  <ProfitOverviewChart loads={filteredLoads} expenses={filteredExpenses} fuelLogs={filteredFuelLogs} />
+                  <div className="flex-1 [&>*]:h-full"><ProfitOverviewChart loads={filteredLoads} expenses={filteredExpenses} fuelLogs={filteredFuelLogs} /></div>
                 )}
-                {filteredExpenses.length > 0 && <ExpenseDonut expenses={filteredExpenses} />}
+                {filteredExpenses.length > 0 && <div className="flex-1 [&>*]:h-full"><ExpenseDonut expenses={filteredExpenses} /></div>}
               </div>
-              <div className="space-y-4">
-                <DriverScoreGauge
+              <div className="flex flex-col gap-4 h-full">
+                <div className="[&>*]:h-full"><DriverScoreGauge
                   score={scorecard.totalScore}
                   percentileLabel="Last 30 days: RPM, deadhead, expenses, and profit trend. Not a ranking."
-                />
+                /></div>
                 {filteredLoads.length > 0 && (
-                  <RecentLoadsPanel loads={filteredLoads} onViewAll={showPersonalWidgets && onNavigate ? () => onNavigate('loads') : undefined} />
+                  <div className="flex-1 [&>*]:h-full"><RecentLoadsPanel loads={filteredLoads} onViewAll={showPersonalWidgets && onNavigate ? () => onNavigate('loads') : undefined} /></div>
                 )}
               </div>
             </div>
@@ -778,24 +769,29 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
             const missingMiles = projectedWarnings.includes('fixed_missing_monthly_miles');
 
             return (
-              <div className="grid grid-cols-2 gap-2.5">
-                <StatCard label="Est. Earnings" value={formatCurrency(estimated)} icon={DollarSign} />
+              <section aria-label="More numbers for this period" data-testid="more-numbers">
+              <div className="mb-3">
+                <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">More numbers for this period</p>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">These explain the money cards at the top for the period you picked. Pending pay and paid-short money live at the top only, so each number has one home.</p>
+              </div>
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+                <StatCard label="Est. Earnings" value={formatCurrency(estimated)} icon={DollarSign} subtitle="Agreed pay on completed loads" />
                 <StatCard
                   label="Actual Earnings"
                   value={formatCurrency(actual)}
                   icon={DollarSign}
-                  subtitle={paidLoads.length > 0 ? `Actual pay entered for ${paidLoads.length} load${paidLoads.length === 1 ? '' : 's'} in this period` : 'No actual pay recorded in this period'}
+                  subtitle={paidLoads.length > 0 ? `Actual pay recorded on ${paidLoads.length} load${paidLoads.length === 1 ? '' : 's'}` : 'No actual pay recorded yet'}
                 />
-                <StatCard label="Loaded Miles" value={formatNumber(loadedMiles)} icon={Route} />
+                <StatCard label="Loaded Miles" value={formatNumber(loadedMiles)} icon={Route} subtitle="Miles driven with a load" />
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <div>
+                      <div className="h-full">
                         <StatCard
                           label="Deadhead %"
                           value={`${deadheadPct.toFixed(1)}%`}
                           icon={MapPin}
-                          subtitle={`${formatNumber(deadheadMiles)} mi`}
+                          subtitle={`${formatNumber(deadheadMiles)} empty miles`}
                           variant={deadheadColor === 'success' ? 'success' : deadheadColor === 'warning' ? 'warning' : 'danger'}
                         />
                       </div>
@@ -808,14 +804,14 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
                 {projectedNet != null ? (
                   missingMiles ? (
                     <div
-                      className={showPersonalWidgets ? 'cursor-pointer active:scale-95 transition-transform' : ''}
+                      className={showPersonalWidgets ? 'h-full cursor-pointer active:scale-95 transition-transform' : 'h-full'}
                       onClick={showPersonalWidgets ? () => onNavigate?.('settings') : undefined}
                     >
                       <StatCard
                         label="Projected Net"
                         value={formatCurrency(projectedNet)}
                         icon={projectedNet >= 0 ? TrendingUp : TrendingDown}
-                        subtitle="Fixed costs not applied — set monthly miles"
+                        subtitle="Set monthly miles to apply fixed costs"
                         variant="warning"
                       />
                     </div>
@@ -824,60 +820,45 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
                       label="Projected Net"
                       value={formatCurrency(projectedNet)}
                       icon={projectedNet >= 0 ? TrendingUp : TrendingDown}
-                      subtitle="Based on Cost Profile"
+                      subtitle="After your Cost Profile costs"
                       variant={projectedNet >= 0 ? 'success' : 'danger'}
                     />
                   )
                 ) : missingMiles ? (
                   <div
-                    className={showPersonalWidgets ? 'cursor-pointer active:scale-95 transition-transform' : ''}
+                    className={showPersonalWidgets ? 'h-full cursor-pointer active:scale-95 transition-transform' : 'h-full'}
                     onClick={showPersonalWidgets ? () => onNavigate?.('settings') : undefined}
                   >
                     <StatCard
                       label="Projected Net"
                       value="Set miles"
                       icon={AlertTriangle}
-                      subtitle="Fixed costs not applied"
+                      subtitle="Set monthly miles to apply fixed costs"
                       variant="warning"
                     />
                   </div>
                 ) : (
                   <div
-                    className={showPersonalWidgets ? 'cursor-pointer active:scale-95 transition-transform' : ''}
+                    className={showPersonalWidgets ? 'h-full cursor-pointer active:scale-95 transition-transform' : 'h-full'}
                     onClick={showPersonalWidgets ? () => onNavigate?.('settings') : undefined}
                   >
                     <StatCard
                       label="Projected Net"
                       value="Set up"
                       icon={TrendingUp}
-                      subtitle="Add Cost Profile"
+                      subtitle="Add a Cost Profile to see this"
                     />
                   </div>
                 )}
-                {knownDifference != null && (
-                  <StatCard
-                    label="Known Difference"
-                    value={`${knownDifference >= 0 ? '+' : ''}${formatCurrency(knownDifference)}`}
-                    icon={knownDifference >= 0 ? TrendingUp : TrendingDown}
-                    subtitle={knownDifference >= 0 ? 'Overpaid' : 'Underpaid'}
-                    variant={knownDifference >= 0 ? 'success' : 'danger'}
-                  />
-                )}
-                {missingPayCount > 0 && (
-                  <div
-                    className={showPersonalWidgets ? 'cursor-pointer active:scale-95 transition-transform' : ''}
-                    onClick={showPersonalWidgets ? () => onNavigate?.('loads', { filter: 'missing_pay' }) : undefined}
-                  >
-                    <StatCard
-                      label="Pending Payment"
-                      value={formatCurrency(unpaidEstimated)}
-                      icon={AlertTriangle}
-                      subtitle={`${missingPayCount} load${missingPayCount > 1 ? 's' : ''} — tap to review`}
-                      variant="warning"
-                    />
-                  </div>
-                )}
+                <StatCard
+                  label="Known Difference"
+                  value={knownDifference != null ? `${knownDifference >= 0 ? '+' : ''}${formatCurrency(knownDifference)}` : 'Not yet'}
+                  icon={knownDifference != null && knownDifference < 0 ? TrendingDown : TrendingUp}
+                  subtitle={knownDifference != null ? (knownDifference >= 0 ? 'Paid at or above agreed pay' : 'Paid below agreed pay') : 'Record actual pay to compare'}
+                  variant={knownDifference == null ? 'default' : knownDifference >= 0 ? 'success' : 'danger'}
+                />
               </div>
+              </section>
             );
           })()}
 
@@ -891,26 +872,24 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
           {/* Tax Estimate */}
           <TaxEstimateCard loads={activeLoads} expenses={filteredExpenses} settings={settings} isPro={isPro} />
 
-          {/* Finalize Weekly Summary Button */}
-          {showPersonalWidgets && (showCloseoutButton || true) && onNavigate && (
-            <Button
-              variant="outline"
-              className="w-full h-12 gap-2 rounded-xl border-primary/30 text-primary font-bold active:scale-95 transition-all duration-200"
-              onClick={() => onNavigate('closeout')}
-            >
-              <ClipboardCheck className="h-5 w-5" /> Finalize Weekly Summary
-            </Button>
-          )}
-
-          {/* View Reports — hidden in assistant mode (view_reports already covered by nav) */}
+          {/* End actions: one primary, one secondary, side by side so the
+              bottom edge stays even. */}
           {showPersonalWidgets && onNavigate && (
-            <Button
-              variant="outline"
-              className="w-full h-12 gap-2 rounded-xl border-primary/30 text-primary font-bold active:scale-95 transition-all duration-200"
-              onClick={() => onNavigate('reports')}
-            >
-              <FileText className="h-5 w-5" /> View Reports
-            </Button>
+            <div className="grid gap-3 sm:grid-cols-2" data-testid="dashboard-end-actions">
+              <Button
+                className="w-full h-12 gap-2 rounded-xl font-black shadow-primary active:scale-95 transition-all duration-200"
+                onClick={() => onNavigate('closeout')}
+              >
+                <ClipboardCheck className="h-5 w-5" /> Finalize Weekly Summary
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full h-12 gap-2 rounded-xl border-primary/30 text-primary font-bold active:scale-95 transition-all duration-200"
+                onClick={() => onNavigate('reports')}
+              >
+                <FileText className="h-5 w-5" /> View Reports
+              </Button>
+            </div>
           )}
 
           {/* === HISTORICAL AND ROLLING INSIGHTS — these hooks use their own
@@ -950,28 +929,35 @@ export function DashboardView({ loads, expenses = [], fuelLogs = [], isLoading, 
 
           {/* PerformanceTrends + PerformanceCharts removed — superseded by premium ProfitOverviewChart above */}
 
-          {/* Latest load record update — reflects load records only, not a full app refresh */}
+        </div>
+      )}
+
+      {/* Shared end of dashboard: same finish on phone and computer, so
+          the page never just stops. */}
+      {!isLoading && (
+        <footer data-testid="dashboard-end" className="border-t border-border pt-5 pb-1 text-center space-y-2">
+          <p className="text-sm font-bold text-foreground">You are at the end of your dashboard.</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {showPersonalWidgets && onNavigate
+              ? 'Next step: add each load as it happens, then check pending pay and paid-short money at the top.'
+              : 'Next step: check pending pay and paid-short money at the top.'}
+          </p>
           {loads.length > 0 && (
-            <p className="text-[10px] text-muted-foreground/50 text-center">
+            <p className="text-xs text-muted-foreground">
               Latest load record update: {format(
                 new Date(Math.max(...loads.map(l => new Date(l.updated_at).getTime()))),
                 'MMM d, h:mm a'
               )}
             </p>
           )}
-
-          {/* Disclaimer + Confidence footer */}
-          <div className="text-center space-y-1.5 py-2">
-            <p className="text-[10px] text-muted-foreground/50">
-              HaulTrackerPro provides tracking tools only. Always verify financial and tax information.
-            </p>
-            <div className="flex items-center justify-center gap-1.5">
-              <Shield className="h-3 w-3 text-muted-foreground/40" />
-              <p className="text-[10px] text-muted-foreground/40">Your data is securely stored and private.</p>
-            </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            HaulTrackerPro provides tracking tools only. Always verify financial and tax information.
+          </p>
+          <div className="flex items-center justify-center gap-1.5">
+            <Shield className="h-3.5 w-3.5 text-muted-foreground" />
+            <p className="text-xs text-muted-foreground">Your data is securely stored and private.</p>
           </div>
-
-        </div>
+        </footer>
       )}
     </div>
   );
