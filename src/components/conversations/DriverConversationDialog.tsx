@@ -21,7 +21,7 @@ import {
   type ConversationMessage,
 } from '@/hooks/conversations/useConversations';
 import { ConversationSafetyControls } from './ConversationSafetyControls';
-import { conversationPeerLabel, conversationTimestampLabel, safeConversationLabel } from './conversationPresentation';
+import { conversationPeerLabel, conversationSenderRowLabel, conversationTimestampLabel } from './conversationPresentation';
 import { contractTagLabel, stripContractTag, type ContractAskLink } from '@/lib/contracts/contractAsk';
 import { useContractThreadTags } from '@/hooks/contracts/useContractThreadTags';
 
@@ -99,6 +99,11 @@ export function DriverConversationDialog({
     recruiterName: recruiterName ?? threadLabel?.recruiterName,
     companyName: companyName ?? threadLabel?.companyName,
   });
+  // Message rows name the actual sender only. Fallback is company or plain
+  // "Recruiter", never peerLabel: peerLabel carries the workspace owner
+  // name, and a staff message must never be labeled as the owner.
+  const rowCompanyName = companyName ?? threadLabel?.companyName;
+  const labelsPending = !!thread?.id && !labels.isLoaded;
   const inputKey = JSON.stringify([user?.id, opportunityId, existingThreadId, thread?.id, open]);
   const currentInputKey = useRef(inputKey);
   currentInputKey.current = inputKey;
@@ -161,7 +166,9 @@ export function DriverConversationDialog({
             Driver conversation
           </DialogTitle>
           <DialogDescription className="break-words">
-            {peerLabel} · {opportunityTitle}
+            {labelsPending && !recruiterName && !companyName
+              ? opportunityTitle
+              : `${peerLabel} · ${opportunityTitle}`}
           </DialogDescription>
         </DialogHeader>
 
@@ -181,7 +188,7 @@ export function DriverConversationDialog({
           </p>
         )}
 
-        {isLoading && !thread ? (
+        {(isLoading && !thread) || labelsPending ? (
           <div className="flex items-center justify-center py-8 text-muted-foreground">
             <Loader2 className="h-5 w-5 animate-spin" aria-label="Loading" />
           </div>
@@ -215,7 +222,7 @@ export function DriverConversationDialog({
               data-testid="conversation-message-list"
             >
               {messages.map((m) => (
-                <MessageRow key={m.id} message={m} contractTag={contractTags.byMessage[m.id] ?? null} peerLabel={thread?.id ? (safeConversationLabel(labels.senderNameByThreadUser[`${thread.id}:${m.sender_user_id}`]) ?? peerLabel) : peerLabel} />
+                <MessageRow key={m.id} message={m} contractTag={contractTags.byMessage[m.id] ?? null} peerLabel={conversationSenderRowLabel(thread?.id ? labels.senderNameByThreadUser[`${thread.id}:${m.sender_user_id}`] : null, rowCompanyName)} />
               ))}
               <div ref={bottomRef} />
             </div>
