@@ -13,7 +13,7 @@ import '@/styles/telegram-mini-app.css';
 const MiniAppWorkspace = lazyWithRetry(() => import('@/components/telegram/MiniAppWorkspace').then(module => ({ default: module.MiniAppWorkspace })), 'MiniAppWorkspace');
 
 function ConnectedWorkspace({ userId, token, view, thread, navigate }: { userId: string; token: string; view: MiniAppView; thread: string | null; navigate: (view: MiniAppView, thread?: string | null) => void }) {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const connection = useTelegramMiniAppConnection(userId, token);
   const autoConnectTried = useRef(false);
   useEffect(() => {
@@ -32,7 +32,7 @@ function ConnectedWorkspace({ userId, token, view, thread, navigate }: { userId:
   if (connection.phase === 'checking') return <MiniAppNotice title="Verifying your Telegram connection…" />;
   if (connection.phase === 'not_linked') return <MiniAppNotice title="Connect your accounts"><p>Linking this Telegram account to your signed-in HaulTracker account: <strong className="break-all text-foreground">{user?.email}</strong>.</p><p className="mt-2">Your opportunities and team permissions stay with that HaulTracker account.</p><Button className="mt-4 min-h-11 w-full" disabled={connection.busy} onClick={() => { void connection.connect(); }}><ShieldCheck className="mr-2 h-4 w-4" />{connection.busy ? 'Linking automatically…' : 'Try linking again'}</Button></MiniAppNotice>;
   return <>
-    {connection.phase === 'error' && <MiniAppNotice title="Connection needs attention"><p>{miniAppConnectionMessage(connection.code)}</p>{connection.preserveWorkspace && <p className="mt-2">Your open form is kept in this window while we reconnect.</p>}<Button className="mt-4" variant="outline" disabled={connection.busy} onClick={() => { void connection.retry(); }}>Try again</Button></MiniAppNotice>}
+    {connection.phase === 'error' && <MiniAppNotice title="Connection needs attention">{connection.code === 'telegram_connection_conflict' || connection.code === 'sign_in_required' ? <><p>You are signed in inside Telegram as <strong className="break-all text-foreground">{user?.email}</strong>.</p>{connection.code === 'telegram_connection_conflict' ? <p className="mt-2">This Telegram account is connected to a different HaulTracker account. The inbox from the bot alert belongs to that connected account.</p> : <p className="mt-2">{miniAppConnectionMessage(connection.code)}</p>}<Button className="mt-4 min-h-11 w-full" disabled={connection.busy} onClick={() => { void signOut(); }}><LogOut className="mr-2 h-4 w-4" />Sign out and use the connected account</Button><Button className="mt-3 min-h-11 w-full" variant="outline" disabled={connection.busy} onClick={() => { void connection.retry(); }}>Try again</Button></> : <><p>{miniAppConnectionMessage(connection.code)}</p>{connection.preserveWorkspace && <p className="mt-2">Your open form is kept in this window while we reconnect.</p>}<Button className="mt-4" variant="outline" disabled={connection.busy} onClick={() => { void connection.retry(); }}>Try again</Button></>}</MiniAppNotice>}
     {connection.preserveWorkspace && <div key="workspace" hidden={connection.phase !== 'linked'}><Suspense fallback={<MiniAppNotice title="Opening your workspace…" />}><MiniAppWorkspace key={userId} view={view} thread={thread} navigate={navigate} /></Suspense></div>}
   </>;
 }
