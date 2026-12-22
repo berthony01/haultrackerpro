@@ -224,9 +224,9 @@ export function DriverMiniAppWorkspace({ view, navigate, thread = null, onSelect
   ];
 
   let content: React.ReactNode;
-  if (isLoading || expensesLoading) content = <MiniAppNotice title="Loading your loads…" />;
-  else if (error) content = <MiniAppNotice title="Your loads could not be loaded">Check your connection and reopen the Mini App.</MiniAppNotice>;
-  else if (view === 'inbox') content = <div className="space-y-4">
+  // Inbox and Find Work do not depend on loads/expenses: a bot alert's
+  // Open Inbox button must reach the message even if loads fail to load.
+  if (view === 'inbox') content = <div className="space-y-4">
     <div><h1 className="text-2xl font-bold">Inbox</h1>
       <p className="mt-1 text-sm text-muted-foreground">{DRIVER_INBOX_PRIVACY_COPY}</p></div>
     <DriverConversationInbox selectedThreadId={selectedThread} onSelectedThreadChange={selectThread} />
@@ -236,6 +236,8 @@ export function DriverMiniAppWorkspace({ view, navigate, thread = null, onSelect
       <p className="mt-1 text-sm text-muted-foreground">The same published opportunities as the website. Review pay and terms before you apply.</p></div>
     <Suspense fallback={<MiniAppNotice title="Loading jobs…" />}><OpportunitiesPage onUpgrade={() => openMiniAppWebsite('jobs')} /></Suspense>
   </div>;
+  else if (view !== 'more' && (isLoading || expensesLoading)) content = <MiniAppNotice title="Loading your loads…" />;
+  else if (view !== 'more' && error) content = <MiniAppNotice title="Your loads could not be loaded">Check your connection and reopen the Mini App.</MiniAppNotice>;
   else if (view === 'today') content = <div className="space-y-4">
     <div><h1 className="text-2xl font-bold">Today</h1>
       <p className="mt-1 text-sm text-muted-foreground">Your next load and one-tap status.</p></div>
