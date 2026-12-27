@@ -9374,6 +9374,7 @@ export type Database = {
         Args: { _type: string; _user: string }
         Returns: boolean
       }
+      d_safe_display_label: { Args: { _value: string }; Returns: string }
       d_telegram_conversation_allowed: {
         Args: { _user: string }
         Returns: boolean
@@ -9678,6 +9679,23 @@ export type Database = {
         Args: { _opportunity_id: string; _recruiter_id: string }
         Returns: boolean
       }
+      driver_conversation_labels: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          company_name: string
+          opportunity_title: string
+          recruiter_name: string
+          thread_id: string
+        }[]
+      }
+      driver_conversation_sender_labels: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          sender_name: string
+          sender_user_id: string
+          thread_id: string
+        }[]
+      }
       driver_decide_delegation: {
         Args: { _approve: boolean; _id: string }
         Returns: {
@@ -9711,6 +9729,18 @@ export type Database = {
           _to?: string
         }
         Returns: Json
+      }
+      driver_own_opportunity_display: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          admin_review_status: string
+          company_name: string
+          hiring_city: string
+          hiring_state: string
+          opportunity_id: string
+          status: string
+          title: string
+        }[]
       }
       driver_report_card_categories: {
         Args: { _driver_user_id: string }
@@ -10220,6 +10250,7 @@ export type Database = {
         Returns: boolean
       }
       is_super_admin: { Args: { _user_id: string }; Returns: boolean }
+      is_valid_company_phone: { Args: { _phone: string }; Returns: boolean }
       issue_telegram_dispatch_bind_token:
         | { Args: { _recruiter_id: string }; Returns: string }
         | {
@@ -10743,6 +10774,7 @@ export type Database = {
           updated_at: string
         }[]
       }
+      list_public_jobs: { Args: Record<PropertyKey, never>; Returns: Json }
       list_public_opportunity_teasers: {
         Args: {
           _driver_type?: string
@@ -12258,7 +12290,10 @@ export type Database = {
       telegram_claim_driver_conversation_deliveries: {
         Args: { _limit?: number }
         Returns: {
+          company_name: string
           delivery_id: string
+          opportunity_title: string
+          sender_name: string
           telegram_chat_id: number
           thread_id: string
         }[]
@@ -13350,6 +13385,14 @@ export type Database = {
       }
       user_has_blocking_messaging_restriction: {
         Args: { _user_id: string }
+        Returns: boolean
+      }
+      user_has_recruiter_permission: {
+        Args: {
+          _permission: Database["public"]["Enums"]["recruiter_workspace_permission"]
+          _recruiter_id: string
+          _user: string
+        }
         Returns: boolean
       }
       user_is_marketplace_blocked: {
