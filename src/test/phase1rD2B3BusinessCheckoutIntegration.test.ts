@@ -345,6 +345,9 @@ function storeReturning(row: Record<string, unknown>): BusinessCheckoutClaimStor
     async release() {
       return { outcome: "released", reason: null };
     },
+    async invalidateReady() {
+      return { outcome: "invalidated", reason: null };
+    },
   };
 }
 

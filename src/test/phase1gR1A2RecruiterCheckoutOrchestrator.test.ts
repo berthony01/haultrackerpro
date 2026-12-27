@@ -294,6 +294,36 @@ class IntentStoreFake implements IntentStore {
   }) {
     return { stripeCustomerId: this.billing.get(`${recruiterId}:${userId}`) ?? null };
   }
+
+  async invalidateReady(input: {
+    intentId: string;
+    recruiterId: string;
+    userId: string;
+    plan: string;
+    generation: number;
+    sessionId: string;
+    customerId: string;
+    errorCode: string;
+  }): Promise<IntentSimpleResult> {
+    const row = this.rows.get(input.recruiterId);
+    if (
+      !row ||
+      row.id !== input.intentId ||
+      row.state !== "ready" ||
+      row.userId !== input.userId ||
+      row.plan !== input.plan ||
+      row.generation !== input.generation ||
+      row.stripeSessionId !== input.sessionId ||
+      row.stripeCustomerId !== input.customerId
+    ) {
+      return { outcome: "not_found", reason: "mismatch" };
+    }
+    row.state = "failed";
+    row.stripeSessionId = null;
+    row.checkoutUrl = null;
+    row.checkoutExpiresAt = null;
+    return { outcome: "failed", reason: null };
+  }
 }
 
 interface StripeCustomerRecord extends StripeCustomerLike {
@@ -304,6 +334,7 @@ class StripeFake implements StripeGateway {
   customers = new Map<string, StripeCustomerRecord>();
   subscriptions = new Map<string, StripeSubscriptionLike[]>();
   sessions = new Map<string, StripeSessionLike>();
+  sessionLineItems = new Map<string, Array<{ priceId: string | null; quantity: number | null }>>();
   createdCustomers: string[] = [];
   createdSessions: string[] = [];
   createSessionCalls: Array<{ idempotencyKey: string; expiresAt: number; metadata: Record<string,string> }> = [];
@@ -406,9 +437,23 @@ class StripeFake implements StripeGateway {
     };
     const session = this.sessionCreateMutator ? this.sessionCreateMutator(base) : base;
     this.sessions.set(id, session);
+    this.sessionLineItems.set(id, [{ priceId: input.priceId, quantity: 1 }]);
     this.sessionIdemp.set(input.idempotencyKey, id);
     this.createdSessions.push(id);
     return session;
+  }
+
+  async listSessionLineItems(sessionId: string) {
+    return this.sessionLineItems.get(sessionId) ?? [{ priceId: PRICE_ID, quantity: 1 }];
+  }
+
+  async expireSession(sessionId: string): Promise<StripeSessionLike> {
+    const existing = this.sessions.get(sessionId);
+    const expired: StripeSessionLike = existing
+      ? { ...existing, status: "expired" }
+      : { id: sessionId, status: "expired", url: null, customer: null, expires_at: 0, metadata: {} };
+    this.sessions.set(sessionId, expired);
+    return expired;
   }
 
   // Test helpers ---------------------------------------------------------

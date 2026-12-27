@@ -84,6 +84,7 @@ class FakeStripe implements AgencyStripeGateway {
   customers = new Map<string, AgencyCustomerLike>();
   subscriptions = new Map<string, AgencySubscriptionLike[]>();
   sessions: AgencySessionLike[] = [];
+  sessionLineItems = new Map<string, Array<{ priceId: string | null; quantity: number | null }>>();
 
   createCustomerCalls: Array<{ idempotencyKey: string; metadata: Record<string, string> }> = [];
   createSessionCalls: Array<{
@@ -195,7 +196,22 @@ class FakeStripe implements AgencyStripeGateway {
       ...(this.createSessionOverride ?? {}),
     };
     if (!this.createSessionOverride) this.sessions.push(s);
+    this.sessionLineItems.set(s.id, [{ priceId: input.priceId, quantity: 1 }]);
     return s;
+  }
+
+  async listSessionLineItems(sessionId: string) {
+    return this.sessionLineItems.get(sessionId) ?? [{ priceId: PRICE_ID, quantity: 1 }];
+  }
+
+  async expireSession(sessionId: string): Promise<AgencySessionLike> {
+    const idx = this.sessions.findIndex((s) => s.id === sessionId);
+    if (idx >= 0) {
+      const expired: AgencySessionLike = { ...this.sessions[idx]!, status: "expired" };
+      this.sessions[idx] = expired;
+      return expired;
+    }
+    return { id: sessionId, status: "expired", url: null, customer: null, expires_at: 0, metadata: {} };
   }
 }
 
