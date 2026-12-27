@@ -52,6 +52,7 @@ export function isAgencyPlanKey(v: unknown): v is AgencyPlanKey {
 export type AgencyCheckoutPublicCode =
   | "checkout_ready"
   | "in_progress"
+  | "previous_checkout_open"
   | "checkout_processing"
   | "not_owner"
   | "not_eligible"
@@ -212,6 +213,73 @@ export function agencySessionMetadata(input: {
     ...agencyCanonicalMetadata(input),
     plan_key: input.planKey,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Stale ready-claim recovery (different plan chosen)
+// ---------------------------------------------------------------------------
+
+export interface StaleAgencyClaimLike {
+  context: string | null;
+  subjectId: string | null;
+  planKey: string | null;
+  generation: number | null;
+  state: string | null;
+  sessionId: string | null;
+  checkoutExpiresAt: string | null;
+}
+
+export type StaleAgencyClaimDecision =
+  | { kind: "expire_then_clear"; planKey: AgencyPlanKey; generation: number; sessionId: string }
+  | { kind: "clear_only"; planKey: AgencyPlanKey; generation: number; sessionId: string }
+  | { kind: "keep"; reason: string };
+
+/**
+ * A ready agency claim for a DIFFERENT plan blocks a new plan choice for
+ * the full 30-minute checkout TTL, even after the owner cancelled out of
+ * Stripe and picked another plan. That lock is stale once the owner makes
+ * a new explicit plan choice, but it may only be cleared when every
+ * identity field proves the stored session is this agency owner's prior
+ * agency checkout: exact claim context/subject/plan/generation/session,
+ * exact session metadata and customer, and claim expiry equal to the
+ * session expiry. A completed session is never cleared here (payment may
+ * have happened; webhook reconciliation owns it). Any doubt keeps the
+ * lock and the caller reports in_progress.
+ */
+export function classifyStaleAgencyReadyClaim(input: {
+  claim: StaleAgencyClaimLike;
+  agencyId: string;
+  ownerUserId: string;
+  requestedPlanKey: AgencyPlanKey;
+  session: AgencySessionLike | null;
+  expectedCustomerId: string;
+}): StaleAgencyClaimDecision {
+  const { claim, session } = input;
+  const keep = (reason: string): StaleAgencyClaimDecision => ({ kind: "keep", reason });
+  if (claim.context !== "agency") return keep("context_mismatch");
+  if (claim.subjectId !== input.agencyId) return keep("subject_mismatch");
+  if (!isAgencyPlanKey(claim.planKey)) return keep("plan_invalid");
+  if (claim.planKey === input.requestedPlanKey) return keep("same_plan_reuse");
+  if (claim.state !== "ready") return keep("not_ready");
+  if (typeof claim.generation !== "number" || !Number.isInteger(claim.generation) || claim.generation <= 0) return keep("generation_invalid");
+  if (!claim.sessionId) return keep("session_missing");
+  if (!session || session.id !== claim.sessionId) return keep("session_mismatch");
+  if (!input.expectedCustomerId || session.customer !== input.expectedCustomerId) return keep("customer_mismatch");
+  const expectedMeta = agencySessionMetadata({
+    agencyId: input.agencyId,
+    ownerUserId: input.ownerUserId,
+    planKey: claim.planKey,
+  });
+  for (const [k, v] of Object.entries(expectedMeta)) {
+    if (session.metadata?.[k] !== v) return keep("metadata_mismatch");
+  }
+  const claimExpiryMs = claim.checkoutExpiresAt ? Date.parse(claim.checkoutExpiresAt) : NaN;
+  if (!Number.isFinite(claimExpiryMs) || claimExpiryMs % 1000 !== 0) return keep("claim_expiry_invalid");
+  if (session.expires_at !== claimExpiryMs / 1000) return keep("expiry_mismatch");
+  const identity = { planKey: claim.planKey, generation: claim.generation, sessionId: claim.sessionId };
+  if (session.status === "expired") return { kind: "clear_only", ...identity };
+  if (session.status === "open") return { kind: "expire_then_clear", ...identity };
+  return keep("status_not_clearable");
 }
 
 // ---------------------------------------------------------------------------

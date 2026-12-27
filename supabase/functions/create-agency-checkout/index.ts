@@ -31,6 +31,7 @@ import {
 } from "../_shared/business-checkout-claim.ts";
 import {
   agencySessionMetadata,
+  classifyStaleAgencyReadyClaim,
   isAgencyPlanKey,
   isAllowedAgencyOrigin,
   isSafeAgencyCheckoutUrl,
@@ -79,7 +80,7 @@ function agencyBlockedResult(reason: string): AgencyCheckoutResult {
       return {
         status: 409,
         code: "in_progress",
-        message: "A checkout is already in progress. Please try again shortly.",
+        message: "A business checkout is already being prepared. Please wait up to 5 minutes, then try again.",
       };
     default:
       return {
@@ -277,8 +278,7 @@ serve(async (req) => {
     // state machine. Runs BEFORE any Stripe construction or orchestrator call.
     const claimStore = createBusinessCheckoutClaimStore(supabaseService);
     const nowSeconds = () => Math.floor(Date.now() / 1000);
-
-    const begin = await beginBusinessCheckout(
+    let begin = await beginBusinessCheckout(
       {
         userId: user.id,
         context: "agency",
@@ -304,8 +304,172 @@ serve(async (req) => {
         message: "Only the agency owner can manage billing.",
       });
     }
+    let provenBlocker: "processing" | "open" | "unknown" = "unknown";
+    let rebeganAfterClear = false;
+    if (begin.kind === "blocked" && (begin.reason === "same_context_claim_active" || begin.reason === "opposing_claim_active")) {
+      // Stale-lock recovery: a ready claim for a different agency plan
+      // (for example Team checkout cancelled, then Starter chosen) would
+      // otherwise block this explicit new plan choice for the full
+      // 30-minute TTL. Clear it only when claim, session metadata, and
+      // customer identity all prove it is this owner's prior agency
+      // checkout; expire a still-open session in Stripe first and
+      // confirm expiry before invalidating the exact claim. Any doubt,
+      // transient read, or failed expire keeps the lock untouched.
+      // Concurrent different-plan tabs are last-choice-wins for the same
+      // owner; identity revalidation still prevents any other clear.
+      try {
+        const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
+        const { data: claimRow, error: claimErr } = await supabaseService
+          .from("business_checkout_claims")
+          .select("context, subject_id, plan_key, generation, state, stripe_checkout_session_id, checkout_expires_at")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        const { data: entRow, error: entRowErr } = await supabaseService
+          .from("agency_entitlements")
+          .select("stripe_customer_id")
+          .eq("agency_id", agencyId)
+          .maybeSingle();
+        if (!claimErr && claimRow?.state === "processing") provenBlocker = "processing";
+        if (begin.reason === "opposing_claim_active" && !claimErr && claimRow?.state === "ready" && claimRow?.stripe_checkout_session_id) {
+          const opposingSession = normalizeSession(
+            await stripe.checkout.sessions.retrieve(claimRow.stripe_checkout_session_id),
+          );
+          const claimExpiryMs = claimRow.checkout_expires_at ? Date.parse(claimRow.checkout_expires_at) : NaN;
+          if (opposingSession.id === claimRow.stripe_checkout_session_id &&
+              opposingSession.status === "open" &&
+              Number.isFinite(claimExpiryMs) && claimExpiryMs % 1000 === 0 &&
+              opposingSession.expires_at === claimExpiryMs / 1000 &&
+              opposingSession.expires_at > nowSeconds()) {
+            provenBlocker = "open";
+          }
+        }
+        if (begin.reason === "same_context_claim_active" && !claimErr && !entRowErr && claimRow?.stripe_checkout_session_id) {
+          const priorSession = normalizeSession(
+            await stripe.checkout.sessions.retrieve(claimRow.stripe_checkout_session_id),
+          );
+          const decision = classifyStaleAgencyReadyClaim({
+            claim: {
+              context: claimRow.context ?? null,
+              subjectId: claimRow.subject_id ?? null,
+              planKey: claimRow.plan_key ?? null,
+              generation: claimRow.generation ?? null,
+              state: claimRow.state ?? null,
+              sessionId: claimRow.stripe_checkout_session_id ?? null,
+              checkoutExpiresAt: claimRow.checkout_expires_at ?? null,
+            },
+            agencyId,
+            ownerUserId: user.id,
+            requestedPlanKey: planKey,
+            session: priorSession,
+            expectedCustomerId: typeof entRow?.stripe_customer_id === "string" ? entRow.stripe_customer_id : "",
+          });
+          if (decision.kind === "expire_then_clear") provenBlocker = "open";
+          if (decision.kind !== "keep") {
+            let cleared = true;
+            if (decision.kind === "expire_then_clear") {
+              cleared = await expireCheckoutSessionAndConfirm(
+                async (id) => toCapturedSession(normalizeSession(await stripe.checkout.sessions.expire(id))),
+                decision.sessionId,
+              );
+            }
+            if (cleared) {
+              // Expire-confirm proved the session is no longer open, so
+              // the 30-minute open-checkout copy must not survive an
+              // invalidate failure below.
+              if (decision.kind === "expire_then_clear") provenBlocker = "unknown";
+              const invalidated = await invalidateReadyBusinessCheckout(
+                {
+                  userId: user.id,
+                  context: "agency",
+                  subjectId: agencyId,
+                  planKey: decision.planKey,
+                  generation: decision.generation,
+                  sessionId: decision.sessionId,
+                  errorCode: businessCheckoutFailureCode("agency", "session_invalid"),
+                },
+                claimStore,
+              );
+              if (invalidated) {
+                log("stale_claim_cleared", { code: "in_progress" });
+                provenBlocker = "unknown";
+                rebeganAfterClear = true;
+                begin = await beginBusinessCheckout(
+                  { userId: user.id, context: "agency", subjectId: agencyId, planKey },
+                  claimStore,
+                  nowSeconds(),
+                );
+              }
+            }
+          }
+        }
+      } catch {
+        // Keep the lock; fall through to the blocked response below.
+        log("stale_claim_recovery_failed", { code: "in_progress" });
+      }
+    }
+    if (rebeganAfterClear && begin.kind === "blocked" &&
+        (begin.reason === "same_context_claim_active" || begin.reason === "opposing_claim_active")) {
+      // The blocker after a clear is a new claim; classify it fresh
+      // instead of carrying the cleared claim's state into the copy.
+      try {
+        const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
+        const { data: claimRow, error: claimErr } = await supabaseService
+          .from("business_checkout_claims")
+          .select("state, stripe_checkout_session_id, checkout_expires_at")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        if (!claimErr && claimRow?.state === "processing") {
+          provenBlocker = "processing";
+        } else if (!claimErr && claimRow?.state === "ready" && claimRow?.stripe_checkout_session_id) {
+          const session = normalizeSession(
+            await stripe.checkout.sessions.retrieve(claimRow.stripe_checkout_session_id),
+          );
+          const claimExpiryMs = claimRow.checkout_expires_at ? Date.parse(claimRow.checkout_expires_at) : NaN;
+          if (session.id === claimRow.stripe_checkout_session_id &&
+              session.status === "open" &&
+              Number.isFinite(claimExpiryMs) && claimExpiryMs % 1000 === 0 &&
+              session.expires_at === claimExpiryMs / 1000 &&
+              session.expires_at > nowSeconds()) {
+            provenBlocker = "open";
+          }
+        }
+      } catch {
+        provenBlocker = "unknown";
+      }
+    }
+    if (begin.kind === "transient") {
+      return jsonResponse({
+        status: 503,
+        code: "transient_error",
+        message: "Temporary billing error. Please try again.",
+      });
+    }
+    if (begin.kind === "not_owner") {
+      return jsonResponse({
+        status: 403,
+        code: "not_owner",
+        message: "Only the agency owner can manage billing.",
+      });
+    }
     if (begin.kind === "blocked") {
-      const blocked = agencyBlockedResult(begin.reason);
+      // Copy follows proven blocker state only: open session (30-minute
+      // TTL), processing claim (5-minute lease), or unknown (neutral, no
+      // duration claim).
+      const claimActive = begin.reason === "same_context_claim_active" ||
+        begin.reason === "opposing_claim_active";
+      const blocked = claimActive && provenBlocker === "open"
+        ? {
+            status: 409,
+            code: "previous_checkout_open" as const,
+            message: "A previous checkout is still open. Finish it, or wait for it to expire (up to 30 minutes), then try again.",
+          }
+        : claimActive && provenBlocker === "unknown"
+          ? {
+              status: 409,
+              code: "checkout_processing" as const,
+              message: "Your previous checkout is still being processed. Please try again shortly.",
+            }
+          : agencyBlockedResult(begin.reason);
       log("claim_blocked", { code: blocked.code });
       return jsonResponse(blocked);
     }
@@ -313,7 +477,7 @@ serve(async (req) => {
       return jsonResponse({
         status: 409,
         code: "in_progress",
-        message: "A checkout is already in progress. Please try again shortly.",
+        message: "A business checkout is already being prepared. Please wait up to 5 minutes, then try again.",
       });
     }
 
