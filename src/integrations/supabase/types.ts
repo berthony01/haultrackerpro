@@ -8948,6 +8948,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      claim_paste_parse: { Args: Record<PropertyKey, never>; Returns: Json }
       claim_recruiter_checkout_intent: {
         Args: { _plan: string; _recruiter_id: string; _user_id: string }
         Returns: {
@@ -9300,6 +9301,10 @@ export type Database = {
           _recruiter_id: string
           _relationship_id: string
         }
+        Returns: boolean
+      }
+      current_user_can_export_recruiter_reports: {
+        Args: { _recruiter_id: string }
         Returns: boolean
       }
       current_user_can_manage_recruiter_opportunities: {
@@ -10111,6 +10116,10 @@ export type Database = {
           updated_at: string
         }[]
       }
+      get_recruiter_owner_report_data: {
+        Args: { _from: string; _recruiter_id: string; _to: string }
+        Returns: Json
+      }
       get_recruiter_proof_owner: {
         Args: { _recruiter_id: string }
         Returns: Json
@@ -10179,6 +10188,37 @@ export type Database = {
         Returns: boolean
       }
       has_paid_agency_access: { Args: { _uid: string }; Returns: boolean }
+      invalidate_business_checkout_ready_claim: {
+        Args: {
+          _context: string
+          _error_code: string
+          _generation: number
+          _plan_key: string
+          _session_id: string
+          _subject_id: string
+          _user_id: string
+        }
+        Returns: {
+          outcome: string
+          reason: string
+        }[]
+      }
+      invalidate_recruiter_checkout_ready_intent: {
+        Args: {
+          _customer_id: string
+          _error_code: string
+          _generation: number
+          _intent_id: string
+          _plan: string
+          _recruiter_id: string
+          _session_id: string
+          _user_id: string
+        }
+        Returns: {
+          outcome: string
+          reason: string
+        }[]
+      }
       invite_agency_member: {
         Args: {
           _agency_id: string
