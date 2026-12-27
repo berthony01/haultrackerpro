@@ -93,12 +93,22 @@ export interface BusinessCheckoutClaimStore {
     errorCode: string;
     terminal: boolean;
   }): Promise<BusinessCheckoutSimpleRow>;
+  invalidateReady(input: {
+    userId: string;
+    context: BusinessCheckoutContext;
+    subjectId: string;
+    planKey: BusinessCheckoutPlanKey;
+    generation: number;
+    sessionId: string;
+    errorCode: string;
+  }): Promise<BusinessCheckoutSimpleRow>;
 }
 
 export const BUSINESS_CLAIM_RPC_NAMES = {
   claim: "claim_business_checkout",
   complete: "complete_business_checkout_claim",
   release: "release_business_checkout_claim",
+  invalidateReady: "invalidate_business_checkout_ready_claim",
 } as const;
 
 function str(v: unknown): string | null {
@@ -178,6 +188,30 @@ export function createBusinessCheckoutClaimStore(
           _claim_token: claimToken,
           _session_id: sessionId,
           _checkout_expires_at: checkoutExpiresAt,
+        },
+      );
+      if (error) throw new Error(BUSINESS_CLAIM_RPC_FAILED);
+      return normalizeSimpleRow(data);
+    },
+    async invalidateReady({
+      userId,
+      context,
+      subjectId,
+      planKey,
+      generation,
+      sessionId,
+      errorCode,
+    }) {
+      const { data, error } = await client.rpc(
+        BUSINESS_CLAIM_RPC_NAMES.invalidateReady,
+        {
+          _user_id: userId,
+          _context: context,
+          _subject_id: subjectId,
+          _plan_key: planKey,
+          _generation: generation,
+          _session_id: sessionId,
+          _error_code: errorCode,
         },
       );
       if (error) throw new Error(BUSINESS_CLAIM_RPC_FAILED);
@@ -387,6 +421,36 @@ export async function releaseBusinessCheckout(
   }
 }
 
+/**
+ * Terminally invalidate a ready claim whose stored Checkout Session is
+ * proven invalid, so the next attempt can claim fresh instead of
+ * reusing the same invalid session until expiry. Exact identity (user,
+ * context, subject, plan, generation, session) is checked server-side.
+ * Best-effort: never throws. A transient read failure must NOT call
+ * this; the ready claim stays intact then. When the session may still
+ * be payable, callers must expire it and confirm expiry first (see
+ * expireCheckoutSessionAndConfirm) and skip this clear if that fails.
+ */
+export async function invalidateReadyBusinessCheckout(
+  input: {
+    userId: string;
+    context: BusinessCheckoutContext;
+    subjectId: string;
+    planKey: BusinessCheckoutPlanKey;
+    generation: number;
+    sessionId: string;
+    errorCode: string;
+  },
+  store: BusinessCheckoutClaimStore,
+): Promise<boolean> {
+  try {
+    const row = await store.invalidateReady(input);
+    return row.outcome === "failed" || row.outcome === "invalidated";
+  } catch {
+    return false;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // A7. Strict error-code helper
 // ---------------------------------------------------------------------------
@@ -468,10 +532,44 @@ export function resolveCapturedCheckoutSession(
 // A10. Ready-claim exact-session revalidation
 // ---------------------------------------------------------------------------
 
+export type ReadySessionInvalidReason =
+  | "session_missing"
+  | "session_id_mismatch"
+  | "expected_customer_missing"
+  | "customer_mismatch"
+  | "metadata_mismatch"
+  | "claim_expiry_invalid"
+  | "session_expiry_invalid"
+  | "expiry_mismatch"
+  | "session_expired"
+  | "session_complete_identity_mismatch"
+  | "status_invalid"
+  | "url_invalid";
+
+/**
+ * What a proven-invalid ready session may safely do next.
+ * - expire_then_clear: the session may still be payable, so it must be
+ *   expired in Stripe and confirmed expired before any stored claim or
+ *   intent is cleared. If expiring fails, nothing is cleared and no
+ *   second payable session may be created.
+ * - clear_only: the session is already expired or past its expiry, so
+ *   it cannot be paid and stored state may be cleared directly.
+ * - none: identity is not proven, or the session completed, so stored
+ *   state is left untouched for support or webhook reconciliation.
+ */
+export type ReadySessionRecovery =
+  | "expire_then_clear"
+  | "clear_only"
+  | "none";
+
 export type ReadySessionValidation =
   | { kind: "ready"; url: string }
   | { kind: "processing" }
-  | { kind: "invalid" };
+  | {
+      kind: "invalid";
+      reason: ReadySessionInvalidReason;
+      recovery: ReadySessionRecovery;
+    };
 
 export interface ValidateReadySessionInput {
   session: CapturedCheckoutSession | null;
@@ -483,31 +581,59 @@ export interface ValidateReadySessionInput {
   isSafeUrl: (raw: unknown) => boolean;
 }
 
-const INVALID: ReadySessionValidation = { kind: "invalid" };
+function invalid(
+  reason: ReadySessionInvalidReason,
+  recovery: ReadySessionRecovery,
+): ReadySessionValidation {
+  return { kind: "invalid", reason, recovery };
+}
 
 export function validateReadyBusinessCheckoutSession(
   input: ValidateReadySessionInput,
 ): ReadySessionValidation {
   const s = input.session;
-  if (!s) return INVALID;
-  if (typeof s.id !== "string" || s.id === "") return INVALID;
-  if (typeof input.expectedSessionId !== "string" || input.expectedSessionId === "") {
-    return INVALID;
+  if (!s) return invalid("session_missing", "none");
+  if (typeof s.id !== "string" || s.id === "") {
+    return invalid("session_id_mismatch", "none");
   }
-  if (s.id !== input.expectedSessionId) return INVALID;
+  if (typeof input.expectedSessionId !== "string" || input.expectedSessionId === "") {
+    return invalid("session_id_mismatch", "none");
+  }
+  if (s.id !== input.expectedSessionId) {
+    return invalid("session_id_mismatch", "none");
+  }
+
+  // From here the stored session identity is proven. A completed session
+  // is never expired or cleared by recovery, even when another field
+  // mismatches, because payment may already have happened.
+  const complete = s.status === "complete";
+  const expired = s.status === "expired";
+  const payableRecovery: ReadySessionRecovery = complete
+    ? "none"
+    : expired
+      ? "clear_only"
+      : "expire_then_clear";
+  const mismatch = (
+    reason: ReadySessionInvalidReason,
+  ): ReadySessionValidation =>
+    complete
+      ? invalid("session_complete_identity_mismatch", "none")
+      : invalid(reason, payableRecovery);
 
   if (typeof input.expectedCustomerId !== "string" || input.expectedCustomerId === "") {
-    return INVALID;
+    return invalid("expected_customer_missing", "none");
   }
-  if (s.customer !== input.expectedCustomerId) return INVALID;
+  if (s.customer !== input.expectedCustomerId) {
+    return mismatch("customer_mismatch");
+  }
 
   const meta = s.metadata ?? {};
   for (const [k, v] of Object.entries(input.expectedMetadata)) {
-    if (meta[k] !== v) return INVALID;
+    if (meta[k] !== v) return mismatch("metadata_mismatch");
   }
 
   const claimExpiry = exactEpochSecondsFromIso(input.claimExpiresAt);
-  if (claimExpiry === null) return INVALID;
+  if (claimExpiry === null) return mismatch("claim_expiry_invalid");
 
   const sessionExpiry = s.expiresAtSeconds;
   if (
@@ -515,16 +641,33 @@ export function validateReadyBusinessCheckoutSession(
     !Number.isFinite(sessionExpiry) ||
     !Number.isInteger(sessionExpiry)
   ) {
-    return INVALID;
+    return mismatch("session_expiry_invalid");
   }
-  if (sessionExpiry !== claimExpiry) return INVALID;
-  if (!(sessionExpiry > input.nowSeconds)) return INVALID;
+  if (sessionExpiry !== claimExpiry) return mismatch("expiry_mismatch");
+  if (!(sessionExpiry > input.nowSeconds)) {
+    if (complete) return { kind: "processing" };
+    return invalid("session_expired", "clear_only");
+  }
 
-  if (s.status === "complete") return { kind: "processing" };
+  if (complete) return { kind: "processing" };
+  if (expired) return invalid("session_expired", "clear_only");
   if (s.status === "open") {
-    if (typeof s.url !== "string" || s.url === "") return INVALID;
-    if (!input.isSafeUrl(s.url)) return INVALID;
+    if (typeof s.url !== "string" || s.url === "") {
+      return invalid("url_invalid", "expire_then_clear");
+    }
+    if (!input.isSafeUrl(s.url)) {
+      return invalid("url_invalid", "expire_then_clear");
+    }
     return { kind: "ready", url: s.url };
   }
-  return INVALID;
+  return invalid("status_invalid", "expire_then_clear");
 }
+
+// ---------------------------------------------------------------------------
+// A11. Proven-invalid session expiry (shared recovery helper)
+// ---------------------------------------------------------------------------
+
+export {
+  expireCheckoutSessionAndConfirm,
+  type ExpirableCheckoutSession,
+} from "./checkout-session-recovery.ts";

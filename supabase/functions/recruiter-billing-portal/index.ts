@@ -1,6 +1,10 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import {
+  BILLING_ALLOWED_ORIGINS,
+  resolvePortalConfiguration,
+} from "../_shared/stripe-billing-catalog.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -57,18 +61,26 @@ serve(async (req) => {
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
 
-    const ALLOWED = new Set([
-      "https://haultrackerpro.com",
-      "https://www.haultrackerpro.com",
-      "https://haultrackerpro.lovable.app",
-      "https://haultrackerpro.pages.dev",
-    ]);
+    const ALLOWED = new Set(BILLING_ALLOWED_ORIGINS);
     const reqOrigin = req.headers.get("origin") ?? "";
     const origin = ALLOWED.has(reqOrigin) ? reqOrigin : "https://haultrackerpro.com";
+
+    // Optional per-family portal configuration. Unset omits the
+    // parameter (Stripe account default); a malformed value fails closed
+    // instead of silently using a default that may expose wrong products.
+    const portalConfiguration = resolvePortalConfiguration(
+      Deno.env.get("STRIPE_RECRUITER_BILLING_PORTAL_CONFIGURATION_ID"),
+    );
+    if (portalConfiguration.kind === "invalid") {
+      throw new Error("Unable to open billing portal. Please try again or contact support.");
+    }
 
     const portal = await stripe.billingPortal.sessions.create({
       customer: customerId,
       return_url: `${origin}/`,
+      ...(portalConfiguration.kind === "use"
+        ? { configuration: portalConfiguration.configurationId }
+        : {}),
     });
     return new Response(JSON.stringify({ url: portal.url }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

@@ -4,10 +4,16 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import {
   DRIVER_PLAN_PRICE_ENV,
   getDriverPriceAllowlist,
+  resolveDriverPlanKey,
   resolveOrCreateDriverStripeCustomerId,
   DriverBillingConflictError,
   type DriverPriceConfig,
 } from "../_shared/driver-billing.ts";
+import {
+  BILLING_ALLOWED_ORIGINS,
+  validateConfiguredStripePrice,
+  type StripeCatalogPlanKey,
+} from "../_shared/stripe-billing-catalog.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -22,12 +28,7 @@ function json(payload: unknown, status: number) {
   return new Response(JSON.stringify(payload), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 }
 
-const ALLOWED_ORIGINS = new Set([
-  "https://haultrackerpro.com",
-  "https://www.haultrackerpro.com",
-  "https://haultrackerpro.lovable.app",
-  "https://haultrackerpro.pages.dev",
-]);
+const ALLOWED_ORIGINS = new Set(BILLING_ALLOWED_ORIGINS);
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -100,6 +101,35 @@ serve(async (req) => {
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
 
+    // Display vs charge tie: the configured env price must charge exactly
+    // the catalog amount for this plan (Driver Pro $19.99/mo, $179.88/yr)
+    // before any customer or checkout session work. A wrong env price
+    // fails closed instead of charging a different amount than displayed.
+    const catalogPlanKey = (planKey && DRIVER_PLAN_PRICE_ENV[planKey]
+      ? planKey
+      : resolveDriverPlanKey(priceId, driverPriceConfig)) as
+        | StripeCatalogPlanKey
+        | null;
+    if (!catalogPlanKey) {
+      return json({ error: "Invalid price ID" }, 400);
+    }
+    const priceCheck = await validateConfiguredStripePrice({
+      planKey: catalogPlanKey,
+      priceId,
+      retrievePrice: (id) => stripe.prices.retrieve(id, { expand: ["product"] }),
+    });
+    if (!priceCheck.ok) {
+      logStep("Configured price failed catalog validation, refusing checkout", {
+        planKey: catalogPlanKey,
+        kind: priceCheck.kind,
+        reason: priceCheck.reason,
+      });
+      return json(
+        { error: "Checkout is temporarily unavailable. Please try again or contact support." },
+        priceCheck.kind === "transient" ? 503 : 500,
+      );
+    }
+
     let customerId: string;
     try {
       customerId = await resolveOrCreateDriverStripeCustomerId(supabaseService, stripe, user.id, user.email, driverPriceConfig);
@@ -128,7 +158,7 @@ serve(async (req) => {
     const reqOrigin = req.headers.get("origin") ?? "";
     const origin = ALLOWED_ORIGINS.has(reqOrigin) ? reqOrigin : "https://haultrackerpro.com";
 
-    const metadata = { billing_context: "driver", user_id: user.id, plan_key: planKey || "legacy" };
+    const metadata = { billing_context: "driver", user_id: user.id, plan_key: catalogPlanKey };
 
     const session = await stripe.checkout.sessions.create({
       customer: customerId,

@@ -14,6 +14,8 @@
 // The A1 SQL candidate defines the intent state machine consumed here through
 // the IntentStore adapter.
 
+import { expireCheckoutSessionAndConfirm } from "./checkout-session-recovery.ts";
+
 export type RecruiterPlan = "starter" | "growth" | "fleet";
 export const RECRUITER_PLANS: readonly RecruiterPlan[] = [
   "starter",
@@ -108,6 +110,23 @@ export interface IntentStore {
     errorCode: string;
     terminal: boolean;
   }): Promise<IntentSimpleResult>;
+  /**
+   * Terminally clear one ready intent by exact identity after its
+   * stored session is proven invalid and, when it may still be
+   * payable, expired in Stripe. Ready rows hold no claim token, so
+   * identity is intent, recruiter, user, plan, generation, session,
+   * and customer together.
+   */
+  invalidateReady(input: {
+    intentId: string;
+    recruiterId: string;
+    userId: string;
+    plan: RecruiterPlan;
+    generation: number;
+    sessionId: string;
+    customerId: string;
+    errorCode: string;
+  }): Promise<IntentSimpleResult>;
   loadCanonicalCustomer(input: {
     recruiterId: string;
     userId: string;
@@ -134,6 +153,11 @@ export interface StripeSessionLike {
   metadata: Record<string, string>;
 }
 
+export interface StripeSessionLineItemLike {
+  priceId: string | null;
+  quantity: number | null;
+}
+
 export interface StripeGateway {
   retrieveCustomer(id: string): Promise<StripeCustomerLike | null>;
   searchCustomersByMetadata(q: {
@@ -148,6 +172,10 @@ export interface StripeGateway {
   }): Promise<StripeCustomerLike>;
   listAllSubscriptions(customerId: string): Promise<StripeSubscriptionLike[]>;
   retrieveSession(id: string): Promise<StripeSessionLike | null>;
+  listSessionLineItems(
+    sessionId: string,
+  ): Promise<StripeSessionLineItemLike[]>;
+  expireSession(sessionId: string): Promise<StripeSessionLike>;
   createSession(input: {
     customerId: string;
     priceId: string;
@@ -259,12 +287,10 @@ export function isRecruiterPlan(v: unknown): v is RecruiterPlan {
 export const RECRUITER_ALLOWED_ORIGINS: readonly string[] = [
   "https://haultrackerpro.com",
   "https://www.haultrackerpro.com",
-  "https://haultrackerpro.lovable.app",
   "https://haultrackerpro.pages.dev",
-  // Phase 1R-D2-B6-B1 — exact trusted Lovable project preview origin. Exact
-  // string match only: no wildcard preview hosts, no arbitrary id-preview--*,
-  // no localhost, no lovable.dev editor origins, no suffix matching.
-  "https://id-preview--6d28fa14-57dc-418b-9196-19e144f0e8df.lovable.app",
+  // Rehearsal preview, exact origin only, so checkout proof can run there.
+  // Authentication and payment gates are unchanged.
+  "https://rehearsal.haultrackerpro.pages.dev",
 ];
 
 
@@ -558,16 +584,76 @@ async function handleReadyCandidate(
   if (!sessCall.ok) return resultTransient();
   const session = sessCall.value;
   if (!session) return resultSessionInvalid();
+  if (session.id !== storedSessionId) return resultSessionInvalid();
 
-  // 4. Complete-with-lag case first.
+  // Single safe recovery for a proven-invalid ready session. When the
+  // session may still be payable it is expired in Stripe first and
+  // expiry is confirmed before the intent is terminally cleared; if
+  // expiring fails, nothing is cleared and this attempt fails closed
+  // with no replacement session. An already expired session cannot be
+  // paid, so its intent is cleared directly. Either way this attempt
+  // returns session_invalid and the retry claims a fresh generation.
+  const recoverInvalid = async (
+    errorCode: string,
+    mode: "expire_then_clear" | "clear_only",
+  ): Promise<RecruiterCheckoutResult> => {
+    if (mode === "expire_then_clear") {
+      const expired = await expireCheckoutSessionAndConfirm(
+        (id) => deps.stripe.expireSession(id),
+        storedSessionId,
+      );
+      if (!expired) return resultSessionInvalid();
+    }
+    await safeCall(() =>
+      deps.intents.invalidateReady({
+        intentId,
+        recruiterId: input.recruiterId,
+        userId: input.userId,
+        plan: input.plan,
+        generation,
+        sessionId: storedSessionId,
+        customerId: canonical.customer.id,
+        errorCode,
+      }),
+    );
+    return resultSessionInvalid();
+  };
+
+  // 4. Complete-with-lag case first. A completed session is never
+  // expired or cleared here; payment may already have happened.
   if (session.status === "complete") {
     return resultCheckoutProcessing();
   }
 
   // 5. All other conditions for reuse.
-  if (session.status !== "open") return resultSessionInvalid();
-  if (session.expires_at <= deps.clock.nowSeconds()) return resultSessionInvalid();
-  if (session.customer !== canonical.customer.id) return resultSessionInvalid();
+  if (session.status === "expired") {
+    return recoverInvalid("ready_session_expired", "clear_only");
+  }
+  if (
+    typeof session.expires_at !== "number" ||
+    !Number.isFinite(session.expires_at) ||
+    session.expires_at <= 0
+  ) {
+    return recoverInvalid(
+      "ready_session_expiry_invalid",
+      "expire_then_clear",
+    );
+  }
+  if (session.expires_at <= deps.clock.nowSeconds()) {
+    return recoverInvalid("ready_session_expired", "clear_only");
+  }
+  if (session.status !== "open") {
+    return recoverInvalid(
+      "ready_session_status_invalid",
+      "expire_then_clear",
+    );
+  }
+  if (session.customer !== canonical.customer.id) {
+    return recoverInvalid(
+      "ready_session_customer_mismatch",
+      "expire_then_clear",
+    );
+  }
 
   const expectedMetadata = recruiterSessionMetadata({
     userId: input.userId,
@@ -577,10 +663,36 @@ async function handleReadyCandidate(
     generation,
   });
   if (!sessionMetadataMatches(session, expectedMetadata)) {
-    return resultSessionInvalid();
+    return recoverInvalid(
+      "ready_session_metadata_mismatch",
+      "expire_then_clear",
+    );
   }
   if (session.url == null || session.url !== storedUrl) {
-    return resultSessionInvalid();
+    return recoverInvalid(
+      "ready_session_url_mismatch",
+      "expire_then_clear",
+    );
+  }
+  // The reused session must charge the currently configured,
+  // catalog-validated price. A session created under an older or wrong
+  // price is never handed back, even when its metadata still matches.
+  // A transient line-item read failure expires and clears nothing.
+  const lineItemsCall = await safeCall(() =>
+    deps.stripe.listSessionLineItems(storedSessionId),
+  );
+  if (!lineItemsCall.ok) return resultTransient();
+  const lineItems = lineItemsCall.value;
+  if (
+    !Array.isArray(lineItems) ||
+    lineItems.length !== 1 ||
+    lineItems[0]?.priceId !== input.priceId ||
+    lineItems[0]?.quantity !== 1
+  ) {
+    return recoverInvalid(
+      "ready_session_price_mismatch",
+      "expire_then_clear",
+    );
   }
   return resultReady(storedUrl);
 }
@@ -687,6 +799,33 @@ async function handleClaimed(
     session.expires_at === expiresAt &&
     sessionMetadataMatches(session, metadata);
   if (!returnedOk) {
+    // A returned session that fails identity validation may still be
+    // payable. Expire it before terminally failing the intent so a
+    // retry never creates a second payable session beside it. If
+    // expiring cannot be confirmed, fail non-terminally instead: the
+    // same generation and idempotency key are retained for retry.
+    if (
+      session &&
+      typeof session.id === "string" &&
+      session.id !== "" &&
+      session.status !== "complete" &&
+      session.status !== "expired"
+    ) {
+      const expired = await expireCheckoutSessionAndConfirm(
+        (id) => deps.stripe.expireSession(id),
+        session.id,
+      );
+      if (!expired) {
+        await safeFail(
+          deps,
+          intentId,
+          claimToken,
+          "session_invalid_return_expire_failed",
+          false,
+        );
+        return resultTransient();
+      }
+    }
     await safeFail(deps, intentId, claimToken, "session_invalid_return", true);
     return resultSessionInvalid();
   }

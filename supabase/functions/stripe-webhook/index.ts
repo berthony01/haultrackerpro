@@ -25,6 +25,12 @@ import {
   DEFAULT_LEASE_SECONDS,
   type TerminalResult,
 } from "../_shared/stripe-webhook-idempotency.ts";
+import {
+  epochSecondsToIso,
+  getStripeSubscriptionPeriod,
+  invoiceSubscriptionId,
+  resolveLatestStripeSubscription,
+} from "../_shared/stripe-billing-catalog.ts";
 
 
 const corsHeaders = {
@@ -73,10 +79,8 @@ const AGENCY_PLAN_ENV: Record<string, string> = {
   agency_scale: "STRIPE_AGENCY_SCALE_PRICE_ID",
 };
 
-// Agency Scale $249/mo live price (product prod_Vptvbzas7STgMR). The env var
-// above overrides it when set; this fallback keeps Scale webhook events
-// recognized before the secret is configured.
-const AGENCY_SCALE_PRICE_FALLBACK = "price_1UoE7eI2TXbeuHi4MacbsYde";
+// CB4: no hard-coded price fallback. Agency scale is recognized only
+// via STRIPE_AGENCY_SCALE_PRICE_ID from env.
 
 const RECRUITER_PLAN_ENV: Record<string, string> = {
   starter: "STRIPE_RECRUITER_STARTER_PRICE_ID",
@@ -98,12 +102,8 @@ function buildPriceResolver(): PriceResolver {
   > = {};
   for (const [plan, envName] of Object.entries(AGENCY_PLAN_ENV)) {
     const envId = Deno.env.get(envName);
-    const id =
-      envId && envId.trim() !== ""
-        ? envId
-        : plan === "agency_scale"
-          ? AGENCY_SCALE_PRICE_FALLBACK
-          : envId;
+    // Env only: unset, empty, or whitespace registers no agency price.
+    const id = envId && envId.trim() !== "" ? envId : undefined;
     if (id) {
       agency[id] = plan as
         | "agency_starter"
@@ -436,12 +436,11 @@ async function applyEntitlement(
 ): Promise<void> {
   const customerId = subscription.customer as string;
   const subId = subscription.id;
-  const periodEnd = subscription.current_period_end
-    ? new Date(subscription.current_period_end * 1000).toISOString()
-    : null;
-  const periodStart = subscription.current_period_start
-    ? new Date(subscription.current_period_start * 1000).toISOString()
-    : null;
+  // Basil API: period fields live on subscription items, with top-level
+  // fields as fallback for older webhook endpoint versions.
+  const period = getStripeSubscriptionPeriod(subscription);
+  const periodEnd = epochSecondsToIso(period.endSeconds);
+  const periodStart = epochSecondsToIso(period.startSeconds);
   const trialStart = subscription.trial_start ? new Date(subscription.trial_start * 1000).toISOString() : null;  // trial-allowlist: Stripe/back-compat field mirroring, never user-facing
   const trialEnd = subscription.trial_end ? new Date(subscription.trial_end * 1000).toISOString() : null;  // trial-allowlist: Stripe/back-compat field mirroring, never user-facing
   const priceId = subscription.items?.data?.[0]?.price?.id ?? null;
@@ -942,7 +941,15 @@ async function processEvent(
 
     case "customer.subscription.created":
     case "customer.subscription.updated": {
-      const subscription = event.data.object as Stripe.Subscription;
+      // Ordering guard: Stripe does not guarantee delivery order and the
+      // event payload is a snapshot. Re-retrieve the subscription and
+      // apply its latest state so a stale event cannot roll billing back.
+      // A retrieve failure throws, the ledger marks the event failed, and
+      // Stripe retries.
+      const subscription = await resolveLatestStripeSubscription({
+        eventSubscription: event.data.object as Stripe.Subscription,
+        retrieveSubscription: (id) => stripe.subscriptions.retrieve(id),
+      });
       // Ordering markers for phase8 static shape tests.
       const _agencyOrderMarker = "isAgencyContext";
       const _recruiterOrderMarker = 'billing_type === "recruiter"';
@@ -963,7 +970,14 @@ async function processEvent(
     }
 
     case "customer.subscription.deleted": {
-      const subscription = event.data.object as Stripe.Subscription;
+      // Same ordering guard as above: apply the latest retrieved state.
+      // If the driver has since resubscribed under a new subscription,
+      // the identity validator rejects this stale revocation against the
+      // new canonical binding instead of revoking the new subscription.
+      const subscription = await resolveLatestStripeSubscription({
+        eventSubscription: event.data.object as Stripe.Subscription,
+        retrieveSubscription: (id) => stripe.subscriptions.retrieve(id),
+      });
       const result = await processValidatedSubscriptionEvent({
         supabase: supabaseClient, subscription, sessionMetadata: null,
         eventType: "customer.subscription.deleted",
@@ -979,9 +993,36 @@ async function processEvent(
     }
 
     case "invoice.paid":
-    case "invoice.payment_failed":
-      // No direct billing mutation — subscription.updated carries the truth.
-      return { result: "ignored", body: { received: true } };
+    case "invoice.payment_failed": {
+      // Invoice events are no longer ignored. The invoice itself carries
+      // no entitlement decision; instead the linked subscription is
+      // retrieved at its latest state and run through the same canonical
+      // identity validation and writer as subscription.updated. That
+      // preserves each family's existing past-due behavior exactly (the
+      // writer decides from subscription status) while no longer
+      // depending on a separate subscription.updated delivery arriving,
+      // or arriving in order, to settle paid and failed renewals.
+      // Invoices with no subscription, and subscriptions that do not
+      // resolve to a configured HaulTrackerPro price or canonical
+      // binding, are rejected by the validator with no mutation.
+      const subscriptionId = invoiceSubscriptionId(event.data.object);
+      if (!subscriptionId) {
+        return { result: "ignored", body: { received: true } };
+      }
+      const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+      const result = await processValidatedSubscriptionEvent({
+        supabase: supabaseClient, subscription, sessionMetadata: null,
+        eventType: "customer.subscription.updated",
+        priceResolver, gateway, reconciliationGateway,
+      });
+      if (!result.ok) {
+        return {
+          result: "rejected",
+          body: { received: true, rejected: true, reason: (result.decision as { reason?: string }).reason },
+        };
+      }
+      return { result: "applied", body: { received: true } };
+    }
 
     default:
       logStep("Unhandled event type", { type: event.type });
