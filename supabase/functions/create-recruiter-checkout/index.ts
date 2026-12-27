@@ -15,6 +15,8 @@ import {
   businessCheckoutFailureCode,
   completeBusinessCheckout,
   createBusinessCheckoutClaimStore,
+  expireCheckoutSessionAndConfirm,
+  invalidateReadyBusinessCheckout,
   isRetryableCheckoutCode,
   releaseBusinessCheckout,
   resolveCapturedCheckoutSession,
@@ -38,6 +40,16 @@ import {
   type StripeSessionLike,
   type StripeSubscriptionLike,
 } from "../_shared/recruiter-checkout.ts";
+import {
+  validateConfiguredStripePrice,
+  type StripeCatalogPlanKey,
+} from "../_shared/stripe-billing-catalog.ts";
+
+const RECRUITER_CATALOG_PLAN_KEY: Record<RecruiterPlan, StripeCatalogPlanKey> = {
+  starter: "recruiter_starter",
+  growth: "recruiter_growth",
+  fleet: "recruiter_fleet",
+};
 
 /** Exact-host validator for a returned Stripe Checkout URL. */
 function isSafeStripeCheckoutUrl(raw: unknown): boolean {
@@ -320,7 +332,55 @@ serve(async (req) => {
       });
     }
 
+    // Display vs charge tie, after the atomic claim and before any
+    // customer work, a ready session being handed back, or a new checkout
+    // session being created: the configured env price must charge exactly
+    // the catalog amount for this plan (Starter $19/mo, Growth $49/mo).
+    // Fleet never reaches this point; it is refused above as
+    // plan_unavailable. On failure an acquired claim is released (a
+    // catalog mismatch terminally, a transient read non-terminally); a
+    // ready claim is left intact so a corrected configuration can retry.
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
+    const priceCheck = await validateConfiguredStripePrice({
+      planKey: RECRUITER_CATALOG_PLAN_KEY[plan],
+      priceId,
+      retrievePrice: (id) =>
+        stripe.prices.retrieve(id, { expand: ["product"] }),
+    });
+    if (!priceCheck.ok) {
+      const failureCode = priceCheck.kind === "transient"
+        ? "transient_error"
+        : "invalid_price";
+      log("catalog_validation_failed", {
+        code: failureCode,
+        reason: priceCheck.reason,
+      });
+      if (begin.kind === "acquired") {
+        await releaseBusinessCheckout(
+          {
+            userId: user.id,
+            context: "recruiter",
+            claimToken: begin.claimToken,
+            errorCode: businessCheckoutFailureCode("recruiter", failureCode),
+            terminal: !isRetryableCheckoutCode(failureCode),
+          },
+          claimStore,
+        );
+      }
+      return jsonResponse(
+        priceCheck.kind === "transient"
+          ? {
+              status: 503,
+              code: "transient_error",
+              message: "Temporary billing error. Please try again.",
+            }
+          : {
+              status: 500,
+              code: "invalid_price",
+              message: "Plan price is not configured.",
+            },
+      );
+    }
 
     if (begin.kind === "ready") {
       // A ready claim is only honored after exact revalidation of the stored
@@ -383,7 +443,106 @@ serve(async (req) => {
         isSafeUrl: isSafeStripeCheckoutUrl,
       });
 
+      // Single safe recovery for a proven-invalid ready session. A
+      // session that may still be payable is expired in Stripe first
+      // and expiry confirmed before the business claim and the
+      // recruiter intent are terminally cleared by exact identity. If
+      // expiring fails, nothing is cleared and no replacement session
+      // is created in this attempt. An already expired session is
+      // cleared directly. Transient reads never reach this helper.
+      const recoverReadyInvalid = async (
+        recovery: "expire_then_clear" | "clear_only" | "none",
+        logEvent: string,
+      ) => {
+        if (recovery === "expire_then_clear") {
+          const expired = await expireCheckoutSessionAndConfirm(
+            async (id) =>
+              toCapturedSession(
+                normalizeSession(
+                  await stripe.checkout.sessions.expire(id),
+                ),
+              ),
+            begin.sessionId,
+          );
+          if (!expired) {
+            log("ready_session_expire_failed", { code: "session_invalid" });
+            return jsonResponse({
+              status: 409,
+              code: "session_invalid",
+              message: "Checkout session is no longer valid. Please try again.",
+            });
+          }
+        }
+        if (recovery !== "none") {
+          await invalidateReadyBusinessCheckout(
+            {
+              userId: user.id,
+              context: "recruiter",
+              subjectId: recruiter.id,
+              planKey: plan,
+              generation: begin.generation,
+              sessionId: begin.sessionId,
+              errorCode: businessCheckoutFailureCode(
+                "recruiter",
+                "session_invalid",
+              ),
+            },
+            claimStore,
+          );
+          // Exact intent identity available at the edge: recruiter,
+          // user, plan, session, and canonical customer. The RPC
+          // checks every supplied field against the ready row.
+          await supabaseService.rpc(
+            "invalidate_recruiter_checkout_ready_intent",
+            {
+              _intent_id: null,
+              _recruiter_id: recruiter.id,
+              _user_id: user.id,
+              _plan: plan,
+              _generation: null,
+              _session_id: begin.sessionId,
+              _customer_id: customerId,
+              _error_code: "ready_session_invalid",
+            },
+          );
+        }
+        log(logEvent, { code: "session_invalid" });
+        return jsonResponse({
+          status: 409,
+          code: "session_invalid",
+          message: "Checkout session is no longer valid. Please try again.",
+        });
+      };
+
       if (validation.kind === "ready") {
+        // The reused session must charge the currently configured,
+        // catalog-validated price, not a price from when it was created.
+        let lineItemsOk = false;
+        try {
+          const lineItems = await stripe.checkout.sessions.listLineItems(
+            begin.sessionId,
+            { limit: 2 },
+          );
+          lineItemsOk = lineItems.data.length === 1 &&
+            lineItems.data[0]?.price?.id === priceId &&
+            lineItems.data[0]?.quantity === 1;
+        } catch {
+          return jsonResponse({
+            status: 503,
+            code: "transient_error",
+            message: "Temporary billing error. Please try again.",
+          });
+        }
+        if (!lineItemsOk) {
+          // Terminal mismatch, not a transient read: expire the
+          // wrong-price session first, then clear stored state so a
+          // retry claims fresh. A failed line-item read above returns
+          // 503 and leaves the ready claim and session intact.
+          return recoverReadyInvalid(
+            "expire_then_clear",
+            "ready_session_amount_mismatch",
+          );
+        }
         log("checkout_result", { code: "checkout_ready", status: 200 });
         return jsonResponse({
           status: 200,
@@ -399,11 +558,13 @@ serve(async (req) => {
           message: "Your checkout is still being processed.",
         });
       }
-      return jsonResponse({
-        status: 409,
-        code: "session_invalid",
-        message: "Checkout session is no longer valid. Please try again.",
-      });
+      // Customer, metadata, status, expiry, and URL defects recover
+      // the same way when the validator proves it safe. Completed or
+      // unproven-identity sessions clear nothing.
+      return recoverReadyInvalid(
+        validation.recovery,
+        "ready_session_invalid",
+      );
     }
 
     // begin.kind === "acquired" — this request owns the lease.
@@ -598,6 +759,32 @@ function buildDeps(
       if (error) throw new Error("intent_fail_failed");
       return normalizeSimple(data);
     },
+    async invalidateReady({
+      intentId,
+      recruiterId,
+      userId,
+      plan,
+      generation,
+      sessionId,
+      customerId,
+      errorCode,
+    }) {
+      const { data, error } = await supabaseService.rpc(
+        "invalidate_recruiter_checkout_ready_intent",
+        {
+          _intent_id: intentId,
+          _recruiter_id: recruiterId,
+          _user_id: userId,
+          _plan: plan,
+          _generation: generation,
+          _session_id: sessionId,
+          _customer_id: customerId,
+          _error_code: errorCode,
+        },
+      );
+      if (error) throw new Error("intent_invalidate_ready_failed");
+      return normalizeSimple(data);
+    },
     async loadCanonicalCustomer({ recruiterId, userId }) {
       const { data, error } = await supabaseService
         .from("recruiter_billing_profiles")
@@ -667,6 +854,23 @@ function buildDeps(
     },
     async retrieveSession(id) {
       const s = normalizeSession(await stripe.checkout.sessions.retrieve(id));
+      captureSession(captured, s);
+      return s;
+    },
+    async listSessionLineItems(sessionId) {
+      const lineItems = await stripe.checkout.sessions.listLineItems(
+        sessionId,
+        { limit: 2 },
+      );
+      return lineItems.data.map((item) => ({
+        priceId: item.price?.id ?? null,
+        quantity: item.quantity ?? null,
+      }));
+    },
+    async expireSession(sessionId) {
+      const s = normalizeSession(
+        await stripe.checkout.sessions.expire(sessionId),
+      );
       captureSession(captured, s);
       return s;
     },

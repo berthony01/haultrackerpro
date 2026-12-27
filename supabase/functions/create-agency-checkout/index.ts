@@ -21,6 +21,8 @@ import {
   businessCheckoutFailureCode,
   completeBusinessCheckout,
   createBusinessCheckoutClaimStore,
+  expireCheckoutSessionAndConfirm,
+  invalidateReadyBusinessCheckout,
   isRetryableCheckoutCode,
   releaseBusinessCheckout,
   resolveCapturedCheckoutSession,
@@ -43,6 +45,19 @@ import {
   type AgencyStripeGateway,
   type AgencySubscriptionLike,
 } from "../_shared/agency-checkout.ts";
+import {
+  validateConfiguredStripePrice,
+  type StripeCatalogPlanKey,
+} from "../_shared/stripe-billing-catalog.ts";
+
+// Agency plan keys are already catalog keys (agency_starter $29,
+// agency_team $79, agency_growth $149, agency_scale $249, all monthly).
+const AGENCY_CATALOG_PLAN_KEY: Record<AgencyPlanKey, StripeCatalogPlanKey> = {
+  agency_starter: "agency_starter",
+  agency_team: "agency_team",
+  agency_growth: "agency_growth",
+  agency_scale: "agency_scale",
+};
 
 /**
  * Deterministic mapping from a claim block reason to the public response.
@@ -91,10 +106,8 @@ const AGENCY_PLAN_TO_ENV: Record<AgencyPlanKey, string> = {
   agency_scale: "STRIPE_AGENCY_SCALE_PRICE_ID",
 };
 
-// Agency Scale $249/mo live price (product prod_Vptvbzas7STgMR). The env var
-// above overrides it when set; this fallback keeps Scale checkout working
-// before the secret is configured. Existing plan prices are untouched.
-const AGENCY_SCALE_PRICE_FALLBACK = "price_1UoE7eI2TXbeuHi4MacbsYde";
+// CB4: no hard-coded price fallback. Agency scale uses only
+// STRIPE_AGENCY_SCALE_PRICE_ID from env and fails closed when unset.
 
 function jsonResponse(result: AgencyCheckoutResult): Response {
   const body: Record<string, unknown> = {
@@ -193,12 +206,9 @@ serve(async (req) => {
     }
 
     const envPriceId = Deno.env.get(AGENCY_PLAN_TO_ENV[planKey]);
-    const priceId =
-      envPriceId && envPriceId.trim() !== ""
-        ? envPriceId
-        : planKey === "agency_scale"
-          ? AGENCY_SCALE_PRICE_FALLBACK
-          : envPriceId;
+    // Env only for every plan, agency_scale included: unset or empty
+    // fails closed below with invalid_price, no checkout session.
+    const priceId = envPriceId;
     if (!priceId || priceId.trim() === "") {
       log("price_env_missing", { code: "invalid_price" });
       return jsonResponse({
@@ -307,7 +317,56 @@ serve(async (req) => {
       });
     }
 
+    // Display vs charge tie, after the atomic claim and before any
+    // customer work, a ready session being handed back, or a new checkout
+    // session being created: the configured env price must charge exactly
+    // the catalog amount for this plan (Starter $29, Team $79, Growth
+    // $149, Scale $249, all monthly). Scale checkout stays wired through
+    // its env price; a missing or wrong-amount Scale price fails closed
+    // here. On failure an acquired claim is released (a catalog mismatch
+    // terminally, a transient read non-terminally); a ready claim is
+    // left intact so a corrected configuration can retry.
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
+    const priceCheck = await validateConfiguredStripePrice({
+      planKey: AGENCY_CATALOG_PLAN_KEY[planKey],
+      priceId,
+      retrievePrice: (id) =>
+        stripe.prices.retrieve(id, { expand: ["product"] }),
+    });
+    if (!priceCheck.ok) {
+      const failureCode = priceCheck.kind === "transient"
+        ? "transient_error"
+        : "invalid_price";
+      log("catalog_validation_failed", {
+        code: failureCode,
+        reason: priceCheck.reason,
+      });
+      if (begin.kind === "acquired") {
+        await releaseBusinessCheckout(
+          {
+            userId: user.id,
+            context: "agency",
+            claimToken: begin.claimToken,
+            errorCode: businessCheckoutFailureCode("agency", failureCode),
+            terminal: !isRetryableCheckoutCode(failureCode),
+          },
+          claimStore,
+        );
+      }
+      return jsonResponse(
+        priceCheck.kind === "transient"
+          ? {
+              status: 503,
+              code: "transient_error",
+              message: "Temporary billing error. Please try again.",
+            }
+          : {
+              status: 500,
+              code: "invalid_price",
+              message: "Plan price is not configured.",
+            },
+      );
+    }
 
     if (begin.kind === "ready") {
       // A ready claim is only honored after exact revalidation of the stored
@@ -367,7 +426,91 @@ serve(async (req) => {
         isSafeUrl: isSafeAgencyCheckoutUrl,
       });
 
+      // Single safe recovery for a proven-invalid ready session. A
+      // session that may still be payable is expired in Stripe first
+      // and expiry confirmed before the business claim is terminally
+      // cleared by exact identity. If expiring fails, nothing is
+      // cleared and no replacement session is created in this
+      // attempt. An already expired session is cleared directly, and
+      // the agency scan then treats it as terminal on retry.
+      // Transient reads never reach this helper.
+      const recoverReadyInvalid = async (
+        recovery: "expire_then_clear" | "clear_only" | "none",
+        logEvent: string,
+      ) => {
+        if (recovery === "expire_then_clear") {
+          const expired = await expireCheckoutSessionAndConfirm(
+            async (id) =>
+              toCapturedSession(
+                normalizeSession(
+                  await stripe.checkout.sessions.expire(id),
+                ),
+              ),
+            begin.sessionId,
+          );
+          if (!expired) {
+            log("ready_session_expire_failed", { code: "session_invalid" });
+            return jsonResponse({
+              status: 409,
+              code: "session_invalid",
+              message: "Checkout session is no longer valid. Please try again.",
+            });
+          }
+        }
+        if (recovery !== "none") {
+          await invalidateReadyBusinessCheckout(
+            {
+              userId: user.id,
+              context: "agency",
+              subjectId: agencyId,
+              planKey: planKey,
+              generation: begin.generation,
+              sessionId: begin.sessionId,
+              errorCode: businessCheckoutFailureCode(
+                "agency",
+                "session_invalid",
+              ),
+            },
+            claimStore,
+          );
+        }
+        log(logEvent, { code: "session_invalid" });
+        return jsonResponse({
+          status: 409,
+          code: "session_invalid",
+          message: "Checkout session is no longer valid. Please try again.",
+        });
+      };
+
       if (validation.kind === "ready") {
+        // The reused session must charge the currently configured,
+        // catalog-validated price, not a price from when it was created.
+        let lineItemsOk = false;
+        try {
+          const lineItems = await stripe.checkout.sessions.listLineItems(
+            begin.sessionId,
+            { limit: 2 },
+          );
+          lineItemsOk = lineItems.data.length === 1 &&
+            lineItems.data[0]?.price?.id === priceId &&
+            lineItems.data[0]?.quantity === 1;
+        } catch {
+          return jsonResponse({
+            status: 503,
+            code: "transient_error",
+            message: "Temporary billing error. Please try again.",
+          });
+        }
+        if (!lineItemsOk) {
+          // Terminal mismatch, not a transient read: expire the
+          // wrong-price session first, then clear stored state so a
+          // retry claims fresh. A failed line-item read above returns
+          // 503 and leaves the ready claim and session intact.
+          return recoverReadyInvalid(
+            "expire_then_clear",
+            "ready_session_amount_mismatch",
+          );
+        }
         log("checkout_result", { code: "checkout_ready", status: 200 });
         return jsonResponse({
           status: 200,
@@ -383,11 +526,13 @@ serve(async (req) => {
           message: "Your checkout is still being processed.",
         });
       }
-      return jsonResponse({
-        status: 409,
-        code: "session_invalid",
-        message: "Checkout session is no longer valid. Please try again.",
-      });
+      // Customer, metadata, status, expiry, and URL defects recover
+      // the same way when the validator proves it safe. Completed or
+      // unproven-identity sessions clear nothing.
+      return recoverReadyInvalid(
+        validation.recovery,
+        "ready_session_invalid",
+      );
     }
 
     // begin.kind === "acquired" — this request owns the lease.
@@ -628,6 +773,23 @@ function buildAgencyDeps(
         if (!startingAfter) break;
       }
       return acc;
+    },
+    async listSessionLineItems(sessionId) {
+      const lineItems = await stripe.checkout.sessions.listLineItems(
+        sessionId,
+        { limit: 2 },
+      );
+      return lineItems.data.map((item) => ({
+        priceId: item.price?.id ?? null,
+        quantity: item.quantity ?? null,
+      }));
+    },
+    async expireSession(sessionId) {
+      const s = normalizeSession(
+        await stripe.checkout.sessions.expire(sessionId),
+      );
+      captureSession(captured, s);
+      return s;
     },
     async createSession({
       customerId,

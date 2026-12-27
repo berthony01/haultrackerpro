@@ -118,3 +118,170 @@ export function validateDriverSubscription(
   const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
   return { valid: true, customerId, priceId };
 }
+
+// ---------------------------------------------------------------------------
+// Manual override classification and check-subscription decision
+// ---------------------------------------------------------------------------
+
+export interface DriverSubscriptionRowLike {
+  status?: string | null;
+  plan_key?: string | null;
+  stripe_subscription_id?: string | null;
+  trial_end?: string | null;
+  current_period_end?: string | null;
+}
+
+export interface DriverProfileBillingLike {
+  subscription_status?: string | null;
+  subscription_expires_at?: string | null;
+  stripe_subscription_id?: string | null;
+}
+
+function isFutureIso(value: string | null | undefined, nowMs: number): boolean {
+  if (!value) return false;
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) && parsed > nowMs;
+}
+
+function isPastOrInvalidIso(
+  value: string | null | undefined,
+  nowMs: number,
+): boolean {
+  if (!value) return false;
+  const parsed = Date.parse(value);
+  return !Number.isFinite(parsed) || parsed <= nowMs;
+}
+
+const DRIVER_PRO_PLAN_KEYS: ReadonlySet<string> = new Set([
+  "pro_monthly",
+  "pro_yearly",
+]);
+
+/**
+ * A genuine manual override is Pro granted without a Stripe subscription:
+ * a no-card trial or free-month grant (status trialing, no Stripe
+ * subscription id, trial end in the future), an admin/manual active row
+ * (status active on a Pro plan, no Stripe subscription id, and no period
+ * end or a future period end), or a legacy profile-only Pro flag with no
+ * subscription row and no Stripe subscription id anywhere.
+ *
+ * A stored status of active or a profile flag of pro is NOT a manual
+ * override when the row carries a Stripe subscription id: that is simply
+ * the last synced state of a Stripe subscription, and treating it as an
+ * override is what previously made check-subscription unable to downgrade
+ * a driver whose Stripe subscription had expired or been canceled. An
+ * expired trial, an active row whose period end has passed, and a profile
+ * flag whose expiry has passed are likewise not overrides.
+ */
+export function hasGenuineDriverManualOverride(
+  row: DriverSubscriptionRowLike | null | undefined,
+  profile: DriverProfileBillingLike | null | undefined,
+  nowMs: number,
+): boolean {
+  const rowHasStripeSub = !!row?.stripe_subscription_id;
+  const profileHasStripeSub = !!profile?.stripe_subscription_id;
+  if (rowHasStripeSub || profileHasStripeSub) return false;
+
+  if (row) {
+    const onProPlan = !!row.plan_key && DRIVER_PRO_PLAN_KEYS.has(row.plan_key);
+    if (
+      row.status === "trialing" && onProPlan &&
+      isFutureIso(row.trial_end, nowMs)
+    ) {
+      return true;
+    }
+    if (
+      row.status === "active" && onProPlan &&
+      !isPastOrInvalidIso(row.current_period_end, nowMs)
+    ) {
+      return true;
+    }
+    // A subscription row exists but is not itself a live manual grant
+    // (free, canceled, expired trial, expired period). A leftover profile
+    // flag in that state is a stale mirror, not an override.
+    return false;
+  }
+
+  // No subscription row at all: a legacy profile-only Pro flag counts,
+  // provided it has not expired.
+  return profile?.subscription_status === "pro" &&
+    !isPastOrInvalidIso(profile?.subscription_expires_at, nowMs);
+}
+
+/** Stripe statuses after which driver Pro must end. past_due is
+ *  deliberately absent: existing past-due behavior is preserved by the
+ *  sync path, not re-decided here. */
+export const DRIVER_TERMINAL_STRIPE_STATUSES: ReadonlySet<string> = new Set([
+  "canceled",
+  "incomplete_expired",
+  "unpaid",
+]);
+
+export type DriverCheckSubscriptionDecision =
+  | { action: "preserve_manual"; subscribed: true }
+  | { action: "downgrade"; subscribed: false }
+  | { action: "sync_stripe"; subscribed: boolean }
+  | { action: "preserve_stored_transient"; subscribed: boolean };
+
+/**
+ * Decide what check-subscription should do once it knows the stored row,
+ * the profile mirror, and the live Stripe subscription status (null when
+ * no Stripe subscription was found on the driver customer).
+ *
+ * - A terminal Stripe status downgrades unless a genuine manual override
+ *   exists. The stored active status or profile pro flag left over from
+ *   that same Stripe subscription never blocks the downgrade.
+ * - No Stripe subscription at all preserves only a genuine manual
+ *   override; anything else downgrades, including an expired no-card
+ *   trial or an expired manual period.
+ * - A non-terminal Stripe status syncs from Stripe. Active and trialing
+ *   subscribe; past_due, incomplete, and paused keep the previously
+ *   stored subscribed state (existing past-due behavior is preserved, no
+ *   new grace policy is invented here).
+ * - If a stored Stripe subscription id could not be retrieved, stored
+ *   state is preserved untouched: a transient Stripe read failure must
+ *   never downgrade a paying driver.
+ */
+export function decideDriverCheckSubscription(input: {
+  row: DriverSubscriptionRowLike | null | undefined;
+  profile: DriverProfileBillingLike | null | undefined;
+  stripeStatus: string | null;
+  storedSubscriptionRetrieveFailed: boolean;
+  nowMs: number;
+}): DriverCheckSubscriptionDecision {
+  const { row, profile, stripeStatus, nowMs } = input;
+  const genuineManual = hasGenuineDriverManualOverride(row, profile, nowMs);
+
+  const storedSubscriptionId = row?.stripe_subscription_id ??
+    profile?.stripe_subscription_id;
+  if (input.storedSubscriptionRetrieveFailed && storedSubscriptionId) {
+    const storedSubscribed = genuineManual ||
+      (row?.status === "active" &&
+        !!row.plan_key && DRIVER_PRO_PLAN_KEYS.has(row.plan_key)) ||
+      profile?.subscription_status === "pro";
+    return { action: "preserve_stored_transient", subscribed: storedSubscribed };
+  }
+
+  if (stripeStatus === null) {
+    return genuineManual
+      ? { action: "preserve_manual", subscribed: true }
+      : { action: "downgrade", subscribed: false };
+  }
+
+  if (DRIVER_TERMINAL_STRIPE_STATUSES.has(stripeStatus)) {
+    return genuineManual
+      ? { action: "preserve_manual", subscribed: true }
+      : { action: "downgrade", subscribed: false };
+  }
+
+  if (stripeStatus === "active" || stripeStatus === "trialing") {
+    return { action: "sync_stripe", subscribed: true };
+  }
+
+  // past_due / incomplete / paused / unknown non-terminal: sync the row
+  // from Stripe but keep the previously stored subscribed state.
+  const previouslySubscribed = genuineManual ||
+    row?.status === "active" ||
+    profile?.subscription_status === "pro";
+  return { action: "sync_stripe", subscribed: previouslySubscribed };
+}

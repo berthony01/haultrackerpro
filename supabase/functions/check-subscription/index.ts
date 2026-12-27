@@ -3,11 +3,17 @@ import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import {
   DRIVER_PLAN_PRICE_ENV,
+  decideDriverCheckSubscription,
+  hasGenuineDriverManualOverride,
   resolveDriverPlanKey,
   resolveDriverStripeCustomerId,
   DriverBillingConflictError,
   type DriverPriceConfig,
 } from "../_shared/driver-billing.ts";
+import {
+  epochSecondsToIso,
+  getStripeSubscriptionPeriod,
+} from "../_shared/stripe-billing-catalog.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -70,21 +76,60 @@ serve(async (req) => {
     if (!user) throw new Error("User not authenticated");
     logStep("User authenticated", { userId: user.id });
 
-    // Manual override check happens first and can short-circuit below.
     const { data: existingSub } = await supabaseService
       .from("subscriptions")
-      .select("status, plan_key, stripe_customer_id, stripe_subscription_id, trial_end")
+      .select("status, plan_key, stripe_customer_id, stripe_subscription_id, trial_end, current_period_end")
       .eq("user_id", user.id)
       .maybeSingle();
 
     const { data: profile } = await supabaseService
       .from("profiles")
-      .select("subscription_status")
+      .select("subscription_status, subscription_expires_at, stripe_subscription_id")
       .eq("user_id", user.id)
       .maybeSingle();
 
-    const hasActiveNoCardTrial = existingSub?.status === "trialing" && !existingSub?.stripe_subscription_id && existingSub?.trial_end && Date.parse(existingSub.trial_end) > Date.now();
-    const hasManualOverride = existingSub?.status === "active" || hasActiveNoCardTrial || profile?.subscription_status === "pro";
+    // Only a genuine manual override (Pro with no Stripe subscription id
+    // and no expired trial or period) is preserved against Stripe state.
+    // A stored active status or profile pro flag on a Stripe-backed row
+    // is just the last sync of that subscription and must not block a
+    // downgrade when Stripe says the subscription ended.
+    const hasManualOverride = hasGenuineDriverManualOverride(
+      existingSub,
+      profile,
+      Date.now(),
+    );
+    const storedSubscribed = hasManualOverride ||
+      existingSub?.status === "active" ||
+      profile?.subscription_status === "pro";
+
+    const downgradeDriver = async (
+      status: string,
+      downgradeCustomerId: string | null,
+    ) => {
+      await supabaseService.from("subscriptions").upsert({
+        user_id: user.id,
+        stripe_customer_id: downgradeCustomerId,
+        plan_key: "free",
+        status,
+        cancel_at_period_end: false,
+        stripe_subscription_id: null,
+        stripe_price_id: null,
+        current_period_start: null,
+        current_period_end: null,
+        trial_start: null,
+        trial_end: null,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "user_id" });
+      await supabaseService.from("profiles").update({
+        subscription_status: "free",
+        subscription_plan: null,
+        stripe_subscription_id: null,
+        subscription_expires_at: null,
+        ...(downgradeCustomerId
+          ? { stripe_customer_id: downgradeCustomerId }
+          : {}),
+      }).eq("user_id", user.id);
+    };
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
 
@@ -93,8 +138,8 @@ serve(async (req) => {
       customerId = await resolveDriverStripeCustomerId(supabaseService, stripe, user.id, driverPriceConfig);
     } catch (e) {
       if (e instanceof DriverBillingConflictError) {
-        logStep("Driver billing conflict detected — failing closed, preserving stored state", { message: e.message });
-        return json({ subscribed: hasManualOverride, conflict: true }, 200);
+        logStep("Driver billing conflict detected, failing closed, preserving stored state", { message: e.message });
+        return json({ subscribed: storedSubscribed, conflict: true }, 200);
       }
       throw e;
     }
@@ -105,14 +150,31 @@ serve(async (req) => {
         logStep("Manual override found, preserving");
         return json({ subscribed: true }, 200);
       }
+      // An expired no-card trial, an expired manual period, or a stale
+      // profile pro flag with no Stripe identity anywhere is settled to
+      // free so reconciliation does not keep reading it as Pro.
+      const hasExpiredManualState = !existingSub?.stripe_subscription_id &&
+        !profile?.stripe_subscription_id &&
+        ((existingSub?.status === "trialing" ||
+          existingSub?.status === "active") ||
+          profile?.subscription_status === "pro");
+      if (hasExpiredManualState) {
+        await downgradeDriver("free", existingSub?.stripe_customer_id ?? null);
+      }
       return json({ subscribed: false }, 200);
     }
 
     let subscription: Stripe.Subscription | undefined;
-    if (existingSub?.stripe_subscription_id) {
+    let storedSubscriptionRetrieveFailed = false;
+    // The stored subscription id may live only on the profile mirror when
+    // the subscriptions row is missing or has not been synced yet.
+    const storedSubscriptionId = existingSub?.stripe_subscription_id ||
+      profile?.stripe_subscription_id || null;
+    if (storedSubscriptionId) {
       try {
-        subscription = await stripe.subscriptions.retrieve(existingSub.stripe_subscription_id);
+        subscription = await stripe.subscriptions.retrieve(storedSubscriptionId);
       } catch (e) {
+        storedSubscriptionRetrieveFailed = true;
         logStep("Stored subscription id could not be retrieved", { message: e instanceof Error ? e.message : String(e) });
       }
     }
@@ -132,13 +194,38 @@ serve(async (req) => {
       const planKey = resolveDriverPlanKey(priceId, driverPriceConfig);
 
       if (subscription.status === "active" && !planKey) {
-        logStep("Active subscription uses an unrecognized price — not granting Pro", { priceId });
+        logStep("Active subscription uses an unrecognized price, not granting Pro", { priceId });
         return json({ subscribed: hasManualOverride }, 200);
       }
 
-      const hasActiveSub = subscription.status === "active";
-      const subscriptionEnd = new Date(subscription.current_period_end * 1000).toISOString();
-      const subscriptionStart = new Date(subscription.current_period_start * 1000).toISOString();
+      const decision = decideDriverCheckSubscription({
+        row: existingSub,
+        profile,
+        stripeStatus: subscription.status,
+        storedSubscriptionRetrieveFailed: false,
+        nowMs: Date.now(),
+      });
+
+      if (decision.action === "preserve_manual") {
+        logStep("Manual override found, preserving despite terminal Stripe subscription");
+        return json({ subscribed: true }, 200);
+      }
+
+      if (decision.action === "downgrade") {
+        // Expired or canceled Stripe subscription: downgrade now. The
+        // stored active status and profile pro flag came from this same
+        // subscription and do not preserve Pro.
+        await downgradeDriver(subscription.status, customerId);
+        logStep("Driver downgraded, Stripe subscription terminal", { status: subscription.status });
+        return json({ subscribed: false }, 200);
+      }
+
+      // Basil API: period fields live on subscription items, with the
+      // top-level fields as fallback for older payload shapes. Missing
+      // values become null instead of throwing on an invalid date.
+      const period = getStripeSubscriptionPeriod(subscription);
+      const subscriptionEnd = epochSecondsToIso(period.endSeconds);
+      const subscriptionStart = epochSecondsToIso(period.startSeconds);
       const trialStart = subscription.trial_start ? new Date(subscription.trial_start * 1000).toISOString() : null;
       const trialEnd = subscription.trial_end ? new Date(subscription.trial_end * 1000).toISOString() : null;
       const productId = subscription.items.data[0]?.price?.product ?? null;
@@ -159,7 +246,7 @@ serve(async (req) => {
       }, { onConflict: "user_id" });
 
       await supabaseService.from("profiles").update({
-        subscription_status: (hasActiveSub || hasManualOverride) ? "pro" : "free",
+        subscription_status: decision.subscribed ? "pro" : "free",
         subscription_plan: planKey,
         stripe_customer_id: customerId,
         stripe_subscription_id: subscription.id,
@@ -167,37 +254,30 @@ serve(async (req) => {
       }).eq("user_id", user.id);
 
       logStep("Subscription synced", { status: subscription.status, planKey });
-      return json({ subscribed: hasActiveSub || hasManualOverride, product_id: productId, subscription_end: subscriptionEnd }, 200);
+      return json({ subscribed: decision.subscribed, product_id: productId, subscription_end: subscriptionEnd }, 200);
     }
 
-    if (hasManualOverride) {
+    const noSubscriptionDecision = decideDriverCheckSubscription({
+      row: existingSub,
+      profile,
+      stripeStatus: null,
+      storedSubscriptionRetrieveFailed,
+      nowMs: Date.now(),
+    });
+
+    if (noSubscriptionDecision.action === "preserve_manual") {
       logStep("Manual override found, preserving status despite no live Stripe subscription");
       return json({ subscribed: true }, 200);
     }
 
-    await supabaseService.from("subscriptions").upsert({
-      user_id: user.id,
-      stripe_customer_id: customerId,
-      plan_key: "free",
-      status: "free",
-      cancel_at_period_end: false,
-      stripe_subscription_id: null,
-      stripe_price_id: null,
-      current_period_start: null,
-      current_period_end: null,
-      trial_start: null,
-      trial_end: null,
-      updated_at: new Date().toISOString(),
-    }, { onConflict: "user_id" });
+    if (noSubscriptionDecision.action === "preserve_stored_transient") {
+      // The stored Stripe subscription could not be read. Preserve stored
+      // state untouched rather than downgrading on a transient failure.
+      logStep("Stored subscription unreadable, preserving stored state");
+      return json({ subscribed: noSubscriptionDecision.subscribed }, 200);
+    }
 
-    await supabaseService.from("profiles").update({
-      subscription_status: "free",
-      subscription_plan: null,
-      stripe_subscription_id: null,
-      subscription_expires_at: null,
-      stripe_customer_id: customerId,
-    }).eq("user_id", user.id);
-
+    await downgradeDriver("free", customerId);
     return json({ subscribed: false }, 200);
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);

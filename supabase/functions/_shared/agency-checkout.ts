@@ -7,6 +7,7 @@
 // Public errors NEVER leak Stripe IDs, URLs, emails, tokens, stacks, or raw
 // dependency messages.
 
+import { expireCheckoutSessionAndConfirm } from "./checkout-session-recovery.ts";
 import {
   evaluateAgencyCheckoutCrossContext,
   isCrossContextBlock,
@@ -110,6 +111,11 @@ export interface AgencyEntitlementStore {
   }): Promise<void>;
 }
 
+export interface AgencySessionLineItemLike {
+  priceId: string | null;
+  quantity: number | null;
+}
+
 export interface AgencyStripeGateway {
   retrieveCustomer(id: string): Promise<AgencyCustomerLike | null>;
   searchCustomersByMetadata(q: {
@@ -124,6 +130,10 @@ export interface AgencyStripeGateway {
   }): Promise<AgencyCustomerLike>;
   listAllSubscriptions(customerId: string): Promise<AgencySubscriptionLike[]>;
   listAllSessions(customerId: string): Promise<AgencySessionLike[]>;
+  listSessionLineItems(
+    sessionId: string,
+  ): Promise<AgencySessionLineItemLike[]>;
+  expireSession(sessionId: string): Promise<AgencySessionLike>;
   createSession(input: {
     customerId: string;
     priceId: string;
@@ -220,10 +230,17 @@ export function agencyCheckoutIdempotencyKey(
   agencyId: string,
   planKey: AgencyPlanKey,
   nowSeconds: number,
+  afterSessionId?: string | null,
 ): string {
-  return `htp:agency:checkout:${agencyId}:${planKey}:${agencyCheckoutBucket(
+  const base = `htp:agency:checkout:${agencyId}:${planKey}:${agencyCheckoutBucket(
     nowSeconds,
   )}`;
+  // After a proven-invalid session is expired, the bucket key alone
+  // would replay that expired session (or clash with its different
+  // price parameters) for the rest of the bucket. Naming the terminal
+  // session the fresh checkout follows keeps the retry deterministic
+  // without ever reusing the invalid session's key.
+  return afterSessionId ? `${base}:after:${afterSessionId}` : base;
 }
 
 // ---------------------------------------------------------------------------
@@ -233,8 +250,10 @@ export function agencyCheckoutIdempotencyKey(
 export const AGENCY_ALLOWED_ORIGINS: readonly string[] = [
   "https://haultrackerpro.com",
   "https://www.haultrackerpro.com",
-  "https://haultrackerpro.lovable.app",
   "https://haultrackerpro.pages.dev",
+  // Rehearsal preview, exact origin only, so checkout proof can run there.
+  // Authentication and payment gates are unchanged.
+  "https://rehearsal.haultrackerpro.pages.dev",
 ];
 
 export function isAllowedAgencyOrigin(origin: unknown): origin is string {
@@ -482,7 +501,7 @@ async function persistCustomer(
 type SessionScan =
   | { kind: "reuse"; url: string }
   | { kind: "processing" }
-  | { kind: "none" }
+  | { kind: "none"; afterSessionId: string | null }
   | { kind: "support" }
   | { kind: "invalid" }
   | { kind: "transient" };
@@ -504,13 +523,56 @@ async function scanExistingSessions(
 
   const openValid: AgencySessionLike[] = [];
   let sawComplete = false;
+  // Latest terminal exact session for this customer. A fresh create
+  // after it uses an idempotency key naming it, so Stripe can never
+  // replay the terminal session inside the same bucket.
+  let terminal: { id: string; expiresAt: number } | null = null;
+  const noteTerminal = (s: AgencySessionLike) => {
+    if (typeof s.id !== "string" || s.id.trim() === "") return;
+    if (s.customer !== customerId) return;
+    const expiresAt =
+      typeof s.expires_at === "number" && Number.isFinite(s.expires_at)
+        ? s.expires_at
+        : 0;
+    if (
+      !terminal ||
+      expiresAt > terminal.expiresAt ||
+      (expiresAt === terminal.expiresAt && s.id > terminal.id)
+    ) {
+      terminal = { id: s.id, expiresAt };
+    }
+  };
+
+  // Single safe recovery for a proven-invalid exact session that may
+  // still be payable: expire it in Stripe first. This attempt always
+  // returns invalid and creates nothing, whether expiring succeeded
+  // or failed, so no second payable session is ever created beside
+  // it. On retry the expired session is terminal and a fresh
+  // catalog-validated session can be created. A completed session is
+  // never expired here.
+  const recoverInvalid = async (
+    s: AgencySessionLike,
+  ): Promise<SessionScan> => {
+    if (
+      typeof s.id === "string" &&
+      s.id.trim() !== "" &&
+      s.status !== "complete" &&
+      s.status !== "expired"
+    ) {
+      await expireCheckoutSessionAndConfirm(
+        (id) => deps.stripe.expireSession(id),
+        s.id,
+      );
+    }
+    return { kind: "invalid" };
+  };
 
   for (const s of exact) {
     const status = typeof s.status === "string" ? s.status : "";
     if (status === "complete") {
       // A completed session only represents an in-flight finalization while it
       // is still current. Malformed identity/expiry or a foreign customer fails
-      // closed.
+      // closed, and a completed session is never expired by recovery.
       if (typeof s.id !== "string" || s.id.trim() === "") {
         return { kind: "invalid" };
       }
@@ -522,30 +584,59 @@ async function scanExistingSessions(
       // Historical completed session (expired): ignore it so a later billing
       // restart is never permanently blocked.
       if (s.expires_at > now) sawComplete = true;
+      else noteTerminal(s);
       continue;
     }
-    if (status === "expired") continue;
+    if (status === "expired") {
+      noteTerminal(s);
+      continue;
+    }
     if (status !== "open") {
-      // Unknown / malformed exact session state fails closed.
-      return { kind: "invalid" };
+      // Unknown / malformed exact session state fails closed after
+      // expiring the session when it has a usable identity.
+      return recoverInvalid(s);
     }
     // Open session: it must be fully well-formed to be considered at all.
-    if (typeof s.expires_at !== "number" || s.expires_at <= 0) {
+    if (typeof s.id !== "string" || s.id.trim() === "") {
       return { kind: "invalid" };
     }
-    if (s.customer !== customerId) return { kind: "invalid" };
-    if (s.expires_at <= now) continue; // expired in practice — ignore
-    if (!isSafeAgencyCheckoutUrl(s.url)) return { kind: "invalid" };
+    if (typeof s.expires_at !== "number" || !Number.isFinite(s.expires_at) || s.expires_at <= 0) {
+      return recoverInvalid(s);
+    }
+    if (s.customer !== customerId) return recoverInvalid(s);
+    if (s.expires_at <= now) {
+      // Expired in practice: not payable, ignore it for reuse.
+      noteTerminal(s);
+      continue;
+    }
+    if (!isSafeAgencyCheckoutUrl(s.url)) return recoverInvalid(s);
     openValid.push(s);
   }
 
 
   if (openValid.length > 1) return { kind: "support" };
   if (openValid.length === 1) {
+    // The reused session must charge the currently configured,
+    // catalog-validated price. A session created under an older or wrong
+    // price is never handed back, even when its metadata still matches.
+    // A transient line-item read failure expires nothing.
+    const lineItemsCall = await safeCall(() =>
+      deps.stripe.listSessionLineItems(openValid[0].id),
+    );
+    if (!lineItemsCall.ok) return { kind: "transient" };
+    const lineItems = lineItemsCall.value;
+    if (
+      !Array.isArray(lineItems) ||
+      lineItems.length !== 1 ||
+      lineItems[0]?.priceId !== input.priceId ||
+      lineItems[0]?.quantity !== 1
+    ) {
+      return recoverInvalid(openValid[0]);
+    }
     return { kind: "reuse", url: openValid[0].url as string };
   }
   if (sawComplete) return { kind: "processing" };
-  return { kind: "none" };
+  return { kind: "none", afterSessionId: terminal?.id ?? null };
 }
 
 // ---------------------------------------------------------------------------
@@ -597,6 +688,7 @@ export async function runAgencyCheckout(
     input.agencyId,
     input.planKey,
     nowSec,
+    scan.kind === "none" ? scan.afterSessionId : null,
   );
 
   const createCall = await safeCall(() =>
@@ -623,7 +715,26 @@ export async function runAgencyCheckout(
     typeof session.expires_at === "number" &&
     session.expires_at === expiresAt &&
     sessionMetadataMatches(session, metadata);
-  if (!returnedOk) return resultSessionInvalid();
+  if (!returnedOk) {
+    // A returned session that fails identity validation may still be
+    // payable. Expire it before reporting invalid so a retry never
+    // creates a second payable session beside it. If expiring cannot
+    // be confirmed, report transient and create nothing further.
+    if (
+      session &&
+      typeof session.id === "string" &&
+      session.id !== "" &&
+      session.status !== "complete" &&
+      session.status !== "expired"
+    ) {
+      const expired = await expireCheckoutSessionAndConfirm(
+        (id) => deps.stripe.expireSession(id),
+        session.id,
+      );
+      if (!expired) return resultTransient();
+    }
+    return resultSessionInvalid();
+  }
 
   return resultReady(session.url as string);
 }

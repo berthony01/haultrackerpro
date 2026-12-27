@@ -23,6 +23,8 @@ import {
   isDriverPriceIdInConfig,
   getDriverPriceAllowlistFromConfig,
   decideDriverCustomerResolution,
+  decideDriverCheckSubscription,
+  hasGenuineDriverManualOverride,
   validateDriverSubscription,
   type StripeSubscriptionLike,
 } from "./driver-billing-pure.ts";
@@ -31,6 +33,8 @@ export {
   DRIVER_PLAN_PRICE_ENV,
   DriverBillingConflictError,
   decideDriverCustomerResolution,
+  decideDriverCheckSubscription,
+  hasGenuineDriverManualOverride,
   validateDriverSubscription,
   // Re-exported directly under their original names. These are already pure
   // config-driven functions — no Deno-reading wrapper is needed now that

@@ -7,6 +7,10 @@ import {
   DriverBillingConflictError,
   type DriverPriceConfig,
 } from "../_shared/driver-billing.ts";
+import {
+  BILLING_ALLOWED_ORIGINS,
+  resolvePortalConfiguration,
+} from "../_shared/stripe-billing-catalog.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -17,12 +21,7 @@ function json(payload: unknown, status: number) {
   return new Response(JSON.stringify(payload), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 }
 
-const ALLOWED_ORIGINS = new Set([
-  "https://haultrackerpro.com",
-  "https://www.haultrackerpro.com",
-  "https://haultrackerpro.lovable.app",
-  "https://haultrackerpro.pages.dev",
-]);
+const ALLOWED_ORIGINS = new Set(BILLING_ALLOWED_ORIGINS);
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -76,9 +75,23 @@ serve(async (req) => {
     const reqOrigin = req.headers.get("origin") ?? "";
     const origin = ALLOWED_ORIGINS.has(reqOrigin) ? reqOrigin : "https://haultrackerpro.com";
 
+    // Optional per-family portal configuration. Unset omits the
+    // parameter (Stripe account default); a malformed value fails closed
+    // instead of silently using a default that may expose wrong products.
+    const portalConfiguration = resolvePortalConfiguration(
+      Deno.env.get("STRIPE_DRIVER_BILLING_PORTAL_CONFIGURATION_ID"),
+    );
+    if (portalConfiguration.kind === "invalid") {
+      console.error("[customer-portal] portal configuration env is malformed");
+      return json({ error: "Unable to open billing portal. Please try again or contact support." }, 500);
+    }
+
     const portalSession = await stripe.billingPortal.sessions.create({
       customer: customerId,
       return_url: `${origin}/`,
+      ...(portalConfiguration.kind === "use"
+        ? { configuration: portalConfiguration.configurationId }
+        : {}),
     });
 
     return json({ url: portalSession.url }, 200);
