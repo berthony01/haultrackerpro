@@ -8887,6 +8887,10 @@ export type Database = {
         Args: { _recruiter_id: string; _write?: boolean }
         Returns: boolean
       }
+      can_read_load_ratecon_object: {
+        Args: { _storage_path: string }
+        Returns: boolean
+      }
       canonical_load_operating_miles: {
         Args: { _deadhead: number; _loaded: number; _stored_total: number }
         Returns: number
