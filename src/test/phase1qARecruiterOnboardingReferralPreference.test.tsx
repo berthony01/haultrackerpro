@@ -615,14 +615,14 @@ describe('Phase 1Q-A — Recruiter onboarding referral preference (component)', 
     await waitFor(() => expect(saveMock).toHaveBeenCalledTimes(1));
     const { supabase } = await import('@/integrations/supabase/client');
     await waitFor(() => expect(supabase.rpc).toHaveBeenCalledTimes(1));
-    expect((supabase.rpc as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0]).toBe('resubmit_recruiter_profile');
-    expect((supabase.rpc as unknown as ReturnType<typeof vi.fn>).mock.calls[0][1]).toEqual({ profile_id: 'rp-rejected' });
+    expect(vi.mocked(supabase.rpc).mock.calls[0][0]).toBe('resubmit_recruiter_profile');
+    expect(vi.mocked(supabase.rpc).mock.calls[0][1]).toEqual({ profile_id: 'rp-rejected' });
     await waitFor(() => expect(refetch).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
 
     // Order: saveProfile < rpc < refetch < referral mutation.
     const saveOrder = saveMock.mock.invocationCallOrder[0];
-    const rpcOrder = (supabase.rpc as unknown as ReturnType<typeof vi.fn>).mock.invocationCallOrder[0];
+    const rpcOrder = vi.mocked(supabase.rpc).mock.invocationCallOrder[0];
     const refetchOrder = refetch.mock.invocationCallOrder[0];
     const refMutOrder = mutateAsync.mock.invocationCallOrder[0];
     expect(saveOrder).toBeLessThan(rpcOrder);
