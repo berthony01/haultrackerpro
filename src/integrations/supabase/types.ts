@@ -11198,6 +11198,10 @@ export type Database = {
         Args: { _driver_user_id: string; _recruiter_id: string }
         Returns: Json
       }
+      recruiter_effective_tier_in: {
+        Args: { _recruiter_id: string; _tiers: string[] }
+        Returns: boolean
+      }
       recruiter_has_priority_plan: {
         Args: { _recruiter_id: string }
         Returns: boolean

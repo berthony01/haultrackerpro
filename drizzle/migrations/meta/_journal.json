@@ -22,6 +22,13 @@
       "when": 1797821160523,
       "tag": "0002_existing_driver_pro_month",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798671880564,
+      "tag": "0003_part_c_trial_plan_var_and_tier_wrapper",
+      "breakpoints": true
     }
   ]
 }
